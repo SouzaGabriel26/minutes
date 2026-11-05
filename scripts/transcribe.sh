@@ -34,4 +34,12 @@ echo "STATUS Removing speaker echo"
 
 echo "STATUS Merging transcript"
 /usr/bin/python3 -I "$SCRIPT_DIR/merge.py" "$DIR"
+
+# Audio is only needed to transcribe. Once there's a transcript, delete it
+# unless the app is set to keep it (Settings → Keep audio after transcribing).
+if [ "${MINUTES_KEEP_AUDIO:-0}" != 1 ] && grep -q '^\*\*\[' transcript.md; then
+  echo "STATUS Deleting audio"
+  rm -f audio/*.wav
+  rm -rf audio/original
+fi
 echo "STATUS Done"

@@ -8,7 +8,27 @@ struct Meeting: Identifiable, Hashable {
     let language: String
     let hasTranscript: Bool
     let hasSummary: Bool
+    let hasAudio: Bool
     var id: String { folder.path }
+
+    func text(_ file: String) -> String? {
+        try? String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
+    }
+}
+
+/// Settings that persist across launches.
+@MainActor
+final class Preferences: ObservableObject {
+    static let shared = Preferences()
+
+    /// Audio is only needed to transcribe; by default it's deleted afterwards.
+    @Published var keepAudio = UserDefaults.standard.bool(forKey: "keepAudio") {
+        didSet { UserDefaults.standard.set(keepAudio, forKey: "keepAudio") }
+    }
+    /// Keep the window above other apps.
+    @Published var pinned = UserDefaults.standard.bool(forKey: "pinned") {
+        didSet { UserDefaults.standard.set(pinned, forKey: "pinned") }
+    }
 }
 
 /// The meetings saved on disk and the transcribe / summarize jobs running on them.
@@ -47,7 +67,9 @@ final class MeetingStore: ObservableObject {
                 startedAt: (meta["startedAt"] as? String).flatMap { try? Date($0, strategy: .iso8601) },
                 language: meta["language"] as? String ?? "auto",
                 hasTranscript: fm.fileExists(atPath: folder.appendingPathComponent("transcript.md").path),
-                hasSummary: fm.fileExists(atPath: folder.appendingPathComponent("summary.md").path))
+                hasSummary: fm.fileExists(atPath: folder.appendingPathComponent("summary.md").path),
+                hasAudio: ((try? fm.contentsOfDirectory(atPath: folder.appendingPathComponent("audio").path)) ?? [])
+                    .contains { $0.hasSuffix(".wav") || $0.hasSuffix(".caf") })
         }
         .sorted { ($0.startedAt ?? .distantPast) > ($1.startedAt ?? .distantPast) }
     }
@@ -64,8 +86,20 @@ final class MeetingStore: ObservableObject {
         run("summarize", on: meeting.folder, arguments: [])
     }
 
-    func open(_ file: String, in meeting: Meeting) {
-        NSWorkspace.shared.open(meeting.folder.appendingPathComponent(file))
+    /// Removes the recordings but keeps the transcript, notes and summary.
+    func deleteAudio(_ meeting: Meeting) {
+        let audio = meeting.folder.appendingPathComponent("audio")
+        let files = (try? FileManager.default.contentsOfDirectory(at: audio, includingPropertiesForKeys: nil)) ?? []
+        for file in files where ["wav", "caf"].contains(file.pathExtension) || file.lastPathComponent == "original" {
+            try? FileManager.default.removeItem(at: file)
+        }
+        refresh()
+    }
+
+    /// Moves the whole meeting folder to the Trash.
+    func delete(_ meeting: Meeting) {
+        try? FileManager.default.trashItem(at: meeting.folder, resultingItemURL: nil)
+        refresh()
     }
 
     func openFolder(_ meeting: Meeting) {
@@ -95,6 +129,9 @@ final class MeetingStore: ObservableObject {
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/bin/bash")
         task.arguments = [scriptURL.path, folder.path] + arguments
+        var environment = ProcessInfo.processInfo.environment
+        environment["MINUTES_KEEP_AUDIO"] = Preferences.shared.keepAudio ? "1" : "0"
+        task.environment = environment
         let pipe = Pipe()
         task.standardOutput = pipe
         task.standardError = pipe
