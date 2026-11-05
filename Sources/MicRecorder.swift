@@ -4,8 +4,9 @@ import AVFoundation
 /// (e.g. AirPods connect) it starts a new segment file named with its offset
 /// from the meeting start, so the transcript timeline stays correct.
 final class MicRecorder {
+    let stats = ChannelStats()
     private var engine = AVAudioEngine()
-    private var file: AVAudioFile?
+    private var writer: CompactAudioWriter?
     private var directory: URL?
     private var meetingStart = Date()
     private var configObserver: NSObjectProtocol?
@@ -17,6 +18,7 @@ final class MicRecorder {
     func start(in directory: URL, meetingStart: Date) throws {
         self.directory = directory
         self.meetingStart = meetingStart
+        stats.reset()
         try startSegment()
     }
 
@@ -25,7 +27,7 @@ final class MicRecorder {
         configObserver = nil
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
-        file = nil
+        writer = nil
     }
 
     private func startSegment() throws {
@@ -35,14 +37,14 @@ final class MicRecorder {
         guard format.sampleRate > 0 else { throw RecorderError("No microphone available") }
 
         let offsetMs = max(0, Int(Date().timeIntervalSince(meetingStart) * 1000))
-        let url = directory.appendingPathComponent("me.\(offsetMs).caf")
-        let file = try AVAudioFile(forWriting: url, settings: format.settings,
-                                   commonFormat: format.commonFormat, interleaved: format.isInterleaved)
-        self.file = file
+        let writer = try CompactAudioWriter(url: directory.appendingPathComponent("me.\(offsetMs).wav"),
+                                            sourceFormat: format, stats: stats)
+        self.writer = writer
         input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
-            try? file.write(from: buffer)
+            writer.write(buffer)
         }
         try engine.start()
+        CaptureLog.write(directory, "mic segment at \(offsetMs) ms: \(format)")
 
         configObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
@@ -52,6 +54,25 @@ final class MicRecorder {
     private func restart() {
         stop()
         engine = AVAudioEngine()
-        do { try startSegment() } catch { NSLog("Minutes: mic restart failed: \(error)") }
+        do {
+            try startSegment()
+        } catch {
+            if let directory { CaptureLog.write(directory, "mic restart failed: \(error)") }
+        }
+    }
+}
+
+/// Appends capture diagnostics to <meeting>/audio/capture.log.
+enum CaptureLog {
+    static func write(_ audioDirectory: URL, _ message: String) {
+        let line = "\(Date().ISO8601Format()) \(message)\n"
+        let url = audioDirectory.appendingPathComponent("capture.log")
+        if let handle = try? FileHandle(forWritingTo: url) {
+            handle.seekToEndOfFile()
+            handle.write(Data(line.utf8))
+            try? handle.close()
+        } else {
+            try? line.write(to: url, atomically: true, encoding: .utf8)
+        }
     }
 }
