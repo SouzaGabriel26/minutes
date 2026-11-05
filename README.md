@@ -97,11 +97,23 @@ The app is ad-hoc signed, so macOS may ask for permissions again after each rebu
 
 ## Usage
 
-1. Type a title, choose the language (Auto / Português / English), and press **Start**.
-2. Watch the Me/Them meters move, and type notes. The pin button keeps the window on top.
-3. Press **Stop** (⌘.). The meeting appears in the list and transcribes in the background.
-4. Click **Transcript** to read it, or **Summarize** to have Claude write `summary.md`.
-   Right-click a meeting to open its folder, open it in VS Code, or redo either step.
+The window has a sidebar with **New Meeting** at the top, then your meetings, newest first. The
+system health bar is at the bottom of the sidebar.
+
+1. Select **New Meeting**, type a title, choose the language (Auto / Português / English), and press
+   **Start** (⌘↩).
+2. Watch the Me/Them meters move, and type notes (Enter adds one).
+3. Press **Stop** (⌘.). The app jumps to the meeting, which transcribes in the background.
+4. Read the formatted **Summary**, **Transcript** (searchable, with times and Me/Them labels) and
+   **Notes** tabs. Click **Summarize** to have Claude write the summary. The ⋯ menu copies the summary or
+   transcript, re-runs either step, opens the folder or VS Code, and deletes the audio or the meeting.
+
+The window behaves like any other window. Use the pin button in the toolbar to keep it above other
+apps during a call. The setting is remembered.
+
+**Audio is deleted once the meeting is transcribed.** It's only needed for transcription, and the
+transcript, notes and summary stay. To keep it (so you can transcribe again later), turn on
+*Keep audio after transcribing* in Minutes → Settings (⌘,).
 
 Meetings are saved in `recordings/` inside this repo (git-ignored). `build.sh` writes that path into the app.
 
@@ -112,7 +124,7 @@ recordings/2026-11-05 14h00 Launch sync/
 ├── summary.md      Claude's summary (after Summarize)
 ├── meta.json       title, start time, language
 ├── process.log     output of transcription/summary runs
-└── audio/          16 kHz WAVs, Whisper JSON, capture.log
+└── audio/          Whisper JSON, capture.log (+ 16 kHz WAVs until transcribed)
 ```
 
 To run the steps by hand:
@@ -134,7 +146,10 @@ bash scripts/summarize.sh "recordings/<meeting>"
 
 | Path | Purpose |
 |---|---|
-| `Sources/MinutesApp.swift` | SwiftUI window: health bar, recorder, notes, meetings list |
+| `Sources/MinutesApp.swift` | Window, sidebar, settings |
+| `Sources/RecorderView.swift` | Start/Stop, level meters, notes, health bar |
+| `Sources/MeetingDetailView.swift` | Summary, transcript and notes tabs, meeting actions |
+| `Sources/MarkdownView.swift` | Renders the Markdown summary and notes |
 | `Sources/MeetingSession.swift` | The meeting being recorded, notes, capture checks |
 | `Sources/MeetingStore.swift` | Saved meetings and the transcribe/summarize jobs |
 | `Sources/MicRecorder.swift` | Microphone capture |
