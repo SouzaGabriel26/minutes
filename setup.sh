@@ -4,6 +4,7 @@ set -euo pipefail
 
 brew list whisper-cpp >/dev/null 2>&1 || brew install whisper-cpp
 brew list ffmpeg >/dev/null 2>&1 || brew install ffmpeg
+brew list speexdsp >/dev/null 2>&1 || brew install speexdsp  # echo cancellation
 
 MODELS="$HOME/Library/Application Support/Minutes/models"
 mkdir -p "$MODELS"

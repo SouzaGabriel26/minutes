@@ -25,6 +25,11 @@ for f in audio/*.caf; do
   rm "$f"
 done
 
+# Without headphones the mic also hears the speakers; cancel that echo using
+# the system audio as reference. Headset recordings come through untouched.
+echo "STATUS Removing speaker echo"
+/usr/bin/python3 -I "$SCRIPT_DIR/aec.py" "$DIR"
+
 /usr/bin/python3 -I "$SCRIPT_DIR/transcribe.py" "$DIR" "$LANGUAGE"
 
 echo "STATUS Merging transcript"
