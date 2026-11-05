@@ -77,8 +77,10 @@ final class MeetingSession: ObservableObject {
         store.refresh()
     }
 
-    func stop() {
-        guard isRecording, let folder else { return }
+    /// Returns the meeting's folder, which is now transcribing.
+    @discardableResult
+    func stop() -> URL? {
+        guard isRecording, let folder else { return nil }
         mic.stop()
         system.stop()
         saveNotes()
@@ -88,6 +90,7 @@ final class MeetingSession: ObservableObject {
         self.folder = nil
         store.refresh()
         store.transcribe(folder: folder, language: language.rawValue)
+        return folder
     }
 
     func dismissError() {
