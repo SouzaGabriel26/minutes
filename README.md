@@ -15,9 +15,9 @@ Requires macOS 14.4+ on Apple Silicon.
 ```
  During the meeting                     After Stop (automatic, local)                       When you click Summarize
  ──────────────────                     ─────────────────────────────                       ────────────────────────
- Microphone ──► audio/me.<ms>.wav   ─┐
-                                     ├─► Silero VAD ─► speech clips ─► whisper.cpp ─► merge.py ─► transcript.md ─┐
- System audio ─► audio/them.<ms>.wav ─┘                                                                         ├─► claude -p ─► summary.md
+ Microphone ──► audio/me.<ms>.wav   ─┬─► echo removal (aec.py) ─┐
+                                     │                          ├─► Silero VAD ─► speech clips ─► whisper.cpp ─► merge.py ─► transcript.md ─┐
+ System audio ─► audio/them.<ms>.wav ─┴─────(reference)──────────┘                                                                         ├─► claude -p ─► summary.md
  Notes window ─► notes.md  ─────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -43,12 +43,18 @@ and is saved to `notes.md` right away.
 
 ### 3. Transcription (`scripts/transcribe.sh`, runs automatically after Stop)
 
-1. `transcribe.py` runs **Silero VAD** (`whisper-vad-speech-segments`) to find where people speak.
-2. Nearby speech is grouped into clips of up to 28 s and sliced out of the WAV.
-3. The language is detected once per channel from about 30 s of speech, unless you chose one.
-4. A single `whisper-cli` run (large-v3-turbo, Metal) transcribes all the clips. Each result is
+1. **Echo removal** (`aec.py`): without headphones, the mic also hears the other people through the
+   speakers. The "Them" channel is exactly what the speakers played, so it's a perfect reference for
+   an acoustic echo canceller ([speexdsp](https://speex.org/)). The script estimates the
+   speaker→mic delay, then cancels the echo and suppresses what's left of it. It keeps the result only
+   if the canceller removed real echo, so headset recordings pass through. Your own voice comes through
+   at about the same level. The originals are kept in `audio/original/`.
+2. `transcribe.py` runs **Silero VAD** (`whisper-vad-speech-segments`) to find where people speak.
+3. Nearby speech is grouped into clips of up to 28 s and sliced out of the WAV.
+4. The language is detected once per channel from about 30 s of speech, unless you chose one.
+5. A single `whisper-cli` run (large-v3-turbo, Metal) transcribes all the clips. Each result is
    shifted back to meeting time, so timestamps stay exact even across long silences.
-5. `merge.py` puts both channels on one timeline. It drops Whisper repetition loops and "Me" lines
+6. `merge.py` puts both channels on one timeline. It drops Whisper repetition loops and "Me" lines
    that echo what "Them" said at the same moment (your mic hearing your speakers), and joins
    consecutive lines from the same speaker.
 
@@ -119,8 +125,9 @@ bash scripts/summarize.sh "recordings/<meeting>"
 ## Tips
 
 - Your Mac's state matters more than the app. Keep 20+ GB free and restart every few days.
-- Bluetooth headsets drop to 16 kHz during calls. Selecting the Mac's built-in mic as input keeps
-  the headset in high-quality mode, which gives a clearer "Them" channel.
+- **Any audio setup works.** With a Bluetooth headset, the 16 kHz "call mode" costs nothing for
+  transcription, because Whisper works at 16 kHz anyway. With speakers and no headphones, echo removal
+  takes the other people out of your mic channel.
 - For a faster but less accurate model, set `MINUTES_WHISPER_MODEL=/path/to/ggml-*.bin`.
 
 ## Project layout
@@ -135,6 +142,7 @@ bash scripts/summarize.sh "recordings/<meeting>"
 | `Sources/AudioWriter.swift` | 16 kHz conversion and live levels |
 | `Sources/SystemHealth.swift` | Disk, memory, uptime and Bluetooth checks |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
+| `scripts/aec.py` | Echo removal for speakers without headphones |
 | `scripts/merge.py` | Two channels → one transcript |
 | `scripts/summarize.sh`, `summary-prompt.md` | Claude summary |
 | `docs/granola-research.md` | How Granola works, from inspecting the installed app |
