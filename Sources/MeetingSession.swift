@@ -1,4 +1,3 @@
-import AppKit
 import Foundation
 
 struct Note: Identifiable {
@@ -19,13 +18,13 @@ enum TranscriptLanguage: String, CaseIterable, Identifiable {
     }
 }
 
+/// The meeting being recorded right now. On Stop it hands the folder to the
+/// store, which transcribes it in the background.
 @MainActor
 final class MeetingSession: ObservableObject {
     enum State: Equatable {
         case idle
         case recording(since: Date)
-        case processing(step: String)
-        case done
         case failed(String)
     }
 
@@ -33,27 +32,18 @@ final class MeetingSession: ObservableObject {
     @Published var language = TranscriptLanguage.auto
     @Published private(set) var state = State.idle
     @Published private(set) var notes: [Note] = []
-    @Published private(set) var folder: URL?
 
-    private let mic = MicRecorder()
-    private let system = SystemAudioRecorder()
+    let mic = MicRecorder()
+    let system = SystemAudioRecorder()
+    private let store: MeetingStore
+    private var folder: URL?
 
-    /// build.sh stores <repo>/recordings in Info.plist; fall back to ~/Documents/Minutes.
-    static let rootFolder: URL = {
-        if let path = Bundle.main.object(forInfoDictionaryKey: "MinutesRecordingsFolder") as? String {
-            return URL(fileURLWithPath: path, isDirectory: true)
-        }
-        return FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Documents/Minutes", isDirectory: true)
-    }()
+    init(store: MeetingStore) {
+        self.store = store
+    }
 
     var isRecording: Bool {
         if case .recording = state { return true }
-        return false
-    }
-
-    var isBusy: Bool {
-        if case .processing = state { return true }
         return false
     }
 
@@ -66,13 +56,12 @@ final class MeetingSession: ObservableObject {
         let stamp = startedAt.formatted(.iso8601.year().month().day().dateSeparator(.dash)) + " "
             + startedAt.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
                 .replacingOccurrences(of: ":", with: "h")
-        let name = title.trimmingCharacters(in: .whitespaces).isEmpty ? "Meeting" : title
-        let folder = Self.rootFolder.appendingPathComponent("\(stamp) \(sanitized(name))", isDirectory: true)
+        let folder = MeetingStore.rootFolder.appendingPathComponent("\(stamp) \(sanitized(displayTitle))", isDirectory: true)
         let audio = folder.appendingPathComponent("audio", isDirectory: true)
 
         do {
             try FileManager.default.createDirectory(at: audio, withIntermediateDirectories: true)
-            try system.start(writingTo: audio.appendingPathComponent("them.0.caf"))
+            try system.start(in: audio, meetingStart: startedAt)
             try mic.start(in: audio, meetingStart: startedAt)
         } catch {
             mic.stop()
@@ -85,14 +74,24 @@ final class MeetingSession: ObservableObject {
         state = .recording(since: startedAt)
         writeMeta(startedAt: startedAt)
         saveNotes()
+        store.refresh()
     }
 
     func stop() {
-        guard isRecording else { return }
+        guard isRecording, let folder else { return }
         mic.stop()
         system.stop()
         saveNotes()
-        process()
+        state = .idle
+        title = ""
+        notes = []
+        self.folder = nil
+        store.refresh()
+        store.transcribe(folder: folder, language: language.rawValue)
+    }
+
+    func dismissError() {
+        if case .failed = state { state = .idle }
     }
 
     func addNote(_ text: String) {
@@ -108,36 +107,48 @@ final class MeetingSession: ObservableObject {
         saveNotes()
     }
 
-    func reprocess() {
-        guard folder != nil, !isRecording, !isBusy else { return }
-        process()
-    }
+    /// Problems with the recording itself, checked while it runs.
+    func captureIssues(now: Date) -> [HealthIssue] {
+        guard case .recording(let since) = state else { return [] }
+        var issues: [HealthIssue] = []
+        let them = system.stats.snapshot
+        let me = mic.stats.snapshot
 
-    func reset() {
-        guard !isRecording, !isBusy else { return }
-        state = .idle
-        notes = []
-        title = ""
-        folder = nil
-    }
-
-    func openFolder() {
-        if let folder { NSWorkspace.shared.open(folder) }
-    }
-
-    func openSummary() {
-        guard let folder else { return }
-        let summary = folder.appendingPathComponent("summary.md")
-        let transcript = folder.appendingPathComponent("transcript.md")
-        NSWorkspace.shared.open(FileManager.default.fileExists(atPath: summary.path) ? summary : transcript)
+        let segmentElapsed = now.timeIntervalSince(them.segmentStartedAt)
+        if segmentElapsed > 10, abs(them.secondsWritten / segmentElapsed - 1) > 0.1 {
+            issues.append(HealthIssue(
+                id: "them-speed", severity: .critical,
+                title: "Computer audio is recording at the wrong speed",
+                advice: "Stop and start the recording again. Details are in audio/capture.log."))
+        }
+        let themSilence = now.timeIntervalSince(them.lastSoundAt ?? since)
+        if themSilence > 90 {
+            issues.append(HealthIssue(
+                id: "them-silent", severity: .warning,
+                title: "No computer audio for \(Int(themSilence / 60) + 1) min",
+                advice: "If people are talking, allow Minutes in System Settings → Privacy & Security → Screen & System Audio Recording."))
+        }
+        let meSilence = now.timeIntervalSince(me.lastSoundAt ?? since)
+        if meSilence > 90 {
+            issues.append(HealthIssue(
+                id: "me-silent", severity: .info,
+                title: "Your microphone has been silent for \(Int(meSilence / 60) + 1) min",
+                advice: "That's fine if you're listening. If you're talking, check the input device in System Settings → Sound."))
+        }
+        return issues
     }
 
     // MARK: - Files
 
+    private var displayTitle: String {
+        let trimmed = title.trimmingCharacters(in: .whitespaces)
+        return trimmed.isEmpty ? "Meeting" : trimmed
+    }
+
     private func writeMeta(startedAt: Date) {
         guard let folder else { return }
         let meta: [String: Any] = [
-            "title": title.isEmpty ? "Meeting" : title,
+            "title": displayTitle,
             "startedAt": startedAt.ISO8601Format(),
             "language": language.rawValue,
         ]
@@ -148,57 +159,11 @@ final class MeetingSession: ObservableObject {
 
     private func saveNotes() {
         guard let folder else { return }
-        var text = "# Notes — \(title.isEmpty ? "Meeting" : title)\n\n"
+        var text = "# Notes — \(displayTitle)\n\n"
         for note in notes {
             text += "- [\(formatElapsed(note.elapsed))] \(note.text)\n"
         }
         try? text.write(to: folder.appendingPathComponent("notes.md"), atomically: true, encoding: .utf8)
-    }
-
-    // MARK: - Transcription + summary
-
-    private func process() {
-        guard let folder,
-              let script = Bundle.main.url(forResource: "process", withExtension: "sh") else {
-            state = .failed("process.sh is missing from the app bundle")
-            return
-        }
-        state = .processing(step: "Starting…")
-
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/bin/bash")
-        task.arguments = [script.path, folder.path, language.rawValue]
-        let pipe = Pipe()
-        task.standardOutput = pipe
-        task.standardError = pipe
-
-        var log = ""
-        pipe.fileHandleForReading.readabilityHandler = { handle in
-            guard let chunk = String(data: handle.availableData, encoding: .utf8), !chunk.isEmpty else { return }
-            Task { @MainActor in
-                log += chunk
-                for line in chunk.split(separator: "\n") where line.hasPrefix("STATUS ") {
-                    self.state = .processing(step: String(line.dropFirst(7)))
-                }
-            }
-        }
-        task.terminationHandler = { task in
-            pipe.fileHandleForReading.readabilityHandler = nil
-            Task { @MainActor in
-                try? log.write(to: folder.appendingPathComponent("process.log"), atomically: true, encoding: .utf8)
-                if task.terminationStatus == 0 {
-                    self.state = .done
-                } else {
-                    let lastLine = log.split(separator: "\n").last.map(String.init) ?? "unknown error"
-                    self.state = .failed("Processing failed: \(lastLine) (see process.log)")
-                }
-            }
-        }
-        do {
-            try task.run()
-        } catch {
-            state = .failed(error.localizedDescription)
-        }
     }
 
     private func sanitized(_ name: String) -> String {
