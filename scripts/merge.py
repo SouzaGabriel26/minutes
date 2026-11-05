@@ -14,6 +14,7 @@ SPEAKERS = {"me": "Me", "them": "Them"}
 ECHO_WINDOW_MS = 2000
 ECHO_SIMILARITY = 0.6
 MERGE_GAP_MS = 2500
+REPEAT_WINDOW_MS = 60_000
 
 
 def load_segments(audio_dir):
@@ -53,6 +54,19 @@ def is_echo(mine, theirs):
     return False
 
 
+def drop_repeats(segments):
+    """Whisper sometimes loops on noise ("So we're going to have to do that." x20).
+    Keep only the first of identical lines from the same speaker within a minute."""
+    kept, last_seen = [], {}
+    for s in sorted(segments, key=lambda s: s["start"]):
+        key = (s["speaker"], " ".join(sorted(words(s["text"]))))
+        if key in last_seen and s["start"] - last_seen[key] < REPEAT_WINDOW_MS:
+            continue
+        last_seen[key] = s["start"]
+        kept.append(s)
+    return kept
+
+
 def format_ms(ms):
     s = ms // 1000
     return f"{s // 3600:02d}:{s // 60 % 60:02d}:{s % 60:02d}"
@@ -63,6 +77,7 @@ def main(meeting):
     meta = json.loads((meeting / "meta.json").read_text())
     segments = load_segments(meeting / "audio")
 
+    segments = drop_repeats(segments)
     theirs = sorted((s for s in segments if s["speaker"] == "them"), key=lambda s: s["start"])
     segments = [s for s in segments if s["speaker"] == "them" or not is_echo(s, theirs)]
     segments.sort(key=lambda s: s["start"])
