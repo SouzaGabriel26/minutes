@@ -1,66 +1,80 @@
 # Minutes
 
-A lightweight, local meeting recorder for macOS, inspired by Granola.
+A lightweight, local meeting recorder for macOS, inspired by Granola
+([how Granola works](docs/granola-research.md)).
 
-It records your meeting in two channels, lets you take timestamped notes while
-you talk, transcribes everything **on your Mac** when the meeting ends, and has
-Claude write a summary that focuses on the topics you noted.
+It records your meeting in two channels and lets you take timestamped notes
+while you talk. When the meeting ends, it transcribes everything **on your
+Mac**. When you ask for it, Claude writes a summary that focuses on the
+topics you noted.
 
 Requires macOS 14.4+ on Apple Silicon.
 
 ## How it works
 
 ```
- During the meeting                      After you press Stop
- ──────────────────                      ────────────────────
- Microphone ──► audio/me.<ms>.caf   ─┐
-                                     ├─► ffmpeg ─► whisper.cpp ─► merge.py ─► transcript.md ─┐
- System audio ─► audio/them.0.caf   ─┘   (16 kHz)   (local, Metal)  (one timeline)               ├─► claude -p ─► summary.md
-                                                                                                 │
- Notes window ─► notes.md  ──────────────────────────────────────────────────────────────────────┘
+ During the meeting                     After Stop (automatic, local)                       When you click Summarize
+ ──────────────────                     ─────────────────────────────                       ────────────────────────
+ Microphone ──► audio/me.<ms>.wav   ─┐
+                                     ├─► Silero VAD ─► speech clips ─► whisper.cpp ─► merge.py ─► transcript.md ─┐
+ System audio ─► audio/them.<ms>.wav ─┘                                                                         ├─► claude -p ─► summary.md
+ Notes window ─► notes.md  ─────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### 1. Recording (Swift app)
 
-- **You ("Me")**: `MicRecorder` records the default microphone with `AVAudioEngine`.
-  If the input device changes mid-call (for example, AirPods connect), it starts a new
-  segment file named with its offset in milliseconds (`me.95000.caf`), so the timeline stays correct.
-- **Everyone else ("Them")**: `SystemAudioRecorder` creates a **Core Audio process tap**
-  (macOS 14.2+), the same mechanism Granola uses on macOS. It captures everything the Mac
-  plays, so it works with Zoom, Meet, Teams, Slack or anything else, with no bot joining
-  the call and no screen recording.
-- Splitting your voice and theirs into two files is what labels the speakers. Nothing
-  has to guess who is talking.
-- During the call the app only writes audio to disk, which uses almost no CPU.
+- **You ("Me")**: `MicRecorder` records the microphone with `AVAudioEngine`.
+- **Everyone else ("Them")**: `SystemAudioRecorder` captures everything the Mac plays through a
+  **Core Audio process tap** (macOS 14.2+), the same mechanism Granola uses. No bot joins the
+  call, and there's no screen recording.
+- Splitting your voice and theirs into two files is what labels the speakers.
+- `CompactAudioWriter` converts both channels to **16 kHz mono 16-bit WAV** as they're recorded
+  (about 115 MB/hour each), so nothing big piles up on disk.
+- **Device changes**: when the input or output device changes, or its sample rate changes (Bluetooth
+  headsets drop to 16 kHz "call mode" when a call starts), a new segment file starts. Its name holds
+  its offset from the meeting start in milliseconds (`them.95000.wav`). The system-audio recorder
+  also checks the delivered sample rate against the wall clock and corrects it if they disagree.
+- During the call the app only writes audio to disk. Capture details go to `audio/capture.log`.
 
 ### 2. Notes
 
-The floating window has one text field. Each note you add gets the elapsed time
-(`[00:12:40] pricing objection`) and is saved to `notes.md` right away.
+A single text field. Each note you add gets the elapsed time (`[00:12:40] pricing objection`)
+and is saved to `notes.md` right away.
 
-### 3. Transcription (`scripts/process.sh`, runs when you press Stop)
+### 3. Transcription (`scripts/transcribe.sh`, runs automatically after Stop)
 
-1. `ffmpeg` converts each recording to 16 kHz mono WAV, then deletes the large raw `.caf`.
-2. [`whisper.cpp`](https://github.com/ggml-org/whisper.cpp) transcribes each file **locally**
-   with the `large-v3-turbo` model on the GPU (Metal). Silero voice-activity detection
-   skips silence, which stops Whisper from inventing text during quiet stretches.
-   Nothing leaves your Mac in this step.
-3. `scripts/merge.py` combines both channels into one timeline sorted by time. It drops
-   "Me" lines that repeat what "Them" said at the same moment (that happens when your mic
-   hears your speakers), and joins consecutive lines from the same speaker into one turn.
+1. `transcribe.py` runs **Silero VAD** (`whisper-vad-speech-segments`) to find where people speak.
+2. Nearby speech is grouped into clips of up to 28 s and sliced out of the WAV.
+3. The language is detected once per channel from about 30 s of speech, unless you chose one.
+4. A single `whisper-cli` run (large-v3-turbo, Metal) transcribes all the clips. Each result is
+   shifted back to meeting time, so timestamps stay exact even across long silences.
+5. `merge.py` puts both channels on one timeline. It drops Whisper repetition loops and "Me" lines
+   that echo what "Them" said at the same moment (your mic hearing your speakers), and joins
+   consecutive lines from the same speaker.
 
-### 4. Summary
+It runs at low priority. Expect about 7 minutes for a 30-minute meeting on an M2. Nothing leaves your Mac.
 
-`process.sh` pipes `notes.md` + `transcript.md` into `claude -p` (Claude Code's
-non-interactive mode) with the instructions in `scripts/summary-prompt.md`.
-Claude prioritizes your notes. For each one, it looks at what was said around
-its timestamp. It also lists decisions, action items and open questions, in the
-language of the meeting.
+### 4. Summary (`scripts/summarize.sh`, when you click **Summarize**)
 
-`claude -p` runs inside the meeting's folder and uses the account you're already
-logged into in Claude Code, so it needs no extra setup. Only the text (notes and
-transcript) goes to Claude, never the audio. If `claude` isn't installed, the
-summary step is skipped.
+`notes.md` + `transcript.md` are piped into `claude -p` (Claude Code's non-interactive mode) with
+the instructions in `scripts/summary-prompt.md`. Claude prioritizes your notes. For each one, it
+looks at what was said around its timestamp. It also lists decisions, action items and open
+questions, in the language of the meeting.
+
+`claude -p` runs inside the meeting's folder with the account you're already logged into in
+Claude Code. Only text goes to Claude, never audio.
+
+### 5. System health bar
+
+The top of the window warns about conditions that make a Mac stutter during calls, along with how to fix them:
+
+| Check | Warns when |
+|---|---|
+| Free disk | < 15 GB (critical < 5 GB): macOS swaps to disk, and a full disk stalls everything |
+| Memory | Memory pressure is high or critical, or more than 6 GB is in swap |
+| Uptime | Not restarted in 3+ days |
+| Bluetooth | The headset is in 16 kHz call mode (lower transcript quality) |
+| While recording | No computer audio for 90 s, the mic is silent, or system audio is recording at the wrong speed |
 
 ## Setup
 
@@ -69,51 +83,58 @@ summary step is skipped.
 ./build.sh   # builds and installs ~/Applications/Minutes.app (Command Line Tools only, no Xcode)
 ```
 
-On the first Start, macOS asks for **Microphone** and **System Audio Recording**
-permission. If the "Them" side comes out silent, enable Minutes under System Settings →
-Privacy & Security → Screen & System Audio Recording → *System Audio Recording Only*.
+On the first Start, macOS asks for **Microphone** and **System Audio Recording** permission. If the
+"Them" meter stays flat while people talk, enable Minutes under System Settings → Privacy & Security
+→ Screen & System Audio Recording → *System Audio Recording Only*.
 
 The app is ad-hoc signed, so macOS may ask for permissions again after each rebuild.
 
 ## Usage
 
-1. Open Minutes, type a title, choose the language (Auto / Português / English), and press **Start**.
-2. Type notes during the meeting. The pin button keeps the window on top.
-3. Press **Stop** (⌘.). When it finishes, **Summary** opens the result.
+1. Type a title, choose the language (Auto / Português / English), and press **Start**.
+2. Watch the Me/Them meters move, and type notes. The pin button keeps the window on top.
+3. Press **Stop** (⌘.). The meeting appears in the list and transcribes in the background.
+4. Click **Transcript** to read it, or **Summarize** to have Claude write `summary.md`.
+   Right-click a meeting to open its folder, open it in VS Code, or redo either step.
 
-Meetings are saved in `recordings/` inside this repo (git-ignored). `build.sh`
-writes that path into the app.
+Meetings are saved in `recordings/` inside this repo (git-ignored). `build.sh` writes that path into the app.
 
 ```
 recordings/2026-11-05 14h00 Launch sync/
 ├── notes.md        your timestamped notes
 ├── transcript.md   merged Me/Them timeline
-├── summary.md      Claude's summary, centered on your notes
+├── summary.md      Claude's summary (after Summarize)
 ├── meta.json       title, start time, language
-├── process.log     output of the processing step
-└── audio/          16 kHz WAVs + Whisper JSON
+├── process.log     output of transcription/summary runs
+└── audio/          16 kHz WAVs, Whisper JSON, capture.log
 ```
 
-To re-run processing by hand (for example, with a different language):
+To run the steps by hand:
 
 ```bash
-bash scripts/process.sh "recordings/<meeting>" pt
+bash scripts/transcribe.sh "recordings/<meeting>" pt
+bash scripts/summarize.sh "recordings/<meeting>"
 ```
 
 ## Tips
 
-- **Headphones** give the cleanest transcript. Without them, the echo filter catches most duplicates, but not all.
-- **A faster or smaller model**: set `MINUTES_WHISPER_MODEL=/path/to/ggml-*.bin`.
-- **Disk**: about 230 MB per hour of meeting once processing finishes.
+- Your Mac's state matters more than the app. Keep 20+ GB free and restart every few days.
+- Bluetooth headsets drop to 16 kHz during calls. Selecting the Mac's built-in mic as input keeps
+  the headset in high-quality mode, which gives a clearer "Them" channel.
+- For a faster but less accurate model, set `MINUTES_WHISPER_MODEL=/path/to/ggml-*.bin`.
 
 ## Project layout
 
 | Path | Purpose |
 |---|---|
-| `Sources/MinutesApp.swift` | SwiftUI window: title, language, Start/Stop, notes |
-| `Sources/MeetingSession.swift` | Meeting state, files, runs `process.sh` |
+| `Sources/MinutesApp.swift` | SwiftUI window: health bar, recorder, notes, meetings list |
+| `Sources/MeetingSession.swift` | The meeting being recorded, notes, capture checks |
+| `Sources/MeetingStore.swift` | Saved meetings and the transcribe/summarize jobs |
 | `Sources/MicRecorder.swift` | Microphone capture |
 | `Sources/SystemAudioRecorder.swift` | System audio via Core Audio process tap |
-| `scripts/process.sh` | Convert, transcribe, merge, summarize |
-| `scripts/merge.py` | Two channels → one transcript, echo removal |
-| `scripts/summary-prompt.md` | Instructions for the summary |
+| `Sources/AudioWriter.swift` | 16 kHz conversion and live levels |
+| `Sources/SystemHealth.swift` | Disk, memory, uptime and Bluetooth checks |
+| `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
+| `scripts/merge.py` | Two channels → one transcript |
+| `scripts/summarize.sh`, `summary-prompt.md` | Claude summary |
+| `docs/granola-research.md` | How Granola works, from inspecting the installed app |
