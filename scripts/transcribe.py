@@ -16,6 +16,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -138,4 +139,7 @@ def main(meeting, language):
 
 
 if __name__ == "__main__":
+    # Cancel in the app sends SIGTERM to the job's process group. Leaving through
+    # SystemExit runs the finally blocks, which delete the temporary clips.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "auto")

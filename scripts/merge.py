@@ -6,6 +6,7 @@ started relative to the meeting start.
 """
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -95,7 +96,11 @@ def main(meeting):
     for t in turns:
         lines.append(f"**[{format_ms(t['start'])}] {SPEAKERS[t['speaker']]}:** {t['text']}")
         lines.append("")
-    (meeting / "transcript.md").write_text("\n".join(lines), encoding="utf-8")
+    # Cancel can stop this script mid-write, and any transcript.md counts as a
+    # finished transcription in the app, so write it aside and rename.
+    temp = meeting / ".transcript.md.tmp"
+    temp.write_text("\n".join(lines), encoding="utf-8")
+    os.replace(temp, meeting / "transcript.md")
     print(f"{len(turns)} turns written to transcript.md")
 
 

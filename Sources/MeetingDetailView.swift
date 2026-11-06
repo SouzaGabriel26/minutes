@@ -92,7 +92,7 @@ struct MeetingDetailView: View {
             if isRecording {
                 EmptyView()
             } else if job != nil {
-                EmptyView()
+                Button("Cancel") { store.cancel(meeting) }
             } else if !meeting.hasTranscript && meeting.hasAudio {
                 Button("Transcribe") { store.transcribe(meeting) }
                 Button("Transcribe & Summarize") {

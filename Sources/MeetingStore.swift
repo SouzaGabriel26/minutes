@@ -93,6 +93,30 @@ final class MeetingStore: ObservableObject {
         run("summarize", on: meeting.folder, arguments: [])
     }
 
+    /// Removes a queued job, or stops a running one with everything it started.
+    func cancel(_ meeting: Meeting) {
+        let key = meeting.id
+        if let index = queue.firstIndex(where: { $0.folder.path == key }) {
+            queue.remove(at: index)
+            jobs[key] = nil
+        } else if let process = processes[key], process.isRunning {
+            // A job that already exited (its termination handler is pending)
+            // finished on its own and must not count as cancelled.
+            cancelled.insert(key)
+            jobs[key] = "Cancelling…"
+            // Jobs run in their own process group (see run), so this also stops
+            // whisper-cli and the Python scripts the shell script started.
+            if kill(-process.processIdentifier, SIGTERM) != 0 {
+                // The launcher hasn't created the group yet: stop it before it starts the script.
+                process.terminate()
+            }
+        } else if processes[key] == nil {
+            // Neither queued nor running: a stale label. Clear it rather than
+            // leave a Cancel button that does nothing.
+            jobs[key] = nil
+        }
+    }
+
     /// The folder of the meeting being recorded. Set by MeetingSession; queued
     /// transcriptions wait until it's nil again.
     @Published var recordingFolder: String? {
@@ -140,6 +164,8 @@ final class MeetingStore: ObservableObject {
 
     private var queue: [QueuedTranscription] = []
     private var transcribing: String?
+    private var processes: [String: Process] = [:]
+    private var cancelled: Set<String> = []
 
     private var waitingLabel: String {
         recordingFolder == nil ? "Waiting…" : "Waiting for recording to end"
@@ -161,6 +187,10 @@ final class MeetingStore: ObservableObject {
         }
     }
 
+    /// Python puts the job in its own process group before running the script,
+    /// so cancel can stop the whole tree at once. Foundation's Process can't.
+    private static let launcher = "import os, sys; os.setpgid(0, 0); os.execv(sys.argv[1], sys.argv[1:])"
+
     private func run(_ script: String, on folder: URL, arguments: [String],
                      completion: ((Bool) -> Void)? = nil) {
         let key = folder.path
@@ -174,8 +204,8 @@ final class MeetingStore: ObservableObject {
         jobs[key] = "Starting…"
 
         let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/bin/bash")
-        task.arguments = [scriptURL.path, folder.path] + arguments
+        task.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
+        task.arguments = ["-I", "-c", Self.launcher, "/bin/bash", scriptURL.path, folder.path] + arguments
         var environment = ProcessInfo.processInfo.environment
         environment["MINUTES_KEEP_AUDIO"] = Preferences.shared.keepAudio ? "1" : "0"
         task.environment = environment
@@ -188,6 +218,9 @@ final class MeetingStore: ObservableObject {
             guard let chunk = String(data: handle.availableData, encoding: .utf8), !chunk.isEmpty else { return }
             Task { @MainActor in
                 log += chunk
+                // Output can arrive after the termination handler cleared the job;
+                // a late "STATUS Done" would otherwise bring back a spinner forever.
+                guard self.processes[key] === task, !self.cancelled.contains(key) else { return }
                 for line in chunk.split(separator: "\n") where line.hasPrefix("STATUS ") {
                     self.jobs[key] = String(line.dropFirst(7))
                 }
@@ -196,10 +229,12 @@ final class MeetingStore: ObservableObject {
         task.terminationHandler = { task in
             pipe.fileHandleForReading.readabilityHandler = nil
             Task { @MainActor in
-                let succeeded = task.terminationStatus == 0
-                Self.appendLog(log, to: folder)
+                let wasCancelled = self.cancelled.remove(key) != nil
+                let succeeded = !wasCancelled && task.terminationStatus == 0
+                Self.appendLog(log + (wasCancelled ? "== cancelled\n" : ""), to: folder)
                 self.jobs[key] = nil
-                if !succeeded {
+                self.processes[key] = nil
+                if !wasCancelled && !succeeded {
                     let lastLine = log.split(separator: "\n").last.map(String.init) ?? "unknown error"
                     self.failures[key] = "\(script.capitalized) failed: \(lastLine)"
                 }
@@ -209,6 +244,7 @@ final class MeetingStore: ObservableObject {
         }
         do {
             try task.run()
+            processes[key] = task
         } catch {
             jobs[key] = nil
             failures[key] = error.localizedDescription
