@@ -130,8 +130,9 @@ recordings/2026-11-05 14h00 Launch sync/
 To run the steps by hand:
 
 ```bash
-bash scripts/transcribe.sh "recordings/<meeting>" pt
-bash scripts/summarize.sh "recordings/<meeting>"
+# Use an absolute path. MINUTES_KEEP_AUDIO=1 keeps the audio (otherwise it's deleted after transcribing).
+MINUTES_KEEP_AUDIO=1 bash scripts/transcribe.sh "$PWD/recordings/<meeting>" pt
+bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 ```
 
 ## Tips
