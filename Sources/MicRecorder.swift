@@ -37,7 +37,7 @@ final class MicRecorder {
         guard format.sampleRate > 0 else { throw RecorderError("No microphone available") }
 
         let offsetMs = max(0, Int(Date().timeIntervalSince(meetingStart) * 1000))
-        let writer = try CompactAudioWriter(url: directory.appendingPathComponent("me.\(offsetMs).wav"),
+        let writer = try CompactAudioWriter(directory: directory, speaker: "me", offsetMs: offsetMs,
                                             sourceFormat: format, stats: stats)
         self.writer = writer
         input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
@@ -64,7 +64,12 @@ final class MicRecorder {
 
 /// Appends capture diagnostics to <meeting>/audio/capture.log.
 enum CaptureLog {
+    /// Both recorders cut files at about the same moment, from different threads.
+    private static let lock = NSLock()
+
     static func write(_ audioDirectory: URL, _ message: String) {
+        lock.lock()
+        defer { lock.unlock() }
         let line = "\(Date().ISO8601Format()) \(message)\n"
         let url = audioDirectory.appendingPathComponent("capture.log")
         if let handle = try? FileHandle(forWritingTo: url) {
