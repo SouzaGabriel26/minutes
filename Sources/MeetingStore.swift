@@ -106,9 +106,12 @@ final class MeetingStore: ObservableObject {
             jobs[key] = "Cancelling…"
             // Jobs run in their own process group (see run), so this also stops
             // whisper-cli and the Python scripts the shell script started.
-            if kill(-process.processIdentifier, SIGTERM) != 0 {
-                // The launcher hasn't created the group yet: stop it before it starts the script.
+            let pid = process.processIdentifier
+            if kill(-pid, SIGTERM) != 0 {
+                // The launcher hasn't created the group yet: stop it before it
+                // starts the script, and the group in case it just did.
                 process.terminate()
+                kill(-pid, SIGTERM)
             }
         } else if processes[key] == nil {
             // Neither queued nor running: a stale label. Clear it rather than
@@ -130,7 +133,7 @@ final class MeetingStore: ObservableObject {
     func deleteAudio(_ meeting: Meeting) {
         let audio = meeting.folder.appendingPathComponent("audio")
         let files = (try? FileManager.default.contentsOfDirectory(at: audio, includingPropertiesForKeys: nil)) ?? []
-        for file in files where ["wav", "caf"].contains(file.pathExtension) || file.lastPathComponent == "original" {
+        for file in files where ["wav", "caf", "broken"].contains(file.pathExtension) || file.lastPathComponent == "original" {
             try? FileManager.default.removeItem(at: file)
         }
         refresh()
