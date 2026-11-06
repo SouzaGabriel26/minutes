@@ -13,7 +13,15 @@ algorithm calls use). Steps for each mic segment:
    noise). Only if it finds real echo, keep the fully cleaned audio, so
    headset recordings pass through untouched.
 
-Originals are moved to audio/original/ so re-running is safe.
+The app splits recordings into ~5 min files. Each mic file is processed on
+its own, reading only the stretch of "them" audio it overlaps, so memory stays
+flat however long the meeting is. Because the canceller starts from scratch on
+every file, it is first fed the end of the previous mic file (warm-up) and
+that part is dropped; a file too short to measure the delay reuses the last one.
+Files under 5 s (cut right before Stop or a device change) are too short to
+confirm echo and stay as recorded; merge.py's text filter catches what's left.
+
+Originals are kept in audio/original/ so re-running is safe.
 
 Usage: aec.py <meeting-folder>
 """
@@ -22,6 +30,7 @@ import array
 import audioop
 import ctypes
 import math
+import os
 import shutil
 import sys
 import wave
@@ -38,6 +47,8 @@ REFERENCE_ACTIVE_RMS = 300  # int16 RMS above which "them" is playing
 MIN_ECHO_RMS = 100          # about -50 dBFS
 NOISE_MARGIN = 4            # 12 dB above the mic's noise floor
 MIN_ECHO_FRAMES = 250       # 5 s of audible echo before trusting the measurement
+WARMUP_MS = 10_000          # previous mic audio fed to the canceller so it has adapted when the file starts
+CONTIGUOUS_MS = 50          # files this close are one continuous recording split in two
 
 SPEEX_ECHO_SET_SAMPLING_RATE = 24
 SPEEX_PREPROCESS_SET_DENOISE = 0
@@ -82,13 +93,28 @@ def segment_offset(path):
     return int(path.stem.split(".", 1)[1]) * RATE // 1000
 
 
+def frame_count(path):
+    with wave.open(str(path)) as w:
+        return w.getnframes()
+
+
+def read_range(path, start, length):
+    """`length` samples from `start` of a 16 kHz mono WAV, without loading the rest."""
+    with wave.open(str(path)) as w:
+        w.setpos(start)
+        samples = array.array("h")
+        samples.frombytes(w.readframes(length))
+        return samples
+
+
 def reference_for(start, length, system_segments):
-    """The system audio that played during [start, start + length) samples."""
+    """The system audio that played during [start, start + length) samples.
+    system_segments is [(offset, frames, path)]; only overlapping parts are read."""
     ref = array.array("h", bytes(2 * length))
-    for offset, samples in system_segments:
-        lo, hi = max(start, offset), min(start + length, offset + len(samples))
+    for offset, frames, path in system_segments:
+        lo, hi = max(start, offset), min(start + length, offset + frames)
         if lo < hi:
-            ref[lo - start:hi - start] = samples[lo - offset:hi - offset]
+            ref[lo - start:hi - start] = read_range(path, lo - offset, hi - lo)
     return ref
 
 
@@ -120,17 +146,6 @@ def estimate_delay(mic, ref):
             scores[i] += sum(a * (b - m_mean) for a, b in zip(r, m))
     best = max(range(len(scores)), key=scores.__getitem__)
     return (best - max_lag) * RATE * ENVELOPE_MS // 1000
-
-
-def shifted(samples, shift):
-    """samples delayed by `shift` (negative = advanced), same length."""
-    n = len(samples)
-    out = array.array("h", bytes(2 * n))
-    if shift >= 0:
-        out[shift:] = samples[:n - shift] if shift < n else array.array("h")
-    else:
-        out[:n + shift] = samples[-shift:]
-    return out
 
 
 def cancel(lib, mic, ref, suppress_residual=True):
@@ -167,6 +182,8 @@ def echo_reduction_db(mic, cleaned, ref):
     m, c, r = mic.tobytes(), cleaned.tobytes(), ref.tobytes()
     frames = [(audioop.rms(m[i:i + step], 2), audioop.rms(c[i:i + step], 2), audioop.rms(r[i:i + step], 2))
               for i in range(0, len(m) - step, step)]
+    if not frames:
+        return 0.0
     levels = sorted(f[0] for f in frames)
     noise_floor = levels[len(levels) // 5]
     audible = max(MIN_ECHO_RMS, NOISE_MARGIN * noise_floor)
@@ -178,11 +195,26 @@ def echo_reduction_db(mic, cleaned, ref):
     return reductions[len(reductions) // 2]
 
 
+def original(path, originals):
+    """The unprocessed recording: an earlier run copied it to audio/original/."""
+    return originals / path.name if (originals / path.name).exists() else path
+
+
+def replace_atomically(write, path):
+    """write(temp) then rename over path, so path is never partial even if the
+    script is killed (Cancel) halfway. The *.wav globs skip the temp name."""
+    temp = path.with_name(f".{path.name}.tmp")
+    write(temp)
+    os.replace(temp, path)
+
+
 def main(meeting):
     audio = Path(meeting, "audio")
     originals = audio / "original"
-    system_segments = [(segment_offset(p), read_wav(p)) for p in sorted(audio.glob("them.*.wav"))]
-    mic_paths = sorted(audio.glob("me.*.wav"))
+    for stale in [*audio.glob(".*.wav.tmp"), *originals.glob(".*.wav.tmp")]:  # left by a cancelled run
+        stale.unlink()
+    system_segments = [(segment_offset(p), frame_count(p), p) for p in audio.glob("them.*.wav")]
+    mic_paths = sorted(audio.glob("me.*.wav"), key=segment_offset)
     if not system_segments or not mic_paths:
         return
     lib = load_speex()
@@ -190,26 +222,52 @@ def main(meeting):
         print("speexdsp not installed, skipping echo removal (run setup.sh)", flush=True)
         return
 
+    last_delay, previous = None, None
     for path in mic_paths:
-        source = originals / path.name if (originals / path.name).exists() else path
+        source = original(path, originals)
         mic = read_wav(source)
-        ref = reference_for(segment_offset(path), len(mic), system_segments)
-        delay = estimate_delay(mic, ref)
+        offset = segment_offset(path)
+        # Echo can't be confirmed in less audio than MIN_ECHO_FRAMES (a file
+        # cut right before Stop or a device change), so leave it as recorded.
+        delay = None
+        if len(mic) >= MIN_ECHO_FRAMES * FRAME:
+            delay = estimate_delay(mic, reference_for(offset, len(mic), system_segments))
+            if delay is None:
+                delay = last_delay
         if delay is None:
             print(f"{path.name}: too short to check for echo", flush=True)
+            previous = (path, offset, len(mic))
             continue
-        ref = shifted(ref, delay - LEAD_MS * RATE // 1000)
-        reduction = echo_reduction_db(mic, cancel(lib, mic, ref, suppress_residual=False), ref)
+        last_delay = delay
+        lead = delay - LEAD_MS * RATE // 1000
+
+        # Warm up on the end of the previous file when this one continues it.
+        warmup = array.array("h")
+        if previous and abs(previous[1] + previous[2] - offset) * 1000 // RATE <= CONTIGUOUS_MS:
+            take = min(previous[2], WARMUP_MS * RATE // 1000)
+            warmup = read_range(original(previous[0], originals), previous[2] - take, take)
+        full_mic = warmup + mic
+        # Reading the reference `lead` samples earlier aligns it with the echo.
+        full_ref = reference_for(offset - len(warmup) - lead, len(full_mic), system_segments)
+        previous = (path, offset, len(mic))
+
+        cleaned = cancel(lib, full_mic, full_ref, suppress_residual=False)[len(warmup):]
+        reduction = echo_reduction_db(mic, cleaned, full_ref[len(warmup):])
         delay_ms = delay * 1000 // RATE
         if reduction < MIN_ECHO_REDUCTION_DB:
             print(f"{path.name}: no echo found ({reduction:.1f} dB), kept original", flush=True)
             if source != path:  # an earlier run cleaned it; restore
                 shutil.move(str(source), path)
             continue
-        originals.mkdir(exist_ok=True)
+        # Cancel can stop this script at any point, so neither the recording nor
+        # its copy in original/ may ever be partial: each is written aside and
+        # renamed into place. The copy comes first, because a later run
+        # prefers original/ as its source.
         if source == path:
-            shutil.move(str(path), originals / path.name)
-        write_wav(path, cancel(lib, mic, ref))
+            originals.mkdir(exist_ok=True)
+            replace_atomically(lambda temp: shutil.copyfile(path, temp), originals / path.name)
+        cleaned = cancel(lib, full_mic, full_ref)[len(warmup):]
+        replace_atomically(lambda temp: write_wav(temp, cleaned), path)
         print(f"{path.name}: removed echo ({reduction:.1f} dB, delay {delay_ms} ms)", flush=True)
 
 
