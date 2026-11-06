@@ -34,7 +34,8 @@ PAD_MS = 200
 LANGUAGE_SAMPLE_MS = 30_000
 WHISPER_BATCH = 400    # clips per whisper-cli run: keeps the command line far below macOS's 1 MB ARG_MAX
 NICE = ["nice", "-n", "10"]
-WHISPER = ["whisper-cli", "-m", str(MODEL), "-t", "4", "-mc", "0", "-np"]
+WHISPER = ["whisper-cli", "-m", str(MODEL), "-t", "4", "-mc", "0"]
+QUIET = ["-np"]  # no progress/log prints; not for language detection, whose result is one of those prints
 
 
 def status(text):
@@ -110,7 +111,7 @@ def find_clips(wav, work):
 
 def run_whisper(language, clip_paths):
     for i in range(0, len(clip_paths), WHISPER_BATCH):
-        command = NICE + WHISPER + ["-l", language, "-oj"]
+        command = NICE + WHISPER + QUIET + ["-l", language, "-oj"]
         for path in clip_paths[i:i + WHISPER_BATCH]:
             command += ["-f", str(path)]
         subprocess.run(command, capture_output=True, text=True, check=True)
