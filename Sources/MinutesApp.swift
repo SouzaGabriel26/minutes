@@ -139,8 +139,15 @@ struct SidebarRow: View {
                 } else if store.failures[meeting.id] != nil {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                     Text("Failed")
+                } else if store.recordingFolder == meeting.id {
+                    Image(systemName: "record.circle").foregroundStyle(.red)
+                    Text("Recording")
                 } else if let date = meeting.startedAt {
-                    Text(date.formatted(date: .abbreviated, time: .shortened))
+                    if !meeting.hasTranscript && meeting.hasAudio {
+                        Text(date.formatted(date: .abbreviated, time: .omitted) + " · Not transcribed")
+                    } else {
+                        Text(date.formatted(date: .abbreviated, time: .shortened))
+                    }
                     if meeting.hasSummary {
                         Image(systemName: "sparkles")
                     }
