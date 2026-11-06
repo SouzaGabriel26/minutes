@@ -15,8 +15,8 @@ Pick the meeting and read its files in this order. For the newest meeting, sort 
 grep -H '"startedAt"' recordings/*/meta.json | sort -t'"' -k4 | tail -1 | sed 's|/meta.json:.*||'
 ```
 
-1. `process.log`: every transcribe/summarize run with its `STATUS` lines and errors. The last line of a failed run is what the app displayed.
-2. `audio/capture.log`: device changes, segment starts, sample-rate corrections during recording.
+1. `process.log`: every transcribe/summarize run with its `STATUS` lines and errors. The last line of a failed run is what the app displayed. A run the user stopped ends with `== cancelled`.
+2. `audio/capture.log`: device changes, segment starts, 5-minute file cuts (`me chunk at …`), sample-rate corrections during recording.
 3. `ls -la audio/`: which `<me|them>.<offset-ms>.wav` segments exist, which have a `.json`, and whether `audio/original/` exists (echo removal ran and changed the mic audio).
 
 Map the symptom to a stage:
@@ -25,6 +25,7 @@ Map the symptom to a stage:
 |---|---|---|
 | "Missing …" / "No audio found" | setup or audio already deleted | `setup.sh`, `ls audio/` |
 | Them lines missing or silent | capture (permission, tap) | `capture.log`, `them.*.wav` size |
+| A stretch of the meeting missing | crash recovery: a file with no readable header | `repair_wav.py` output in `process.log`, `*.wav.broken` files |
 | Them speech duplicated as Me | echo removal / merge echo filter | `aec.py` output in `process.log`, `ECHO_*` in `merge.py` |
 | Wrong timestamps, drift | segment offsets, rate correction | `capture.log`, file stems |
 | Repeated or hallucinated lines | Whisper / VAD clipping, merge repeat filter | `.json` segments, `transcribe.py` constants, `REPEAT_WINDOW_MS` in `merge.py` |
@@ -48,7 +49,7 @@ Pick the cheapest replay that covers the stage:
 
 - **Merge only** (seconds; works even after audio was deleted, because the `.json` files stay): `/usr/bin/python3 -I scripts/merge.py "$WORK"`
 - **Full transcription** (minutes; needs WAVs): `MINUTES_KEEP_AUDIO=1 bash scripts/transcribe.sh "$WORK" <auto|pt|en>`. Without `MINUTES_KEEP_AUDIO=1` the script deletes the copy's audio at the end.
-  - Echo removal moves the mic originals to `audio/original/`, and each later run starts again from those, so replays are repeatable.
+  - Echo removal copies the mic originals to `audio/original/`, and each later run starts again from those, so replays are repeatable.
 - **Summary** (sends the notes and transcript text to Claude): `bash scripts/summarize.sh "$WORK"`
 
 ## 3. Compare and conclude
