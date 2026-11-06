@@ -5,7 +5,9 @@ one segment with a wrong timestamp, so instead:
 
 1. Silero VAD (whisper-vad-speech-segments) finds where people speak.
 2. Nearby speech is grouped into clips of up to ~30 s and sliced out.
-3. One whisper-cli run transcribes all clips (the model loads once).
+3. One whisper-cli run per language transcribes the clips of every file (the
+   app splits recordings into ~5 min files; loading the model for each one
+   would add seconds per file).
 4. Each clip's segments are shifted back to meeting time and saved as
    audio/<speaker>.<offset-ms>.json for merge.py.
 
@@ -30,6 +32,7 @@ JOIN_GAP_MS = 6000     # pauses shorter than this stay inside one clip (each cli
 MAX_CLIP_MS = 28_000   # stay under Whisper's 30 s window
 PAD_MS = 200
 LANGUAGE_SAMPLE_MS = 30_000
+WHISPER_BATCH = 400    # clips per whisper-cli run: keeps the command line far below macOS's 1 MB ARG_MAX
 NICE = ["nice", "-n", "10"]
 WHISPER = ["whisper-cli", "-m", str(MODEL), "-t", "4", "-mc", "0", "-np"]
 
@@ -93,53 +96,82 @@ def detect_language(clip_paths, clips, out_dir):
     return match.group(1) if match else "auto"
 
 
-def transcribe_channel(wav, language, work):
-    speaker, offset = wav.stem.split(".", 1)
+def find_clips(wav, work):
+    """Silero VAD + slicing for one file. Clips go to their own folder in work."""
     with wave.open(str(wav)) as w:
         duration_ms = w.getnframes() * 1000 // w.getframerate()
-    clips = group_into_clips(speech_regions(wav), duration_ms)
+    # A file closed right after it started (Stop just after a 5-minute cut)
+    # has no audio, and the VAD tool exits with an error on it.
+    clips = group_into_clips(speech_regions(wav), duration_ms) if duration_ms else []
+    out = work / wav.stem
+    out.mkdir()
+    return clips, slice_clips(wav, clips, out) if clips else []
 
-    segments = []
-    if clips:
-        clip_paths = slice_clips(wav, clips, work)
-        if language == "auto":
-            language = detect_language(clip_paths, clips, work)
+
+def run_whisper(language, clip_paths):
+    for i in range(0, len(clip_paths), WHISPER_BATCH):
         command = NICE + WHISPER + ["-l", language, "-oj"]
-        for path in clip_paths:
+        for path in clip_paths[i:i + WHISPER_BATCH]:
             command += ["-f", str(path)]
         subprocess.run(command, capture_output=True, text=True, check=True)
 
-        for path, (clip_start, _) in zip(clip_paths, clips):
-            result = json.loads(Path(f"{path}.json").read_text(encoding="utf-8", errors="replace"))
-            for item in result.get("transcription", []):
-                segments.append({
-                    "offsets": {"from": clip_start + item["offsets"]["from"],
-                                "to": clip_start + item["offsets"]["to"]},
-                    "text": item["text"],
-                })
 
+def write_segments(wav, language, clips, clip_paths):
+    segments = []
+    for path, (clip_start, _) in zip(clip_paths, clips):
+        result = json.loads(Path(f"{path}.json").read_text(encoding="utf-8", errors="replace"))
+        for item in result.get("transcription", []):
+            segments.append({
+                "offsets": {"from": clip_start + item["offsets"]["from"],
+                            "to": clip_start + item["offsets"]["to"]},
+                "text": item["text"],
+            })
     Path(wav.with_suffix(".json")).write_text(
         json.dumps({"language": language, "transcription": segments}, ensure_ascii=False, indent=1),
         encoding="utf-8")
-    return speaker, len(clips), len(segments)
+    return len(segments)
 
 
 def main(meeting, language):
-    wavs = sorted(Path(meeting, "audio").glob("*.wav"))
+    wavs = sorted(Path(meeting, "audio").glob("*.wav"),
+                  key=lambda p: (p.stem.split(".", 1)[0], int(p.stem.split(".", 1)[1])))
     if not wavs:
         sys.exit("No audio found in audio/")
-    for i, wav in enumerate(wavs, 1):
-        status(f"Transcribing ({i}/{len(wavs)})")
-        work = Path(tempfile.mkdtemp(prefix="minutes-"))
-        try:
-            speaker, clips, segments = transcribe_channel(wav, language, work)
-            print(f"{wav.name}: {clips} speech clips, {segments} segments", flush=True)
-        finally:
-            shutil.rmtree(work, ignore_errors=True)
+    work = Path(tempfile.mkdtemp(prefix="minutes-"))
+    try:
+        files = []
+        for i, wav in enumerate(wavs, 1):
+            status(f"Finding speech ({i}/{len(wavs)})")
+            clips, paths = find_clips(wav, work)
+            files.append((wav, wav.stem.split(".", 1)[0], clips, paths))
+
+        # Detect once per speaker, from its longest clips across all files, so the
+        # 5-minute split neither repeats the work nor flips the language mid-meeting.
+        languages = {}
+        for speaker in sorted({f[1] for f in files}):
+            clips = [c for f in files if f[1] == speaker for c in f[2]]
+            paths = [p for f in files if f[1] == speaker for p in f[3]]
+            languages[speaker] = language
+            if language == "auto" and clips:
+                status(f"Detecting language ({speaker})")
+                languages[speaker] = detect_language(paths, clips, work)
+
+        for lang in sorted(set(languages.values())):
+            paths = [p for f in files if languages[f[1]] == lang for p in f[3]]
+            if paths:
+                status(f"Transcribing {len(paths)} speech clips")
+                run_whisper(lang, paths)
+
+        for wav, speaker, clips, paths in files:
+            segments = write_segments(wav, languages[speaker], clips, paths)
+            print(f"{wav.name}: {len(clips)} speech clips, {segments} segments, language {languages[speaker]}",
+                  flush=True)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 if __name__ == "__main__":
     # Cancel in the app sends SIGTERM to the job's process group. Leaving through
-    # SystemExit runs the finally blocks, which delete the temporary clips.
+    # SystemExit runs the finally block, which deletes the temporary clips.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "auto")
