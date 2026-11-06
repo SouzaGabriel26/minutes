@@ -30,11 +30,16 @@ These cross language boundaries, and no compiler checks them. Change both sides 
 
 - **`build.sh` belongs to the main checkout.** It writes `$PWD/recordings` into the bundle's `Info.plist` as `MinutesRecordingsFolder` and replaces `~/Applications/Minutes.app`. Built from a worktree or another clone, the user's app would lose sight of their meetings and would record into a folder that disappears with the worktree. Without the key, the app falls back to `~/Documents/Minutes`.
 - **The app runs bundled copies of the scripts.** `build.sh` copies the scripts named on its `cp` line into `Minutes.app/Contents/Resources/`, so an edit to `scripts/` reaches the app only after `./build.sh`. A new script must also be added to that `cp` line.
-- **Progress protocol:** each stdout line `STATUS <text>` becomes the job's progress label in the UI. A non-zero exit marks the job failed, and the last output line becomes the error message. The app buffers the output and appends it to `<meeting>/process.log` when the job exits, so a running job has no entry there yet.
+- **Progress protocol:** each stdout line `STATUS <text>` becomes the job's progress label in the UI. A non-zero exit marks the job failed, and the last output line becomes the error message, unless the user cancelled it. The app buffers the output and appends it to `<meeting>/process.log` when the job exits, so a running job has no entry there yet.
+- **Cancel:** the app starts each job in its own process group and cancels it with SIGTERM to the whole group, then logs `== cancelled` instead of a failure. Every script must leave the meeting consistent when killed at any line:
+  - write each output to a temp name the globs skip, then rename it into place (`aec.py`, `merge.py`, `summarize.sh`);
+  - delete audio only as the last step.
+
+  `repair_wav.py` renames a file it can't read to `*.wav.broken`, which the `*.wav` globs skip.
 - **`MINUTES_KEEP_AUDIO`:** the app sets it from Settings. `transcribe.sh` deletes the WAVs once a transcript exists unless it is `1`. Whenever you run the script by hand:
   - set `MINUTES_KEEP_AUDIO=1`;
   - pass an absolute folder path, because the script `cd`s into the folder and then passes the same path to the Python scripts.
-- **Audio file names** are `audio/<me|them>.<offset-ms>.wav`, where the offset is milliseconds from the meeting start. A new segment starts on every device or sample-rate change. `transcribe.py` writes a `.json` with the same stem, and `merge.py` parses the stem for speaker and offset.
+- **Audio file names** are `audio/<me|them>.<offset-ms>.wav`, where the offset is milliseconds from the meeting start. A new segment starts on every device or sample-rate change, and every ~5 minutes (`CompactAudioWriter.chunkSeconds`), so a meeting has many files per speaker. Sort them by the numeric offset, not by name. `transcribe.py` writes a `.json` with the same stem, and `merge.py` parses the stem for speaker and offset.
 - **Transcript lines** look like `**[HH:MM:SS] Me:** text`. `transcribe.sh` greps `^\*\*\[` to decide that a transcript is real before it deletes audio.
 - **`meta.json`** has the keys `title`, `startedAt` (ISO 8601) and `language` (`auto|pt|en`). The sidebar lists only folders that contain it.
 - `scripts/summary-prompt.md` is the whole system prompt for `claude -p`. Summary structure and tone change there.

@@ -25,7 +25,7 @@ The installed app is the user's real recorder. Every step keeps it pointed at th
 
 3. **Build only with no job running, and relaunch only when idle.** Two hazards:
    - **A running job loads each Python step from the bundle as it reaches it.** Rebuilding during a job mixes old and new scripts, and a mismatched merge can still pass the transcript check and delete the audio.
-   - **The app has no quit handler.** Quitting mid-recording loses the rest of the meeting, and quitting mid-job can leave a mic WAV only in `audio/original/`.
+   - **The app has no quit handler.** Quitting mid-recording loses the rest of the meeting.
 
    A recording alone is safe to build over, because the running binary isn't touched. So check for jobs before the build, and check everything again right before the quit:
    ```bash
@@ -42,6 +42,7 @@ The installed app is the user's real recorder. Every step keeps it pointed at th
    ```
    - A WAV written in the last minute means a recording is in progress.
    - A `transcribe.sh` or `summarize.sh` process means a job is running.
+   - Queued transcriptions live only in the app's memory. A relaunch drops them, and their meetings go back to *Not transcribed*, so check the sidebar for *Waiting…* before you relaunch.
 
    On `BUSY: job running`, wait for the job to finish (its `STATUS Done`, or `pgrep` going empty), then re-run this step. On `BUSY: built, not relaunched`:
    - tell the user the new build is installed but the running app is the old one;
