@@ -16,7 +16,7 @@ swiftc -O -swift-version 5 -parse-as-library \
 cp Info.plist "$APP/Contents/Info.plist"
 # Meetings are saved inside this repo (git-ignored) so they're easy to browse.
 /usr/libexec/PlistBuddy -c "Add :MinutesRecordingsFolder string $PWD/recordings" "$APP/Contents/Info.plist"
-cp scripts/transcribe.sh scripts/transcribe.py scripts/aec.py scripts/merge.py scripts/summarize.sh scripts/summary-prompt.md "$APP/Contents/Resources/"
+cp scripts/transcribe.sh scripts/transcribe.py scripts/aec.py scripts/repair_wav.py scripts/merge.py scripts/summarize.sh scripts/summary-prompt.md "$APP/Contents/Resources/"
 chmod +x "$APP/Contents/Resources/"*.sh
 
 codesign --force --sign - "$APP"

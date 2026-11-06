@@ -25,6 +25,9 @@ for f in audio/*.caf; do
   rm "$f"
 done
 
+# A crash mid-recording leaves the open file declaring 0 frames; recover its audio.
+/usr/bin/python3 -I "$SCRIPT_DIR/repair_wav.py" "$DIR"
+
 # Without headphones the mic also hears the speakers; cancel that echo using
 # the system audio as reference. Headset recordings come through untouched.
 echo "STATUS Removing speaker echo"
@@ -39,7 +42,7 @@ echo "STATUS Merging transcript"
 # unless the app is set to keep it (Settings → Keep audio after transcribing).
 if [ "${MINUTES_KEEP_AUDIO:-0}" != 1 ] && grep -q '^\*\*\[' transcript.md; then
   echo "STATUS Deleting audio"
-  rm -f audio/*.wav
+  rm -f audio/*.wav audio/*.wav.broken
   rm -rf audio/original
 fi
 echo "STATUS Done"
