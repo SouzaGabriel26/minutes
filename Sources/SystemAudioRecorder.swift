@@ -82,10 +82,10 @@ final class SystemAudioRecorder {
             throw RecorderError("Unsupported system audio format")
         }
         let offsetMs = max(0, Int(Date().timeIntervalSince(meetingStart) * 1000))
-        let url = directory.appendingPathComponent("them.\(offsetMs).wav")
-        let writer = try CompactAudioWriter(url: url, sourceFormat: format, stats: stats)
+        let writer = try CompactAudioWriter(directory: directory, speaker: "them", offsetMs: offsetMs,
+                                            sourceFormat: format, stats: stats)
         self.writer = writer
-        segmentURL = url
+        segmentURL = writer.firstURL
         segmentGeneration += 1
 
         try check(AudioDeviceCreateIOProcIDWithBlock(&procID, aggregate, queue) { _, input, _, _, _ in
