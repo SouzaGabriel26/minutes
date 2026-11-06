@@ -30,6 +30,7 @@ struct MeetingDetailView: View {
     }
 
     private var job: String? { store.jobs[meeting.id] }
+    private var isRecording: Bool { store.recordingFolder == meeting.id }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -88,17 +89,23 @@ struct MeetingDetailView: View {
 
     private var actions: some View {
         HStack(spacing: 8) {
-            if !meeting.hasTranscript && meeting.hasAudio {
+            if isRecording {
+                EmptyView()
+            } else if job != nil {
+                EmptyView()
+            } else if !meeting.hasTranscript && meeting.hasAudio {
                 Button("Transcribe") { store.transcribe(meeting) }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(job != nil)
+                Button("Transcribe & Summarize") {
+                    store.transcribe(meeting, thenSummarize: true)
+                    state.tab = .summary
+                }
+                .buttonStyle(.borderedProminent)
             } else if meeting.hasTranscript && !meeting.hasSummary {
                 Button("Summarize") {
                     store.summarize(meeting)
                     state.tab = .summary
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(job != nil)
             }
             Menu {
                 if let summary = meeting.text("summary.md") {
@@ -110,16 +117,16 @@ struct MeetingDetailView: View {
                 Divider()
                 Button(meeting.hasSummary ? "Summarize Again" : "Summarize") { store.summarize(meeting) }
                     .disabled(job != nil || !meeting.hasTranscript)
-                Button("Transcribe Again") { store.transcribe(meeting) }
-                    .disabled(job != nil || !meeting.hasAudio)
+                Button(meeting.hasTranscript ? "Transcribe Again" : "Transcribe") { store.transcribe(meeting) }
+                    .disabled(job != nil || isRecording || !meeting.hasAudio)
                 Divider()
                 Button("Open Folder") { store.openFolder(meeting) }
                 Button("Open in VS Code") { store.openInVSCode(meeting) }
                 Divider()
                 Button("Delete Audio") { store.deleteAudio(meeting) }
-                    .disabled(job != nil || !meeting.hasAudio || !meeting.hasTranscript)
+                    .disabled(job != nil || isRecording || !meeting.hasAudio || !meeting.hasTranscript)
                 Button("Delete Meeting…", role: .destructive) { state.confirmingDelete = true }
-                    .disabled(job != nil)
+                    .disabled(job != nil || isRecording)
             } label: {
                 Image(systemName: "ellipsis.circle")
             }
@@ -145,7 +152,9 @@ struct MeetingDetailView: View {
             if let transcript = meeting.text("transcript.md") {
                 TranscriptView(markdown: transcript, search: $state.search)
             } else {
-                empty(job != nil ? "Transcribing…" : "No transcript yet.")
+                empty(isRecording ? "This meeting is still recording."
+                      : job ?? (meeting.hasAudio ? "Not transcribed yet. Click Transcribe when your Mac can spare a few minutes."
+                      : "No transcript yet."))
             }
         case .notes:
             let notes = meeting.text("notes.md").map(MarkdownView.parse) ?? []

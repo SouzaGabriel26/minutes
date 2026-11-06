@@ -74,16 +74,32 @@ final class MeetingStore: ObservableObject {
         .sorted { ($0.startedAt ?? .distantPast) > ($1.startedAt ?? .distantPast) }
     }
 
-    func transcribe(_ meeting: Meeting) {
-        run("transcribe", on: meeting.folder, arguments: [meeting.language])
+    /// Queues a transcription. Only one runs at a time (Whisper saturates the
+    /// GPU, so a second one would only compete for it), and none starts while a
+    /// meeting is recording, to keep the call smooth. One already running when
+    /// recording starts keeps going; Cancel stops it.
+    func transcribe(_ meeting: Meeting, thenSummarize: Bool = false) {
+        let key = meeting.id
+        guard jobs[key] == nil, recordingFolder != key else { return }
+        failures[key] = nil
+        queue.append(QueuedTranscription(folder: meeting.folder, language: meeting.language,
+                                         thenSummarize: thenSummarize))
+        jobs[key] = waitingLabel
+        startNextTranscription()
     }
 
-    func transcribe(folder: URL, language: String) {
-        run("transcribe", on: folder, arguments: [language])
-    }
-
+    /// Summaries run in Claude, not on this Mac, so they skip the queue.
     func summarize(_ meeting: Meeting) {
         run("summarize", on: meeting.folder, arguments: [])
+    }
+
+    /// The folder of the meeting being recorded. Set by MeetingSession; queued
+    /// transcriptions wait until it's nil again.
+    @Published var recordingFolder: String? {
+        didSet {
+            for item in queue { jobs[item.folder.path] = waitingLabel }
+            startNextTranscription()
+        }
     }
 
     /// Removes the recordings but keeps the transcript, notes and summary.
@@ -116,11 +132,42 @@ final class MeetingStore: ObservableObject {
 
     // MARK: - Jobs
 
-    private func run(_ script: String, on folder: URL, arguments: [String]) {
+    private struct QueuedTranscription {
+        let folder: URL
+        let language: String
+        let thenSummarize: Bool
+    }
+
+    private var queue: [QueuedTranscription] = []
+    private var transcribing: String?
+
+    private var waitingLabel: String {
+        recordingFolder == nil ? "Waiting…" : "Waiting for recording to end"
+    }
+
+    private func startNextTranscription() {
+        guard transcribing == nil, recordingFolder == nil, !queue.isEmpty else { return }
+        let next = queue.removeFirst()
+        let key = next.folder.path
+        jobs[key] = nil
+        transcribing = key
+        run("transcribe", on: next.folder, arguments: [next.language]) { [weak self] succeeded in
+            guard let self else { return }
+            self.transcribing = nil
+            if succeeded && next.thenSummarize {
+                self.run("summarize", on: next.folder, arguments: [])
+            }
+            self.startNextTranscription()
+        }
+    }
+
+    private func run(_ script: String, on folder: URL, arguments: [String],
+                     completion: ((Bool) -> Void)? = nil) {
         let key = folder.path
         guard jobs[key] == nil else { return }
         guard let scriptURL = Bundle.main.url(forResource: script, withExtension: "sh") else {
             failures[key] = "\(script).sh is missing from the app bundle"
+            completion?(false)
             return
         }
         failures[key] = nil
@@ -149,13 +196,15 @@ final class MeetingStore: ObservableObject {
         task.terminationHandler = { task in
             pipe.fileHandleForReading.readabilityHandler = nil
             Task { @MainActor in
+                let succeeded = task.terminationStatus == 0
                 Self.appendLog(log, to: folder)
                 self.jobs[key] = nil
-                if task.terminationStatus != 0 {
+                if !succeeded {
                     let lastLine = log.split(separator: "\n").last.map(String.init) ?? "unknown error"
                     self.failures[key] = "\(script.capitalized) failed: \(lastLine)"
                 }
                 self.refresh()
+                completion?(succeeded)
             }
         }
         do {
@@ -163,6 +212,7 @@ final class MeetingStore: ObservableObject {
         } catch {
             jobs[key] = nil
             failures[key] = error.localizedDescription
+            completion?(false)
         }
     }
 

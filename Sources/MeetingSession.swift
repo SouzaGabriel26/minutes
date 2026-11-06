@@ -18,8 +18,8 @@ enum TranscriptLanguage: String, CaseIterable, Identifiable {
     }
 }
 
-/// The meeting being recorded right now. On Stop it hands the folder to the
-/// store, which transcribes it in the background.
+/// The meeting being recorded right now. Stop only closes the files: the user
+/// starts transcription from the meeting, when the Mac can spare the work.
 @MainActor
 final class MeetingSession: ObservableObject {
     enum State: Equatable {
@@ -74,10 +74,11 @@ final class MeetingSession: ObservableObject {
         state = .recording(since: startedAt)
         writeMeta(startedAt: startedAt)
         saveNotes()
+        store.recordingFolder = folder.path
         store.refresh()
     }
 
-    /// Returns the meeting's folder, which is now transcribing.
+    /// Returns the folder of the meeting that just ended.
     @discardableResult
     func stop() -> URL? {
         guard isRecording, let folder else { return nil }
@@ -88,8 +89,8 @@ final class MeetingSession: ObservableObject {
         title = ""
         notes = []
         self.folder = nil
+        store.recordingFolder = nil
         store.refresh()
-        store.transcribe(folder: folder, language: language.rawValue)
         return folder
     }
 
