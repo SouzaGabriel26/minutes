@@ -183,3 +183,4 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 | `scripts/merge.py` | Two channels → one transcript |
 | `scripts/summarize.sh`, `summary-prompt.md` | Claude summary |
 | `docs/granola-research.md` | How Granola works, from inspecting the installed app |
+| `docs/ideas.md` | Feature ideas and the decisions taken on each (Portuguese) |
