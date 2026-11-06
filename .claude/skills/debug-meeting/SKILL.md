@@ -1,0 +1,60 @@
+---
+name: debug-meeting
+description: Diagnose a recorded meeting and replay its pipeline (echo removal, transcription, merge, summary) on a safe copy. Use when a transcript or summary is wrong, missing, garbled or mislabeled, when a job failed, or to validate a change to scripts/ against real audio.
+---
+
+# Debug a meeting
+
+Meetings live in `recordings/<YYYY-MM-DD HHhMM Title>/`. They are private: read only the meeting in question, and keep its content out of commits and code.
+
+## 1. Locate the failing stage
+
+Pick the meeting and read its files in this order. For the newest meeting, sort by `startedAt`. The folder name is not reliable: its date is UTC but its hour is local, so a late-evening meeting sorts as the next day. `ls -t` is wrong too, because it follows the last write.
+
+```bash
+grep -H '"startedAt"' recordings/*/meta.json | sort -t'"' -k4 | tail -1 | sed 's|/meta.json:.*||'
+```
+
+1. `process.log`: every transcribe/summarize run with its `STATUS` lines and errors. The last line of a failed run is what the app displayed.
+2. `audio/capture.log`: device changes, segment starts, sample-rate corrections during recording.
+3. `ls -la audio/`: which `<me|them>.<offset-ms>.wav` segments exist, which have a `.json`, and whether `audio/original/` exists (echo removal ran and changed the mic audio).
+
+Map the symptom to a stage:
+
+| Symptom | Stage | Look at |
+|---|---|---|
+| "Missing …" / "No audio found" | setup or audio already deleted | `setup.sh`, `ls audio/` |
+| Them lines missing or silent | capture (permission, tap) | `capture.log`, `them.*.wav` size |
+| Them speech duplicated as Me | echo removal / merge echo filter | `aec.py` output in `process.log`, `ECHO_*` in `merge.py` |
+| Wrong timestamps, drift | segment offsets, rate correction | `capture.log`, file stems |
+| Repeated or hallucinated lines | Whisper / VAD clipping, merge repeat filter | `.json` segments, `transcribe.py` constants, `REPEAT_WINDOW_MS` in `merge.py` |
+| Lines right but badly joined | merge | `merge.py` constants |
+| Summary off | prompt or inputs | `notes.md`, `transcript.md`, `scripts/summary-prompt.md` |
+
+Done when you can name the stage and point at the evidence (a log line, a file, a JSON segment).
+
+## 2. Replay on a copy
+
+Work on a copy in the scratchpad, never on the original folder. Run with the repo's `scripts/`, not the bundled ones, so your edits take effect without a rebuild.
+
+`SRC` is the meeting folder under the app's recordings folder, the `MinutesRecordingsFolder` in `~/Applications/Minutes.app/Contents/Info.plist`. Use the absolute path, because `transcribe.sh` `cd`s into the folder. `WORK` is `<scratchpad>/replay`. Shell variables don't survive between tool calls, so put both assignments at the start of **every** command below:
+
+```bash
+SRC="<absolute recordings folder>/<meeting>"; WORK="<scratchpad>/replay"
+rm -rf "$WORK" && cp -R "$SRC" "$WORK"
+```
+
+Pick the cheapest replay that covers the stage:
+
+- **Merge only** (seconds; works even after audio was deleted, because the `.json` files stay): `/usr/bin/python3 -I scripts/merge.py "$WORK"`
+- **Full transcription** (minutes; needs WAVs): `MINUTES_KEEP_AUDIO=1 bash scripts/transcribe.sh "$WORK" <auto|pt|en>`. Without `MINUTES_KEEP_AUDIO=1` the script deletes the copy's audio at the end.
+  - Echo removal moves the mic originals to `audio/original/`, and each later run starts again from those, so replays are repeatable.
+- **Summary** (sends the notes and transcript text to Claude): `bash scripts/summarize.sh "$WORK"`
+
+## 3. Compare and conclude
+
+`diff "$SRC/transcript.md" "$WORK/transcript.md"` (or the summary) shows what your change did. Done when the symptom is gone in the replay and the rest of the transcript did not get worse. Read the diff, not only the line you targeted. Report the stage, the cause, and the before/after evidence. Then delete the copy, which holds private audio: `rm -rf "$WORK"`.
+
+If the fix is in `scripts/`, the app picks it up only after `./build.sh` (`launch-app` skill). Re-processing the original meeting is the user's call, done in the app after the rebuild: ⋯ → **Transcribe Again** (only while the meeting still has audio) or **Summarize Again**. When you offer it, tell them:
+- it overwrites `transcript.md` (or `summary.md`);
+- with *Keep audio after transcribing* off, Transcribe Again deletes the meeting's audio when it finishes.
