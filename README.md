@@ -157,6 +157,7 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 | `Sources/SystemAudioRecorder.swift` | System audio via Core Audio process tap |
 | `Sources/AudioWriter.swift` | 16 kHz conversion and live levels |
 | `Sources/SystemHealth.swift` | Disk, memory, uptime and Bluetooth checks |
+| `check.sh` | Fast checks: Swift typecheck, shell syntax, Python 3.9 import/definition check |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
 | `scripts/aec.py` | Echo removal for speakers without headphones |
 | `scripts/merge.py` | Two channels → one transcript |
