@@ -35,6 +35,11 @@ final class Preferences: ObservableObject {
     @Published var pinned = UserDefaults.standard.bool(forKey: "pinned") {
         didSet { UserDefaults.standard.set(pinned, forKey: "pinned") }
     }
+    /// For sharing the screen: no menu bar icon, no Dock badge, the window hides
+    /// when recording starts, and Start/Stop move to the Dock icon's menu.
+    @Published var discreet = UserDefaults.standard.bool(forKey: "discreet") {
+        didSet { UserDefaults.standard.set(discreet, forKey: "discreet") }
+    }
 }
 
 /// The meetings saved on disk and the transcribe / summarize jobs running on them.

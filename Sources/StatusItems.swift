@@ -73,6 +73,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             menu.addItem(item("Start Recording", #selector(startRecording)))
         }
+        menu.addItem(.separator())
+        let discreet = item("Discreet Mode", #selector(toggleDiscreet))
+        discreet.state = Preferences.shared.discreet ? .on : .off
+        menu.addItem(discreet)
         return menu
     }
 
@@ -90,16 +94,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         session?.stop()
     }
 
+    @objc private func toggleDiscreet() {
+        Preferences.shared.discreet.toggle()
+    }
+
     private func observe() {
         subscriptions = []
-        session?.$state
-            .sink { state in
-                if case .recording = state {
-                    NSApp.dockTile.badgeLabel = "REC"
-                } else {
-                    NSApp.dockTile.badgeLabel = nil
+        guard let session else { return }
+        let preferences = Preferences.shared
+        session.$state.combineLatest(preferences.$discreet)
+            .sink { state, discreet in
+                let recording: Bool
+                if case .recording = state { recording = true } else { recording = false }
+                NSApp.dockTile.badgeLabel = recording && !discreet ? "REC" : nil
+            }
+            .store(in: &subscriptions)
+
+        // In discreet mode, get the window off the screen as soon as recording
+        // starts. The app stays in the Dock; clicking it brings the window back.
+        session.$state
+            .map { if case .recording = $0 { return true } else { return false } }
+            .removeDuplicates()
+            .sink { recording in
+                if recording && preferences.discreet { NSApp.hide(nil) }
+            }
+            .store(in: &subscriptions)
+
+        // Best effort: ask macOS to leave the windows out of screenshots and
+        // screen sharing. Since macOS 15.4 ScreenCaptureKit, which Meet, Zoom
+        // and Teams use, ignores this, so hiding the window is the real defense.
+        preferences.$discreet
+            .sink { discreet in
+                DispatchQueue.main.async {
+                    NSApp.windows.filter(\.canBecomeMain).forEach { $0.sharingType = discreet ? .none : .readOnly }
                 }
             }
+            .store(in: &subscriptions)
+        NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)
+            .compactMap { $0.object as? NSWindow }
+            .filter(\.canBecomeMain)
+            .sink { window in window.sharingType = preferences.discreet ? .none : .readOnly }
             .store(in: &subscriptions)
     }
 }
