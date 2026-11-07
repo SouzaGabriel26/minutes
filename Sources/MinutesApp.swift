@@ -6,11 +6,14 @@ struct MinutesApp: App {
     @StateObject private var session: MeetingSession
     @StateObject private var health = SystemHealth()
     @StateObject private var preferences = Preferences.shared
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     init() {
         let store = MeetingStore()
+        let session = MeetingSession(store: store)
         _store = StateObject(wrappedValue: store)
-        _session = StateObject(wrappedValue: MeetingSession(store: store))
+        _session = StateObject(wrappedValue: session)
+        AppDelegate.session = session
     }
 
     var body: some Scene {
@@ -28,6 +31,12 @@ struct MinutesApp: App {
 
         Settings {
             SettingsView().environmentObject(preferences)
+        }
+
+        MenuBarExtra {
+            MenuBarContent().environmentObject(session)
+        } label: {
+            MenuBarIcon(session: session)
         }
     }
 }
@@ -84,6 +93,10 @@ struct ContentView: View {
         .onChange(of: preferences.pinned) { applyPinned() }
         .onChange(of: session.isRecording) {
             if session.isRecording { ui.selection = .recorder }
+        }
+        // Stop can come from the menu bar or the Dock too: open the meeting it saved.
+        .onChange(of: store.recordingFolder) { stopped, now in
+            if now == nil, let stopped, ui.selection == .recorder { ui.selection = .meeting(stopped) }
         }
     }
 
