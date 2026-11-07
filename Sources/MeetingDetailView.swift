@@ -38,7 +38,8 @@ struct MeetingDetailView: View {
             Divider()
             ScrollView {
                 content
-                    .padding(24)
+                    .padding(.horizontal, 28)
+                    .padding(.vertical, 22)
                     .frame(maxWidth: 820, alignment: .leading)
                     .frame(maxWidth: .infinity)
             }
@@ -55,36 +56,55 @@ struct MeetingDetailView: View {
     // MARK: - Header
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(meeting.title).font(.title2.bold()).lineLimit(1)
-                    if let date = meeting.startedAt {
-                        Text(date.formatted(date: .complete, time: .shortened))
-                            .font(.callout).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(meeting.title)
+                        .font(.title2.bold())
+                        .lineLimit(1)
+                        .textSelection(.enabled)
+                    if !details.isEmpty {
+                        Text(details)
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
                 actions
             }
             if let job {
-                HStack(spacing: 6) {
-                    ProgressView().controlSize(.small)
-                    Text(job).foregroundStyle(.secondary)
-                }
-                .font(.callout)
+                JobProgress(label: job)
             } else if let failure = store.failures[meeting.id] {
                 Label(failure, systemImage: "exclamationmark.triangle.fill")
-                    .font(.callout).foregroundStyle(.orange).lineLimit(3)
+                    .font(.callout)
+                    .foregroundStyle(.orange)
+                    .lineLimit(3)
+                    .textSelection(.enabled)
             }
-            Picker("View", selection: $state.tab) {
+            Picker("View", selection: $state.tab.animation(.easeInOut(duration: 0.15))) {
                 ForEach(DetailState.Tab.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(maxWidth: 360)
+            .fixedSize()
         }
-        .padding(16)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+    }
+
+    /// "Thursday, 6 November 2026 at 09:30 · 47 min · Português"
+    private var details: String {
+        var parts: [String] = []
+        if let date = meeting.startedAt {
+            parts.append(date.formatted(date: .complete, time: .shortened))
+        }
+        if let duration = meeting.duration {
+            parts.append(formatDuration(duration))
+        }
+        if let language = TranscriptLanguage(rawValue: meeting.language), language != .auto {
+            parts.append(language.label)
+        }
+        return parts.joined(separator: " · ")
     }
 
     private var actions: some View {
@@ -94,16 +114,12 @@ struct MeetingDetailView: View {
             } else if job != nil {
                 Button("Cancel") { store.cancel(meeting) }
             } else if !meeting.hasTranscript && meeting.hasAudio {
-                Button("Transcribe") { store.transcribe(meeting) }
-                Button("Transcribe & Summarize") {
-                    store.transcribe(meeting, thenSummarize: true)
-                    state.tab = .summary
-                }
-                .buttonStyle(.borderedProminent)
+                Button("Transcribe", action: transcribe)
+                Button("Transcribe & Summarize", action: transcribeAndSummarize)
+                    .buttonStyle(.borderedProminent)
             } else if meeting.hasTranscript && !meeting.hasSummary {
-                Button("Summarize") {
-                    store.summarize(meeting)
-                    state.tab = .summary
+                Button(action: summarize) {
+                    Label("Summarize", systemImage: "sparkles")
                 }
                 .buttonStyle(.borderedProminent)
             }
@@ -132,7 +148,23 @@ struct MeetingDetailView: View {
             }
             .menuStyle(.borderlessButton)
             .fixedSize()
+            .help("More actions")
         }
+    }
+
+    private func transcribe() {
+        store.transcribe(meeting)
+        state.tab = .transcript
+    }
+
+    private func transcribeAndSummarize() {
+        store.transcribe(meeting, thenSummarize: true)
+        state.tab = .summary
+    }
+
+    private func summarize() {
+        store.summarize(meeting)
+        state.tab = .summary
     }
 
     // MARK: - Content
@@ -143,33 +175,60 @@ struct MeetingDetailView: View {
         case .summary:
             if let summary = meeting.text("summary.md") {
                 MarkdownView(markdown: summary)
+            } else if let job {
+                working(job)
+            } else if isRecording {
+                recording
+            } else if meeting.hasTranscript {
+                EmptyState(symbol: "sparkles", title: "No summary yet",
+                           message: "Claude writes one from the transcript, built around your notes.") {
+                    Button("Summarize", action: summarize).buttonStyle(.borderedProminent)
+                }
+            } else if meeting.hasAudio {
+                EmptyState(symbol: "waveform", title: "Not transcribed yet",
+                           message: "The summary is written from the transcript. Transcribing takes a few minutes and runs on this Mac.") {
+                    Button("Transcribe & Summarize", action: transcribeAndSummarize).buttonStyle(.borderedProminent)
+                }
             } else {
-                empty(meeting.hasTranscript
-                      ? "No summary yet. Click Summarize to have Claude write one around your notes."
-                      : "The summary is available once the meeting is transcribed.")
+                EmptyState(symbol: "doc", title: "No summary", message: "This meeting has no audio or transcript.")
             }
         case .transcript:
             if let transcript = meeting.text("transcript.md") {
                 TranscriptView(markdown: transcript, search: $state.search)
+            } else if let job {
+                working(job)
+            } else if isRecording {
+                recording
+            } else if meeting.hasAudio {
+                EmptyState(symbol: "waveform", title: "Not transcribed yet",
+                           message: "Transcribe when your Mac can spare a few minutes. It runs on this Mac, and nothing leaves it.") {
+                    Button("Transcribe", action: transcribe).buttonStyle(.borderedProminent)
+                }
             } else {
-                empty(isRecording ? "This meeting is still recording."
-                      : job ?? (meeting.hasAudio ? "Not transcribed yet. Click Transcribe when your Mac can spare a few minutes."
-                      : "No transcript yet."))
+                EmptyState(symbol: "text.alignleft", title: "No transcript", message: "This meeting has no audio to transcribe.")
             }
         case .notes:
             let notes = meeting.text("notes.md").map(MarkdownView.parse) ?? []
             if notes.contains(where: { if case .bullet = $0 { return true } else { return false } }) {
                 MarkdownView(markdown: meeting.text("notes.md") ?? "")
             } else {
-                empty("No notes were taken in this meeting.")
+                EmptyState(symbol: "note.text", title: "No notes",
+                           message: "Notes typed while recording show up here, stamped with the time.")
             }
         }
     }
 
-    private func empty(_ message: String) -> some View {
-        Text(message)
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, minHeight: 200)
+    private var recording: some View {
+        EmptyState(symbol: "record.circle", title: "Recording in progress",
+                   message: "Transcribe once the meeting ends.")
+    }
+
+    private func working(_ job: String) -> some View {
+        VStack(spacing: 12) {
+            ProgressView()
+            Text(job).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, minHeight: 260)
     }
 
     private func copy(_ text: String) {
@@ -178,7 +237,66 @@ struct MeetingDetailView: View {
     }
 }
 
-/// transcript.md rendered as a conversation: time, speaker, text.
+/// An icon, a title, a sentence and the action that fills the gap.
+struct EmptyState<Actions: View>: View {
+    let symbol: String
+    let title: String
+    let message: String
+    @ViewBuilder var actions: () -> Actions
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(systemName: symbol)
+                .font(.system(size: 34, weight: .light))
+                .foregroundStyle(.tertiary)
+                .padding(.bottom, 4)
+            Text(title).font(.title3.weight(.semibold))
+            Text(message)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 380)
+            actions().padding(.top, 6)
+        }
+        .frame(maxWidth: .infinity, minHeight: 300)
+    }
+}
+
+extension EmptyState where Actions == EmptyView {
+    init(symbol: String, title: String, message: String) {
+        self.init(symbol: symbol, title: title, message: message) { EmptyView() }
+    }
+}
+
+/// A job's STATUS line, with a bar when the line counts steps ("Finding speech (3/12)").
+struct JobProgress: View {
+    let label: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if let fraction = Self.fraction(of: label) {
+                ProgressView(value: fraction)
+                    .frame(maxWidth: 160)
+            } else {
+                ProgressView().controlSize(.small)
+            }
+            Text(label)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .animation(.easeInOut, value: label)
+    }
+
+    static func fraction(of label: String) -> Double? {
+        guard let match = label.firstMatch(of: #/\((\d+)/(\d+)\)/#),
+              let done = Double(match.1), let total = Double(match.2), total > 0 else { return nil }
+        return min(max((done - 1) / total, 0), 1)
+    }
+}
+
+/// transcript.md rendered as a conversation, one block per turn. merge.py
+/// already joins a speaker's lines across short pauses, so two turns in a row
+/// by the same speaker mean a long pause: they stay apart, each with its time.
 struct TranscriptView: View {
     let markdown: String
     @Binding var search: String
@@ -194,27 +312,63 @@ struct TranscriptView: View {
         let turns = Self.parse(markdown)
         let query = search.trimmingCharacters(in: .whitespaces)
         let shown = query.isEmpty ? turns : turns.filter { $0.text.localizedCaseInsensitiveContains(query) }
-        VStack(alignment: .leading, spacing: 14) {
-            TextField("Search transcript", text: $search)
-                .textFieldStyle(.roundedBorder)
-                .frame(maxWidth: 320)
-            if shown.isEmpty {
-                Text(query.isEmpty ? "The transcript is empty." : "No matches.").foregroundStyle(.secondary)
-            }
-            ForEach(shown) { turn in
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(turn.time)
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .frame(width: 58, alignment: .leading)
-                    Text(turn.speaker)
-                        .font(.caption.bold())
-                        .foregroundStyle(turn.speaker == "Me" ? Color.blue : Color.orange)
-                        .frame(width: 40, alignment: .leading)
-                    Text(turn.text)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 18) {
+            HStack {
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField("Search transcript", text: $search)
+                        .textFieldStyle(.plain)
+                    if !search.isEmpty {
+                        Button {
+                            search = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 7))
+                .frame(maxWidth: 300)
+                Spacer()
+                if !query.isEmpty {
+                    Text(shown.count == 1 ? "1 match" : "\(shown.count) matches")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if shown.isEmpty {
+                Text(query.isEmpty ? "The transcript is empty." : "No matches.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 120)
+            }
+            // Lazy: a two-hour meeting has thousands of lines.
+            LazyVStack(alignment: .leading, spacing: 16) {
+                ForEach(shown) { turn in
+                    turnView(turn)
+                }
+            }
+        }
+    }
+
+    private func turnView(_ turn: Turn) -> some View {
+        let color = Theme.color(forSpeaker: turn.speaker)
+        return HStack(alignment: .top, spacing: 12) {
+            Text(String(turn.speaker.prefix(1)))
+                .font(.caption.bold())
+                .foregroundStyle(.white)
+                .frame(width: 24, height: 24)
+                .background(color.gradient, in: Circle())
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Text(turn.speaker).font(.callout.bold()).foregroundStyle(color)
+                    Text(turn.time).font(.caption.monospacedDigit()).foregroundStyle(.tertiary)
+                }
+                Text(turn.text)
+                    .lineSpacing(3)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
