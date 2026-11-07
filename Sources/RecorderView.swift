@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Title, language, Start/Stop, live meters and the notes field.
+/// The recorder: a big Start button when idle; while recording, the timer,
+/// live meters, and the notes taken so far with a field to add more.
 struct RecorderView: View {
     @EnvironmentObject private var session: MeetingSession
     @ObservedObject var ui: ViewState
@@ -8,135 +9,222 @@ struct RecorderView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            header
-            Divider()
+            if case .failed(let message) = session.state {
+                failure(message)
+            }
             if session.isRecording {
-                notesList
+                recordingHeader
                 Divider()
+                notesList
                 noteInput
             } else {
-                VStack(spacing: 8) {
-                    Image(systemName: "waveform").font(.largeTitle).foregroundStyle(.secondary)
-                    Text("Press Start when the meeting begins.")
-                    Text("Your mic is recorded as \"Me\" and your computer's audio as \"Them\".\nTake notes while you talk. They guide the summary.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                idle
             }
         }
         .navigationTitle(session.isRecording ? "Recording" : "New Meeting")
+        .animation(.easeInOut(duration: 0.25), value: session.isRecording)
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                TextField("Meeting title", text: $session.title)
-                    .textFieldStyle(.roundedBorder)
-                    .disabled(session.isRecording)
-                Picker("Language", selection: $session.language) {
-                    ForEach(TranscriptLanguage.allCases) { Text($0.label).tag($0) }
+    // MARK: - Idle
+
+    private var idle: some View {
+        VStack(spacing: 22) {
+            Spacer()
+            TextField("Untitled Meeting", text: $session.title)
+                .textFieldStyle(.plain)
+                .font(.system(size: 26, weight: .semibold))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 420)
+            Picker("Language", selection: $session.language) {
+                ForEach(TranscriptLanguage.allCases) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+            .help("The language spoken in the meeting. Auto detects it from the audio.")
+            recordButton
+                .padding(.top, 8)
+            VStack(spacing: 4) {
+                Text("Start recording")
+                    .font(.headline)
+                Text("⌘↩")
+                    .font(.callout.monospaced())
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text("Your microphone is recorded as “Me” and your computer's audio as “Them”. Notes you take while you talk guide the summary.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 440)
+                .padding(.bottom, 24)
+        }
+        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // macOS focuses the first text field, and a centered field shows its
+        // cursor in the middle of the placeholder. Start unfocused; a click edits.
+        .onAppear {
+            DispatchQueue.main.async { NSApp.keyWindow?.makeFirstResponder(nil) }
+        }
+    }
+
+    // MARK: - Recording
+
+    private var recordingHeader: some View {
+        HStack(alignment: .center, spacing: 20) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Image(systemName: "circle.fill")
+                        .font(.system(size: 9))
+                        .foregroundStyle(Theme.recording)
+                        .symbolEffect(.pulse, options: .repeating)
+                    Text(session.displayTitle)
+                        .font(.headline)
+                        .lineLimit(1)
+                    Text(session.language.label)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 1)
+                        .background(.quaternary, in: Capsule())
                 }
-                .labelsHidden()
-                .fixedSize()
-                .disabled(session.isRecording)
                 if case .recording(let since) = session.state {
                     TimelineView(.periodic(from: since, by: 1)) { context in
-                        Label(formatElapsed(context.date.timeIntervalSince(since)), systemImage: "record.circle")
-                            .foregroundStyle(.red)
-                            .monospacedDigit()
+                        Text(formatElapsed(context.date.timeIntervalSince(since)))
+                            .font(.system(size: 40, weight: .light).monospacedDigit())
+                            .contentTransition(.numericText())
                     }
                 }
-                recordButton
-            }
-            if session.isRecording {
                 LevelMeters()
+                    .frame(maxWidth: 360)
             }
-            if case .failed(let message) = session.state {
-                HStack(alignment: .top) {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                    Text(message).font(.caption)
-                    Spacer()
-                    Button("OK") { session.dismissError() }.controlSize(.small)
-                }
+            Spacer()
+            VStack(spacing: 6) {
+                recordButton
+                Text("Stop  ⌘.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
-        .padding(16)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 18)
     }
 
-    @ViewBuilder
     private var recordButton: some View {
-        if session.isRecording {
-            Button("Stop") {
+        Button {
+            if session.isRecording {
                 if let folder = session.stop() {
                     ui.selection = .meeting(folder.path)
                 }
-            }
-            .keyboardShortcut(".", modifiers: .command)
-            .tint(.red)
-            .buttonStyle(.borderedProminent)
-        } else {
-            Button("Start") {
+            } else {
                 Task {
                     await session.start()
                     noteFieldFocused = true
                 }
             }
-            .keyboardShortcut(.return, modifiers: .command)
-            .buttonStyle(.borderedProminent)
+        } label: {
+            Text(session.isRecording ? "Stop" : "Start")
         }
+        .buttonStyle(RecordButtonStyle(isRecording: session.isRecording))
+        .keyboardShortcut(session.isRecording ? KeyEquivalent(".") : .return, modifiers: .command)
+        .help(session.isRecording ? "Stop recording (⌘.)" : "Start recording (⌘↩)")
     }
 
     private var notesList: some View {
         ScrollViewReader { proxy in
             List {
                 ForEach(session.notes) { note in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text(formatElapsed(note.elapsed))
                             .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.accent)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 5))
                         Text(note.text)
                             .textSelection(.enabled)
                     }
+                    .padding(.vertical, 3)
                     .id(note.id)
                     .contextMenu {
-                        Button("Delete", role: .destructive) { session.deleteNote(note) }
+                        Button("Delete Note", role: .destructive) { session.deleteNote(note) }
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
             .overlay {
                 if session.notes.isEmpty {
-                    Text("Type a note below and press Enter.")
-                        .foregroundStyle(.secondary)
+                    VStack(spacing: 6) {
+                        Image(systemName: "note.text")
+                            .font(.title)
+                            .foregroundStyle(.tertiary)
+                        Text("No notes yet")
+                            .font(.headline)
+                        Text("Write what matters as it happens. Each note is stamped with the time and steers the summary.")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: 320)
+                    }
                 }
             }
             .onChange(of: session.notes.count) {
-                if let last = session.notes.last { proxy.scrollTo(last.id, anchor: .bottom) }
+                if let last = session.notes.last {
+                    withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
+                }
             }
         }
     }
 
     private var noteInput: some View {
-        TextField("Note (Enter to add)", text: $ui.draft, axis: .vertical)
-            .lineLimit(1...4)
-            .textFieldStyle(.plain)
-            .focused($noteFieldFocused)
-            .onSubmit {
-                session.addNote(ui.draft)
-                ui.draft = ""
-                noteFieldFocused = true
+        HStack(alignment: .bottom, spacing: 8) {
+            TextField("Add a note…", text: $ui.draft, axis: .vertical)
+                .lineLimit(1...4)
+                .textFieldStyle(.plain)
+                .focused($noteFieldFocused)
+                .onSubmit(addNote)
+            Button(action: addNote) {
+                Image(systemName: "arrow.up.circle.fill")
+                    .font(.title2)
             }
-            .padding(14)
+            .buttonStyle(.plain)
+            .foregroundStyle(ui.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                             ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Theme.accent))
+            .help("Add note (Enter)")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.background, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.quaternary))
+        .padding(12)
+    }
+
+    private func addNote() {
+        session.addNote(ui.draft)
+        ui.draft = ""
+        noteFieldFocused = true
+    }
+
+    private func failure(_ message: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            Text(message).font(.callout).textSelection(.enabled)
+            Spacer()
+            Button("Dismiss") { session.dismissError() }.controlSize(.small)
+        }
+        .padding(12)
+        .background(.orange.opacity(0.12))
     }
 }
 
+/// Live input levels of both channels, so a silent mic or missing system
+/// audio is obvious at a glance.
 struct LevelMeters: View {
     @EnvironmentObject private var session: MeetingSession
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.25)) { _ in
-            HStack(spacing: 16) {
+        TimelineView(.periodic(from: .now, by: 0.15)) { _ in
+            VStack(spacing: 5) {
                 meter("Me", session.mic.stats.snapshot.level)
                 meter("Them", session.system.stats.snapshot.level)
             }
@@ -148,15 +236,18 @@ struct LevelMeters: View {
         // -60 dB … 0 dB mapped to 0 … 1
         let db = 20 * log10(max(rms, 1e-6))
         let fraction = CGFloat(min(max((db + 60) / 60, 0), 1))
-        return HStack(spacing: 6) {
+        return HStack(spacing: 8) {
             Text(label).foregroundStyle(.secondary).frame(width: 34, alignment: .leading)
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
                     Capsule().fill(.quaternary)
-                    Capsule().fill(.green).frame(width: geometry.size.width * fraction)
+                    Capsule()
+                        .fill(Theme.color(forSpeaker: label).gradient)
+                        .frame(width: max(4, geometry.size.width * fraction))
+                        .animation(.linear(duration: 0.15), value: fraction)
                 }
             }
-            .frame(height: 6)
+            .frame(height: 5)
         }
     }
 }
