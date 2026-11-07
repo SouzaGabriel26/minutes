@@ -31,6 +31,13 @@ Notas soltas para discutir, uma ideia por vez. O que já foi decidido aparece co
 
 - Deixar a interface mais polida e agradável de usar.
 - Criar um ícone próprio para o app no macOS.
+- **Decisão (06/11/2026):** visual nativo do macOS (no espírito do Voice Memos e do Notes), com uma cor de destaque azul-violeta. Ícone de onda sonora branca sobre um gradiente azul→violeta, desenhado por código (`tools/make-icon.swift`), já que sem Xcode não há asset catalog.
+  - Tela de gravação: um botão grande de gravar; durante a gravação, cronômetro grande, medidores Me (azul) e Them (laranja) e as notas numa linha do tempo.
+  - Barra lateral: reuniões agrupadas por data, busca por título e um ícone de estado em cada reunião.
+  - Tela da reunião: data, duração e idioma no cabeçalho; a transcrição em blocos por falante; telas vazias com o botão da próxima ação; barra de progresso do job. Para a duração, o `meta.json` ganhou `endedAt`.
+  - Ícone na barra de menus e menu no ícone do Dock, os dois com Start/Stop, e um selo *REC* no Dock durante a gravação.
+- **Modo discreto (06/11/2026):** para compartilhar a tela sem mostrar que está gravando. Esconde o ícone da barra de menus e o selo do Dock, não deixa a janela flutuar, esconde a janela quando a gravação começa e usa um título neutro. Start/Stop pelo menu do Dock.
+  - Limites: o indicador de microfone do macOS não pode ser escondido por nenhum app. E desde o macOS 15.4 o Meet, o Zoom e o Teams capturam janelas mesmo quando o app pede para ficar de fora. Por isso a proteção real é a janela escondida, e não a opção do sistema, que fica só como tentativa.
 
 ## 4. Detectar reunião pelo calendário
 

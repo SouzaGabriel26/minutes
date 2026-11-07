@@ -113,13 +113,15 @@ The app is ad-hoc signed, so macOS may ask for permissions again after each rebu
 
 ## Usage
 
-The window has a sidebar with **New Meeting** at the top, then your meetings, newest first. The
-system health bar is at the bottom of the sidebar.
+The window has a sidebar with **New Meeting** at the top, then your meetings grouped by date (Today,
+Yesterday, Previous 7 Days, Previous 30 Days, then by month), with a search field for titles. An icon
+on each meeting shows how far it got: recording, not transcribed, waiting, transcribing, transcribed,
+summarized, or failed. The system health bar is at the bottom of the sidebar.
 
 1. Select **New Meeting**, type a title, choose the language (Auto / Português / English), and press
-   **Start** (⌘↩).
-2. Watch the Me/Them meters move, and type notes (Enter adds one).
-3. Press **Stop** (⌘.). The app jumps to the meeting, marked *Not transcribed* in the sidebar.
+   the record button (⌘↩).
+2. Watch the timer and the Me/Them meters move, and type notes (Enter adds one).
+3. Press the stop button (⌘.). The app jumps to the meeting, marked *Not transcribed* in the sidebar.
 4. Click **Transcribe**, or **Transcribe & Summarize** to also get the summary when it's done.
    **Cancel** stops a waiting or running job; the audio stays, so you can start again later (only the
    final "Deleting audio" step, which runs once the transcript exists, can't be undone).
@@ -129,6 +131,18 @@ system health bar is at the bottom of the sidebar.
 
 The window behaves like any other window. Use the pin button in the toolbar to keep it above other
 apps during a call. The setting is remembered.
+
+You can also start and stop without the window: from the waveform icon in the menu bar (it turns red
+while recording), or from the Dock icon's menu (right-click). While recording, the Dock icon shows a
+*REC* badge. Closing the window doesn't quit the app or stop the recording; quitting (⌘Q) stops it
+like the Stop button.
+
+**Discreet mode** (Settings, or the Dock icon's menu) is for sharing your screen. It hides the menu bar
+icon and the Dock badge, keeps the window from floating, hides the window as soon as a recording
+starts, and gives the window a neutral title. Start and stop from the Dock icon's menu. Two limits:
+macOS always shows its own microphone indicator, which no app can hide; and since macOS 15.4, Meet,
+Zoom and Teams capture windows even when an app asks to be left out, so a window you bring back on
+screen can show up in the share.
 
 **Audio is deleted once the meeting is transcribed.** It's only needed for transcription, and the
 transcript, notes and summary stay. To keep it (so you can transcribe again later), turn on
@@ -141,7 +155,7 @@ recordings/2026-11-05 14h00 Launch sync/
 ├── notes.md        your timestamped notes
 ├── transcript.md   merged Me/Them timeline
 ├── summary.md      Claude's summary (after Summarize)
-├── meta.json       title, start time, language
+├── meta.json       title, start and end time, language
 ├── process.log     output of transcription/summary runs
 └── audio/          Whisper JSON, capture.log (+ 16 kHz WAVs until transcribed)
 ```
@@ -167,6 +181,8 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 | Path | Purpose |
 |---|---|
 | `Sources/MinutesApp.swift` | Window, sidebar, settings |
+| `Sources/StatusItems.swift` | Menu bar icon, Dock menu and badge, discreet mode |
+| `Sources/Theme.swift` | Accent and speaker colors, the record button |
 | `Sources/RecorderView.swift` | Start/Stop, level meters, notes, health bar |
 | `Sources/MeetingDetailView.swift` | Summary, transcript and notes tabs, meeting actions |
 | `Sources/MarkdownView.swift` | Renders the Markdown summary and notes |
@@ -176,7 +192,8 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 | `Sources/SystemAudioRecorder.swift` | System audio via Core Audio process tap |
 | `Sources/AudioWriter.swift` | 16 kHz conversion, 5-minute files and live levels |
 | `Sources/SystemHealth.swift` | Disk, memory, uptime and Bluetooth checks |
-| `check.sh` | Fast checks: Swift typecheck, shell syntax, Python 3.9 import/definition check |
+| `tools/make-icon.swift`, `Resources/AppIcon.icns` | Draws the app icon (`swift tools/make-icon.swift`) and the result |
+| `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, Python 3.9 import/definition check |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
 | `scripts/aec.py` | Echo removal for speakers without headphones |
 | `scripts/repair_wav.py` | Recovers audio files left open by a crash |
