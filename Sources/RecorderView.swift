@@ -4,6 +4,7 @@ import SwiftUI
 /// live meters, and the notes taken so far with a field to add more.
 struct RecorderView: View {
     @EnvironmentObject private var session: MeetingSession
+    @EnvironmentObject private var preferences: Preferences
     @ObservedObject var ui: ViewState
     @FocusState private var noteFieldFocused: Bool
 
@@ -21,7 +22,8 @@ struct RecorderView: View {
                 idle
             }
         }
-        .navigationTitle(session.isRecording ? "Recording" : "New Meeting")
+        // The title shows in the Dock menu and Mission Control.
+        .navigationTitle(preferences.discreet ? "Minutes" : session.isRecording ? "Recording" : "New Meeting")
         .animation(.easeInOut(duration: 0.25), value: session.isRecording)
     }
 

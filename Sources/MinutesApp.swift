@@ -33,7 +33,7 @@ struct MinutesApp: App {
             SettingsView().environmentObject(preferences)
         }
 
-        MenuBarExtra {
+        MenuBarExtra(isInserted: Binding(get: { !preferences.discreet }, set: { _ in })) {
             MenuBarContent().environmentObject(session)
         } label: {
             MenuBarIcon(session: session)
@@ -87,10 +87,12 @@ struct ContentView: View {
                     Label("Keep on Top", systemImage: preferences.pinned ? "pin.fill" : "pin")
                 }
                 .help(preferences.pinned ? "Keep on top: on" : "Keep on top: off")
+                .disabled(preferences.discreet)
             }
         }
         .onAppear { applyPinned() }
         .onChange(of: preferences.pinned) { applyPinned() }
+        .onChange(of: preferences.discreet) { applyPinned() }
         .onChange(of: session.isRecording) {
             if session.isRecording { ui.selection = .recorder }
         }
@@ -189,7 +191,10 @@ struct ContentView: View {
 
     private func applyPinned() {
         DispatchQueue.main.async {
-            NSApp.windows.forEach { $0.level = preferences.pinned ? .floating : .normal }
+            // A floating window would sit on top of whatever is being shared.
+            let floating = preferences.pinned && !preferences.discreet
+            // Only app windows: NSApp.windows also holds the menu bar extra's.
+            NSApp.windows.filter(\.canBecomeMain).forEach { $0.level = floating ? .floating : .normal }
         }
     }
 }
@@ -268,6 +273,11 @@ struct SettingsView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Toggle("Keep window on top of other apps", isOn: $preferences.pinned)
+                .disabled(preferences.discreet)
+            Toggle("Discreet mode", isOn: $preferences.discreet)
+            Text("For sharing your screen. Hides the menu bar icon and the Dock badge, and hides the window when a recording starts. Start and stop from the Dock icon's menu. macOS still shows its own microphone indicator, which no app can hide.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .padding(20)
         .frame(width: 420)

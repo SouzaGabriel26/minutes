@@ -19,6 +19,7 @@ final class DetailState: ObservableObject {
 /// One meeting: header with actions, then its summary, transcript or notes.
 struct MeetingDetailView: View {
     @EnvironmentObject private var store: MeetingStore
+    @EnvironmentObject private var preferences: Preferences
     @StateObject private var state: DetailState
     let meeting: Meeting
     let onDeleted: () -> Void
@@ -44,7 +45,8 @@ struct MeetingDetailView: View {
                     .frame(maxWidth: .infinity)
             }
         }
-        .navigationTitle(meeting.title)
+        // The window title shows in the Dock menu and Mission Control.
+        .navigationTitle(preferences.discreet ? "Minutes" : meeting.title)
         .confirmationDialog("Move “\(meeting.title)” to the Trash?", isPresented: $state.confirmingDelete) {
             Button("Move to Trash", role: .destructive) {
                 store.delete(meeting)
