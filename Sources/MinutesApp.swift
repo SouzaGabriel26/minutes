@@ -14,6 +14,7 @@ struct MinutesApp: App {
         _store = StateObject(wrappedValue: store)
         _session = StateObject(wrappedValue: session)
         AppDelegate.session = session
+        AppDelegate.store = store
     }
 
     var body: some Scene {
