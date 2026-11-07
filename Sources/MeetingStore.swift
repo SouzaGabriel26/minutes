@@ -127,6 +127,10 @@ final class MeetingStore: ObservableObject {
         }
     }
 
+    func isQueued(_ meeting: Meeting) -> Bool {
+        queue.contains { $0.folder.path == meeting.id }
+    }
+
     /// The folder of the meeting being recorded. Set by MeetingSession; queued
     /// transcriptions wait until it's nil again.
     @Published var recordingFolder: String? {

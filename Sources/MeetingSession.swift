@@ -183,3 +183,9 @@ func formatElapsed(_ interval: TimeInterval) -> String {
     let total = Int(interval)
     return String(format: "%02d:%02d:%02d", total / 3600, total / 60 % 60, total % 60)
 }
+
+/// "45 min", "1 h 05 min": how long a meeting lasted, at a glance.
+func formatDuration(_ interval: TimeInterval) -> String {
+    let minutes = max(1, Int((interval / 60).rounded()))
+    return minutes < 60 ? "\(minutes) min" : String(format: "%d h %02d min", minutes / 60, minutes % 60)
+}
