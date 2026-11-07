@@ -6,7 +6,7 @@ Local macOS meeting recorder: a SwiftUI app records mic ("Me") and system audio 
 
 There is no test suite. Run `./check.sh` (~5 s) after every change. It does four things:
 
-- typechecks the Swift with the same flags as `build.sh`;
+- typechecks the Swift with the same flags as `build.sh`, and the icon generator `tools/make-icon.swift`;
 - syntax-checks each shell script;
 - runs each Python script's module body on the system Python 3.9, skipping its `__main__` block (function bodies aren't executed);
 - checks that every file in `scripts/` is on `build.sh`'s `cp` line.
@@ -41,7 +41,7 @@ These cross language boundaries, and no compiler checks them. Change both sides 
   - pass an absolute folder path, because the script `cd`s into the folder and then passes the same path to the Python scripts.
 - **Audio file names** are `audio/<me|them>.<offset-ms>.wav`, where the offset is milliseconds from the meeting start. A new segment starts on every device or sample-rate change, and every ~5 minutes (`CompactAudioWriter.chunkSeconds`), so a meeting has many files per speaker. Sort them by the numeric offset, not by name. `transcribe.py` writes a `.json` with the same stem, and `merge.py` parses the stem for speaker and offset.
 - **Transcript lines** look like `**[HH:MM:SS] Me:** text`. `transcribe.sh` greps `^\*\*\[` to decide that a transcript is real before it deletes audio.
-- **`meta.json`** has the keys `title`, `startedAt` (ISO 8601) and `language` (`auto|pt|en`). The sidebar lists only folders that contain it.
+- **`meta.json`** has the keys `title`, `startedAt` (ISO 8601) and `language` (`auto|pt|en`), plus `endedAt` (ISO 8601), written on Stop. Meetings recorded before it existed, or cut short by a crash, have no `endedAt`. The sidebar lists only folders that contain the file, and the app rewrites it atomically on Stop.
 - `scripts/summary-prompt.md` is the whole system prompt for `claude -p`. Summary structure and tone change there.
 
 ## Privacy
