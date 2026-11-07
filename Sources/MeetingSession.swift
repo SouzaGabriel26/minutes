@@ -47,7 +47,14 @@ final class MeetingSession: ObservableObject {
         return false
     }
 
+    /// The window, the menu bar and the Dock can all call Start, and the
+    /// permission prompt leaves time for a second click before state changes.
+    private var starting = false
+
     func start() async {
+        guard !isRecording, !starting else { return }
+        starting = true
+        defer { starting = false }
         guard await MicRecorder.requestPermission() else {
             state = .failed("Microphone access denied. Enable it in System Settings → Privacy & Security → Microphone.")
             return
