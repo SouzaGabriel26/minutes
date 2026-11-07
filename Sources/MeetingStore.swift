@@ -5,11 +5,17 @@ struct Meeting: Identifiable, Hashable {
     let folder: URL
     let title: String
     let startedAt: Date?
+    let endedAt: Date?
     let language: String
     let hasTranscript: Bool
     let hasSummary: Bool
     let hasAudio: Bool
     var id: String { folder.path }
+
+    var duration: TimeInterval? {
+        guard let startedAt, let endedAt else { return nil }
+        return endedAt.timeIntervalSince(startedAt)
+    }
 
     func text(_ file: String) -> String? {
         try? String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
@@ -65,6 +71,7 @@ final class MeetingStore: ObservableObject {
                 folder: folder,
                 title: meta["title"] as? String ?? folder.lastPathComponent,
                 startedAt: (meta["startedAt"] as? String).flatMap { try? Date($0, strategy: .iso8601) },
+                endedAt: (meta["endedAt"] as? String).flatMap { try? Date($0, strategy: .iso8601) },
                 language: meta["language"] as? String ?? "auto",
                 hasTranscript: fm.fileExists(atPath: folder.appendingPathComponent("transcript.md").path),
                 hasSummary: fm.fileExists(atPath: folder.appendingPathComponent("summary.md").path),

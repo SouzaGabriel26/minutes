@@ -81,10 +81,11 @@ final class MeetingSession: ObservableObject {
     /// Returns the folder of the meeting that just ended.
     @discardableResult
     func stop() -> URL? {
-        guard isRecording, let folder else { return nil }
+        guard case .recording(let startedAt) = state, let folder else { return nil }
         mic.stop()
         system.stop()
         saveNotes()
+        writeMeta(startedAt: startedAt, endedAt: Date())
         state = .idle
         title = ""
         notes = []
@@ -149,15 +150,18 @@ final class MeetingSession: ObservableObject {
         return trimmed.isEmpty ? "Meeting" : trimmed
     }
 
-    private func writeMeta(startedAt: Date) {
+    /// endedAt is written on Stop, so a meeting cut short by a crash has none.
+    private func writeMeta(startedAt: Date, endedAt: Date? = nil) {
         guard let folder else { return }
-        let meta: [String: Any] = [
+        var meta: [String: Any] = [
             "title": displayTitle,
             "startedAt": startedAt.ISO8601Format(),
             "language": language.rawValue,
         ]
+        if let endedAt { meta["endedAt"] = endedAt.ISO8601Format() }
         if let data = try? JSONSerialization.data(withJSONObject: meta, options: [.prettyPrinted]) {
-            try? data.write(to: folder.appendingPathComponent("meta.json"))
+            // Atomic: Stop rewrites the file, and a torn meta.json would hide the meeting.
+            try? data.write(to: folder.appendingPathComponent("meta.json"), options: .atomic)
         }
     }
 
