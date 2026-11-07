@@ -21,6 +21,7 @@ struct MinutesApp: App {
                 .environmentObject(health)
                 .environmentObject(preferences)
                 .frame(minWidth: 720, minHeight: 480)
+                .tint(Theme.accent)
                 .onAppear { health.start() }
         }
         .defaultSize(width: 980, height: 660)

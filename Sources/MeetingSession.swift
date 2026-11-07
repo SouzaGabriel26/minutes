@@ -144,7 +144,7 @@ final class MeetingSession: ObservableObject {
 
     // MARK: - Files
 
-    private var displayTitle: String {
+    var displayTitle: String {
         let trimmed = title.trimmingCharacters(in: .whitespaces)
         return trimmed.isEmpty ? "Meeting" : trimmed
     }
