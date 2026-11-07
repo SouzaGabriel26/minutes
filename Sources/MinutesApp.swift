@@ -41,6 +41,7 @@ enum SidebarItem: Hashable {
 final class ViewState: ObservableObject {
     @Published var selection: SidebarItem? = .recorder
     @Published var draft = ""
+    @Published var search = ""
     @Published var healthExpanded = false
 }
 
@@ -92,16 +93,32 @@ struct ContentView: View {
                 Label {
                     Text(session.isRecording ? "Recording…" : "New Meeting")
                 } icon: {
-                    Image(systemName: session.isRecording ? "record.circle.fill" : "plus.circle")
-                        .foregroundStyle(session.isRecording ? .red : .accentColor)
+                    if session.isRecording {
+                        Image(systemName: "record.circle.fill")
+                            .foregroundStyle(Theme.recording)
+                            .symbolEffect(.pulse, options: .repeating)
+                    } else {
+                        Image(systemName: "plus.circle.fill")
+                            .foregroundStyle(Theme.accent)
+                    }
                 }
                 .tag(SidebarItem.recorder)
             }
-            Section("Meetings") {
-                ForEach(store.meetings) { meeting in
-                    SidebarRow(meeting: meeting)
-                        .tag(SidebarItem.meeting(meeting.id))
+            ForEach(groupedMeetings, id: \.title) { group in
+                Section(group.title) {
+                    ForEach(group.meetings) { meeting in
+                        SidebarRow(meeting: meeting)
+                            .tag(SidebarItem.meeting(meeting.id))
+                    }
                 }
+            }
+        }
+        .searchable(text: $ui.search, placement: .sidebar, prompt: "Search meetings")
+        .overlay {
+            if store.meetings.isEmpty {
+                sidebarMessage("No meetings yet", "Meetings you record appear here.")
+            } else if groupedMeetings.isEmpty {
+                sidebarMessage("No results", "No meeting title matches “\(ui.search)”.")
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -112,6 +129,44 @@ struct ContentView: View {
             .background(.bar)
         }
         .onAppear { store.refresh() }
+    }
+
+    /// Meetings matching the search, in sections like Finder's: Today,
+    /// Yesterday, Previous 7 Days, Previous 30 Days, then one per month.
+    private var groupedMeetings: [(title: String, meetings: [Meeting])] {
+        let query = ui.search.trimmingCharacters(in: .whitespaces)
+        var groups: [(title: String, meetings: [Meeting])] = []
+        let now = Date()
+        for meeting in store.meetings where query.isEmpty || meeting.title.localizedCaseInsensitiveContains(query) {
+            let title = Self.section(for: meeting.startedAt, now: now)
+            if groups.last?.title == title {
+                groups[groups.count - 1].meetings.append(meeting)
+            } else {
+                groups.append((title, [meeting]))
+            }
+        }
+        return groups
+    }
+
+    private static func section(for date: Date?, now: Date) -> String {
+        guard let date else { return "Undated" }
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) { return "Today" }
+        if calendar.isDateInYesterday(date) { return "Yesterday" }
+        let today = calendar.startOfDay(for: now)
+        if date >= calendar.date(byAdding: .day, value: -7, to: today)! { return "Previous 7 Days" }
+        if date >= calendar.date(byAdding: .day, value: -30, to: today)! { return "Previous 30 Days" }
+        return date.formatted(.dateTime.month(.wide).year())
+    }
+
+    private func sidebarMessage(_ title: String, _ detail: String) -> some View {
+        VStack(spacing: 4) {
+            Text(title).font(.headline)
+            Text(detail).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        }
+        .padding()
+        .padding(.top, 60)
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     private var placeholder: some View {
@@ -131,38 +186,62 @@ struct SidebarRow: View {
     let meeting: Meeting
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(meeting.title).lineLimit(1)
-            HStack(spacing: 4) {
-                if let step = store.jobs[meeting.id] {
-                    ProgressView().controlSize(.mini)
-                    Text(step)
-                } else if store.failures[meeting.id] != nil {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                    Text("Failed")
-                } else if store.recordingFolder == meeting.id {
-                    Image(systemName: "record.circle").foregroundStyle(.red)
-                    Text("Recording")
-                } else if let date = meeting.startedAt {
-                    if !meeting.hasTranscript && meeting.hasAudio {
-                        Text(date.formatted(date: .abbreviated, time: .omitted) + " · Not transcribed")
-                    } else {
-                        Text(date.formatted(date: .abbreviated, time: .shortened))
-                    }
-                    if meeting.hasSummary {
-                        Image(systemName: "sparkles")
-                    }
-                }
+        HStack(spacing: 10) {
+            status
+                .frame(width: 18)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(meeting.title).lineLimit(1)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(store.failures[meeting.id] != nil ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                    .lineLimit(1)
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 3)
         .contextMenu {
             Button("Open Folder") { store.openFolder(meeting) }
             Button("Open in VS Code") { store.openInVSCode(meeting) }
         }
+    }
+
+    /// One icon tells how far the meeting got: recorded, transcribed, summarized.
+    @ViewBuilder
+    private var status: some View {
+        if store.recordingFolder == meeting.id {
+            Image(systemName: "record.circle.fill")
+                .foregroundStyle(Theme.recording)
+                .symbolEffect(.pulse, options: .repeating)
+                .help("Recording")
+        } else if store.isQueued(meeting) {
+            Image(systemName: "clock").foregroundStyle(.secondary).help("Waiting to transcribe")
+        } else if store.jobs[meeting.id] != nil {
+            ProgressView().controlSize(.small).scaleEffect(0.7)
+        } else if store.failures[meeting.id] != nil {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange).help("The last job failed")
+        } else if meeting.hasSummary {
+            Image(systemName: "sparkles").foregroundStyle(Theme.accent).help("Summarized")
+        } else if meeting.hasTranscript {
+            Image(systemName: "text.alignleft").foregroundStyle(.secondary).help("Transcribed")
+        } else if meeting.hasAudio {
+            Image(systemName: "waveform").foregroundStyle(.secondary).help("Not transcribed yet")
+        } else {
+            Image(systemName: "doc").foregroundStyle(.tertiary).help("No audio or transcript")
+        }
+    }
+
+    private var subtitle: String {
+        if let step = store.jobs[meeting.id] { return step }
+        if store.failures[meeting.id] != nil { return "Failed" }
+        if store.recordingFolder == meeting.id { return "Recording" }
+        guard let date = meeting.startedAt else { return "" }
+        let calendar = Calendar.current
+        let when = calendar.isDateInToday(date) || calendar.isDateInYesterday(date)
+            ? date.formatted(date: .omitted, time: .shortened)
+            : date.formatted(.dateTime.day().month(.abbreviated).hour().minute())
+        var parts = [when]
+        if let duration = meeting.duration { parts.append(formatDuration(duration)) }
+        if !meeting.hasTranscript && meeting.hasAudio { parts.append("Not transcribed") }
+        return parts.joined(separator: " · ")
     }
 }
 
