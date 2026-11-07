@@ -52,6 +52,7 @@ struct MenuBarIcon: View {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Set by MinutesApp's init, which owns the session and runs before launch ends.
     static var session: MeetingSession?
+    static var store: MeetingStore?
     private var session: MeetingSession? { Self.session }
     private var subscriptions: Set<AnyCancellable> = []
 
@@ -63,6 +64,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// it mid-meeting must not end the recording.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    /// Quitting mid-meeting (⌘Q, logging out) stops like the Stop button:
+    /// the open files are closed, and the notes and end time are saved.
+    func applicationWillTerminate(_ notification: Notification) {
+        Self.store?.prepareToQuit()
+        session?.stop()
     }
 
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {

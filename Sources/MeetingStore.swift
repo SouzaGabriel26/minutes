@@ -132,6 +132,13 @@ final class MeetingStore: ObservableObject {
         }
     }
 
+    /// Called as the app quits: queued jobs are dropped, so stopping the
+    /// recording doesn't start one that would be orphaned when the app exits.
+    func prepareToQuit() {
+        quitting = true
+        queue.removeAll()
+    }
+
     func isQueued(_ meeting: Meeting) -> Bool {
         queue.contains { $0.folder.path == meeting.id }
     }
@@ -185,13 +192,14 @@ final class MeetingStore: ObservableObject {
     private var transcribing: String?
     private var processes: [String: Process] = [:]
     private var cancelled: Set<String> = []
+    private var quitting = false
 
     private var waitingLabel: String {
         recordingFolder == nil ? "Waiting…" : "Waiting for recording to end"
     }
 
     private func startNextTranscription() {
-        guard transcribing == nil, recordingFolder == nil, !queue.isEmpty else { return }
+        guard !quitting, transcribing == nil, recordingFolder == nil, !queue.isEmpty else { return }
         let next = queue.removeFirst()
         let key = next.folder.path
         jobs[key] = nil
