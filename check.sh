@@ -5,6 +5,8 @@ cd "$(dirname "$0")"
 
 # Same flags as build.sh, without the slow optimized build.
 swiftc -typecheck -swift-version 5 -parse-as-library -target arm64-apple-macos14.4 Sources/*.swift
+# The icon generator is a script (top-level code), so it is checked on its own.
+swiftc -typecheck -swift-version 5 tools/make-icon.swift
 
 # One file per bash -n: with several files, bash checks only the first and passes the rest as arguments.
 for f in scripts/*.sh build.sh setup.sh check.sh; do
