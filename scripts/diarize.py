@@ -50,6 +50,12 @@ SAME_VOICE = 0.7
 TIMEOUT_SECONDS = 300
 
 
+# What one unreadable or odd file can raise: a short or damaged WAV header, a
+# turn past the end of the file, unexpected JSON from speech. That file loses its
+# labels; the others still get theirs.
+FILE_ERRORS = (ValueError, KeyError, TypeError, EOFError, OSError, wave.Error)
+
+
 class Unavailable(Exception):
     """speech can't run at all (no network, stalled): no point trying the next file."""
 
@@ -126,11 +132,12 @@ def embed(wav, turns, work):
             with wave.open(str(sample), "wb") as out:
                 out.setparams(params)
                 for t in sorted(picked, key=lambda t: t["start"]):
-                    source.setpos(int(t["start"] * rate))
+                    # The diarizer's last turn can end a few frames past the file.
+                    source.setpos(min(int(t["start"] * rate), source.getnframes()))
                     out.writeframes(source.readframes(int((t["end"] - t["start"]) * rate)))
             try:
                 embeddings[speaker] = normalized(run_json(EMBED + [str(sample)])["embedding"])
-            except (ValueError, KeyError) as error:
+            except FILE_ERRORS as error:
                 print(f"{wav.name}: no embedding for speaker {speaker} ({error})", flush=True)
     return embeddings, seconds
 
@@ -201,10 +208,15 @@ def main(meeting):
             if cached.exists():
                 result = json.loads(cached.read_text(encoding="utf-8"))
             else:
-                with wave.open(str(wav)) as w:
-                    long_enough = w.getnframes() >= w.getframerate()
+                try:
+                    with wave.open(str(wav)) as w:
+                        long_enough = w.getnframes() >= w.getframerate()
+                    speaks = long_enough and has_speech(wav)
+                except FILE_ERRORS as error:
+                    print(f"{wav.name}: unreadable ({error!r})", flush=True)
+                    continue
                 # Not cached: a later Transcribe Again (another language) may find speech here.
-                if not (long_enough and has_speech(wav)):
+                if not speaks:
                     continue
                 status(f"Separating voices ({i}/{len(wavs)})")
                 try:
@@ -214,7 +226,7 @@ def main(meeting):
                     # The files already done keep their labels; the rest stay "Them".
                     print(f"Voice separation stopped: speech can't run ({error})", flush=True)
                     break
-                except (ValueError, KeyError) as error:
+                except FILE_ERRORS as error:
                     # One bad file only loses its labels; its lines stay "Them".
                     print(f"{wav.name}: diarization failed ({error})", flush=True)
                     continue
