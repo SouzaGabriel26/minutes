@@ -159,6 +159,13 @@ final class MeetingStore: ObservableObject {
         for file in files where ["wav", "caf", "broken"].contains(file.pathExtension) || file.lastPathComponent == "original" {
             try? FileManager.default.removeItem(at: file)
         }
+        // diarize.py's per-file cache holds voice embeddings (voiceprints); only
+        // speakers/turns.json, who spoke when, is kept with the transcript.
+        let speakers = audio.appendingPathComponent("speakers")
+        let cached = (try? FileManager.default.contentsOfDirectory(at: speakers, includingPropertiesForKeys: nil)) ?? []
+        for file in cached where file.lastPathComponent.hasPrefix("them.") {
+            try? FileManager.default.removeItem(at: file)
+        }
         refresh()
     }
 
