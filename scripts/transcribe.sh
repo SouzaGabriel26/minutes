@@ -35,6 +35,11 @@ echo "STATUS Removing speaker echo"
 
 /usr/bin/python3 -I "$SCRIPT_DIR/transcribe.py" "$DIR" "$LANGUAGE"
 
+# Tell the voices on the other side apart, so "Them" becomes Speaker 1, 2...
+# After Whisper, so files without speech are skipped. A no-op without `speech`.
+# Optional: if it breaks, the transcript still gets written with a single "Them".
+/usr/bin/python3 -I "$SCRIPT_DIR/diarize.py" "$DIR" || echo "Voice separation failed; the other side stays \"Them\""
+
 echo "STATUS Merging transcript"
 /usr/bin/python3 -I "$SCRIPT_DIR/merge.py" "$DIR"
 
@@ -44,5 +49,7 @@ if [ "${MINUTES_KEEP_AUDIO:-0}" != 1 ] && grep -q '^\*\*\[' transcript.md; then
   echo "STATUS Deleting audio"
   rm -f audio/*.wav audio/*.wav.broken
   rm -rf audio/original
+  # Each file's voice embeddings are voiceprints; merge only needed turns.json.
+  rm -f audio/speakers/them.*
 fi
 echo "STATUS Done"

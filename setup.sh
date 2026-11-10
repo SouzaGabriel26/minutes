@@ -5,6 +5,20 @@ set -euo pipefail
 brew list whisper-cpp >/dev/null 2>&1 || brew install whisper-cpp
 brew list ffmpeg >/dev/null 2>&1 || brew install ffmpeg
 brew list speexdsp >/dev/null 2>&1 || brew install speexdsp  # echo cancellation
+brew list speech >/dev/null 2>&1 || brew install speech      # tells the remote voices apart
+
+# speech downloads its models (~100 MB, in ~/Library/Caches) on first use.
+# Fetch them now, on a few seconds of noise, so transcription never waits on the network.
+WARMUP=$(mktemp -d)
+/usr/bin/python3 -I - "$WARMUP/noise.wav" <<'EOF'
+import random, struct, sys, wave
+with wave.open(sys.argv[1], "wb") as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
+    w.writeframes(b"".join(struct.pack("<h", random.randint(-3000, 3000)) for _ in range(16000 * 5)))
+EOF
+speech diarize --engine community1 --json "$WARMUP/noise.wav" >/dev/null
+speech embed-speaker --engine mlx --json "$WARMUP/noise.wav" >/dev/null
+rm -rf "$WARMUP"
 
 MODELS="$HOME/Library/Application Support/Minutes/models"
 mkdir -p "$MODELS"
