@@ -54,7 +54,7 @@ struct RecorderView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Text("Your microphone is recorded as “You” and your computer's audio as “Them”, with each voice on the other side told apart in the transcript. Notes you take while you talk guide the summary.")
+            Text("Your microphone is recorded as “You” and your computer's audio as “Them”, with the voices on the other side told apart in the transcript when possible. Notes you take while you talk guide the summary.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
