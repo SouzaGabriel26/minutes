@@ -115,4 +115,8 @@ Pontos para discutir:
 - **Decisões (10/11/2026):**
   - Rótulos: "You" para o microfone (no lugar de "Me") e "Them (Speaker 1)", "Them (Speaker 2)"... para o sistema. Sem nomes por enquanto.
   - Diarizar por bloco de 5 min e ligar as pessoas pela assinatura de voz.
+- **Implementado (10/11/2026):** `scripts/diarize.py` roda depois do Whisper (pula os blocos sem fala), um bloco de 5 min por vez, com cache em `audio/speakers/` para retomar depois de um Cancel. O `merge.py` dá a cada linha do sistema a voz que mais fala nela. Uma voz só do outro lado fica "Them", sem número. O app tem uma cor e um número por voz, e o prompt do resumo explica os rótulos. Reuniões antigas ficam com "Me"/"Them".
+  - Limiar de ligação entre blocos: similaridade 0,7. A mesma pessoa deu 0,84–0,99; pessoas diferentes, até 0,61 (vozes sintéticas) e menos de 0,1 numa chamada real.
+  - Testado e descartado: cortar os segmentos do Whisper nas palavras onde a voz muda (`-ojf`). Piorou de 91,4% para 88,5% das palavras com a pessoa certa, porque as fronteiras da diarização erram um pouco e o Whisper já separa por frase.
+  - Reunião real de 30 min, pipeline inteiro: 6,3 min e pico de 889 MB (o do Whisper); 2 vozes do outro lado.
 - **Como o Granola faz:** por padrão também mostra só Me/Them. Os nomes vêm da árvore de Acessibilidade do Zoom, do Teams e do Meet no Chrome (quem está falando agora), lida a cada 250 ms. Tem um binário `granola-diarizer` cujo modelo não é público. Depende de cada app de reunião e quebra quando a interface dele muda.
