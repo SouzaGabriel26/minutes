@@ -7,8 +7,21 @@ enum Theme {
     static let accent = Color(red: 0.38, green: 0.42, blue: 0.96)
     static let recording = Color.red
 
+    /// "You" (and "Me", from transcripts made before voices were told apart) is
+    /// blue, "Them" orange, and each "Them (Speaker n)" gets its own color.
     static func color(forSpeaker speaker: String) -> Color {
-        speaker == "Me" ? .blue : .orange
+        if speaker == "You" || speaker == "Me" { return .blue }
+        guard let number = speakerNumber(speaker) else { return .orange }
+        // Not orange: lines whose voice is unknown stay plain "Them" next to them.
+        let palette: [Color] = [.green, .pink, .teal, .purple, .brown, .indigo, .mint, .cyan]
+        return palette[(number - 1) % palette.count]
+    }
+
+    /// 2 for "Them (Speaker 2)", nil for any other label.
+    static func speakerNumber(_ speaker: String) -> Int? {
+        guard let match = speaker.firstMatch(of: #/\(Speaker (\d+)\)$/#), let number = Int(match.1),
+              number > 0 else { return nil }
+        return number
     }
 }
 
