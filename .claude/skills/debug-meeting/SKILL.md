@@ -1,6 +1,6 @@
 ---
 name: debug-meeting
-description: Diagnose a recorded meeting and replay its pipeline (echo removal, transcription, merge, summary) on a safe copy. Use when a transcript or summary is wrong, missing, garbled or mislabeled, when a job failed, or to validate a change to scripts/ against real audio.
+description: Diagnose a recorded meeting and replay its pipeline (echo removal, transcription, voice separation, merge, summary) on a safe copy. Use when a transcript or summary is wrong, missing, garbled or mislabeled, when a job failed, or to validate a change to scripts/ against real audio.
 ---
 
 # Debug a meeting
@@ -26,10 +26,11 @@ Map the symptom to a stage:
 | "Missing …" / "No audio found" | setup or audio already deleted | `setup.sh`, `ls audio/` |
 | Them lines missing or silent | capture (permission, tap) | `capture.log`, `them.*.wav` size |
 | A stretch of the meeting missing | crash recovery: a file with no readable header | `repair_wav.py` output in `process.log`, `*.wav.broken` files |
-| Them speech duplicated as Me | echo removal / merge echo filter | `aec.py` output in `process.log`, `ECHO_*` in `merge.py` |
+| Them speech duplicated as You (or Me) | echo removal / merge echo filter | `aec.py` output in `process.log`, `ECHO_*` in `merge.py` |
 | Wrong timestamps, drift | segment offsets, rate correction | `capture.log`, file stems |
 | Repeated or hallucinated lines | Whisper / VAD clipping, merge repeat filter | `.json` segments, `transcribe.py` constants, `REPEAT_WINDOW_MS` in `merge.py` |
 | Lines right but badly joined | merge | `merge.py` constants |
+| Plain "Them" where voices were expected, or wrong Speaker numbers | voice separation, merge labelling | `diarize.py` output in `process.log` (`speech can't run` means offline or stalled), `audio/speakers/turns.json`, `SAME_VOICE` in `diarize.py`, `voice_of` in `merge.py` |
 | Summary off | prompt or inputs | `notes.md`, `transcript.md`, `scripts/summary-prompt.md` |
 
 Done when you can name the stage and point at the evidence (a log line, a file, a JSON segment).
@@ -44,6 +45,8 @@ Work on a copy in the scratchpad, never on the original folder. Run with the rep
 SRC="<absolute recordings folder>/<meeting>"; WORK="<scratchpad>/replay"
 rm -rf "$WORK" && cp -R "$SRC" "$WORK"
 ```
+
+`diarize.py` reuses its per-file results in `audio/speakers/them.*.json`. They depend on `DIARIZE`, `EMBED`, `EMBED_SECONDS`, `MIN_EMBED_SECONDS` and the `speech` version. When you change one of those, delete them in the copy first, or the replay won't show your change: `rm -f "$WORK"/audio/speakers/them.*`. `SAME_VOICE` and the clustering in `link()` run after the cache, so they need no wipe. A wipe re-diarizes every chunk, which takes minutes and needs the network.
 
 Pick the cheapest replay that covers the stage:
 

@@ -1,6 +1,6 @@
 # Minutes
 
-Local macOS meeting recorder: a SwiftUI app records mic ("Me") and system audio ("Them") as separate channels, shell/Python scripts transcribe them on-device with whisper.cpp, and `claude -p` writes a summary on demand. Read the "How it works" and "Project layout" sections of [README.md](README.md) before changing the pipeline; they are the architecture doc.
+Local macOS meeting recorder: a SwiftUI app records mic ("You") and system audio ("Them") as separate channels, shell/Python scripts transcribe them on-device with whisper.cpp, and `claude -p` writes a summary on demand. Read the "How it works" and "Project layout" sections of [README.md](README.md) before changing the pipeline; they are the architecture doc.
 
 ## Check your work
 
@@ -40,7 +40,10 @@ These cross language boundaries, and no compiler checks them. Change both sides 
   - set `MINUTES_KEEP_AUDIO=1`;
   - pass an absolute folder path, because the script `cd`s into the folder and then passes the same path to the Python scripts.
 - **Audio file names** are `audio/<me|them>.<offset-ms>.wav`, where the offset is milliseconds from the meeting start. A new segment starts on every device or sample-rate change, and every ~5 minutes (`CompactAudioWriter.chunkSeconds`), so a meeting has many files per speaker. Sort them by the numeric offset, not by name. `transcribe.py` writes a `.json` with the same stem, and `merge.py` parses the stem for speaker and offset.
-- **Transcript lines** look like `**[HH:MM:SS] Me:** text`. `transcribe.sh` greps `^\*\*\[` to decide that a transcript is real before it deletes audio.
+- **Transcript lines** look like `**[HH:MM:SS] You:** text`. `transcribe.sh` greps `^\*\*\[` to decide that a transcript is real before it deletes audio.
+  - Remote voices are labelled `Them (Speaker N)` when more than one was found, or plain `Them`. `Theme.speakerNumber` parses `\(Speaker (\d+)\)$` for the color and avatar, so the label format and that regex change together.
+  - Transcripts made before voice separation say `Me`, and the app still reads them.
+- **Voice separation:** `diarize.py` writes `audio/speakers/turns.json` (`[{"start": ms, "end": ms, "speaker": n | null}]`, meeting timeline) and `merge.py` reads it. Its per-file cache, `audio/speakers/them.<offset-ms>.json`, holds voice embeddings, so both `transcribe.sh` and `MeetingStore.deleteAudio` delete `audio/speakers/them.*` along with the audio and keep `turns.json`.
 - **`meta.json`** has the keys `title`, `startedAt` (ISO 8601) and `language` (`auto|pt|en`), plus `endedAt` (ISO 8601), written on Stop. Meetings recorded before it existed, or cut short by a crash, have no `endedAt`. The sidebar lists only folders that contain the file, and the app rewrites it atomically on Stop.
 - `scripts/summary-prompt.md` is the whole system prompt for `claude -p`. Summary structure and tone change there.
 
