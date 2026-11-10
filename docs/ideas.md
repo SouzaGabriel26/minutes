@@ -35,7 +35,7 @@ Notas soltas para discutir, uma ideia por vez. O que já foi decidido aparece co
   - Tela de gravação: um botão grande de gravar; durante a gravação, cronômetro grande, medidores Me (azul) e Them (laranja) e as notas numa linha do tempo.
   - Barra lateral: reuniões agrupadas por data, busca por título e um ícone de estado em cada reunião.
   - Tela da reunião: data, duração e idioma no cabeçalho; a transcrição em blocos por falante; telas vazias com o botão da próxima ação; barra de progresso do job. Para a duração, o `meta.json` ganhou `endedAt`.
-  - Ícone na barra de menus e menu no ícone do Dock, os dois com Start/Stop, e um selo *REC* no Dock durante a gravação.
+  - Ícone na barra de menus e menu no ícone do Dock, os dois com Start/Stop, e um selo _REC_ no Dock durante a gravação.
 - **Modo discreto (06/11/2026):** para compartilhar a tela sem mostrar que está gravando. Esconde o ícone da barra de menus e o selo do Dock, não deixa a janela flutuar, esconde a janela quando a gravação começa e usa um título neutro. Start/Stop pelo menu do Dock.
   - Limites: o indicador de microfone do macOS não pode ser escondido por nenhum app. E desde o macOS 15.4 o Meet, o Zoom e o Teams capturam janelas mesmo quando o app pede para ficar de fora. Por isso a proteção real é a janela escondida, e não a opção do sistema, que fica só como tentativa.
 
@@ -86,3 +86,33 @@ Pontos para discutir:
 - **Política da outra empresa:** posso gravar e transcrever reuniões dela num computador pessoal? Os participantes precisam saber? Isso pode decidir a questão antes da parte técnica.
 - A reunião no PC de trabalho é por app (Teams, Zoom) ou pelo navegador?
 - Prefiro "zero hardware" (A) ou "melhor qualidade e separação" (B)?
+
+## 7. Separar as vozes do outro lado
+
+- Separar vozes: não colocar somente "Them". É o primeiro passo do item 2.
+- **Pesquisa (09/11/2026):** a Apple não tem diarização nativa (o SpeechAnalyzer do macOS 26/27 só transcreve). Jev (TypeSafe) e Clef (Cloudflare) são "decision models" de texto, sem entrada de áudio, então não diarizam. No máximo serviriam depois, para adivinhar nomes pelo texto da transcrição, o que o `claude -p` já faz. Os candidatos que rodam neste Mac sem pip e sem Xcode:
+
+  | Ferramenta | Como instala | Modelo | Velocidade (fornecedor) | Assinatura de voz (embedding) por CLI |
+  |---|---|---|---|---|
+  | `speech` (Soniqo) | `brew install speech`, bottle para o macOS 27 | pyannote Community-1 ou pyannote 3.0, CoreML | ~25× (1,5 GB RAM) / ~105× (390 MB) | sim, `speech embed-speaker` |
+  | speakrs | binário via script, fora do brew | Community-1, CoreML | ~500× num M4 Pro, DER 7,1% VoxConverse | não, só RTTM e sem ajuste de número de pessoas |
+  | sherpa-onnx | tarball pronto (19 MB), fora do brew | pyannote 3.0 + agrupamento simples, ONNX/CPU | 0,1–0,3 do tempo real (2 h → 15–40 min) | não |
+  | FluidAudio | só compilando com SwiftPM | Community-1, CoreML | ~150× num M2 | sim |
+
+  - Descartados: pyannote/WhisperX (Python ≥3.11 + pip), DiariZen (licença não comercial), `-tdrz` do whisper.cpp (só inglês e não agrupa), Sortformer (até 4 pessoas, sem embeddings).
+  - Os blocos de 5 min: juntar os `them.*.wav` num arquivo temporário e diarizar uma vez, para "Pessoa 1" ser a mesma em todos os blocos. Depois, cada segmento do Whisper fica com quem mais fala no intervalo dele.
+  - No código: hoje o falante vem do nome do arquivo, e um clipe do Whisper (até 28 s) pode ter várias pessoas. Mudam o `merge.py` (mapa de falantes, eco contra todos os remotos), as cores do `Theme.swift`, o avatar com a inicial e o `summary-prompt.md`. O formato `**[HH:MM:SS] Pessoa 1:**` já funciona no app.
+  - Riscos: áudio comprimido de chamada, falas curtas e sobrepostas, número de pessoas desconhecido, vídeo ou música compartilhados virando "pessoa". Nenhum número publicado é de pt-BR (Community-1 teve 22,8% de erro em espanhol).
+- **Teste do `speech` (10/11/2026):** reunião sintética com 4 vozes pt-BR do `say`, 60 falas, com gabarito. Vozes sintéticas são mais fáceis que pessoas reais.
+  - `--engine community1`: 9,2% de erro (DER) no áudio limpo e 11,9% simulando chamada (Opus 16 kbps + ruído). Achou as 4 pessoas sozinho. O motor padrão (`pyannote`) errou 48%. `--vad-filter` não mudou nada.
+  - Escala: 5,5 min → 26 s e 0,6 GB; 30 min → 2,5 min e 0,9 GB; 2 h → 11 min e **4,5 GB**, com 5 pessoas em vez de 4. O tempo cresce linear (um núcleo de CPU); a memória não.
+  - Instalação: 298 MB no Homebrew, mais ~100 MB de modelos em `~/Library/Caches`, baixados no primeiro uso. A saída `--json` vem depois de linhas de progresso no stdout.
+  - Protótipo no pipeline atual: junta os `them.*.wav` na linha do tempo, diariza uma vez e dá a cada segmento do Whisper a pessoa que mais fala nele. Acertou 58 de 60 segmentos; os 2 erros são segmentos do Whisper que cobrem duas falas. Dá para cortar pelos tempos por palavra (`-ojf`), sem passada extra do Whisper.
+- **Por bloco de 5 min (10/11/2026):** em vez de juntar os blocos, separa as vozes em cada `them.*.wav` e liga a mesma pessoa entre blocos pela assinatura de voz (`speech embed-speaker`, 0,6 s por chamada, até 30 s das falas mais longas de cada pessoa por bloco), agrupando por similaridade em Python stdlib. Duas pessoas do mesmo bloco nunca são unidas.
+  - Sintético de 30 min (chamada simulada): mesmo erro que diarizar tudo de uma vez (15,9% contra 16,3%), mesmo tempo (~145 s) e pico de 560 MB contra 915 MB. O pico fica fixo em qualquer duração. Em blocos de 1 min o erro sobe para 25%, mas por falta de contexto dentro do bloco: a ligação entre blocos acertou tudo.
+  - Reunião real de 30 min (em inglês, cópia na pasta temporária): as duas formas acharam 2 pessoas em "Them" e concordaram em 98,5% do tempo de fala. Pico de 547 MB por bloco contra 1,6 GB tudo junto. Cerca de 20 s por bloco de 5 min. 5% dos segmentos do Whisper cobrem duas pessoas.
+  - O `speech` abre uma conexão com a CloudFront (provavelmente o Hugging Face, para conferir os modelos) a cada execução. Falta confirmar que roda com o Wi-Fi desligado.
+- **Decisões (10/11/2026):**
+  - Rótulos: "You" para o microfone (no lugar de "Me") e "Them (Speaker 1)", "Them (Speaker 2)"... para o sistema. Sem nomes por enquanto.
+  - Diarizar por bloco de 5 min e ligar as pessoas pela assinatura de voz.
+- **Como o Granola faz:** por padrão também mostra só Me/Them. Os nomes vêm da árvore de Acessibilidade do Zoom, do Teams e do Meet no Chrome (quem está falando agora), lida a cada 250 ms. Tem um binário `granola-diarizer` cujo modelo não é público. Depende de cada app de reunião e quebra quando a interface dele muda.
