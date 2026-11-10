@@ -140,6 +140,7 @@ struct MeetingDetailView: View {
                 Divider()
                 Button("Open Folder") { store.openFolder(meeting) }
                 Button("Open in VS Code") { store.openInVSCode(meeting) }
+                Button("Copy Folder Path") { store.copyFolderPath(meeting) }
                 Divider()
                 Button("Delete Audio") { store.deleteAudio(meeting) }
                     .disabled(job != nil || isRecording || !meeting.hasAudio || !meeting.hasTranscript)

@@ -220,6 +220,7 @@ struct SidebarRow: View {
         .contextMenu {
             Button("Open Folder") { store.openFolder(meeting) }
             Button("Open in VS Code") { store.openInVSCode(meeting) }
+            Button("Copy Folder Path") { store.copyFolderPath(meeting) }
         }
     }
 
