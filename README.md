@@ -17,17 +17,19 @@ Requires macOS 14.4+ on Apple Silicon.
  ──────────────────                     ─────────────────────────────────                   ────────────────────────
  Microphone ──► audio/me.<ms>.wav   ─┬─► echo removal (aec.py) ─┐
                                      │                          ├─► Silero VAD ─► speech clips ─► whisper.cpp ─► merge.py ─► transcript.md ─┐
- System audio ─► audio/them.<ms>.wav ─┴─────(reference)──────────┘                                                                         ├─► claude -p ─► summary.md
- Notes window ─► notes.md  ─────────────────────────────────────────────────────────────────────────────────────┘
+ System audio ─► audio/them.<ms>.wav ─┼─────(reference)──────────┘                                                  ▲                       ├─► claude -p ─► summary.md
+                                     └─► voice separation (diarize.py, speech) ─────────────────────────────────────┘                       │
+ Notes window ─► notes.md  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### 1. Recording (Swift app)
 
-- **You ("Me")**: `MicRecorder` records the microphone with `AVAudioEngine`.
+- **You**: `MicRecorder` records the microphone with `AVAudioEngine`.
 - **Everyone else ("Them")**: `SystemAudioRecorder` captures everything the Mac plays through a
   **Core Audio process tap** (macOS 14.2+), the same mechanism Granola uses. No bot joins the
   call, and there's no screen recording.
-- Splitting your voice and theirs into two files is what labels the speakers.
+- Splitting your voice and theirs into two files is what tells you apart from the others. The voices
+  on the other side are told apart later, from the audio (see Transcription).
 - `CompactAudioWriter` converts both channels to **16 kHz mono 16-bit WAV** as they're recorded
   (about 115 MB/hour each), so nothing big piles up on disk.
 - **5-minute files**: each channel is split into files of about 5 minutes, cut at a pause so words
@@ -70,11 +72,28 @@ only compete for it. While a meeting is recording, queued transcriptions wait un
 5. `whisper-cli` (large-v3-turbo, Metal) transcribes the clips of every file in one run per language
    (per 400 clips), so the model isn't reloaded for each file. Each result is shifted back to meeting
    time, so timestamps stay exact even across long silences.
-6. `merge.py` puts both channels on one timeline. It drops Whisper repetition loops and "Me" lines
-   that echo what "Them" said at the same moment (your mic hearing your speakers), and joins
-   consecutive lines from the same speaker.
+6. **Voice separation** (`diarize.py`): the system audio mixes everyone on the other side. For each
+   5-minute file that has speech, [`speech`](https://soniqo.audio) (pyannote Community-1 on Core ML)
+   finds who speaks when, and turns each voice into a voice embedding. Embeddings are compared across
+   files, so the same person keeps the same number for the whole meeting. One file at a time keeps
+   memory near 550 MB, however long the meeting. Results go to `audio/speakers/` and are reused if the
+   job is cancelled and started again. Without `speech` installed, this step is skipped.
+7. `merge.py` puts both channels on one timeline. It drops Whisper repetition loops and "You" lines
+   that echo what the other side said at the same moment (your mic hearing your speakers). Each line
+   from the system audio goes to the voice that speaks most during it: **Them (Speaker 1)**,
+   **Them (Speaker 2)**…, numbered in order of appearance, or just **Them** when only one voice was
+   found. Consecutive lines from the same speaker are joined.
 
-It runs at low priority. Expect about 7 minutes for a 30-minute meeting on an M2. Nothing leaves your Mac.
+It runs at low priority. A real 30-minute call took about 6 minutes on an M2, about 2 of them to
+separate the voices. No audio leaves your Mac, but `speech` needs the network each time it starts,
+even with its models downloaded. Offline it gives up after about 2 minutes, and the transcript keeps a
+single "Them".
+
+Voice separation tested at 9–12% diarization error on a 5-minute synthetic four-person meeting in
+Portuguese (clean and call-quality audio) and 16% on a 30-minute one, and found both people on the
+other side of a real 30-minute call.
+It can split one person in two, merge two similar voices, or count a shared video as a person. The
+numbers are not names, and meetings transcribed before this step keep their "Me"/"Them" labels.
 
 ### 4. Summary (`scripts/summarize.sh`, when you click **Summarize**)
 
@@ -101,7 +120,8 @@ The top of the window warns about conditions that make a Mac stutter during call
 ## Setup
 
 ```bash
-./setup.sh   # whisper.cpp + ffmpeg (Homebrew) and models (~550 MB) in ~/Library/Application Support/Minutes
+./setup.sh   # whisper.cpp, ffmpeg and speech (Homebrew), Whisper models (~550 MB) in ~/Library/Application Support/Minutes,
+             # and speech's voice models (~100 MB) in ~/Library/Caches
 ./build.sh   # builds and installs ~/Applications/Minutes.app (Command Line Tools only, no Xcode)
 ```
 
@@ -120,12 +140,12 @@ summarized, or failed. The system health bar is at the bottom of the sidebar.
 
 1. Select **New Meeting**, type a title, choose the language (Auto / Português / English), and press
    the record button (⌘↩).
-2. Watch the timer and the Me/Them meters move, and type notes (Enter adds one).
+2. Watch the timer and the You/Them meters move, and type notes (Enter adds one).
 3. Press the stop button (⌘.). The app jumps to the meeting, marked *Not transcribed* in the sidebar.
 4. Click **Transcribe**, or **Transcribe & Summarize** to also get the summary when it's done.
    **Cancel** stops a waiting or running job; the audio stays, so you can start again later (only the
    final "Deleting audio" step, which runs once the transcript exists, can't be undone).
-5. Read the formatted **Summary**, **Transcript** (searchable, with times and Me/Them labels) and
+5. Read the formatted **Summary**, **Transcript** (searchable, with times and You/Them (Speaker N) labels) and
    **Notes** tabs. Click **Summarize** to have Claude write the summary. The ⋯ menu copies the summary or
    transcript, re-runs either step, opens the folder or VS Code, copies the folder's absolute path (to
    point an AI agent at the meeting), and deletes the audio or the meeting. Right-clicking a meeting in the
@@ -155,11 +175,12 @@ Meetings are saved in `recordings/` inside this repo (git-ignored). `build.sh` w
 ```
 recordings/2026-11-05 14h00 Launch sync/
 ├── notes.md        your timestamped notes
-├── transcript.md   merged Me/Them timeline
+├── transcript.md   merged timeline: You, Them (Speaker 1), Them (Speaker 2)…
 ├── summary.md      Claude's summary (after Summarize)
 ├── meta.json       title, start and end time, language
 ├── process.log     output of transcription/summary runs
-└── audio/          Whisper JSON, capture.log (+ 16 kHz WAVs until transcribed)
+└── audio/          Whisper JSON, capture.log, speakers/ (who spoke when; voice embeddings until the audio is deleted)
+                    (+ 16 kHz WAVs until transcribed)
 ```
 
 To run the steps by hand:
@@ -199,7 +220,8 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
 | `scripts/aec.py` | Echo removal for speakers without headphones |
 | `scripts/repair_wav.py` | Recovers audio files left open by a crash |
-| `scripts/merge.py` | Two channels → one transcript |
+| `scripts/diarize.py` | Tells the voices on the system audio apart (`speech`) |
+| `scripts/merge.py` | Two channels → one transcript, with a label per voice |
 | `scripts/summarize.sh`, `summary-prompt.md` | Claude summary |
 | `docs/granola-research.md` | How Granola works, from inspecting the installed app |
 | `docs/ideas.md` | Feature ideas and the decisions taken on each (Portuguese) |
