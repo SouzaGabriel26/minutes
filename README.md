@@ -127,7 +127,9 @@ summarized, or failed. The system health bar is at the bottom of the sidebar.
    final "Deleting audio" step, which runs once the transcript exists, can't be undone).
 5. Read the formatted **Summary**, **Transcript** (searchable, with times and Me/Them labels) and
    **Notes** tabs. Click **Summarize** to have Claude write the summary. The ⋯ menu copies the summary or
-   transcript, re-runs either step, opens the folder or VS Code, and deletes the audio or the meeting.
+   transcript, re-runs either step, opens the folder or VS Code, copies the folder's absolute path (to
+   point an AI agent at the meeting), and deletes the audio or the meeting. Right-clicking a meeting in the
+   sidebar also opens or copies its folder.
 
 The window behaves like any other window. Use the pin button in the toolbar to keep it above other
 apps during a call. The setting is remembered.
