@@ -358,7 +358,8 @@ struct TranscriptView: View {
     private func turnView(_ turn: Turn) -> some View {
         let color = Theme.color(forSpeaker: turn.speaker)
         return HStack(alignment: .top, spacing: 12) {
-            Text(String(turn.speaker.prefix(1)))
+            // "Them (Speaker 2)" shows 2; every other label its initial.
+            Text(Theme.speakerNumber(turn.speaker).map(String.init) ?? String(turn.speaker.prefix(1)))
                 .font(.caption.bold())
                 .foregroundStyle(.white)
                 .frame(width: 24, height: 24)
@@ -376,7 +377,7 @@ struct TranscriptView: View {
         }
     }
 
-    /// Lines look like: **[00:01:44] Me:** text
+    /// Lines look like: **[00:01:44] You:** text, or **[00:01:50] Them (Speaker 2):** text
     static func parse(_ markdown: String) -> [Turn] {
         var turns: [Turn] = []
         for line in markdown.components(separatedBy: .newlines) where line.hasPrefix("**[") {

@@ -54,7 +54,7 @@ struct RecorderView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Text("Your microphone is recorded as “Me” and your computer's audio as “Them”. Notes you take while you talk guide the summary.")
+            Text("Your microphone is recorded as “You” and your computer's audio as “Them”, with each voice on the other side told apart in the transcript. Notes you take while you talk guide the summary.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -227,7 +227,7 @@ struct LevelMeters: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.15)) { _ in
             VStack(spacing: 5) {
-                meter("Me", session.mic.stats.snapshot.level)
+                meter("You", session.mic.stats.snapshot.level)
                 meter("Them", session.system.stats.snapshot.level)
             }
             .font(.caption)
