@@ -35,6 +35,10 @@ final class SystemAudioRecorder {
     }
 
     func stop() {
+        // Clearing the folder turns any device-change restart that still arrives
+        // after Stop into a no-op. Without it, unplugging a headset after a meeting
+        // started a new segment and kept recording system audio for hours.
+        directory = nil
         pendingRestart?.cancel()
         removeListeners()
         teardown()
