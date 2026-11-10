@@ -172,6 +172,12 @@ final class MeetingStore: ObservableObject {
         NSWorkspace.shared.open(meeting.folder)
     }
 
+    /// The absolute path, ready to paste into an agent's prompt as context.
+    func copyFolderPath(_ meeting: Meeting) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(meeting.folder.path, forType: .string)
+    }
+
     func openInVSCode(_ meeting: Meeting) {
         guard let vscode = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.microsoft.VSCode") else {
             openFolder(meeting)
