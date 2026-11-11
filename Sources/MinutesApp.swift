@@ -90,6 +90,14 @@ struct ContentView: View {
                 .help(preferences.pinned ? "Keep on top: on" : "Keep on top: off")
                 .disabled(preferences.discreet)
             }
+            // Without a visible button, Settings is reachable only through ⌘,
+            // or the app menu, which is easy to miss.
+            ToolbarItem {
+                SettingsLink {
+                    Label("Settings", systemImage: "gearshape")
+                }
+                .help("Settings (⌘,)")
+            }
         }
         .onAppear { applyPinned() }
         .onChange(of: preferences.pinned) { applyPinned() }
