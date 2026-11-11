@@ -141,7 +141,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)
             .compactMap { $0.object as? NSWindow }
             .filter(\.canBecomeMain)
-            .sink { window in window.sharingType = preferences.discreet ? .none : .readOnly }
+            .sink { window in
+                window.sharingType = preferences.discreet ? .none : .readOnly
+                // A window opened after the pin was set (Settings) starts at the
+                // normal level and would open behind the floating main window.
+                window.level = preferences.pinned && !preferences.discreet ? .floating : .normal
+            }
             .store(in: &subscriptions)
     }
 }
