@@ -152,7 +152,8 @@ summarized, or failed. The system health bar is at the bottom of the sidebar.
    sidebar also opens or copies its folder.
 
 The window behaves like any other window. Use the pin button in the toolbar to keep it above other
-apps during a call. The setting is remembered.
+apps during a call. The setting is remembered. The gear button next to the pin opens Settings (also
+⌘,).
 
 You can also start and stop without the window: from the waveform icon in the menu bar (it turns red
 while recording), or from the Dock icon's menu (right-click). While recording, the Dock icon shows a
@@ -168,7 +169,7 @@ screen can show up in the share.
 
 **Audio is deleted once the meeting is transcribed.** It's only needed for transcription, and the
 transcript, notes and summary stay. To keep it (so you can transcribe again later), turn on
-*Keep audio after transcribing* in Minutes → Settings (⌘,).
+*Keep audio after transcribing* in Settings (the gear button in the toolbar, Minutes → Settings, or ⌘,).
 
 Meetings are saved in `recordings/` inside this repo (git-ignored). `build.sh` writes that path into the app.
 
