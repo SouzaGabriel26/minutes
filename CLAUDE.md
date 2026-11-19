@@ -70,3 +70,7 @@ The rules:
 - `README.md` is the user-facing doc and stays current. When behaviour, files or setup change, update "How it works" and the "Project layout" table in a `docs:` commit.
 - Comments explain *why*: hardware quirks, Whisper behaviour, macOS limits. Tunable numbers are named constants with a comment (see the top of `transcribe.py` and `merge.py`).
 - UI text is English. Meetings are often in Portuguese, so the pipeline must stay language-agnostic.
+
+## Cursor model selection
+
+Prefer cost-efficient models; do not default to Extra High / Max. Full policy (always applied in Cursor): [`.cursor/rules/model-selection.mdc`](.cursor/rules/model-selection.mdc).

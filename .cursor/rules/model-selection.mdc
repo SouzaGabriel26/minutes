@@ -1,0 +1,32 @@
+---
+description: Which Cursor models and effort levels to use for Minutes work
+alwaysApply: true
+---
+
+# Model selection (Minutes)
+
+Personal learning project: prefer cost-efficient models. Do **not** default to Extra High / Max.
+
+Baseline numbers: [CursorBench 4.1](https://cursor.com/cursorbench) (Cursor's own harness, retrieved 2026-11-19). Revisit if that leaderboard moves a lot.
+
+## Defaults
+
+| Work | Model | Effort |
+| --- | --- | --- |
+| Design discussion, trade-offs, planning | Gemini 4 Neon | Medium (High only if stuck) |
+| Implement a scoped sub-issue / clear plan | Gemini 4 Neon, or Claude Sonnet 5.5 if the user wants more explanatory diffs | Medium / High |
+| Mechanical edits (moves, docs, labels, wiring) | Composer 2.5 (included pool) or Claude Haiku 5.5 | Medium / High |
+| Unbiased PR review (`ship` skill) | Claude Sonnet 5.5 | High |
+| Only when design or a hard bug is still stuck | Claude Opus 5.5 or Gemini 4 Neon | High |
+
+## Avoid by default
+
+- Claude Fable Extra High / Max (very expensive for little gain here)
+- GPT-5.6 Sol as the daily driver in Cursor (weaker on CursorBench at similar cost)
+- Running the whole project on one frontier model at Max / Extra High
+
+## Workflow that keeps cost down
+
+- One chat per sub-issue; put decisions in `ROADMAP.md` Decision Log or the GitHub issue, then start a fresh chat for implementation.
+- Prefer Plan mode for discuss → plan, then a cheaper model to implement.
+- Cite files with `@` instead of broad repo exploration when the path is known.
