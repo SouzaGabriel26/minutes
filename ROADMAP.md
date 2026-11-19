@@ -1,0 +1,122 @@
+# Minutes — Roadmap & Agent Context
+
+> **Purpose of this file:** give any AI coding agent (or future me) enough context to pick up work on Minutes and continue it.
+> Work phase by phase. Do not start a phase before the previous phase's "Done when" items pass.
+> Progress lives in GitHub Issues (see Phases). Keep this file for the vision, the current state and the **Decision Log**.
+
+---
+
+## 1. What Minutes is
+
+Minutes is a personal, local-first meeting assistant (inspired by Granola). It records meetings, transcribes them locally without heavy CPU/RAM usage, and generates summaries. Today, summaries run through the user's local Claude subscription.
+
+**This is a learning and portfolio project, not a commercial product.** The goal is to build production-grade AI engineering skills and show them clearly. Specifically:
+- Python backend (FastAPI)
+- Multi-step / multi-agent LLM orchestration (Claude Agent SDK or similar)
+- Evals (datasets, LLM-as-judge, regression gates in CI)
+- RAG in production (semantic search over meetings)
+- AWS deployment (Lambda/ECS, S3, RDS, IAM)
+- Own MCP server (local + remote with OAuth)
+
+**Guiding principle:** depth over breadth. Each feature must be measurable (evals, metrics) and documented with its trade-offs. A strong README with architecture, eval numbers, and trade-offs is worth more than 10 extra features.
+
+## 2. Current state (as of 2026-11-19)
+
+The architecture doc is the "How it works" and "Project layout" sections of [README.md](README.md). The toolchain rules are in [CLAUDE.md](CLAUDE.md). Earlier product ideas, some of them already built, are in [docs/ideas.md](docs/ideas.md).
+
+- **Stack:** a native macOS app in Swift/SwiftUI, built with `swiftc` and the Command Line Tools (no Xcode, no SwiftPM). The pipeline is shell scripts plus Python scripts that run on the macOS system Python 3.9, with the standard library only.
+- **Audio capture:** two separate channels. The microphone (`MicRecorder`, `AVAudioEngine`) is "You". The system audio (`SystemAudioRecorder`, a Core Audio process tap) is "Them". Both are written as 16 kHz mono WAV in files of about 5 minutes. Recording only writes audio; nothing is processed until the user clicks Transcribe.
+- **Transcription:** `scripts/transcribe.sh`, local, one meeting at a time. It has four stages:
+  1. Prepare the audio: `repair_wav.py` recovers files after a crash, and `aec.py` removes speaker echo from the mic channel.
+  2. Transcribe: Silero VAD finds speech, which is cut into clips of up to 28 s and sent to `whisper-cli` (large-v3-turbo, Metal).
+  3. Separate voices: `diarize.py` runs `speech` (pyannote Community-1 on Core ML) on the "Them" channel.
+  4. Merge: `merge.py` builds `transcript.md` on one timeline.
+- **Summary:** `scripts/summarize.sh` pipes `notes.md` + `transcript.md` into one `claude -p` call. The whole system prompt is `scripts/summary-prompt.md`. The call uses the user's logged-in Claude Code account and returns free-form Markdown, not structured data.
+- **Storage:** one folder per meeting in `recordings/<date> <title>/`, holding `meta.json`, `notes.md`, `transcript.md`, `summary.md`, `process.log` and `audio/`. The audio is deleted after transcription unless "Keep audio" is on. There is no database.
+- **Known pain points:**
+  - There are no tests. `./check.sh` only typechecks and syntax-checks.
+  - Quality can only be judged by replaying a real meeting with the `debug-meeting` skill.
+  - The summary is a single prompt with no measurement of its quality.
+  - `speech` needs the network at start-up. Offline, it gives up and the transcript keeps a single "Them".
+  - Voice separation can split one person in two or merge two voices: 9–16% DER on synthetic meetings.
+  - The transcription stages are glued together by bash and file-name conventions, not typed interfaces. This makes the pipeline hard to follow, and nothing shows whether each stage earns its cost.
+
+**Agent instruction:** before changing anything, check this section against the code and update it. Don't rewrite working behavior; reorganize it.
+
+---
+
+## Phases
+
+Progress is tracked in GitHub Issues: one PRD issue per phase (label `prd`), with one sub-issue per reviewable PR (label `phase:N`). The PRD holds the scope, decisions, "Done when" and open questions. Only the current phase is broken into sub-issues; later PRDs are outlines, detailed when the phase starts.
+
+### Phase 1 — Restructure & make it testable without real meetings
+
+Same behavior as today, organized as a Swift frontend and one Python backend package, with synthetic fixture meetings that run end to end with one command, and baseline numbers that Phase 2 has to beat.
+
+PRD: [#8](https://github.com/SouzaGabriel26/minutes/issues/8)
+
+### Phase 2 — Better transcription and extraction pipeline
+
+Better output quality, reached by adding steps one at a time and keeping only what the evals show is better.
+
+PRD: [#23](https://github.com/SouzaGabriel26/minutes/issues/23)
+
+### Phase 3 — Speaker identification (diarization)
+
+Know who said what. Mostly built (`diarize.py`, `merge.py`); names and measurement are left.
+
+PRD: [#24](https://github.com/SouzaGabriel26/minutes/issues/24)
+
+### Phase 4 — Evals (core portfolio piece)
+
+Measure quality and block regressions.
+
+PRD: [#25](https://github.com/SouzaGabriel26/minutes/issues/25)
+
+### Phase 5 — RAG: ask your meetings
+
+Semantic search and Q&A over all meetings, starting with the simplest retrieval that works.
+
+PRD: [#26](https://github.com/SouzaGabriel26/minutes/issues/26)
+
+### Phase 6 — Cloud mode (optional per user)
+
+The user chooses local or Minutes cloud processing and storage.
+
+PRD: [#27](https://github.com/SouzaGabriel26/minutes/issues/27)
+
+### Phase 7 — MCP server
+
+Let Claude and Cursor query meetings through real tools, not raw file reads.
+
+PRD: [#28](https://github.com/SouzaGabriel26/minutes/issues/28)
+
+## Backlog / ideas
+
+- Real-time notes during the meeting.
+- Calendar integration (auto-name meetings, attendees as speaker names).
+- Export to Notion/Linear (action items become issues).
+- Weekly digest across meetings.
+
+---
+
+## Conventions for agents
+
+Until the Phase 1 `backend/` package exists, [CLAUDE.md](CLAUDE.md) rules apply to everything (system Python 3.9, stdlib only). The bullets below are for that new package once it lands:
+
+- Python 3.12+, FastAPI (from Phase 5), Pydantic for all LLM outputs, pytest, ruff.
+- Every LLM call goes through the `LLMProvider` interface and is logged (model, tokens, cost, latency).
+- No secrets in code; use `.env` locally and a secrets manager in the cloud.
+- Small PRs, one checklist item (or a few) at a time. Update this file when finishing items.
+- When uncertain about a design choice, write the options and trade-offs in the Decision Log instead of guessing silently.
+
+## Decision log
+
+| Date | Decision | Why | Alternatives considered |
+| --- | --- | --- | --- |
+| 2026-11-19 | Fixtures and the baseline eval come before the pipeline port in Phase 1. | The baseline measured on today's scripts doubles as the regression check for the ported pipeline. | Port first, then measure (no way to tell whether the port changed quality). |
+| 2026-11-19 | **Decided: (a)** The Swift app runs the Python backend as a CLI, one process per job (`minutes transcribe <folder>`, `minutes summarize <folder>`), keeping today's contract: `STATUS` lines on stdout, exit code, SIGTERM to the process group. The core is separate from its entrypoints (ports and adapters): `cli.py` now, `api.py` (FastAPI) in Phase 5 for RAG search, started on demand with idle shutdown, `mcp.py` in Phase 7. Recording stays pure Swift and never starts the backend. | The contract already works and the job queue stays in Swift. A server now would add a lifecycle to manage (orphan process, port, auth token, long jobs) before anything needs it. Separating the core keeps FastAPI a thin adapter later. | (b) FastAPI from Phase 1, started on demand, with jobs and SSE progress. |
+| 2026-11-19 | **Decided: (b)** One uv-managed Python for the whole pipeline, packaged as one Python package; `audioop` is replaced. Update CLAUDE.md when the code moves. The code is object-oriented in the Python way: typed domain objects, `Protocol` interfaces, composition and dependency injection, plain functions for pure calculations. | The Phase 1 `Transcriber` interface and the evals have to run the pipeline itself, so the pipeline must live in the new package. Two runtimes would duplicate code. The system Python allows no dependencies (no Pydantic, pytest, numpy). | (a) Keep the system 3.9 for the recording pipeline and a managed Python only for the new backend. (c) Keep 3.9 everywhere and drop FastAPI and Pydantic. |
+| 2026-11-18 | Phase 2 starts with a single structured call (each item carries a transcript quote), not with parallel agents. | One read of the transcript, items stay linked to each other, and the quote check catches invented items in code at no extra cost. | Parallel specialised agents from the start (about 4× the reads, loses links between items). Kept as step C if the evals call for it. |
+| 2026-11-18 | Phase 5 indexes both transcript and summary, each as soon as it's written, and starts with plain vector top-k. | Summaries are manual, so indexing only after Summarize would hide meetings; the transcript keeps details the summary drops. Reranking and hybrid search are added only if recall@k shows a gap. | Index only after Summarize; index only the summary; hybrid search + reranking from the start. |
+| 2026-11-17 | Phase 3 (diarization) was built before this roadmap existed, and Phase 4's baseline is pulled forward into Phase 1. | Without a baseline of today's single-prompt summary, Phase 2 cannot show that a multi-agent pipeline is better. | Following the phases strictly in order. |
