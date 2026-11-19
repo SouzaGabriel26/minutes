@@ -226,3 +226,5 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 | `scripts/summarize.sh`, `summary-prompt.md` | Claude summary |
 | `docs/granola-research.md` | How Granola works, from inspecting the installed app |
 | `docs/ideas.md` | Feature ideas and the decisions taken on each (Portuguese) |
+| `ROADMAP.md` | Phases (linked to GitHub PRD issues), current state and the Decision Log |
+| `.cursor/rules/model-selection.mdc` | Cursor model defaults for this repo (always applied) |
