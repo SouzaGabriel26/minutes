@@ -4,12 +4,13 @@ Local macOS meeting recorder: a SwiftUI app records mic ("You") and system audio
 
 ## Check your work
 
-There is no test suite. Run `./check.sh` (~5 s) after every change. It does four things:
+Run `./check.sh` after every change. It does five things:
 
 - typechecks the Swift with the same flags as `build.sh`, and the icon generator `tools/make-icon.swift`;
 - syntax-checks each shell script;
-- runs each Python script's module body on the system Python 3.9, skipping its `__main__` block (function bodies aren't executed);
-- checks that every file in `scripts/` is on `build.sh`'s `cp` line.
+- runs each Python script's module body (`scripts/*.py`) on the system Python 3.9, skipping its `__main__` block (function bodies aren't executed);
+- checks that every file in `scripts/` is on `build.sh`'s `cp` line;
+- runs `ruff check .` and `pytest` for `backend/` via `uv` (requires `uv`; the first run downloads Python 3.12+ and dependencies if missing).
 
 Beyond `check.sh`:
 
@@ -21,7 +22,7 @@ Beyond `check.sh`:
 - **No Xcode.** `build.sh` calls `swiftc` directly with the Command Line Tools: no `.xcodeproj`, no SwiftPM. Every `Sources/*.swift` file is compiled as one module, so a new top-level `.swift` file is picked up automatically. Subfolders are not compiled.
 - **No SwiftUI macros.** The Command Line Tools lack the `SwiftUIMacros` and `PreviewsMacros` plugins, so `@State`, `@Entry` and `#Preview` fail to build. For view-local state, use a small `ObservableObject` holder (see `ViewState` in `Sources/MinutesApp.swift`). `@Binding` works. `@Observable` (the Observation module) also builds, but the codebase consistently uses `ObservableObject` + `@Published`, owned by `@StateObject` and shared via `@EnvironmentObject`. Follow that.
 - **Swift 5 language mode.** The store, session and preference classes are `@MainActor`; the small view-state holders (`ViewState`, `DetailState`) are not. Audio callbacks run on Core Audio threads, so data they share with the UI goes through a lock-protected class (the `ChannelStats` pattern in `Sources/AudioWriter.swift`).
-- **Python is the macOS system Python 3.9**, run as `/usr/bin/python3 -I`, with the standard library only. Write 3.9-compatible code with no pip packages. `aec.py` depends on `audioop` (removed in Python 3.13) and loads Homebrew's `libspeexdsp` through `ctypes`.
+- **Legacy `scripts/*.py` use macOS system Python 3.9**, run as `/usr/bin/python3 -I`, with the standard library only. Write 3.9-compatible code with no pip packages in `scripts/`. `aec.py` depends on `audioop` (removed in Python 3.13) and loads Homebrew's `libspeexdsp` through `ctypes`. The new `backend/` package uses `uv`-managed Python 3.12+.
 - Homebrew tools (`whisper-cli`, `whisper-vad-speech-segments`, `ffmpeg`, `speexdsp`) and the models in `~/Library/Application Support/Minutes/models` come from `setup.sh`.
 
 ## Contracts between the app and the scripts

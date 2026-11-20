@@ -217,7 +217,8 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 | `Sources/AudioWriter.swift` | 16 kHz conversion, 5-minute files and live levels |
 | `Sources/SystemHealth.swift` | Disk, memory, uptime and Bluetooth checks |
 | `tools/make-icon.swift`, `Resources/AppIcon.icns` | Draws the app icon (`swift tools/make-icon.swift`) and the result |
-| `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, Python 3.9 import/definition check |
+| `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, Python 3.9 import/definition check, backend `ruff` and `pytest` |
+| `backend/` | Python 3.12+ backend package (`uv`, Typer `minutes` CLI stub, `pytest`, `ruff`) |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
 | `scripts/aec.py` | Echo removal for speakers without headphones |
 | `scripts/repair_wav.py` | Recovers audio files left open by a crash |
@@ -226,5 +227,6 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 | `scripts/summarize.sh`, `summary-prompt.md` | Claude summary |
 | `docs/granola-research.md` | How Granola works, from inspecting the installed app |
 | `docs/ideas.md` | Feature ideas and the decisions taken on each (Portuguese) |
+| `docs/stack.md` | Stack choices for the Python backend (`uv`, `pytest`, `ruff`, dataclasses/Pydantic, Typer) |
 | `ROADMAP.md` | Phases (linked to GitHub PRD issues), current state and the Decision Log |
 | `.cursor/rules/model-selection.mdc` | Cursor model defaults for this repo (always applied) |

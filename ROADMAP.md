@@ -34,7 +34,7 @@ The architecture doc is the "How it works" and "Project layout" sections of [REA
 - **Summary:** `scripts/summarize.sh` pipes `notes.md` + `transcript.md` into one `claude -p` call. The whole system prompt is `scripts/summary-prompt.md`. The call uses the user's logged-in Claude Code account and returns free-form Markdown, not structured data.
 - **Storage:** one folder per meeting in `recordings/<date> <title>/`, holding `meta.json`, `notes.md`, `transcript.md`, `summary.md`, `process.log` and `audio/`. The audio is deleted after transcription unless "Keep audio" is on. There is no database.
 - **Known pain points:**
-  - There are no tests. `./check.sh` only typechecks and syntax-checks.
+  - There are no tests for `scripts/` yet (`backend/` has `pytest` wired into `./check.sh`, but the pipeline is not ported yet).
   - Quality can only be judged by replaying a real meeting with the `debug-meeting` skill.
   - The summary is a single prompt with no measurement of its quality.
   - `speech` needs the network at start-up. Offline, it gives up and the transcript keeps a single "Them".
@@ -102,7 +102,7 @@ PRD: [#28](https://github.com/SouzaGabriel26/minutes/issues/28)
 
 ## Conventions for agents
 
-Until the Phase 1 `backend/` package exists, [CLAUDE.md](CLAUDE.md) rules apply to everything (system Python 3.9, stdlib only). The bullets below are for that new package once it lands:
+Legacy `scripts/` remain under [CLAUDE.md](CLAUDE.md) rules (system Python 3.9, stdlib only) until the pipeline moves. The bullets below apply to `backend/`:
 
 - Python 3.12+, FastAPI (from Phase 5), Pydantic for all LLM outputs, pytest, ruff.
 - Every LLM call goes through the `LLMProvider` interface and is logged (model, tokens, cost, latency).
@@ -114,6 +114,7 @@ Until the Phase 1 `backend/` package exists, [CLAUDE.md](CLAUDE.md) rules apply 
 
 | Date | Decision | Why | Alternatives considered |
 | --- | --- | --- | --- |
+| 2026-11-20 | **Decided: Typer** for the `backend/` CLI (`minutes` entrypoint). | Type-annotated CLI built on Click; aligns naturally with Pydantic and later FastAPI, gives clean `--help` and `CliRunner` testing, and offers a stronger learning surface than `argparse`. | `argparse` (stdlib, zero deps, more boilerplate as subcommands grow). |
 | 2026-11-19 | Cursor model defaults live in [`.cursor/rules/model-selection.mdc`](.cursor/rules/model-selection.mdc) (always applied); [CLAUDE.md](CLAUDE.md) only points there. | [CursorBench 4.1](https://cursor.com/cursorbench) as of 2026-11-19: Neon Medium ~57.7% at ~$3/task vs Fable Max ~61.3% at ~$48/task. Personal learning project; avoid Extra High / Max by default. | One frontier model at Max for everything; Fable as daily driver. |
 | 2026-11-19 | Fixtures and the baseline eval come before the pipeline port in Phase 1. | The baseline measured on today's scripts doubles as the regression check for the ported pipeline. | Port first, then measure (no way to tell whether the port changed quality). |
 | 2026-11-19 | **Decided: (a)** The Swift app runs the Python backend as a CLI, one process per job (`minutes transcribe <folder>`, `minutes summarize <folder>`), keeping today's contract: `STATUS` lines on stdout, exit code, SIGTERM to the process group. The core is separate from its entrypoints (ports and adapters): `cli.py` now, `api.py` (FastAPI) in Phase 5 for RAG search, started on demand with idle shutdown, `mcp.py` in Phase 7. Recording stays pure Swift and never starts the backend. | The contract already works and the job queue stays in Swift. A server now would add a lifecycle to manage (orphan process, port, auth token, long jobs) before anything needs it. Separating the core keeps FastAPI a thin adapter later. | (b) FastAPI from Phase 1, started on demand, with jobs and SSE progress. |
