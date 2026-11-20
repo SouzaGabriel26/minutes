@@ -1,5 +1,5 @@
 #!/bin/bash
-# Fast checks for every change (there is no test suite). Exits non-zero on the first failure.
+# Fast checks for every change. Exits non-zero on the first failure.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -21,5 +21,10 @@ done
 for f in scripts/*; do
   grep -q "scripts/$(basename "$f")" build.sh || { echo "$f is not copied into the app by build.sh"; exit 1; }
 done
+
+# Backend lint and tests in the uv-managed Python 3.12+ environment.
+command -v uv >/dev/null || { echo "uv is required (brew install uv)"; exit 1; }
+uv run --directory backend ruff check .
+uv run --directory backend pytest
 
 echo "All checks passed"
