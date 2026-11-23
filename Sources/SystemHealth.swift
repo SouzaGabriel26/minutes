@@ -13,28 +13,95 @@ struct HealthIssue: Identifiable, Hashable {
     let advice: String
 }
 
-/// Watches the things that make a Mac stutter during calls (memory pressure,
-/// swap on a nearly full disk, long uptime) and the audio setup.
+/// Watches the things that make a Mac stutter during calls (thermal throttling,
+/// memory pressure, swap on a nearly full disk, long uptime) and the audio setup.
 @MainActor
 final class SystemHealth: ObservableObject {
-    /// How often non-event-driven probes refresh.
+    enum MemoryPressure: Int, Comparable {
+        case normal, warning, critical
+        static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
+    }
+
+    enum MachinePressure: Int, Comparable {
+        case normal, elevated, high, critical
+        static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
+    }
+
+    /// How often non-event-driven probes (swap, uptime, Bluetooth) refresh.
     private static let pollInterval: TimeInterval = 15
     /// Disk space changes slowly; polling off-main every 60 s avoids I/O churn.
     private static let diskPollInterval: TimeInterval = 60
 
     @Published private(set) var issues: [HealthIssue] = []
     @Published private(set) var summary = ""
+    @Published private(set) var thermalState: ProcessInfo.ThermalState = ProcessInfo.processInfo.thermalState
+    @Published private(set) var memoryPressure: MemoryPressure = .normal
 
     private var started = false
     private var timer: Timer?
+    private var thermalObserver: NSObjectProtocol?
+    private var memoryPressureSource: DispatchSourceMemoryPressure?
     private var cachedFreeDiskBytes: Int64?
     private var lastDiskCheckAt: Date?
     private var diskCheckInFlight = false
+
+    /// True when macOS is actively throttling CPU/GPU clocks to cool down.
+    var isThermallyThrottled: Bool {
+        thermalState == .serious || thermalState == .critical
+    }
+
+    var machinePressure: MachinePressure {
+        if thermalState == .critical || memoryPressure == .critical { return .critical }
+        if thermalState == .serious || memoryPressure == .warning { return .high }
+        if thermalState == .fair { return .elevated }
+        return .normal
+    }
+
+    /// Short live status for recorder chrome when the Mac is under thermal or
+    /// memory stress; nil when healthy.
+    var pressureLabel: String? {
+        let warm = thermalState != .nominal
+        let memHigh = memoryPressure != .normal
+        if warm && memHigh {
+            return machinePressure == .critical ? "Critical thermal & memory pressure" : "Thermal & memory pressure"
+        }
+        switch thermalState {
+        case .critical: return "Mac thermally throttling"
+        case .serious: return "Mac under thermal pressure"
+        case .fair: return "Mac warming up"
+        case .nominal: break
+        @unknown default: break
+        }
+        switch memoryPressure {
+        case .critical: return "Memory pressure critical"
+        case .warning: return "Memory pressure high"
+        case .normal: return nil
+        }
+    }
 
     func start() {
         guard !started else { return }
         started = true
         refresh()
+
+        thermalObserver = NotificationCenter.default.addObserver(
+            forName: ProcessInfo.thermalStateDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.refresh() }
+        }
+
+        let source = DispatchSource.makeMemoryPressureSource(
+            eventMask: [.normal, .warning, .critical],
+            queue: .main
+        )
+        source.setEventHandler { [weak self] in
+            Task { @MainActor in self?.refresh() }
+        }
+        source.resume()
+        memoryPressureSource = source
+
         timer = Timer.scheduledTimer(withTimeInterval: Self.pollInterval, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
         }
@@ -42,11 +109,52 @@ final class SystemHealth: ObservableObject {
 
     deinit {
         timer?.invalidate()
+        if let thermalObserver { NotificationCenter.default.removeObserver(thermalObserver) }
+        memoryPressureSource?.cancel()
     }
 
     func refresh() {
         var issues: [HealthIssue] = []
         var parts: [String] = []
+
+        let thermal = ProcessInfo.processInfo.thermalState
+        if thermalState != thermal { thermalState = thermal }
+        parts.append("Thermal \(Self.thermalName(thermal))")
+        let thermalAdvice = "Close unused apps, extra browser tabs, or video camera effects to help the Mac cool down."
+        switch thermal {
+        case .critical:
+            issues.append(HealthIssue(id: "thermal", severity: .critical,
+                                      title: "Mac thermally throttling", advice: thermalAdvice))
+        case .serious:
+            issues.append(HealthIssue(id: "thermal", severity: .warning,
+                                      title: "Mac under thermal pressure", advice: thermalAdvice))
+        case .fair:
+            issues.append(HealthIssue(id: "thermal", severity: .info,
+                                      title: "Mac warming up", advice: thermalAdvice))
+        case .nominal:
+            break
+        @unknown default:
+            break
+        }
+
+        let rawPressure = sysctlInt32("kern.memorystatus_vm_pressure_level") ?? 1
+        let memPressure: MemoryPressure = rawPressure >= 4 ? .critical : (rawPressure >= 2 ? .warning : .normal)
+        if memoryPressure != memPressure { memoryPressure = memPressure }
+        parts.append("Memory \(Self.memoryName(memPressure))")
+        let swapGB = Double(swapUsedBytes() ?? 0) / 1e9
+        parts.append(String(format: "Swap %.1f GB", swapGB))
+        let memoryAdvice = "Quit what you don't need during the call (OrbStack/Docker, extra browser tabs, other Electron apps), or restart the Mac."
+        if memPressure == .critical {
+            issues.append(HealthIssue(id: "memory", severity: .critical,
+                                      title: "Memory pressure is critical", advice: memoryAdvice))
+        } else if memPressure == .warning {
+            issues.append(HealthIssue(id: "memory", severity: .warning,
+                                      title: "Memory pressure is high", advice: memoryAdvice))
+        } else if swapGB > 6 {
+            issues.append(HealthIssue(id: "memory", severity: .warning,
+                                      title: String(format: "%.1f GB of memory swapped to disk", swapGB),
+                                      advice: memoryAdvice))
+        }
 
         scheduleDiskCheckIfNeeded()
         if let free = cachedFreeDiskBytes {
@@ -60,22 +168,6 @@ final class SystemHealth: ObservableObject {
                 issues.append(HealthIssue(id: "disk", severity: .warning,
                                           title: String(format: "Low disk space (%.1f GB free)", gb), advice: advice))
             }
-        }
-
-        let pressure = sysctlInt32("kern.memorystatus_vm_pressure_level") ?? 1
-        let swapGB = Double(swapUsedBytes() ?? 0) / 1e9
-        parts.append(String(format: "Swap %.1f GB", swapGB))
-        let memoryAdvice = "Quit what you don't need during the call (OrbStack/Docker, extra browser tabs, other Electron apps), or restart the Mac."
-        if pressure >= 4 {
-            issues.append(HealthIssue(id: "memory", severity: .critical,
-                                      title: "Memory pressure is critical", advice: memoryAdvice))
-        } else if pressure >= 2 {
-            issues.append(HealthIssue(id: "memory", severity: .warning,
-                                      title: "Memory pressure is high", advice: memoryAdvice))
-        } else if swapGB > 6 {
-            issues.append(HealthIssue(id: "memory", severity: .warning,
-                                      title: String(format: "%.1f GB of memory swapped to disk", swapGB),
-                                      advice: memoryAdvice))
         }
 
         if let days = uptimeDays() {
@@ -129,6 +221,24 @@ final class SystemHealth: ObservableObject {
         guard let available = try? home.resourceValues(forKeys: [.volumeAvailableCapacityKey])
             .volumeAvailableCapacity else { return nil }
         return Int64(available)
+    }
+
+    private static func thermalName(_ state: ProcessInfo.ThermalState) -> String {
+        switch state {
+        case .nominal: "normal"
+        case .fair: "fair"
+        case .serious: "serious"
+        case .critical: "critical"
+        @unknown default: "unknown"
+        }
+    }
+
+    private static func memoryName(_ pressure: MemoryPressure) -> String {
+        switch pressure {
+        case .normal: "normal"
+        case .warning: "high"
+        case .critical: "critical"
+        }
     }
 
     private func swapUsedBytes() -> UInt64? {

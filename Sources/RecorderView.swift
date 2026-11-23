@@ -4,6 +4,7 @@ import SwiftUI
 /// live meters, and the notes taken so far with a field to add more.
 struct RecorderView: View {
     @EnvironmentObject private var session: MeetingSession
+    @EnvironmentObject private var health: SystemHealth
     @EnvironmentObject private var preferences: Preferences
     @ObservedObject var ui: ViewState
     @FocusState private var noteFieldFocused: Bool
@@ -99,6 +100,9 @@ struct RecorderView: View {
                 }
                 LevelMeters()
                     .frame(maxWidth: 360)
+                if let label = health.pressureLabel {
+                    pressureChip(label: label, level: health.machinePressure)
+                }
             }
             Spacer()
             VStack(spacing: 6) {
@@ -110,6 +114,51 @@ struct RecorderView: View {
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 18)
+    }
+
+    private func pressureChip(label: String, level: SystemHealth.MachinePressure) -> some View {
+        Button {
+            ui.healthExpanded = true
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: pressureIcon(for: level))
+                Text(label)
+            }
+            .font(.caption.weight(.medium))
+            .foregroundStyle(pressureColor(for: level))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(pressureBackground(for: level), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .help("Machine is under stress. Click to expand System Health in the sidebar.")
+    }
+
+    private func pressureIcon(for level: SystemHealth.MachinePressure) -> String {
+        switch level {
+        case .critical: "exclamationmark.octagon.fill"
+        case .high: "exclamationmark.triangle.fill"
+        case .elevated: "thermometer.medium"
+        case .normal: "checkmark.circle.fill"
+        }
+    }
+
+    private func pressureColor(for level: SystemHealth.MachinePressure) -> Color {
+        switch level {
+        case .critical: .red
+        case .high: .orange
+        case .elevated: .secondary
+        case .normal: .green
+        }
+    }
+
+    private func pressureBackground(for level: SystemHealth.MachinePressure) -> Color {
+        switch level {
+        case .critical: .red.opacity(0.14)
+        case .high: .orange.opacity(0.14)
+        case .elevated: .secondary.opacity(0.14)
+        case .normal: .green.opacity(0.14)
+        }
     }
 
     private var recordButton: some View {
