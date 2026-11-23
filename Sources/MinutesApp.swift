@@ -58,6 +58,7 @@ final class ViewState: ObservableObject {
 struct ContentView: View {
     @EnvironmentObject private var store: MeetingStore
     @EnvironmentObject private var session: MeetingSession
+    @EnvironmentObject private var health: SystemHealth
     @EnvironmentObject private var preferences: Preferences
     @StateObject private var ui = ViewState()
 
@@ -120,7 +121,7 @@ struct ContentView: View {
                     if session.isRecording {
                         Image(systemName: "record.circle.fill")
                             .foregroundStyle(Theme.recording)
-                            .symbolEffect(.pulse, options: .repeating)
+                            .symbolEffect(.pulse, options: .repeating, isActive: !health.isThermallyThrottled)
                     } else {
                         Image(systemName: "plus.circle.fill")
                             .foregroundStyle(Theme.accent)
@@ -131,7 +132,7 @@ struct ContentView: View {
             ForEach(groupedMeetings, id: \.title) { group in
                 Section(group.title) {
                     ForEach(group.meetings) { meeting in
-                        SidebarRow(meeting: meeting)
+                        SidebarRow(meeting: meeting, isThermallyThrottled: health.isThermallyThrottled)
                             .tag(SidebarItem.meeting(meeting.id))
                     }
                 }
@@ -211,6 +212,7 @@ struct ContentView: View {
 struct SidebarRow: View {
     @EnvironmentObject private var store: MeetingStore
     let meeting: Meeting
+    let isThermallyThrottled: Bool
 
     var body: some View {
         HStack(spacing: 10) {
@@ -238,7 +240,7 @@ struct SidebarRow: View {
         if store.recordingFolder == meeting.id {
             Image(systemName: "record.circle.fill")
                 .foregroundStyle(Theme.recording)
-                .symbolEffect(.pulse, options: .repeating)
+                .symbolEffect(.pulse, options: .repeating, isActive: !isThermallyThrottled)
                 .help("Recording")
         } else if store.isQueued(meeting) {
             Image(systemName: "clock").foregroundStyle(.secondary).help("Waiting to transcribe")

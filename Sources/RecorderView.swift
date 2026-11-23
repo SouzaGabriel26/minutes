@@ -80,7 +80,7 @@ struct RecorderView: View {
                     Image(systemName: "circle.fill")
                         .font(.system(size: 9))
                         .foregroundStyle(Theme.recording)
-                        .symbolEffect(.pulse, options: .repeating)
+                        .symbolEffect(.pulse, options: .repeating, isActive: !health.isThermallyThrottled)
                     Text(session.displayTitle)
                         .font(.headline)
                         .lineLimit(1)
@@ -272,18 +272,22 @@ struct RecorderView: View {
 /// audio is obvious at a glance.
 struct LevelMeters: View {
     @EnvironmentObject private var session: MeetingSession
+    @EnvironmentObject private var health: SystemHealth
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.15)) { _ in
+        // Under serious/critical thermal throttling, slow the redraw cadence
+        // and drop per-tick animations to reduce WindowServer/UI overhead.
+        let throttled = health.isThermallyThrottled
+        TimelineView(.periodic(from: .now, by: throttled ? 0.5 : 0.15)) { _ in
             VStack(spacing: 5) {
-                meter("You", session.mic.stats.snapshot.level)
-                meter("Them", session.system.stats.snapshot.level)
+                meter("You", session.mic.stats.snapshot.level, throttled: throttled)
+                meter("Them", session.system.stats.snapshot.level, throttled: throttled)
             }
             .font(.caption)
         }
     }
 
-    private func meter(_ label: String, _ rms: Float) -> some View {
+    private func meter(_ label: String, _ rms: Float, throttled: Bool) -> some View {
         // -60 dB … 0 dB mapped to 0 … 1
         let db = 20 * log10(max(rms, 1e-6))
         let fraction = CGFloat(min(max((db + 60) / 60, 0), 1))
@@ -295,7 +299,7 @@ struct LevelMeters: View {
                     Capsule()
                         .fill(Theme.color(forSpeaker: label).gradient)
                         .frame(width: max(4, geometry.size.width * fraction))
-                        .animation(.linear(duration: 0.15), value: fraction)
+                        .animation(throttled ? nil : .linear(duration: 0.15), value: fraction)
                 }
             }
             .frame(height: 5)
@@ -309,46 +313,53 @@ struct HealthBar: View {
     @Binding var expanded: Bool
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 2)) { context in
-            let issues = (session.captureIssues(now: context.date) + health.issues)
-                .sorted { $0.severity > $1.severity }
-            VStack(alignment: .leading, spacing: 6) {
-                Button {
-                    expanded.toggle()
-                } label: {
-                    HStack(spacing: 6) {
-                        icon(for: issues.first?.severity)
-                        Text(issues.first?.title ?? "System OK")
-                            .lineLimit(1)
-                        if issues.count > 1 {
-                            Text("+\(issues.count - 1)").foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Image(systemName: expanded ? "chevron.down" : "chevron.up")
-                            .foregroundStyle(.secondary)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-
-                if expanded {
-                    ForEach(issues) { issue in
-                        HStack(alignment: .top, spacing: 6) {
-                            icon(for: issue.severity)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(issue.title)
-                                Text(issue.advice).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    Text(health.summary).foregroundStyle(.secondary)
-                }
+        if session.isRecording {
+            TimelineView(.periodic(from: .now, by: 2)) { context in
+                content(issues: (session.captureIssues(now: context.date) + health.issues)
+                    .sorted { $0.severity > $1.severity })
             }
-            .font(.caption)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(background(for: issues.first?.severity))
+        } else {
+            content(issues: health.issues)
         }
+    }
+
+    private func content(issues: [HealthIssue]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button {
+                expanded.toggle()
+            } label: {
+                HStack(spacing: 6) {
+                    icon(for: issues.first?.severity)
+                    Text(issues.first?.title ?? "System OK")
+                        .lineLimit(1)
+                    if issues.count > 1 {
+                        Text("+\(issues.count - 1)").foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Image(systemName: expanded ? "chevron.down" : "chevron.up")
+                        .foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if expanded {
+                ForEach(issues) { issue in
+                    HStack(alignment: .top, spacing: 6) {
+                        icon(for: issue.severity)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(issue.title)
+                            Text(issue.advice).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Text(health.summary).foregroundStyle(.secondary)
+            }
+        }
+        .font(.caption)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(background(for: issues.first?.severity))
     }
 
     private func icon(for severity: HealthIssue.Severity?) -> some View {
