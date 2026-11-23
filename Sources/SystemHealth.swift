@@ -17,22 +17,39 @@ struct HealthIssue: Identifiable, Hashable {
 /// swap on a nearly full disk, long uptime) and the audio setup.
 @MainActor
 final class SystemHealth: ObservableObject {
+    /// How often non-event-driven probes refresh.
+    private static let pollInterval: TimeInterval = 15
+    /// Disk space changes slowly; polling off-main every 60 s avoids I/O churn.
+    private static let diskPollInterval: TimeInterval = 60
+
     @Published private(set) var issues: [HealthIssue] = []
     @Published private(set) var summary = ""
+
+    private var started = false
     private var timer: Timer?
+    private var cachedFreeDiskBytes: Int64?
+    private var lastDiskCheckAt: Date?
+    private var diskCheckInFlight = false
 
     func start() {
+        guard !started else { return }
+        started = true
         refresh()
-        timer = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
+        timer = Timer.scheduledTimer(withTimeInterval: Self.pollInterval, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
         }
+    }
+
+    deinit {
+        timer?.invalidate()
     }
 
     func refresh() {
         var issues: [HealthIssue] = []
         var parts: [String] = []
 
-        if let free = freeDiskBytes() {
+        scheduleDiskCheckIfNeeded()
+        if let free = cachedFreeDiskBytes {
             let gb = Double(free) / 1e9
             parts.append(String(format: "Disk %.0f GB free", gb))
             let advice = "macOS swaps memory to disk; when the disk is this full the whole Mac stalls. Free up at least 20 GB (Downloads, Docker/OrbStack images, Xcode caches)."
@@ -77,16 +94,41 @@ final class SystemHealth: ObservableObject {
                 advice: "Call mode lowers audio quality for the transcript. Choosing the Mac's built-in mic as input keeps the headset in high-quality mode."))
         }
 
-        self.issues = issues.sorted { $0.severity > $1.severity }
-        summary = parts.joined(separator: " · ")
+        let sortedIssues = issues.sorted { $0.severity > $1.severity }
+        if self.issues != sortedIssues { self.issues = sortedIssues }
+        let newSummary = parts.joined(separator: " · ")
+        if summary != newSummary { summary = newSummary }
     }
 
     // MARK: - Probes
 
-    private func freeDiskBytes() -> Int64? {
+    private func scheduleDiskCheckIfNeeded() {
+        guard !diskCheckInFlight else { return }
+        if let last = lastDiskCheckAt, Date().timeIntervalSince(last) < Self.diskPollInterval {
+            return
+        }
+        diskCheckInFlight = true
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let bytes = Self.readFreeDiskBytes()
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.cachedFreeDiskBytes = bytes
+                self.lastDiskCheckAt = Date()
+                self.diskCheckInFlight = false
+                self.refresh()
+            }
+        }
+    }
+
+    /// Uses volumeAvailableCapacityKey (fast statfs) instead of
+    /// volumeAvailableCapacityForImportantUsageKey, which triggers a heavy
+    /// CacheDelete XPC round-trip on every call. Purgeable space is intentionally
+    /// excluded to avoid waking CacheDelete.
+    private nonisolated static func readFreeDiskBytes() -> Int64? {
         let home = URL(fileURLWithPath: NSHomeDirectory())
-        return try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-            .volumeAvailableCapacityForImportantUsage
+        guard let available = try? home.resourceValues(forKeys: [.volumeAvailableCapacityKey])
+            .volumeAvailableCapacity else { return nil }
+        return Int64(available)
     }
 
     private func swapUsedBytes() -> UInt64? {
