@@ -107,12 +107,13 @@ Claude Code. Only text goes to Claude, never audio.
 
 ### 5. System health bar
 
-The top of the window warns about conditions that make a Mac stutter during calls, along with how to fix them:
+The health bar at the bottom of the sidebar warns about conditions that make a Mac stutter during calls, along with how to fix them. While recording, thermal or memory pressure also shows as a live badge in the recorder header, and pulse/meter animations ease off under serious or critical thermal throttling:
 
 | Check | Warns when |
 |---|---|
-| Free disk | < 15 GB (critical < 5 GB): macOS swaps to disk, and a full disk stalls everything |
+| Thermal | Mac is warming up (`fair`), under thermal pressure (`serious`), or throttling (`critical`) |
 | Memory | Memory pressure is high or critical, or more than 6 GB is in swap |
+| Free disk | < 15 GB (critical < 5 GB): macOS swaps to disk, and a full disk stalls everything |
 | Uptime | Not restarted in 3+ days |
 | Bluetooth | The headset is in 16 kHz call mode (lower transcript quality) |
 | While recording | No computer audio for 90 s, the mic is silent, or system audio is recording at the wrong speed |
@@ -215,7 +216,7 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 | `Sources/MicRecorder.swift` | Microphone capture |
 | `Sources/SystemAudioRecorder.swift` | System audio via Core Audio process tap |
 | `Sources/AudioWriter.swift` | 16 kHz conversion, 5-minute files and live levels |
-| `Sources/SystemHealth.swift` | Disk, memory, uptime and Bluetooth checks |
+| `Sources/SystemHealth.swift` | Thermal, memory, disk, uptime and Bluetooth checks |
 | `tools/make-icon.swift`, `Resources/AppIcon.icns` | Draws the app icon (`swift tools/make-icon.swift`) and the result |
 | `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, Python 3.9 import/definition check |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
