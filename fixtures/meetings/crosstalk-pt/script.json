@@ -1,0 +1,328 @@
+{
+  "schema_version": 1,
+  "id": "crosstalk-pt",
+  "kind": "crosstalk",
+  "language": "pt",
+  "title": "Revisão do incidente do checkout",
+  "date": "2026-11-20",
+  "topic": "Queda do checkout na noite de quinta: causa e o que fazer até a Black Friday",
+  "you": "marina",
+  "participants": [
+    {
+      "id": "marina",
+      "name": "Marina Lopes",
+      "role": "Líder de engenharia"
+    },
+    {
+      "id": "otavio",
+      "name": "Otávio Santos",
+      "role": "SRE"
+    },
+    {
+      "id": "lucas",
+      "name": "Lucas Pereira",
+      "role": "Engenheiro backend"
+    },
+    {
+      "id": "patricia",
+      "name": "Patrícia Gomes",
+      "role": "Product owner"
+    }
+  ],
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "marina",
+      "text": "Bom dia, gente. Vamos lá, a ideia é entender o que aconteceu ontem no checkout e decidir o que fazer agora. Otávio, começa pela linha do tempo?"
+    },
+    {
+      "id": "t2",
+      "speaker": "otavio",
+      "text": "Começou às nove e quarenta da noite. O checkout passou a devolver erro quinhentos pra quase todo mundo e ficou assim uns cinquenta minutos."
+    },
+    {
+      "id": "t3",
+      "speaker": "patricia",
+      "text": "Cinquenta minutos numa quinta à noite, na semana da Black Friday."
+    },
+    {
+      "id": "t4",
+      "speaker": "otavio",
+      "text": "A gente reverteu o deploy das nove e meia e tudo voltou às dez e meia."
+    },
+    {
+      "id": "t5",
+      "speaker": "lucas",
+      "text": "Mas o deploy não foi a causa, eu já falei isso ontem."
+    },
+    {
+      "id": "t6",
+      "speaker": "otavio",
+      "text": "Como não foi a causa? Voltou assim que a gente reverteu.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t7",
+      "speaker": "lucas",
+      "text": "Voltou porque a reversão reiniciou os pods, não por causa do código.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t8",
+      "speaker": "marina",
+      "text": "Calma, calma. Um de cada vez. Lucas, explica o que você acha que foi."
+    },
+    {
+      "id": "t9",
+      "speaker": "lucas",
+      "text": "O deploy só mudou um texto na tela de pagamento. O que caiu foi o pool de conexões com o banco. Ele esgotou e ninguém conseguia conectar."
+    },
+    {
+      "id": "t10",
+      "speaker": "otavio",
+      "text": "E por que esgotou bem na hora do deploy?",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t11",
+      "speaker": "lucas",
+      "text": "Porque o tráfego dobrou com a campanha de e-mail que saiu às nove e meia!",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t12",
+      "speaker": "patricia",
+      "text": "Espera, que campanha? Ninguém me avisou de campanha nenhuma.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t13",
+      "speaker": "marina",
+      "text": "Patrícia, a gente chega nisso. Otávio, os gráficos confirmam o que o Lucas está dizendo?"
+    },
+    {
+      "id": "t14",
+      "speaker": "otavio",
+      "text": "Olhando agora, sim. O tráfego dobrou às nove e trinta e dois. E o pool está configurado com no máximo cinquenta conexões."
+    },
+    {
+      "id": "t15",
+      "speaker": "lucas",
+      "text": "Cinquenta é muito pouco pra esse volume. Isso nunca foi revisado desde o lançamento."
+    },
+    {
+      "id": "t16",
+      "speaker": "patricia",
+      "text": "Então o problema é configuração, não código?"
+    },
+    {
+      "id": "t17",
+      "speaker": "lucas",
+      "text": "É configuração e falta de alerta. A gente só soube pelos clientes."
+    },
+    {
+      "id": "t18",
+      "speaker": "otavio",
+      "text": "Isso não é verdade, o alerta de erro disparou.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t19",
+      "speaker": "lucas",
+      "text": "Disparou vinte minutos depois!",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t20",
+      "speaker": "otavio",
+      "text": "Porque o limiar está alto demais, concordo, mas disparou.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t21",
+      "speaker": "marina",
+      "text": "Tá. Então temos duas coisas: o pool pequeno e o alerta lento. Todo mundo concorda?"
+    },
+    {
+      "id": "t22",
+      "speaker": "otavio",
+      "text": "Concordo."
+    },
+    {
+      "id": "t23",
+      "speaker": "lucas",
+      "text": "Sim."
+    },
+    {
+      "id": "t24",
+      "speaker": "patricia",
+      "text": "E agora, a gente congela os deploys até a Black Friday?"
+    },
+    {
+      "id": "t25",
+      "speaker": "lucas",
+      "text": "Congelar não resolve nada, o problema não foi o deploy.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t26",
+      "speaker": "patricia",
+      "text": "Mas eu não posso correr o risco de cair de novo na semana que mais vende!",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t27",
+      "speaker": "otavio",
+      "text": "Eu sou a favor de congelar, pelo menos as mudanças grandes.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t28",
+      "speaker": "marina",
+      "text": "Ok, deixa eu propor uma coisa. Até a Black Friday, só sobem correções de bug pequenas, com aprovação minha ou do Otávio. Nada de funcionalidade nova."
+    },
+    {
+      "id": "t29",
+      "speaker": "patricia",
+      "text": "Isso me deixa bem mais tranquila."
+    },
+    {
+      "id": "t30",
+      "speaker": "lucas",
+      "text": "Tudo bem, por mim funciona."
+    },
+    {
+      "id": "t31",
+      "speaker": "marina",
+      "text": "E o pool de conexões a gente aumenta hoje mesmo, com teste de carga antes."
+    },
+    {
+      "id": "t32",
+      "speaker": "lucas",
+      "text": "Eu faço o teste de carga e subo a mudança do pool hoje à tarde."
+    },
+    {
+      "id": "t33",
+      "speaker": "otavio",
+      "text": "E eu baixo o limiar do alerta de erro pra disparar em dois minutos, ainda hoje.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t34",
+      "speaker": "patricia",
+      "text": "E a campanha de e-mail? Isso pode acontecer de novo?"
+    },
+    {
+      "id": "t35",
+      "speaker": "marina",
+      "text": "Boa pergunta. O marketing precisa avisar a gente antes de qualquer campanha grande."
+    },
+    {
+      "id": "t36",
+      "speaker": "patricia",
+      "text": "Eu falo com a diretora de marketing na segunda pra combinar um aviso com um dia de antecedência."
+    },
+    {
+      "id": "t37",
+      "speaker": "lucas",
+      "text": "Um dia é pouco, tinha que ser uma semana.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t38",
+      "speaker": "patricia",
+      "text": "Lucas, uma semana eles nunca vão aceitar.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t39",
+      "speaker": "marina",
+      "text": "Patrícia, leva as duas opções pra ela e vê o que é possível."
+    },
+    {
+      "id": "t40",
+      "speaker": "otavio",
+      "text": "Mais uma coisa: alguém precisa escrever o post-mortem."
+    },
+    {
+      "id": "t41",
+      "speaker": "marina",
+      "text": "Eu escrevo e mando pra todo mundo revisar até terça."
+    },
+    {
+      "id": "t42",
+      "speaker": "otavio",
+      "text": "Beleza."
+    },
+    {
+      "id": "t43",
+      "speaker": "marina",
+      "text": "Então é isso. Obrigada, gente, e desculpa o clima pesado."
+    },
+    {
+      "id": "t44",
+      "speaker": "lucas",
+      "text": "Valeu."
+    }
+  ],
+  "notes": [
+    {
+      "after_turn": "t11",
+      "text": "tráfego dobrou 21:32 (campanha de e-mail)"
+    },
+    {
+      "after_turn": "t21",
+      "text": "causas: pool de 50 conexões + alerta lento"
+    },
+    {
+      "after_turn": "t28",
+      "text": "até Black Friday: só bugfix pequeno, aprovado por mim ou Otávio"
+    },
+    {
+      "after_turn": "t36",
+      "text": "Patrícia -> marketing na segunda"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Até a Black Friday, só sobem correções de bug pequenas, aprovadas pela Marina ou pelo Otávio; nada de funcionalidade nova.",
+      "turn": "t28",
+      "quote": "Até a Black Friday, só sobem correções de bug pequenas, com aprovação minha ou do Otávio"
+    },
+    {
+      "text": "O pool de conexões com o banco é aumentado hoje, depois de um teste de carga.",
+      "turn": "t31",
+      "quote": "o pool de conexões a gente aumenta hoje mesmo, com teste de carga antes"
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "lucas",
+      "task": "Fazer o teste de carga e subir o aumento do pool de conexões",
+      "due": "2026-11-20",
+      "turn": "t32",
+      "quote": "Eu faço o teste de carga e subo a mudança do pool hoje à tarde"
+    },
+    {
+      "owner": "otavio",
+      "task": "Baixar o limiar do alerta de erro para disparar em dois minutos",
+      "due": "2026-11-20",
+      "turn": "t33",
+      "quote": "eu baixo o limiar do alerta de erro pra disparar em dois minutos, ainda hoje"
+    },
+    {
+      "owner": "patricia",
+      "task": "Combinar com a diretora de marketing um aviso antes de campanhas grandes",
+      "due": "2026-11-23",
+      "turn": "t36",
+      "quote": "Eu falo com a diretora de marketing na segunda"
+    },
+    {
+      "owner": "marina",
+      "task": "Escrever o post-mortem e mandar para revisão",
+      "due": "2026-11-24",
+      "turn": "t41",
+      "quote": "Eu escrevo e mando pra todo mundo revisar até terça"
+    }
+  ]
+}

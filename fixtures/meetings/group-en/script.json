@@ -1,0 +1,430 @@
+{
+  "schema_version": 1,
+  "id": "group-en",
+  "kind": "group",
+  "language": "en",
+  "title": "Q1 planning",
+  "date": "2026-11-19",
+  "topic": "Choosing next quarter's features with one engineer leaving, plus the Northwind escalation",
+  "you": "alex",
+  "participants": [
+    {
+      "id": "alex",
+      "name": "Alex Morgan",
+      "role": "Tech lead"
+    },
+    {
+      "id": "maya",
+      "name": "Maya Chen",
+      "role": "Product manager"
+    },
+    {
+      "id": "jordan",
+      "name": "Jordan Blake",
+      "role": "Product designer"
+    },
+    {
+      "id": "wei",
+      "name": "Wei Zhang",
+      "role": "Software engineer"
+    },
+    {
+      "id": "luis",
+      "name": "Luis Ortega",
+      "role": "Software engineer"
+    }
+  ],
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "maya",
+      "text": "Okay, I think everyone's here. Thanks for making time. The goal today is to pick what we build next quarter, and I want us to leave with owners."
+    },
+    {
+      "id": "t2",
+      "speaker": "alex",
+      "text": "Sounds good. Do we have the three candidates written down somewhere?"
+    },
+    {
+      "id": "t3",
+      "speaker": "maya",
+      "text": "Yes, I shared the doc. Offline mode, team workspaces, and CSV export for reports. Let me give you the short version of each."
+    },
+    {
+      "id": "t4",
+      "speaker": "maya",
+      "text": "Offline mode is the most requested feature in the app store reviews. Team workspaces is what sales keeps asking for, because bigger customers want shared projects. And CSV export is small, but three enterprise customers asked for it this month."
+    },
+    {
+      "id": "t5",
+      "speaker": "jordan",
+      "text": "From the design side, offline mode is the scariest. Every screen needs a state for when you're offline, and sync conflicts are a whole new set of flows."
+    },
+    {
+      "id": "t6",
+      "speaker": "wei",
+      "text": "On engineering it's also the biggest. We'd need a local database on both platforms and a sync protocol. At least two quarters, honestly."
+    },
+    {
+      "id": "t7",
+      "speaker": "luis",
+      "text": "Workspaces is big too, but it's mostly backend. Permissions, invites, billing per seat."
+    },
+    {
+      "id": "t8",
+      "speaker": "alex",
+      "text": "And export is, what, two weeks?"
+    },
+    {
+      "id": "t9",
+      "speaker": "luis",
+      "text": "Two, maybe three with the large reports."
+    },
+    {
+      "id": "t10",
+      "speaker": "maya",
+      "text": "So realistically we can't do offline mode and workspaces in the same quarter."
+    },
+    {
+      "id": "t11",
+      "speaker": "wei",
+      "text": "Not with this team, no."
+    },
+    {
+      "id": "t12",
+      "speaker": "jordan",
+      "text": "Can I make the case for offline mode for a second? The reviews are brutal. People use the app on the train and it just"
+    },
+    {
+      "id": "t13",
+      "speaker": "maya",
+      "text": "I know, I've read them.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t14",
+      "speaker": "jordan",
+      "text": "it just shows a spinner. That's what most people complain about."
+    },
+    {
+      "id": "t15",
+      "speaker": "alex",
+      "text": "What if we did a lighter version? Like caching the last data you saw, read only, no editing offline."
+    },
+    {
+      "id": "t16",
+      "speaker": "wei",
+      "text": "That's much easier. A read-only cache is maybe three or four weeks."
+    },
+    {
+      "id": "t17",
+      "speaker": "jordan",
+      "text": "I'd take that. It fixes the spinner problem for most people."
+    },
+    {
+      "id": "t18",
+      "speaker": "maya",
+      "text": "Okay, I like that. Let's think of it as a separate option, then."
+    },
+    {
+      "id": "t19",
+      "speaker": "luis",
+      "text": "So now it's workspaces, the read-only cache and export?"
+    },
+    {
+      "id": "t20",
+      "speaker": "alex",
+      "text": "Do all three fit?"
+    },
+    {
+      "id": "t21",
+      "speaker": "wei",
+      "text": "Workspaces is maybe eight weeks with two people. The cache is four weeks with one person. Export is two weeks. On paper, yes, if nobody leaves."
+    },
+    {
+      "id": "t22",
+      "speaker": "maya",
+      "text": "Which brings us to the staffing thing. Alex, do you want to share?"
+    },
+    {
+      "id": "t23",
+      "speaker": "alex",
+      "text": "Yeah. Priscila is leaving at the end of December. She's moving to the platform team, so we lose one backend engineer for the whole quarter."
+    },
+    {
+      "id": "t24",
+      "speaker": "luis",
+      "text": "Ouch. She knows the billing code better than anyone."
+    },
+    {
+      "id": "t25",
+      "speaker": "alex",
+      "text": "Right, and billing is exactly what workspaces touches."
+    },
+    {
+      "id": "t26",
+      "speaker": "maya",
+      "text": "Could we get a contractor to cover for her?"
+    },
+    {
+      "id": "t27",
+      "speaker": "alex",
+      "text": "I looked into it. Onboarding someone to billing would take a month at least, and there's no approved budget. I don't think it's worth it."
+    },
+    {
+      "id": "t28",
+      "speaker": "maya",
+      "text": "Okay, agreed. We won't bring in a contractor."
+    },
+    {
+      "id": "t29",
+      "speaker": "wei",
+      "text": "Could Priscila do a handover on billing before she leaves?"
+    },
+    {
+      "id": "t30",
+      "speaker": "alex",
+      "text": "Yes, she offered. I'll set up two knowledge transfer sessions with her before December eleventh, and Luis, I'd like you to be in them."
+    },
+    {
+      "id": "t31",
+      "speaker": "luis",
+      "text": "Sure, happy to."
+    },
+    {
+      "id": "t32",
+      "speaker": "jordan",
+      "text": "So with one person less, what do we drop?"
+    },
+    {
+      "id": "t33",
+      "speaker": "wei",
+      "text": "Without Priscila, workspaces takes the whole quarter for me and Luis. The cache would have to wait."
+    },
+    {
+      "id": "t34",
+      "speaker": "alex",
+      "text": "Let's hold that thought. Before we decide, Maya, there's the Northwind escalation too, right?"
+    },
+    {
+      "id": "t35",
+      "speaker": "maya",
+      "text": "Yes. Northwind is our biggest customer, and their monthly reports take over a minute to load. Their CTO emailed our CEO on Monday."
+    },
+    {
+      "id": "t36",
+      "speaker": "luis",
+      "text": "I looked at it yesterday. It's one query doing a full scan on the events table. It's not a big fix, it needs an index and a rewrite of the query."
+    },
+    {
+      "id": "t37",
+      "speaker": "maya",
+      "text": "How long?"
+    },
+    {
+      "id": "t38",
+      "speaker": "luis",
+      "text": "Two or three days, plus testing on a copy of their data."
+    },
+    {
+      "id": "t39",
+      "speaker": "alex",
+      "text": "Then that comes first, before any of the new work starts."
+    },
+    {
+      "id": "t40",
+      "speaker": "alex",
+      "text": "Luis, can you own it?"
+    },
+    {
+      "id": "t41",
+      "speaker": "luis",
+      "text": "Yes. I'll have the Northwind fix in production by next Wednesday."
+    },
+    {
+      "id": "t42",
+      "speaker": "maya",
+      "text": "And I'll email their CTO today to tell them a fix is coming next week."
+    },
+    {
+      "id": "t43",
+      "speaker": "jordan",
+      "text": "Should we also offer them a call?"
+    },
+    {
+      "id": "t44",
+      "speaker": "maya",
+      "text": "Let's see how they react to the email first."
+    },
+    {
+      "id": "t45",
+      "speaker": "alex",
+      "text": "Okay. Back to the plan. Given everything, here's what I'd propose."
+    },
+    {
+      "id": "t46",
+      "speaker": "wei",
+      "text": "Wait, before that, one more idea. Someone in sales asked if we could add an AI assistant to the reports."
+    },
+    {
+      "id": "t47",
+      "speaker": "maya",
+      "text": "Interesting. Let's talk about it with sales some other time, it's not what today is about."
+    },
+    {
+      "id": "t48",
+      "speaker": "alex",
+      "text": "So here's the proposal. Export goes first, in the first two weeks, because it's small and three customers are waiting. Then workspaces is the main project for the quarter, with Wei and Luis. And the read-only cache waits until someone is free."
+    },
+    {
+      "id": "t49",
+      "speaker": "jordan",
+      "text": "I'm not thrilled about the cache waiting, but I get it."
+    },
+    {
+      "id": "t50",
+      "speaker": "wei",
+      "text": "One thing. Export should come after the Northwind fix, since it's Luis either way."
+    },
+    {
+      "id": "t51",
+      "speaker": "luis",
+      "text": "Right, I can do export after Northwind, and Wei starts the workspaces backend in parallel."
+    },
+    {
+      "id": "t52",
+      "speaker": "maya",
+      "text": "That works. Okay, let's make it official. Next quarter, CSV export ships first, then team workspaces is the main project. And the read-only offline cache waits until the quarter after."
+    },
+    {
+      "id": "t53",
+      "speaker": "jordan",
+      "text": "Okay. Then I'll have the first workspace designs ready by December fourth, so engineering isn't waiting on me."
+    },
+    {
+      "id": "t54",
+      "speaker": "wei",
+      "text": "And I'll write the technical design for workspace permissions. I can have a draft by December first."
+    },
+    {
+      "id": "t55",
+      "speaker": "luis",
+      "text": "Could we review the designs and the tech doc in the same session? It would save"
+    },
+    {
+      "id": "t56",
+      "speaker": "maya",
+      "text": "Yes, please. One review for both.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t57",
+      "speaker": "alex",
+      "text": "Okay. I think that's everything. Maya, anything else?"
+    },
+    {
+      "id": "t58",
+      "speaker": "maya",
+      "text": "Just that I'll send a summary of the plan to leadership tomorrow."
+    },
+    {
+      "id": "t59",
+      "speaker": "jordan",
+      "text": "Thanks, everyone."
+    },
+    {
+      "id": "t60",
+      "speaker": "wei",
+      "text": "Thanks, bye."
+    }
+  ],
+  "notes": [
+    {
+      "after_turn": "t23",
+      "text": "Priscila leaving end of Dec"
+    },
+    {
+      "after_turn": "t28",
+      "text": "no contractor"
+    },
+    {
+      "after_turn": "t36",
+      "text": "Northwind: full scan on events, needs index"
+    },
+    {
+      "after_turn": "t52",
+      "text": "plan: export -> workspaces, cache the quarter after"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "No contractor will be brought in to cover Priscila's departure.",
+      "turn": "t28",
+      "quote": "We won't bring in a contractor"
+    },
+    {
+      "text": "The Northwind report fix comes first, before any new feature work starts.",
+      "turn": "t39",
+      "quote": "that comes first, before any of the new work starts"
+    },
+    {
+      "text": "CSV export ships first next quarter.",
+      "turn": "t52",
+      "quote": "Next quarter, CSV export ships first"
+    },
+    {
+      "text": "Team workspaces is the main project next quarter.",
+      "turn": "t52",
+      "quote": "then team workspaces is the main project"
+    },
+    {
+      "text": "The read-only offline cache is postponed to the quarter after next.",
+      "turn": "t52",
+      "quote": "the read-only offline cache waits until the quarter after"
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "alex",
+      "task": "Set up two billing knowledge transfer sessions with Priscila, with Luis attending",
+      "due": "2026-12-11",
+      "turn": "t30",
+      "quote": "I'll set up two knowledge transfer sessions with her before December eleventh"
+    },
+    {
+      "owner": "luis",
+      "task": "Ship the Northwind report query fix to production",
+      "due": "2026-11-25",
+      "turn": "t41",
+      "quote": "I'll have the Northwind fix in production by next Wednesday"
+    },
+    {
+      "owner": "maya",
+      "task": "Email Northwind's CTO that a fix is coming next week",
+      "due": "2026-11-19",
+      "turn": "t42",
+      "quote": "I'll email their CTO today to tell them a fix is coming next week"
+    },
+    {
+      "owner": "jordan",
+      "task": "Have the first team workspace designs ready",
+      "due": "2026-12-04",
+      "turn": "t53",
+      "quote": "I'll have the first workspace designs ready by December fourth"
+    },
+    {
+      "owner": "wei",
+      "task": "Write a draft technical design for workspace permissions",
+      "due": "2026-12-01",
+      "turn": "t54",
+      "quote": "I can have a draft by December first"
+    },
+    {
+      "owner": "maya",
+      "task": "Send a summary of the plan to leadership",
+      "due": "2026-11-20",
+      "turn": "t58",
+      "quote": "I'll send a summary of the plan to leadership tomorrow"
+    }
+  ]
+}
