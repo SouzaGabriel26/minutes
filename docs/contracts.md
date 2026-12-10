@@ -1,13 +1,13 @@
 # Contracts between the app, the scripts and the backend
 
-Read this before changing how the Swift app (`Sources/`), the scripts (`scripts/`) or the backend (`backend/`) read or write a meeting's files, or how a job reports progress. These contracts cross language boundaries, and no compiler checks them. Change both sides together.
+Read this before changing how the Swift app (`frontend/`), the scripts (`scripts/`) or the backend (`backend/`) read or write a meeting's files, or how a job reports progress. These contracts cross language boundaries, and no compiler checks them. Change both sides together.
 
 The typed versions of these formats live in `backend/src/minutes/formats/`, with tests that pin them. Keep them in step with this page.
 
 ## Build and bundle
 
-- **`build.sh` belongs to the main checkout.** It writes `$PWD/recordings` into the bundle's `Info.plist` as `MinutesRecordingsFolder` and replaces `~/Applications/Minutes.app`. Built from a worktree or another clone, the user's app would lose sight of their meetings and would record into a folder that disappears with the worktree. Without the key, the app falls back to `~/Documents/Minutes`.
-- **The app runs bundled copies of the scripts.** `build.sh` copies the scripts named on its `cp` line into `Minutes.app/Contents/Resources/`, so an edit to `scripts/` reaches the app only after `./build.sh`. A new script must also be added to that `cp` line (`check.sh` enforces it).
+- **`frontend/build.sh` belongs to the main checkout.** It writes the checkout's `recordings/` (at the repo root) into the bundle's `Info.plist` as `MinutesRecordingsFolder` and replaces `~/Applications/Minutes.app`. Built from a worktree or another clone, the user's app would lose sight of their meetings and would record into a folder that disappears with the worktree. Without the key, the app falls back to `~/Documents/Minutes`.
+- **The app runs bundled copies of the scripts.** `frontend/build.sh` copies the scripts named on its `cp` line into `Minutes.app/Contents/Resources/`, so an edit to `scripts/` reaches the app only after `./frontend/build.sh`. A new script must also be added to that `cp` line (`check.sh` enforces it).
 
 ## Jobs
 

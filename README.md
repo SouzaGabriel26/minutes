@@ -123,7 +123,7 @@ The health bar at the bottom of the sidebar warns about conditions that make a M
 ```bash
 ./setup.sh   # whisper.cpp, ffmpeg and speech (Homebrew), Whisper models (~550 MB) in ~/Library/Application Support/Minutes,
              # and speech's voice models (~100 MB) in ~/Library/Caches
-./build.sh   # builds and installs ~/Applications/Minutes.app (Command Line Tools only, no Xcode)
+./frontend/build.sh   # builds and installs ~/Applications/Minutes.app (Command Line Tools only, no Xcode)
 ```
 
 On the first Start, macOS asks for **Microphone** and **System Audio Recording** permission. If the
@@ -172,7 +172,7 @@ screen can show up in the share.
 transcript, notes and summary stay. To keep it (so you can transcribe again later), turn on
 *Keep audio after transcribing* in Settings (the gear button in the toolbar, Minutes → Settings, or ⌘,).
 
-Meetings are saved in `recordings/` inside this repo (git-ignored). `build.sh` writes that path into the app.
+Meetings are saved in `recordings/` inside this repo (git-ignored). `frontend/build.sh` writes that path into the app.
 
 ```
 recordings/2026-11-05 14h00 Launch sync/
@@ -205,19 +205,20 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 
 | Path | Purpose |
 |---|---|
-| `Sources/MinutesApp.swift` | Window, sidebar, settings |
-| `Sources/StatusItems.swift` | Menu bar icon, Dock menu and badge, discreet mode |
-| `Sources/Theme.swift` | Accent and speaker colors, the record button |
-| `Sources/RecorderView.swift` | Start/Stop, level meters, notes, health bar |
-| `Sources/MeetingDetailView.swift` | Summary, transcript and notes tabs, meeting actions |
-| `Sources/MarkdownView.swift` | Renders the Markdown summary and notes |
-| `Sources/MeetingSession.swift` | The meeting being recorded, notes, capture checks |
-| `Sources/MeetingStore.swift` | Saved meetings, the transcription queue and the summarize jobs |
-| `Sources/MicRecorder.swift` | Microphone capture |
-| `Sources/SystemAudioRecorder.swift` | System audio via Core Audio process tap |
-| `Sources/AudioWriter.swift` | 16 kHz conversion, 5-minute files and live levels |
-| `Sources/SystemHealth.swift` | Thermal, memory, disk, uptime and Bluetooth checks |
-| `tools/make-icon.swift`, `Resources/AppIcon.icns` | Draws the app icon (`swift tools/make-icon.swift`) and the result |
+| `frontend/Sources/MinutesApp.swift` | Window, sidebar, settings |
+| `frontend/Sources/StatusItems.swift` | Menu bar icon, Dock menu and badge, discreet mode |
+| `frontend/Sources/Theme.swift` | Accent and speaker colors, the record button |
+| `frontend/Sources/RecorderView.swift` | Start/Stop, level meters, notes, health bar |
+| `frontend/Sources/MeetingDetailView.swift` | Summary, transcript and notes tabs, meeting actions |
+| `frontend/Sources/MarkdownView.swift` | Renders the Markdown summary and notes |
+| `frontend/Sources/MeetingSession.swift` | The meeting being recorded, notes, capture checks |
+| `frontend/Sources/MeetingStore.swift` | Saved meetings, the transcription queue and the summarize jobs |
+| `frontend/Sources/MicRecorder.swift` | Microphone capture |
+| `frontend/Sources/SystemAudioRecorder.swift` | System audio via Core Audio process tap |
+| `frontend/Sources/AudioWriter.swift` | 16 kHz conversion, 5-minute files and live levels |
+| `frontend/Sources/SystemHealth.swift` | Thermal, memory, disk, uptime and Bluetooth checks |
+| `frontend/build.sh`, `frontend/Info.plist` | Builds and installs the app; the bundle's base `Info.plist` |
+| `frontend/tools/make-icon.swift`, `frontend/Resources/AppIcon.icns` | Draws the app icon (`cd frontend && swift tools/make-icon.swift`) and the result |
 | `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, Python 3.9 import/definition check, backend `ruff` and `pytest` |
 | `backend/` | Python 3.12+ backend package (`uv`, Typer `minutes` CLI stub, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` and `adapters/` reserved for the pipeline port |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
@@ -230,7 +231,7 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 | `docs/ideas.md` | Feature ideas and the decisions taken on each (Portuguese) |
 | `docs/stack.md` | Stack choices for the Python backend (`uv`, `pytest`, `ruff`, dataclasses/Pydantic, Typer) |
 | `CLAUDE.md` (= `AGENTS.md`) | Agent entry point: the rules for every task and an index of the docs to read per task |
-| `Sources/`, `scripts/`, `backend/` `CLAUDE.md` | Agent rules for that folder, loaded when an agent works there |
+| `frontend/Sources/`, `scripts/`, `backend/` `CLAUDE.md` | Agent rules for that folder, loaded when an agent works there |
 | `docs/contracts.md` | File formats and the job protocol shared by the app, the scripts and the backend |
 | `docs/workflow.md` | Roadmap rounds, shipping rules, commit and code conventions |
 | `ROADMAP.md` | Phases (linked to GitHub PRD issues), current state and the Decision Log |
