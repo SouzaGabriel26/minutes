@@ -1,0 +1,78 @@
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from minutes.cli import app
+from minutes.domain.script import MeetingScript
+from minutes.evals import cli as eval_cli
+from minutes.formats.eval_json import decode_report
+from test_eval_transcription import PERFECT, FakeTranscriber, rendered
+
+runner = CliRunner()
+
+
+@pytest.fixture
+def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, script: MeetingScript) -> Path:
+    """A rendered fixture in both variants, a fake transcribe.sh, and every
+    output redirected under tmp_path."""
+    for variant in ("headset", "speakers"):
+        rendered(tmp_path / "rendered" / variant / "sample-pt", script)
+    monkeypatch.setattr(eval_cli, "TranscribeScript", lambda _: FakeTranscriber(PERFECT))
+    monkeypatch.setattr(eval_cli, "WORK_DIR", tmp_path / "rendered" / "eval")
+    monkeypatch.setattr(eval_cli, "LAST_RUN", tmp_path / "last.json")
+    monkeypatch.setattr(eval_cli, "BASELINE", tmp_path / "baseline.json")
+    return tmp_path
+
+
+def invoke(repo: Path, *args: str):
+    rendered = str(repo / "rendered")
+    base = [
+        "eval",
+        "transcription",
+        "--rendered",
+        rendered,
+        "--against",
+        str(repo / "baseline.json"),
+    ]
+    return runner.invoke(app, [*base, *args])
+
+
+def test_runs_every_fixture_and_saves_the_baseline(repo: Path) -> None:
+    result = invoke(repo, "--runs", "2", "--save")
+    assert result.exit_code == 0, result.output
+    assert "No reference" in result.output
+    assert "headset/sample-pt: WER 0.0%, speakers 100%" in result.output
+    report = decode_report((repo / "baseline.json").read_text(encoding="utf-8"))
+    assert list(report.results) == [
+        "headset/sample-pt",
+        "speakers/sample-pt",
+        "all",
+        "headset",
+        "speakers",
+    ]
+    assert len(report.results["all"].runs) == 2
+    assert (repo / "last.json").exists()
+
+
+def test_compares_with_the_baseline(repo: Path) -> None:
+    assert invoke(repo, "--runs", "1", "--save").exit_code == 0
+    result = invoke(repo, "--runs", "1", "--variant", "headset")
+    assert result.exit_code == 0, result.output
+    assert "Compared with baseline.json" in result.output
+    assert "Worse" not in result.output
+
+
+def test_a_missing_rendering_is_reported(repo: Path) -> None:
+    result = invoke(repo, "other-case")
+    assert result.exit_code == 1
+    assert "minutes fixtures render" in result.output
+
+
+def test_a_regression_fails_the_run(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert invoke(repo, "--runs", "1", "--save").exit_code == 0
+    lost = FakeTranscriber(PERFECT[:2])
+    monkeypatch.setattr(eval_cli, "TranscribeScript", lambda _: lost)
+    result = invoke(repo, "--runs", "1")
+    assert result.exit_code == 1
+    assert "all wer: 0.0% -> " in result.output
