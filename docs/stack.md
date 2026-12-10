@@ -17,6 +17,7 @@ Why each tool and library was chosen for `backend/`.
 
 - **`dataclasses`** (standard library) for internal domain types and value objects where data is already trusted and zero runtime overhead is wanted.
 - **Pydantic** at system boundaries — structured LLM outputs, external JSON payloads, configuration, and FastAPI request/response models — where runtime validation and JSON Schema generation are needed.
+- **Where each applies:** `minutes.domain` holds frozen, slotted dataclasses and nothing else. Pydantic models live only in `minutes.formats` (`meta.json`, Whisper JSON, `turns.json`), validate the file at the boundary in strict mode (no `"5"` -> 5 coercion) and are mapped to domain dataclasses; `transcript.md` and `notes.md` use regex. Every codec raises `ValueError` (Pydantic's `ValidationError` subclasses it).
 
 ## Testing: `pytest`
 

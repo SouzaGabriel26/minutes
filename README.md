@@ -219,7 +219,7 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 | `Sources/SystemHealth.swift` | Thermal, memory, disk, uptime and Bluetooth checks |
 | `tools/make-icon.swift`, `Resources/AppIcon.icns` | Draws the app icon (`swift tools/make-icon.swift`) and the result |
 | `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, Python 3.9 import/definition check, backend `ruff` and `pytest` |
-| `backend/` | Python 3.12+ backend package (`uv`, Typer `minutes` CLI stub, `pytest`, `ruff`) |
+| `backend/` | Python 3.12+ backend package (`uv`, Typer `minutes` CLI stub, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` and `adapters/` reserved for the pipeline port |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
 | `scripts/aec.py` | Echo removal for speakers without headphones |
 | `scripts/repair_wav.py` | Recovers audio files left open by a crash |
