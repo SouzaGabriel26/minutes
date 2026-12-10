@@ -108,6 +108,39 @@ questions, in the language of the meeting.
 `claude -p` runs inside the meeting's folder with the account you're already logged into in
 Claude Code. Only text goes to Claude, never audio.
 
+### Summary quality (`minutes eval summary`)
+
+Scores today's summary against the decisions and action items of the fixture meetings
+(`fixtures/meetings/*/script.json`, each item anchored to a verbatim quote):
+
+```bash
+uv run --directory backend minutes eval summary
+```
+
+1. For each fixture, an ideal `transcript.md` and `notes.md` are built from the script (the
+   pipeline's `You` / `Them (Speaker N)` labels, times estimated from word counts), so the
+   numbers measure the summary alone. `--transcripts fixtures/rendered/headset` reads real
+   transcripts instead, once the rendered fixtures are transcribed.
+2. `scripts/summarize.sh` runs unchanged on a temporary copy.
+3. An LLM judge (`claude -p`, your Claude Code login, no API key) lists every bullet of the
+   summary's Decisions and Action items sections and names the ground-truth items each one
+   states. An action item matches only with the right owner; due dates are ignored.
+4. Code counts, per kind: **recall** = ground-truth items found / ground-truth items, and
+   **precision** = bullets that match an item / bullets. The aggregate sums the counts over all
+   fixtures (micro average).
+
+A complete run writes `evals/baselines/summary.json` (committed, with the items missed and the
+extra bullets per fixture) and prints each number's change since the previous file. The
+summaries go to the gitignored `evals/runs/summary/`.
+
+Known limits: the summary and the judge are both LLM calls, so two runs differ a little;
+compare changes against that noise, not against zero. Items outside the two sections (a
+decision mentioned only in the TL;DR) do not count. The judge can be wrong on paraphrases;
+the bullets it rejected are in the baseline file for a person to check. Six fixtures are a
+small sample, so one item moves a fixture's numbers a lot.
+
+Baseline (ideal transcripts): see `evals/baselines/summary.json`.
+
 ### 5. System health bar
 
 The health bar at the bottom of the sidebar warns about conditions that make a Mac stutter during calls, along with how to fix them. While recording, thermal or memory pressure also shows as a live badge in the recorder header, and pulse/meter animations ease off under serious or critical thermal throttling:
@@ -248,6 +281,7 @@ This section is general information, not legal advice.
 | `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, Python 3.9 import/definition check, backend `ruff` and `pytest` |
 | `backend/` | Python 3.12+ backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation, `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
+| `backend/src/minutes/evals/`, `evals/baselines/` | `minutes eval summary`: today's summary scored against the fixtures with an LLM judge, and its committed baseline; `ports/summarizer.py` and `adapters/summarize_script.py` run `scripts/summarize.sh` behind an interface |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
 | `scripts/aec.py` | Echo removal for speakers without headphones |
 | `scripts/repair_wav.py` | Recovers audio files left open by a crash |
