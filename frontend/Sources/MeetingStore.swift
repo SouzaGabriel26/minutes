@@ -51,7 +51,7 @@ final class MeetingStore: ObservableObject {
     /// Folder path → error message from the last failed job.
     @Published private(set) var failures: [String: String] = [:]
 
-    /// build.sh stores <repo>/recordings in Info.plist; fall back to ~/Documents/Minutes.
+    /// frontend/build.sh stores <repo>/recordings in Info.plist; fall back to ~/Documents/Minutes.
     static let rootFolder: URL = {
         if let path = Bundle.main.object(forInfoDictionaryKey: "MinutesRecordingsFolder") as? String {
             return URL(fileURLWithPath: path, isDirectory: true)

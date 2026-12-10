@@ -1,6 +1,6 @@
 // Draws the app icon and writes Resources/AppIcon.icns.
 // Without Xcode there is no asset catalog, so the icon is drawn in code and
-// packed with iconutil. Run from the repo root after changing the design:
+// packed with iconutil. Run from frontend/ after changing the design:
 //
 //   swift tools/make-icon.swift && git add Resources/AppIcon.icns
 import AppKit
