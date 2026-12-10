@@ -246,8 +246,8 @@ This section is general information, not legal advice.
 | `frontend/build.sh`, `frontend/Info.plist` | Builds and installs the app; the bundle's base `Info.plist` |
 | `frontend/tools/make-icon.swift`, `frontend/Resources/AppIcon.icns` | Draws the app icon (`cd frontend && swift tools/make-icon.swift`) and the result |
 | `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, Python 3.9 import/definition check, backend `ruff` and `pytest` |
-| `backend/` | Python 3.12+ backend package (`uv`, Typer `minutes` CLI stub, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` and `adapters/` reserved for the pipeline port |
-| `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`); `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation |
+| `backend/` | Python 3.12+ backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
+| `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation, `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
 | `scripts/aec.py` | Echo removal for speakers without headphones |
 | `scripts/repair_wav.py` | Recovers audio files left open by a crash |
