@@ -10,6 +10,9 @@ topics you noted.
 
 Requires macOS 14.4+ on Apple Silicon.
 
+> **Recording people may require their consent.** Read [Responsible use](#responsible-use)
+> before you record a meeting.
+
 ## How it works
 
 ```
@@ -201,6 +204,29 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
   takes the other people out of your mic channel.
 - For a faster but less accurate model, set `MINUTES_WHISPER_MODEL=/path/to/ggml-*.bin`.
 
+## Responsible use
+
+Minutes records the audio of conversations, so how you use it is regulated by the law where you
+and the other participants are.
+
+- **Get consent.** Many jurisdictions require every participant to agree before a conversation is
+  recorded, and some make recording without it a crime. Workplaces and meeting organizers often
+  have their own rules too. Tell people you are recording, and don't record when they object.
+- **You are responsible for complying with the law** that applies to you, including recording,
+  privacy and data protection laws. The maintainers can't tell you whether a recording is legal.
+- **Handle recordings with care.** Audio, transcripts, notes and summaries are stored unencrypted in
+  `recordings/` on your Mac. Transcription runs on your Mac (the voice-separation tool, `speech`,
+  contacts the network when it starts, but the audio stays local), while **Summarize** sends the
+  transcript and your notes to Claude through the `claude` CLI, under that service's terms.
+- **No warranty.** Minutes is provided "as is", without warranty of any kind, as stated in the
+  [license](LICENSE). Transcripts and summaries can be wrong or incomplete: check them before you
+  rely on them.
+- **Not affiliated.** Minutes is an independent project. It is not affiliated with, endorsed by or
+  sponsored by Granola, Anthropic, Apple or any other company. Product names are trademarks of
+  their owners.
+
+This section is general information, not legal advice.
+
 ## Project layout
 
 | Path | Purpose |
@@ -237,3 +263,9 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 | `docs/workflow.md` | Roadmap rounds, shipping rules, commit and code conventions |
 | `ROADMAP.md` | Phases (linked to GitHub PRD issues), current state and the Decision Log |
 | `.cursor/rules/model-selection.mdc` | Cursor model defaults for this repo (always applied) |
+| `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` | MIT license, how to contribute, how to report a vulnerability |
+
+## License
+
+[MIT](LICENSE). Contributions are accepted under the same license; see
+[CONTRIBUTING.md](CONTRIBUTING.md).
