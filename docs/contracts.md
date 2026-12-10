@@ -30,3 +30,13 @@ The typed versions of these formats live in `backend/src/minutes/formats/`, with
 - **Voice separation:** `diarize.py` writes `audio/speakers/turns.json` (`[{"start": ms, "end": ms, "speaker": n | null}]`, meeting timeline) and `merge.py` reads it. Its per-file cache, `audio/speakers/them.<offset-ms>.json`, holds voice embeddings, so both `transcribe.sh` and `MeetingStore.deleteAudio` delete `audio/speakers/them.*` along with the audio and keep `turns.json`.
 - **`meta.json`** has the keys `title`, `startedAt` (ISO 8601) and `language` (`auto|pt|en`), plus `endedAt` (ISO 8601), written on Stop. Meetings recorded before it existed, or cut short by a crash, have no `endedAt`. The sidebar lists only folders that contain the file, and the app rewrites it atomically on Stop.
 - `scripts/summary-prompt.md` is the whole system prompt for `claude -p`. Summary structure and tone change there.
+
+## Fixture scripts
+
+- **`fixtures/meetings/<id>/script.json`** is a synthetic meeting's script and its ground truth (the golden dataset). `minutes fixtures generate` writes it, the audio renderer (#12) reads it, and the evals (#13, #14) score against it. The codec is `backend/src/minutes/formats/script_json.py`; `minutes fixtures check` validates every committed script.
+  - Top level: `schema_version` (`1`), `id` (the folder name), `kind` (`one_on_one|daily|interview|group|crosstalk`), `language` (`pt|en`), `title`, `date` (`YYYY-MM-DD`), `topic`, `you` (the participant on the microphone channel), `participants`, `turns`, `notes`, `decisions`, `action_items`. Unknown keys are errors.
+  - `participants`: `{"id", "name", "role"}`; ids are lowercase slugs.
+  - `turns`: `{"id": "t1", "speaker", "text", "overlaps_previous"?, "start_ms"?, "end_ms"?}` in speaking order. `overlaps_previous` is written only when true. `start_ms` and `end_ms` are written together, once the audio is rendered.
+  - `notes`: `{"after_turn", "text"}`, what "You" types; rendered into `notes.md` at that turn's time.
+  - `decisions`: `{"text", "turn", "quote"}`. `action_items`: `{"owner", "task", "due", "turn", "quote"}`, `due` is `YYYY-MM-DD` or `null`.
+  - Every decision and action item points at the turn that states it, and its `quote` must appear in that turn's text (ignoring case, accents and punctuation). The list is exhaustive: anything said in the turns that is not listed is not a decision or action item.
