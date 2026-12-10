@@ -1,0 +1,177 @@
+"""`minutes eval summary`: today's summary scored against the fixtures' ground truth."""
+
+import logging
+from collections.abc import Callable
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from minutes.adapters.claude_cli import ClaudeCLI
+from minutes.adapters.summarize_script import SummarizeScript
+from minutes.domain.script import MeetingScript
+from minutes.evals.baseline_json import Scores, decode_scores, encode_run
+from minutes.evals.ideal_transcript import ideal_files
+from minutes.evals.judge import Judge, JudgeError, LLMJudge
+from minutes.evals.report import report_lines
+from minutes.evals.summary import FixtureResult, Run, evaluate
+from minutes.formats.script_json import decode_script
+from minutes.ports.llm import LLMError
+from minutes.ports.summarizer import Summarizer, SummaryError
+
+# backend/src/minutes/evals/cli.py -> the repository root (the package only runs
+# from the checkout, like `minutes fixtures`).
+REPO = Path(__file__).resolve().parents[4]
+DEFAULT_SCRIPTS = REPO / "fixtures" / "meetings"
+DEFAULT_BASELINE = REPO / "evals" / "baselines" / "summary.json"
+# The summaries of the last run, to read when a number looks wrong. Gitignored:
+# they change on every run and the baseline already has what was missed or extra.
+SUMMARIES_DIR = REPO / "evals" / "runs" / "summary"
+
+app = typer.Typer(help="Score the pipeline against the fixtures.", no_args_is_help=True)
+
+
+@app.command()
+def summary(
+    cases: Annotated[
+        list[str] | None, typer.Argument(help="Case ids. Default: every script.")
+    ] = None,
+    scripts: Annotated[
+        Path, typer.Option("--scripts", help="Folder of fixture scripts.", show_default=False)
+    ] = DEFAULT_SCRIPTS,
+    transcripts: Annotated[
+        Path | None,
+        typer.Option(
+            "--transcripts",
+            help="Folder of transcribed meetings (<dir>/<case>/transcript.md, e.g. "
+            "fixtures/rendered/headset). Default: ideal transcripts built from the scripts.",
+        ),
+    ] = None,
+    out: Annotated[
+        Path,
+        typer.Option("--out", help="Baseline file.", show_default="evals/baselines/summary.json"),
+    ] = DEFAULT_BASELINE,
+    save: Annotated[
+        bool, typer.Option(help="Write the baseline file after a complete run.")
+    ] = True,
+    judge_model: Annotated[
+        str | None, typer.Option(help="Model for the judge's claude -p.")
+    ] = None,
+) -> None:
+    """Summarize every fixture with scripts/summarize.sh and score its decisions and
+    action items against the ground truth with an LLM judge (claude -p)."""
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    run_summary_eval(
+        SummarizeScript(REPO / "scripts" / "summarize.sh"),
+        LLMJudge(ClaudeCLI(model=judge_model)),
+        cases,
+        scripts,
+        transcripts,
+        out,
+        save=save,
+        summaries_dir=SUMMARIES_DIR,
+    )
+
+
+def run_summary_eval(
+    summarizer: Summarizer,
+    judge: Judge,
+    cases: list[str] | None,
+    scripts: Path,
+    transcripts: Path | None,
+    out: Path,
+    *,
+    save: bool,
+    summaries_dir: Path | None,
+) -> None:
+    paths = (
+        [scripts / c / "script.json" for c in cases]
+        if cases
+        else sorted(scripts.glob("*/script.json"))
+    )
+    if not paths:
+        typer.echo(f"no scripts in {scripts}", err=True)
+        raise typer.Exit(1)
+    source = ideal_files if transcripts is None else _read_transcripts(transcripts)
+
+    results: list[FixtureResult] = []
+    failed = 0
+    for path in paths:
+        try:
+            script = decode_script(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            typer.echo(f"{path}: {e}", err=True)
+            failed += 1
+            continue
+        typer.echo(f"STATUS Evaluating {script.id}")
+        try:
+            result = evaluate(script, summarizer, judge, source)
+        except (OSError, SummaryError, JudgeError, LLMError) as e:
+            typer.echo(f"{script.id}: {e}", err=True)
+            failed += 1
+            continue
+        results.append(result)
+        if summaries_dir is not None:
+            summaries_dir.mkdir(parents=True, exist_ok=True)
+            (summaries_dir / f"{script.id}.md").write_text(result.summary, encoding="utf-8")
+
+    previous = _previous(out)
+    typer.echo("")
+    for line in report_lines(results, previous):
+        typer.echo(line)
+
+    if failed:
+        typer.echo(f"\n{failed} fixture(s) failed; {out} left unchanged", err=True)
+        raise typer.Exit(1)
+    if not save:
+        return
+    if cases:
+        # A baseline covers the whole dataset; a subset would hide the other fixtures.
+        typer.echo(f"\nran a subset of the fixtures; {out} left unchanged")
+        return
+    models = {r.judge_model for r in results if r.judge_model}
+    run = Run(
+        created_at=datetime.now(UTC).replace(microsecond=0),
+        transcripts="ideal" if transcripts is None else _display(transcripts),
+        judge_model=", ".join(sorted(models)) or None,
+        fixtures=tuple(results),
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".json.tmp")
+    tmp.write_text(encode_run(run), encoding="utf-8")
+    tmp.replace(out)
+    typer.echo(f"\nwrote {out}")
+
+
+def _read_transcripts(folder: Path) -> Callable[[MeetingScript], tuple[str, str | None]]:
+    def read(script: MeetingScript) -> tuple[str, str | None]:
+        meeting = folder / script.id
+        transcript = meeting / "transcript.md"
+        if not transcript.exists():
+            raise OSError(f"{transcript} not found: transcribe the rendered fixture first")
+        notes = meeting / "notes.md"
+        return (
+            transcript.read_text(encoding="utf-8"),
+            notes.read_text(encoding="utf-8") if notes.exists() else None,
+        )
+
+    return read
+
+
+def _previous(out: Path) -> Scores | None:
+    if not out.exists():
+        return None
+    try:
+        return decode_scores(out.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        typer.echo(f"cannot read the previous run in {out}: {e}", err=True)
+        return None
+
+
+def _display(path: Path) -> str:
+    """Repo-relative when inside the repo, so the baseline names no home folder."""
+    try:
+        return str(path.resolve().relative_to(REPO))
+    except ValueError:
+        return path.name
