@@ -9,7 +9,7 @@ The installed app is the user's real recorder. Every step keeps it pointed at th
 
 1. **Check:** `./check.sh`. Done when it prints `All checks passed`.
 
-2. **Confirm this is the checkout the app records into.** `build.sh` writes this checkout's `recordings/` into the app. Compare that with the folder the installed app uses now:
+2. **Confirm this is the checkout the app records into.** `frontend/build.sh` writes this checkout's `recordings/` into the app. Compare that with the folder the installed app uses now:
    ```bash
    cd "$(git rev-parse --show-toplevel)"
    REC=$(/usr/libexec/PlistBuddy -c 'Print :MinutesRecordingsFolder' ~/Applications/Minutes.app/Contents/Info.plist 2>/dev/null)
@@ -32,7 +32,7 @@ The installed app is the user's real recorder. Every step keeps it pointed at th
    job() { pgrep -f 'Resources/(transcribe|summarize)\.sh' >/dev/null; }
    recording() { [ -n "$(find "$PWD/recordings" -name '*.wav' -mmin -1 2>/dev/null)" ]; }
    if job; then echo "BUSY: job running, not built"
-   elif ! ./build.sh; then echo "BUILD FAILED"
+   elif ! ./frontend/build.sh; then echo "BUILD FAILED"
    elif job || recording; then echo "BUSY: built, not relaunched"
    else
      osascript -e 'quit app "Minutes"' 2>/dev/null
