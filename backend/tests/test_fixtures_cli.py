@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -25,6 +26,15 @@ def test_check_reports_a_bad_script(tmp_path: Path, script: MeetingScript) -> No
     assert "ok   sample-pt" in result.output
     assert "FAIL other" in result.output
     assert "does not match its folder" in result.output
+
+
+def test_check_rejects_rendered_turn_times(tmp_path: Path, script: MeetingScript) -> None:
+    timed = replace(script, turns=(replace(script.turns[0], start_ms=0, end_ms=900),))
+    (tmp_path / "sample-pt").mkdir()
+    (tmp_path / "sample-pt" / "script.json").write_text(encode_script(timed), encoding="utf-8")
+    result = runner.invoke(app, ["fixtures", "check", "--dir", str(tmp_path)])
+    assert result.exit_code == 1
+    assert "turn t1 has times" in result.output
 
 
 class FakeLLM:
