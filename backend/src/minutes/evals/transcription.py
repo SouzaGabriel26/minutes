@@ -214,11 +214,22 @@ class Change:
         return "better" if (self.delta > 0) == HIGHER_IS_BETTER[self.metric] else "worse"
 
 
+def fixtures_of(key: str, results: dict[str, Summary]) -> set[str]:
+    """The fixtures behind a key: itself, or every fixture an aggregate adds up."""
+    if "/" in key:
+        return {key}
+    return {k for k in results if "/" in k and (key == "all" or k.startswith(f"{key}/"))}
+
+
 def compare(current: dict[str, Summary], reference: dict[str, Summary]) -> list[Change]:
-    """Every metric of every key the two have in common."""
+    """Every metric of every key the two have in common. An aggregate is only
+    compared when both add up the same fixtures: a run of one variant or one
+    case would otherwise be measured against the whole dataset."""
     changes = []
     for key, now in current.items():
         if key not in reference:
+            continue
+        if fixtures_of(key, current) != fixtures_of(key, reference):
             continue
         ref = reference[key]
         for metric in HIGHER_IS_BETTER:

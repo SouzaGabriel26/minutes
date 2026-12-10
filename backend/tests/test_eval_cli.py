@@ -19,8 +19,6 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, script: MeetingScript)
     for variant in ("headset", "speakers"):
         rendered(tmp_path / "rendered" / variant / "sample-pt", script)
     monkeypatch.setattr(eval_cli, "TranscribeScript", lambda _: FakeTranscriber(PERFECT))
-    monkeypatch.setattr(eval_cli, "WORK_DIR", tmp_path / "rendered" / "eval")
-    monkeypatch.setattr(eval_cli, "LAST_RUN", tmp_path / "last.json")
     monkeypatch.setattr(eval_cli, "BASELINE", tmp_path / "baseline.json")
     return tmp_path
 
@@ -52,7 +50,7 @@ def test_runs_every_fixture_and_saves_the_baseline(repo: Path) -> None:
         "speakers",
     ]
     assert len(report.results["all"].runs) == 2
-    assert (repo / "last.json").exists()
+    assert (repo / "rendered" / "eval" / "transcription-last.json").exists()
 
 
 def test_compares_with_the_baseline(repo: Path) -> None:
@@ -76,3 +74,22 @@ def test_a_regression_fails_the_run(repo: Path, monkeypatch: pytest.MonkeyPatch)
     result = invoke(repo, "--runs", "1")
     assert result.exit_code == 1
     assert "all wer: 0.0% -> " in result.output
+
+
+def test_a_subset_is_not_compared_with_full_aggregates(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert invoke(repo, "--runs", "1", "--save").exit_code == 0
+    # Only the speakers variant, and worse: its own rows are flagged, but "all"
+    # and "headset" add up other fixtures than the baseline's and are not compared.
+    monkeypatch.setattr(eval_cli, "TranscribeScript", lambda _: FakeTranscriber(PERFECT[:2]))
+    result = invoke(repo, "--runs", "1", "--variant", "speakers")
+    assert result.exit_code == 1
+    assert "speakers wer" in result.output
+    assert "all wer" not in result.output
+
+
+def test_save_refuses_a_subset(repo: Path) -> None:
+    result = invoke(repo, "--variant", "headset", "--save")
+    assert result.exit_code == 2
+    assert not (repo / "baseline.json").exists()

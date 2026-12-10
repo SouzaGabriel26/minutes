@@ -158,3 +158,6 @@ def test_compare_flags_only_changes_beyond_tolerance() -> None:
     assert verdicts == {"wer": "same", "speaker_accuracy": "worse"}
     better = {"all": Summary(({"wer": 0.05, "speaker_accuracy": 0.95},))}
     assert {c.verdict for c in compare(better, reference)} == {"better"}
+    # "all" over other fixtures than the reference's is not compared.
+    reference["headset/a"] = Summary(({"wer": 0.1},))
+    assert all(c.key != "all" for c in compare(current, reference))

@@ -3,7 +3,8 @@
 `minutes eval transcription` transcribes every rendered fixture several times,
 prints its numbers next to a reference run, and writes the run to
 fixtures/rendered/eval/transcription-last.json. With `--save` the run becomes
-the committed baseline, evals/transcription-baseline.json.
+the committed baseline, evals/transcription-baseline.json, even when it is worse:
+re-baselining after a deliberate change is what `--save` is for.
 """
 
 import os
@@ -32,10 +33,10 @@ from minutes.ports.transcriber import Transcriber, TranscriptionError
 
 TRANSCRIBE_SH = REPO / "scripts" / "transcribe.sh"
 BASELINE = REPO / "evals" / "transcription-baseline.json"
-# Under fixtures/rendered/, which is gitignored: copies of the audio, the
+# Under --rendered (fixtures/rendered/, gitignored): copies of the audio, the
 # transcripts of the last run (kept to inspect), and the last run's numbers.
-WORK_DIR = DEFAULT_RENDER_DIR / "eval"
-LAST_RUN = WORK_DIR / "transcription-last.json"
+WORK_SUBDIR = "eval"
+LAST_RUN_NAME = "transcription-last.json"
 # Three runs show whether the output moves at all, at three times the cost of one.
 DEFAULT_RUNS = 3
 # Shown in the comparison table: one rate per question the eval answers.
@@ -72,16 +73,21 @@ def transcription(
     ] = False,
 ) -> None:
     """Transcribe every rendered fixture with scripts/transcribe.sh and score it."""
+    if save and (cases or variants):
+        # The baseline is the whole dataset; a subset would drop the other fixtures.
+        raise typer.BadParameter("--save needs every case and variant; drop the filters")
     reference = _load(against)  # before the run: --against may be the last-run file
+    work = rendered / WORK_SUBDIR
     report = run_eval(
         TranscribeScript(TRANSCRIBE_SH),
         "scripts/transcribe.sh",
         _fixtures(rendered, cases, variants or list(Variant)),
-        WORK_DIR,
+        work,
         runs,
     )
-    LAST_RUN.parent.mkdir(parents=True, exist_ok=True)
-    LAST_RUN.write_text(encode_report(report), encoding="utf-8")
+    last = work / LAST_RUN_NAME
+    last.parent.mkdir(parents=True, exist_ok=True)
+    last.write_text(encode_report(report), encoding="utf-8")
     worse = _print_report(report, reference, against)
     if save:
         BASELINE.parent.mkdir(parents=True, exist_ok=True)
@@ -160,6 +166,12 @@ def _print_report(report: EvalReport, reference: EvalReport | None, against: Pat
     if reference is not None:
         changes = {(c.key, c.metric): c for c in compare(report.results, reference.results)}
         typer.echo(f"\nCompared with {against.name} ({reference.date}); * = beyond tolerance")
+        if reference.environment != report.environment:
+            # Time depends on the machine and the model; rates mostly on the model.
+            typer.echo(
+                f"warning: measured on {_describe(reference.environment)}, "
+                f"now on {_describe(report.environment)}; times are not comparable"
+            )
     else:
         typer.echo(f"\nNo reference at {against}")
     typer.echo(f"{'':28}" + "".join(f"{m:>28}" for m in SHOWN))
@@ -182,6 +194,10 @@ def _print_report(report: EvalReport, reference: EvalReport | None, against: Pat
                 f"{_fmt(c.metric, c.current)} (tolerance {_fmt(c.metric, c.tolerance)})"
             )
     return bool(worse)
+
+
+def _describe(environment: dict[str, str]) -> str:
+    return ", ".join(environment.values()) or "an unknown machine"
 
 
 def _fmt(metric: str, value: float) -> str:
