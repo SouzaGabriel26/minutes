@@ -114,3 +114,15 @@ def test_a_line_running_since_before_the_turn_counts() -> None:
 def test_empty_transcript_gets_nothing_right() -> None:
     result = attribute(SCRIPT, [])
     assert (result.correct, result.correct_side, result.accuracy) == (0, 0, 0)
+
+
+def test_a_lost_turn_is_not_attributed() -> None:
+    # Cy's question never made it into the transcript; the nearby lines share no word.
+    transcript = [
+        Turn(1_000, YOU, "Shall we start with the budget?"),
+        Turn(4_000, TWO, "Yes, the budget is ready."),
+        Turn(10_000, TWO, "Travel is in the second sheet."),
+    ]
+    assert heard_as(SCRIPT.turns[2], transcript) is None
+    result = attribute(SCRIPT, transcript)
+    assert (result.correct, result.correct_side) == (3, 3)

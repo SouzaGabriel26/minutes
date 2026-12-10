@@ -4,7 +4,8 @@ label in transcript.md?
 Each ground-truth turn is matched to the transcript line that holds its words:
 among the lines that start during the turn (or the line already running when it
 starts), the one sharing the most words with it. That line's label is what the
-transcript says about who spoke.
+transcript says about who spoke; a turn no line shares a word with was lost, and
+counts as wrong.
 
 "You" is always the microphone. The remote voices are numbered by voice
 separation in order of appearance, so `Them (Speaker 1)` means nothing until it
@@ -48,8 +49,9 @@ class Attribution:
 
 
 def heard_as(turn: ScriptTurn, transcript: Sequence[Turn]) -> Speaker | None:
-    """The label of the transcript line holding `turn`'s words, or None for an
-    empty transcript."""
+    """The label of the transcript line holding `turn`'s words, or None when no
+    line around it shares a word with it: a turn that was never transcribed has
+    no speaker, so it counts as wrong."""
     assert turn.start_ms is not None and turn.end_ms is not None, "rendered turns only"
     running = [line for line in transcript if line.start_ms <= turn.start_ms]
     starting = [
@@ -67,7 +69,7 @@ def heard_as(turn: ScriptTurn, transcript: Sequence[Turn]) -> Speaker | None:
 
     # Ties go to the line nearest the turn's start.
     best = max(candidates, key=lambda line: (shared(line), -abs(line.start_ms - turn.start_ms)))
-    return best.speaker
+    return best.speaker if shared(best) else None
 
 
 def attribute(script: MeetingScript, transcript: Sequence[Turn]) -> Attribution:
