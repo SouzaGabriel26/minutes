@@ -1,0 +1,32 @@
+# Contracts between the app, the scripts and the backend
+
+Read this before changing how the Swift app (`Sources/`), the scripts (`scripts/`) or the backend (`backend/`) read or write a meeting's files, or how a job reports progress. These contracts cross language boundaries, and no compiler checks them. Change both sides together.
+
+The typed versions of these formats live in `backend/src/minutes/formats/`, with tests that pin them. Keep them in step with this page.
+
+## Build and bundle
+
+- **`build.sh` belongs to the main checkout.** It writes `$PWD/recordings` into the bundle's `Info.plist` as `MinutesRecordingsFolder` and replaces `~/Applications/Minutes.app`. Built from a worktree or another clone, the user's app would lose sight of their meetings and would record into a folder that disappears with the worktree. Without the key, the app falls back to `~/Documents/Minutes`.
+- **The app runs bundled copies of the scripts.** `build.sh` copies the scripts named on its `cp` line into `Minutes.app/Contents/Resources/`, so an edit to `scripts/` reaches the app only after `./build.sh`. A new script must also be added to that `cp` line (`check.sh` enforces it).
+
+## Jobs
+
+- **Progress protocol:** each stdout line `STATUS <text>` becomes the job's progress label in the UI. A non-zero exit marks the job failed, and the last output line becomes the error message, unless the user cancelled it. The app buffers the output and appends it to `<meeting>/process.log` when the job exits, so a running job has no entry there yet.
+- **Cancel:** the app starts each job in its own process group and cancels it with SIGTERM to the whole group, then logs `== cancelled` instead of a failure. Every script must leave the meeting consistent when killed at any line:
+  - write each output to a temp name the globs skip, then rename it into place (`aec.py`, `merge.py`, `summarize.sh`);
+  - delete audio only as the last step.
+
+  `repair_wav.py` renames a file it can't read to `*.wav.broken`, which the `*.wav` globs skip.
+- **`MINUTES_KEEP_AUDIO`:** the app sets it from Settings. `transcribe.sh` deletes the WAVs once a transcript exists unless it is `1`. Whenever you run the script by hand:
+  - set `MINUTES_KEEP_AUDIO=1`;
+  - pass an absolute folder path, because the script `cd`s into the folder and then passes the same path to the Python scripts.
+
+## Meeting files
+
+- **Audio file names** are `audio/<me|them>.<offset-ms>.wav`, where the offset is milliseconds from the meeting start. A new segment starts on every device or sample-rate change, and every ~5 minutes (`CompactAudioWriter.chunkSeconds`), so a meeting has many files per speaker. Sort them by the numeric offset, not by name. `transcribe.py` writes a `.json` with the same stem, and `merge.py` parses the stem for speaker and offset.
+- **Transcript lines** look like `**[HH:MM:SS] You:** text`. `transcribe.sh` greps `^\*\*\[` to decide that a transcript is real before it deletes audio.
+  - Remote voices are labelled `Them (Speaker N)` when more than one was found, or plain `Them`. `Theme.speakerNumber` parses `\(Speaker (\d+)\)$` for the color and avatar, so the label format and that regex change together.
+  - Transcripts made before voice separation say `Me`, and the app still reads them.
+- **Voice separation:** `diarize.py` writes `audio/speakers/turns.json` (`[{"start": ms, "end": ms, "speaker": n | null}]`, meeting timeline) and `merge.py` reads it. Its per-file cache, `audio/speakers/them.<offset-ms>.json`, holds voice embeddings, so both `transcribe.sh` and `MeetingStore.deleteAudio` delete `audio/speakers/them.*` along with the audio and keep `turns.json`.
+- **`meta.json`** has the keys `title`, `startedAt` (ISO 8601) and `language` (`auto|pt|en`), plus `endedAt` (ISO 8601), written on Stop. Meetings recorded before it existed, or cut short by a crash, have no `endedAt`. The sidebar lists only folders that contain the file, and the app rewrites it atomically on Stop.
+- `scripts/summary-prompt.md` is the whole system prompt for `claude -p`. Summary structure and tone change there.
