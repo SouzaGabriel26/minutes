@@ -1,4 +1,4 @@
-"""Concrete implementations of `minutes.ports`: whisper.cpp, `claude -p`, the filesystem.
+"""Concrete implementations of `minutes.ports`: the filesystem, later whisper.cpp and `claude -p`.
 
-Empty until the pipeline port (#15).
+- `local_folder`: `LocalFolderRepository`, today's one-folder-per-meeting layout.
 """
