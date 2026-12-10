@@ -108,7 +108,7 @@ questions, in the language of the meeting.
 `claude -p` runs inside the meeting's folder with the account you're already logged into in
 Claude Code. Only text goes to Claude, never audio.
 
-### Summary quality (`minutes eval summary`)
+#### Measuring summary quality (`minutes eval summary`)
 
 Scores today's summary against the decisions and action items of the fixture meetings
 (`fixtures/meetings/*/script.json`, each item anchored to a verbatim quote):
@@ -120,7 +120,8 @@ uv run --directory backend minutes eval summary
 1. For each fixture, an ideal `transcript.md` and `notes.md` are built from the script (the
    pipeline's `You` / `Them (Speaker N)` labels, times estimated from word counts), so the
    numbers measure the summary alone. `--transcripts fixtures/rendered/headset` reads real
-   transcripts instead, once the rendered fixtures are transcribed.
+   transcripts instead, once the rendered fixtures are transcribed (relative paths are read from
+   the repo root).
 2. `scripts/summarize.sh` runs unchanged on a temporary copy.
 3. An LLM judge (`claude -p`, your Claude Code login, no API key) lists every bullet of the
    summary's Decisions and Action items sections and names the ground-truth items each one
@@ -129,7 +130,8 @@ uv run --directory backend minutes eval summary
    **precision** = bullets that match an item / bullets. The aggregate sums the counts over all
    fixtures (micro average).
 
-A complete run writes `evals/baselines/summary.json` (committed, with the items missed and the
+A complete run writes `evals/baselines/summary.json` (`summary.<folder>.json` with
+`--transcripts`; committed, with the items missed and the
 extra bullets per fixture) and prints each number's change since the previous file. The
 summaries go to the gitignored `evals/runs/summary/`.
 
@@ -137,7 +139,10 @@ Known limits: the summary and the judge are both LLM calls, so two runs differ a
 compare changes against that noise, not against zero. Items outside the two sections (a
 decision mentioned only in the TL;DR) do not count. The judge can be wrong on paraphrases;
 the bullets it rejected are in the baseline file for a person to check. Six fixtures are a
-small sample, so one item moves a fixture's numbers a lot.
+small sample, so one item moves a fixture's numbers a lot. Two bullets that state the same item
+both count as matched, so repetition does not lower precision. `summarize.sh` uses Claude Code's
+default model, which the baseline file does not record: a change of default shows up as a change
+in quality.
 
 Baseline (ideal transcripts): see `evals/baselines/summary.json`.
 
