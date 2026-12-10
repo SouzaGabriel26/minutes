@@ -5,6 +5,7 @@ Thin adapter over core modules; keep domain and pipeline logic out of this file.
 
 import typer
 
+from minutes.evals.cli import app as eval_app
 from minutes.fixtures.cli import app as fixtures_app
 
 app = typer.Typer(
@@ -20,3 +21,4 @@ def main() -> None:
 
 
 app.add_typer(fixtures_app, name="fixtures")
+app.add_typer(eval_app, name="eval")
