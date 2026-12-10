@@ -1,0 +1,92 @@
+"""Where meetings live: the `MeetingRepository` port and the values it returns.
+
+The core asks a repository for meetings and hands it outputs to save; it never
+builds a path. Today the only adapter is the local folder layout the Swift app
+records into (`minutes.adapters.local_folder`); a cloud adapter (Phase 6) would
+implement the same protocol.
+"""
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Protocol
+
+from minutes.domain.audio import AudioChunk
+from minutes.domain.meeting import Meeting
+from minutes.domain.summary import Summary
+from minutes.domain.transcript import ChunkTranscript, Note, Turn, VoiceTurn
+
+# A meeting's stable name inside its repository: the folder name for the local adapter
+# (`2026-11-05 17-00 Weekly sync`). Opaque to the core.
+MeetingId = str
+
+
+class MeetingNotFoundError(LookupError):
+    """No meeting with that id (no folder, or a folder without meta.json)."""
+
+
+@dataclass(frozen=True, slots=True)
+class MeetingEntry:
+    """One row of `list_meetings`. Exactly one of `meeting` and `error` is set:
+    a meeting whose meta.json can't be read is still listed, with the reason,
+    so one odd file neither hides it nor breaks the whole listing."""
+
+    id: MeetingId
+    meeting: Meeting | None
+    error: str | None = None
+
+    def __post_init__(self) -> None:
+        if (self.meeting is None) == (self.error is None):
+            raise ValueError("a MeetingEntry has either a meeting or an error")
+
+
+@dataclass(frozen=True, slots=True)
+class StoredMeeting:
+    """Everything `load` reads. `None` means the file does not exist yet
+    (not transcribed, not summarized, no notes taken)."""
+
+    id: MeetingId
+    meeting: Meeting
+    # Sorted by channel, then numeric offset (`chunk_sort_key`), like transcribe.py.
+    audio: tuple[AudioChunk, ...]
+    # File names of `*.wav.broken` chunks that repair_wav.py could not read.
+    # They are never transcribed; listed so a caller can report them.
+    broken_audio: tuple[str, ...]
+    notes: tuple[Note, ...] | None
+    transcript: tuple[Turn, ...] | None
+    summary: Summary | None
+
+
+class MeetingRepository(Protocol):
+    """Reads and writes meetings. Every write is atomic: a reader (or a job
+    cancelled mid-write) sees the old file or the new one, never a partial one.
+
+    Reads raise `MeetingNotFoundError` for an unknown id and `ValueError` for a
+    file that exists but is malformed."""
+
+    def list_meetings(self) -> list[MeetingEntry]:
+        """Newest first; entries with an unreadable meta.json come last."""
+        ...
+
+    def load(self, meeting_id: MeetingId) -> StoredMeeting: ...
+
+    def audio_path(self, meeting_id: MeetingId, chunk: AudioChunk) -> Path:
+        """A local file whisper.cpp can open. A remote adapter would download it first."""
+        ...
+
+    def load_chunk_transcript(
+        self, meeting_id: MeetingId, chunk: AudioChunk
+    ) -> ChunkTranscript | None: ...
+
+    def save_chunk_transcript(
+        self, meeting_id: MeetingId, chunk: AudioChunk, transcript: ChunkTranscript
+    ) -> None: ...
+
+    def load_voice_turns(self, meeting_id: MeetingId) -> list[VoiceTurn] | None: ...
+
+    def save_voice_turns(self, meeting_id: MeetingId, turns: list[VoiceTurn]) -> None: ...
+
+    def save_transcript(self, meeting_id: MeetingId, turns: list[Turn]) -> None:
+        """The header (title, `Started:`) comes from the meeting's meta.json."""
+        ...
+
+    def save_summary(self, meeting_id: MeetingId, summary: Summary) -> None: ...

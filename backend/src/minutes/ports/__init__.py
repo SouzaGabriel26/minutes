@@ -1,4 +1,5 @@
-"""Interfaces (`typing.Protocol`) the core depends on, such as a transcriber or an LLM client.
+"""Interfaces (`typing.Protocol`) the core depends on, such as a meeting repository,
+a transcriber or an LLM client. The core imports only these, never the adapters.
 
-Empty until the pipeline port (#15): the core will import only these, never the adapters.
+- `repository`: `MeetingRepository`, where meetings are read from and outputs saved.
 """
