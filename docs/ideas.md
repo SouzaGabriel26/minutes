@@ -54,43 +54,43 @@ Notas soltas para discutir, uma ideia por vez. O que já foi decidido aparece co
   - Ou algo mais simples: uma pasta/índice em Markdown que qualquer ferramenta consegue ler.
   - Privacidade: controlar quais reuniões ficam expostas.
 
-## 6. Gravar reuniões que acontecem em outro PC
+## 6. Gravar reuniões que acontecem em outro computador
 
-Cenário: a reunião roda no PC de trabalho, onde não posso instalar nada. O Minutes roda neste Mac e precisa receber o áudio de lá.
+Cenário: a reunião roda em outro computador, onde não dá para instalar o Minutes. O Minutes roda no Mac e precisa receber o áudio de lá.
 
-Fone bluetooth no próprio Mac já funciona hoje: o áudio do sistema é capturado antes de chegar ao fone, e o "modo chamada" de 16 kHz não atrapalha o Whisper. O problema de verdade é o outro PC. Um fone BT toca o áudio de um aparelho só, e o Mac não tem como ouvir o que vai para o fone ligado no outro PC.
+Fone bluetooth no próprio Mac já funciona hoje: o áudio do sistema é capturado antes de chegar ao fone, e o "modo chamada" de 16 kHz não atrapalha o Whisper. O problema de verdade é o outro computador. Um fone BT toca o áudio de um aparelho só, e o Mac não tem como ouvir o que vai para o fone ligado no outro computador.
 
 Caminhos possíveis, do mais simples para o mais complexo:
 
-- **A. Microfone do Mac ouvindo a sala.** O PC de trabalho fica no alto-falante, sem fone. O microfone do Mac capta tudo: a minha voz e os outros saindo da caixa de som.
+- **A. Microfone do Mac ouvindo a sala.** O outro computador fica no alto-falante, sem fone. O microfone do Mac capta tudo: a voz de quem grava e os outros saindo da caixa de som.
   - Nada para instalar nem comprar.
   - Fica tudo num canal só, então perde a separação Me/Them. Precisa de um "modo só microfone" e de diarização para separar as vozes (liga com o item 2).
-  - Reconhecer a minha voz: gravar uma amostra uma vez (enrollment) e comparar. A voz que vem da caixa de som soa diferente da voz ao vivo, o que pode até ajudar.
+  - Reconhecer a voz de quem grava: gravar uma amostra uma vez (enrollment) e comparar. A voz que vem da caixa de som soa diferente da voz ao vivo, o que pode até ajudar.
   - Qualidade depende de volume e ruído da sala.
-- **B. Cabo.** Saída de fone do PC de trabalho → adaptador USB de áudio com entrada (line-in) no Mac.
-  - "Them" = entrada USB, "Me" = microfone do Mac. Encaixa direto no modelo atual de dois canais, sem diarização para saber quem sou eu.
-  - Não instala nada no PC de trabalho. Custa um adaptador barato.
+- **B. Cabo.** Saída de fone do outro computador → adaptador USB de áudio com entrada (line-in) no Mac.
+  - "Them" = entrada USB, "Me" = microfone do Mac. Encaixa direto no modelo atual de dois canais, sem diarização para saber quem é "You".
+  - Não instala nada no outro computador. Custa um adaptador barato.
   - Com um divisor (splitter), dá para ouvir no fone e mandar para o Mac ao mesmo tempo.
   - No app: deixar escolher qual dispositivo de entrada é "Them".
-- **C. Pela rede, pelo navegador.** O Mac serve uma página local. No PC de trabalho, abro no navegador e compartilho o áudio da aba ou do sistema, que vai em streaming para o Mac.
+- **C. Pela rede, pelo navegador.** O Mac serve uma página local. No outro computador, abre-se a página no navegador e compartilha-se o áudio da aba ou do sistema, que vai em streaming para o Mac.
   - Também não instala nada, mas é bem mais trabalho e depende de navegador e rede.
 
-**Direção escolhida (06/11/2026): caminho A.** O Mac ouve a sala. O problema: o microfone capta a minha voz e a dos outros juntas, e o canal "Them" fica vazio, porque nada toca no Mac. Plano em etapas:
+**Direção escolhida (06/11/2026): caminho A.** O Mac ouve a sala. O problema: o microfone capta a voz de quem grava e a dos outros juntas, e o canal "Them" fica vazio, porque nada toca no Mac. Plano em etapas:
 
 1. **Modo sala:** grava só o microfone e transcreve tudo como um canal só, sem rótulo de falante. Já serve para o resumo.
-2. **Separar as vozes:** diarização no próprio Mac agrupa os trechos por voz. A ferramenta ainda está em aberto: o whisper.cpp só tem o `-tdrz`, que é limitado ao inglês. Precisa ser uma ferramenta de linha de comando do Homebrew, porque o projeto não usa pacotes Python. Uma amostra da minha voz, gravada uma vez, diz qual grupo é "Me". Os outros viram "Pessoa 1", "Pessoa 2"...
-3. Atalho opcional: um microfone de lapela barato no Mac para a minha voz, e o microfone embutido para a sala. Volta a ter dois canais, e o `aec.py` pode tirar a minha voz do canal da sala.
+2. **Separar as vozes:** diarização no próprio Mac agrupa os trechos por voz. A ferramenta ainda está em aberto: o whisper.cpp só tem o `-tdrz`, que é limitado ao inglês. Precisa ser uma ferramenta de linha de comando do Homebrew, porque o projeto não usa pacotes Python. Uma amostra da voz de quem grava, gravada uma vez, diz qual grupo é "Me". Os outros viram "Pessoa 1", "Pessoa 2"...
+3. Atalho opcional: um microfone de lapela barato no Mac para a voz de quem grava, e o microfone embutido para a sala. Volta a ter dois canais, e o `aec.py` pode tirar essa voz do canal da sala.
 
 Pontos para discutir:
 
-- **Política da outra empresa:** posso gravar e transcrever reuniões dela num computador pessoal? Os participantes precisam saber? Isso pode decidir a questão antes da parte técnica.
-- A reunião no PC de trabalho é por app (Teams, Zoom) ou pelo navegador?
-- Prefiro "zero hardware" (A) ou "melhor qualidade e separação" (B)?
+- **Consentimento:** os participantes precisam saber que a reunião está sendo gravada, e quem organiza a reunião pode ter regras próprias sobre gravação. Isso pode decidir a questão antes da parte técnica.
+- A reunião no outro computador é por app (Teams, Zoom) ou pelo navegador?
+- "Zero hardware" (A) ou "melhor qualidade e separação" (B)?
 
 ## 7. Separar as vozes do outro lado
 
 - Separar vozes: não colocar somente "Them". É o primeiro passo do item 2.
-- **Pesquisa (09/11/2026):** a Apple não tem diarização nativa (o SpeechAnalyzer do macOS 26/27 só transcreve). Jev (TypeSafe) e Clef (Cloudflare) são "decision models" de texto, sem entrada de áudio, então não diarizam. No máximo serviriam depois, para adivinhar nomes pelo texto da transcrição, o que o `claude -p` já faz. Os candidatos que rodam neste Mac sem pip e sem Xcode:
+- **Pesquisa (09/11/2026):** a Apple não tem diarização nativa (o SpeechAnalyzer do macOS 26/27 só transcreve). Jev (TypeSafe) e Clef (Cloudflare) são "decision models" de texto, sem entrada de áudio, então não diarizam. No máximo serviriam depois, para adivinhar nomes pelo texto da transcrição, o que o `claude -p` já faz. Os candidatos que rodam no Mac sem pip e sem Xcode:
 
   | Ferramenta | Como instala | Modelo | Velocidade (fornecedor) | Assinatura de voz (embedding) por CLI |
   |---|---|---|---|---|
