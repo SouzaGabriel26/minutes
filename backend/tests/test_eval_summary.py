@@ -4,9 +4,12 @@ from pathlib import Path
 
 import pytest
 import typer
+from typer.testing import CliRunner
 
+from minutes.cli import app
 from minutes.domain.script import MeetingScript
 from minutes.domain.summary import Summary
+from minutes.evals import cli as eval_cli
 from minutes.evals.baseline_json import AGGREGATE, decode_scores, encode_run
 from minutes.evals.cli import run_summary_eval
 from minutes.evals.judge import Judgment, SummaryItem
@@ -167,3 +170,38 @@ def test_transcripts_are_read_from_a_folder(tmp_path: Path, script: MeetingScrip
     )
     assert summarizer.inputs == [("# Transcript — real\n", None)]
     assert json.loads((tmp_path / "out.json").read_text())["transcripts"] == "rendered"
+
+
+def test_stale_summaries_are_cleared(tmp_path: Path, script: MeetingScript) -> None:
+    write_script(tmp_path / "scripts", script)
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    (runs / "gone-en.md").write_text("old", encoding="utf-8")
+    run_summary_eval(
+        FakeSummarizer(),
+        FakeJudge(JUDGMENT),
+        None,
+        tmp_path / "scripts",
+        None,
+        tmp_path / "out.json",
+        save=False,
+        summaries_dir=runs,
+    )
+    assert sorted(p.name for p in runs.iterdir()) == ["sample-pt.md"]
+
+
+def test_cli_reads_relative_paths_from_the_repo(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, object] = {}
+
+    def fake_run(*args: object, **kwargs: object) -> None:
+        seen["args"] = args
+
+    monkeypatch.setattr(eval_cli, "run_summary_eval", fake_run)
+    result = CliRunner().invoke(
+        app, ["eval", "summary", "--transcripts", "fixtures/rendered/headset"]
+    )
+    assert result.exit_code == 0, result.output
+    _, _, _, scripts, transcripts, out = seen["args"]
+    assert scripts == eval_cli.REPO / "fixtures" / "meetings"
+    assert transcripts == eval_cli.REPO / "fixtures" / "rendered" / "headset"
+    assert out == eval_cli.REPO / "evals" / "baselines" / "summary.headset.json"

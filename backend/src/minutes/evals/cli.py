@@ -24,7 +24,7 @@ from minutes.ports.summarizer import Summarizer, SummaryError
 # from the checkout, like `minutes fixtures`).
 REPO = Path(__file__).resolve().parents[4]
 DEFAULT_SCRIPTS = REPO / "fixtures" / "meetings"
-DEFAULT_BASELINE = REPO / "evals" / "baselines" / "summary.json"
+BASELINES = REPO / "evals" / "baselines"
 # The summaries of the last run, to read when a number looks wrong. Gitignored:
 # they change on every run and the baseline already has what was missed or extra.
 SUMMARIES_DIR = REPO / "evals" / "runs" / "summary"
@@ -49,9 +49,14 @@ def summary(
         ),
     ] = None,
     out: Annotated[
-        Path,
-        typer.Option("--out", help="Baseline file.", show_default="evals/baselines/summary.json"),
-    ] = DEFAULT_BASELINE,
+        Path | None,
+        typer.Option(
+            "--out",
+            help="Baseline file. Default: evals/baselines/summary.json for ideal transcripts, "
+            "summary.<folder>.json next to it with --transcripts.",
+            show_default=False,
+        ),
+    ] = None,
     save: Annotated[
         bool, typer.Option(help="Write the baseline file after a complete run.")
     ] = True,
@@ -60,15 +65,24 @@ def summary(
     ] = None,
 ) -> None:
     """Summarize every fixture with scripts/summarize.sh and score its decisions and
-    action items against the ground truth with an LLM judge (claude -p)."""
+    action items against the ground truth with an LLM judge (claude -p).
+
+    Relative paths are read from the repository root, since `uv run --directory
+    backend` runs the command from backend/."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    transcripts = transcripts and _from_repo(transcripts)
+    if out is None:
+        # One file per transcript source, so a run on real transcripts never
+        # replaces (or is compared with) the ideal-transcript baseline.
+        name = "summary.json" if transcripts is None else f"summary.{transcripts.name}.json"
+        out = BASELINES / name
     run_summary_eval(
         SummarizeScript(REPO / "scripts" / "summarize.sh"),
         LLMJudge(ClaudeCLI(model=judge_model)),
         cases,
-        scripts,
+        _from_repo(scripts),
         transcripts,
-        out,
+        _from_repo(out),
         save=save,
         summaries_dir=SUMMARIES_DIR,
     )
@@ -94,6 +108,10 @@ def run_summary_eval(
         typer.echo(f"no scripts in {scripts}", err=True)
         raise typer.Exit(1)
     source = ideal_files if transcripts is None else _read_transcripts(transcripts)
+    if summaries_dir is not None:
+        # A fixture that fails this run must not leave the last run's summary behind.
+        for old in summaries_dir.glob("*.md"):
+            old.unlink()
 
     results: list[FixtureResult] = []
     failed = 0
@@ -167,6 +185,10 @@ def _previous(out: Path) -> Scores | None:
     except (OSError, ValueError) as e:
         typer.echo(f"cannot read the previous run in {out}: {e}", err=True)
         return None
+
+
+def _from_repo(path: Path) -> Path:
+    return path if path.is_absolute() else REPO / path
 
 
 def _display(path: Path) -> str:
