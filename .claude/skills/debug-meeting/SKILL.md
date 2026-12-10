@@ -59,6 +59,6 @@ Pick the cheapest replay that covers the stage:
 
 `diff "$SRC/transcript.md" "$WORK/transcript.md"` (or the summary) shows what your change did. Done when the symptom is gone in the replay and the rest of the transcript did not get worse. Read the diff, not only the line you targeted. Report the stage, the cause, and the before/after evidence. Then delete the copy, which holds private audio: `rm -rf "$WORK"`.
 
-If the fix is in `scripts/`, the app picks it up only after `./build.sh` (`launch-app` skill). Re-processing the original meeting is the user's call, done in the app after the rebuild: ⋯ → **Transcribe Again** (only while the meeting still has audio) or **Summarize Again**. When you offer it, tell them:
+If the fix is in `scripts/`, the app picks it up only after `./frontend/build.sh` (`launch-app` skill). Re-processing the original meeting is the user's call, done in the app after the rebuild: ⋯ → **Transcribe Again** (only while the meeting still has audio) or **Summarize Again**. When you offer it, tell them:
 - it overwrites `transcript.md` (or `summary.md`);
 - with *Keep audio after transcribing* off, Transcribe Again deletes the meeting's audio when it finishes.

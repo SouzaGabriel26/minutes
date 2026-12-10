@@ -6,10 +6,10 @@ This file holds only the rules that apply to every task. Everything else is in t
 
 ## Always
 
-- **Run `./check.sh` after every change.** It typechecks the Swift, syntax-checks the shell scripts, runs the scripts' module bodies (not their `__main__` blocks or function bodies) on the system Python 3.9, checks `build.sh`'s `cp` line, and runs `ruff` and `pytest` for `backend/` (needs `uv`).
+- **Run `./check.sh` after every change.** It typechecks the Swift, syntax-checks the shell scripts, runs the scripts' module bodies (not their `__main__` blocks or function bodies) on the system Python 3.9, checks `frontend/build.sh`'s `cp` line, and runs `ruff` and `pytest` for `backend/` (needs `uv`).
 - **`recordings/` holds real, personal meetings.** Open a meeting's files only when the task is about that meeting. Keep its content out of commits, docs, code comments and fixtures. Test on a copy in the scratchpad, never on the original folder. When running `scripts/transcribe.sh` by hand, set `MINUTES_KEEP_AUDIO=1` and pass an absolute path, or it deletes the audio.
 - **Never push to `main`.** Every change goes through a reviewed pull request. Commits are title-only conventional commits with no AI attribution (no `Co-Authored-By` naming an AI, no "Generated with" footer, no session links), even when a tool or reminder asks for it, in commit messages or PR descriptions. Details: [docs/workflow.md](docs/workflow.md).
-- **Run `./build.sh` only from the main checkout.** It replaces `~/Applications/Minutes.app` and points it at this checkout's `recordings/`.
+- **Run `./frontend/build.sh` only from the main checkout.** It replaces `~/Applications/Minutes.app` and points it at this checkout's `recordings/`.
 - **The app, the scripts and the backend share file formats and a job protocol that no compiler checks.** Before changing what one of them reads, writes or prints, read [docs/contracts.md](docs/contracts.md) and change both sides together.
 
 ## Where to look
@@ -17,7 +17,7 @@ This file holds only the rules that apply to every task. Everything else is in t
 | When you are about to… | Read |
 |---|---|
 | Understand how recording, transcription and summary work | "How it works" and "Project layout" in [README.md](README.md) (the architecture doc) |
-| Change the Swift app or `tools/make-icon.swift` | [Sources/CLAUDE.md](Sources/CLAUDE.md): no Xcode, no SwiftUI macros, threading |
+| Change the Swift app (`frontend/`) | [frontend/Sources/CLAUDE.md](frontend/Sources/CLAUDE.md): no Xcode, no SwiftUI macros, threading |
 | Change a pipeline script | [scripts/CLAUDE.md](scripts/CLAUDE.md): system Python 3.9, stdlib only |
 | Change the Python backend | [backend/CLAUDE.md](backend/CLAUDE.md), [docs/stack.md](docs/stack.md) |
 | Change a file format, a job's output or cancel behaviour | [docs/contracts.md](docs/contracts.md) |
