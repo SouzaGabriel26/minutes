@@ -18,7 +18,9 @@ done
 /usr/bin/python3 -I -c "import runpy, sys; [runpy.run_path(f, run_name='check') for f in sys.argv[1:]]" scripts/*.py
 
 # The app runs bundled copies of the scripts, so each one must be on build.sh's cp line.
+# CLAUDE.md and its AGENTS.md symlink are agent docs, not scripts.
 for f in scripts/*; do
+  case "$(basename "$f")" in CLAUDE.md|AGENTS.md) continue ;; esac
   grep -q "scripts/$(basename "$f")" build.sh || { echo "$f is not copied into the app by build.sh"; exit 1; }
 done
 
