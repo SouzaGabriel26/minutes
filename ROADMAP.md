@@ -22,7 +22,7 @@ Minutes is a personal, local-first meeting assistant (inspired by Granola). It r
 
 ## 2. Current state (as of 2026-11-19)
 
-The architecture doc is the "How it works" and "Project layout" sections of [README.md](README.md). The toolchain rules are in [CLAUDE.md](CLAUDE.md). Earlier product ideas, some of them already built, are in [docs/ideas.md](docs/ideas.md).
+The architecture doc is the "How it works" and "Project layout" sections of [README.md](README.md). Agent rules start at [CLAUDE.md](CLAUDE.md), an index of the docs to read per task. Earlier product ideas, some of them already built, are in [docs/ideas.md](docs/ideas.md).
 
 - **Stack:** a native macOS app in Swift/SwiftUI, built with `swiftc` and the Command Line Tools (no Xcode, no SwiftPM). The pipeline is shell scripts plus Python scripts that run on the macOS system Python 3.9, with the standard library only.
 - **Audio capture:** two separate channels. The microphone (`MicRecorder`, `AVAudioEngine`) is "You". The system audio (`SystemAudioRecorder`, a Core Audio process tap) is "Them". Both are written as 16 kHz mono WAV in files of about 5 minutes. Recording only writes audio; nothing is processed until the user clicks Transcribe.
@@ -102,13 +102,7 @@ PRD: [#28](https://github.com/SouzaGabriel26/minutes/issues/28)
 
 ## Conventions for agents
 
-Legacy `scripts/` remain under [CLAUDE.md](CLAUDE.md) rules (system Python 3.9, stdlib only) until the pipeline moves. The bullets below apply to `backend/`:
-
-- Python 3.12+, FastAPI (from Phase 5), Pydantic for all LLM outputs, pytest, ruff.
-- Every LLM call goes through the `LLMProvider` interface and is logged (model, tokens, cost, latency).
-- No secrets in code; use `.env` locally and a secrets manager in the cloud.
-- Small PRs, one checklist item (or a few) at a time. Update this file when finishing items.
-- When uncertain about a design choice, write the options and trade-offs in the Decision Log instead of guessing silently.
+Backend rules are in [backend/CLAUDE.md](backend/CLAUDE.md), and the legacy `scripts/` rules (system Python 3.9, stdlib only) in [scripts/CLAUDE.md](scripts/CLAUDE.md), until the pipeline moves. Keep PRs small, one checklist item (or a few) at a time, and update this file when finishing items.
 
 ## Decision log
 
