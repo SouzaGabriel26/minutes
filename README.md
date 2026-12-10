@@ -229,5 +229,9 @@ bash scripts/summarize.sh "$PWD/recordings/<meeting>"
 | `docs/granola-research.md` | How Granola works, from inspecting the installed app |
 | `docs/ideas.md` | Feature ideas and the decisions taken on each (Portuguese) |
 | `docs/stack.md` | Stack choices for the Python backend (`uv`, `pytest`, `ruff`, dataclasses/Pydantic, Typer) |
+| `CLAUDE.md` (= `AGENTS.md`) | Agent entry point: the rules for every task and an index of the docs to read per task |
+| `Sources/`, `scripts/`, `backend/` `CLAUDE.md` | Agent rules for that folder, loaded when an agent works there |
+| `docs/contracts.md` | File formats and the job protocol shared by the app, the scripts and the backend |
+| `docs/workflow.md` | Roadmap rounds, shipping rules, commit and code conventions |
 | `ROADMAP.md` | Phases (linked to GitHub PRD issues), current state and the Decision Log |
 | `.cursor/rules/model-selection.mdc` | Cursor model defaults for this repo (always applied) |
