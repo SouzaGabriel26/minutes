@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "id": "one-on-one-pt",
+  "kind": "one_on_one",
+  "language": "pt",
+  "title": "1:1 Rafael e Juliana",
+  "date": "2026-11-16",
+  "topic": "Plantão difícil, prazo da conciliação de pagamentos e próximo projeto da Juliana",
+  "you": "rafael",
+  "participants": [
+    {
+      "id": "rafael",
+      "name": "Rafael Costa",
+      "role": "Gerente de engenharia"
+    },
+    {
+      "id": "juliana",
+      "name": "Juliana Martins",
+      "role": "Engenheira backend"
+    }
+  ],
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "rafael",
+      "text": "Oi Ju, tudo bem? Como foi a semana?"
+    },
+    {
+      "id": "t2",
+      "speaker": "juliana",
+      "text": "Oi Rafa. Foi corrida, viu. A semana de plantão foi bem pesada, eu fui acionada três noites seguidas."
+    },
+    {
+      "id": "t3",
+      "speaker": "rafael",
+      "text": "Pois é, eu vi os alertas. O que aconteceu exatamente?"
+    },
+    {
+      "id": "t4",
+      "speaker": "juliana",
+      "text": "Basicamente o job de conciliação ficou estourando o tempo limite de madrugada, e o alerta disparava toda vez. Na maioria das vezes ele se recuperava sozinho depois."
+    },
+    {
+      "id": "t5",
+      "speaker": "rafael",
+      "text": "Então era alerta que não precisava acordar ninguém."
+    },
+    {
+      "id": "t6",
+      "speaker": "juliana",
+      "text": "Exato. Umas oitenta por cento das vezes não tinha nada pra fazer."
+    },
+    {
+      "id": "t7",
+      "speaker": "rafael",
+      "text": "Tá, isso não pode continuar assim. Vamos tirar esse alerta do pager e mandar só pro canal do time, pelo menos até a gente corrigir o job."
+    },
+    {
+      "id": "t8",
+      "speaker": "juliana",
+      "text": "Concordo. Eu mesma faço essa mudança no alerta ainda hoje."
+    },
+    {
+      "id": "t9",
+      "speaker": "rafael",
+      "text": "Ótimo. E falando no projeto de conciliação, como a gente está de prazo?"
+    },
+    {
+      "id": "t10",
+      "speaker": "juliana",
+      "text": "Atrasado. A gente prometeu entregar no fim do mês, mas a integração com o banco parceiro ainda não tem ambiente de homologação."
+    },
+    {
+      "id": "t11",
+      "speaker": "rafael",
+      "text": "Isso depende deles ou da gente?"
+    },
+    {
+      "id": "t12",
+      "speaker": "juliana",
+      "text": "Deles. A gente mandou e-mail duas vezes e ninguém respondeu."
+    },
+    {
+      "id": "t13",
+      "speaker": "rafael",
+      "text": "Deixa que eu escalo isso. Eu ligo pro gerente de conta do banco amanhã e cobro o ambiente."
+    },
+    {
+      "id": "t14",
+      "speaker": "juliana",
+      "text": "Ajuda muito. Mas mesmo com o ambiente, eu acho que o fim do mês fica apertado."
+    },
+    {
+      "id": "t15",
+      "speaker": "rafael",
+      "text": "Qual seria uma data realista?"
+    },
+    {
+      "id": "t16",
+      "speaker": "juliana",
+      "text": "Se o ambiente sair essa semana, dá pra entregar no dia onze de dezembro com folga."
+    },
+    {
+      "id": "t17",
+      "speaker": "rafael",
+      "text": "Hum. Eu pensei em cortar escopo pra manter a data, tipo deixar a conciliação de estornos pra depois."
+    },
+    {
+      "id": "t18",
+      "speaker": "juliana",
+      "text": "Dá pra fazer, mas estorno é justamente o que o financeiro mais reclama."
+    },
+    {
+      "id": "t19",
+      "speaker": "rafael",
+      "text": "Verdade. Então esquece o corte de escopo. A nova data de entrega da conciliação passa a ser onze de dezembro."
+    },
+    {
+      "id": "t20",
+      "speaker": "juliana",
+      "text": "Combinado."
+    },
+    {
+      "id": "t21",
+      "speaker": "rafael",
+      "text": "Eu aviso o financeiro da nova data na sexta, depois de falar com o banco."
+    },
+    {
+      "id": "t22",
+      "speaker": "rafael",
+      "text": "Agora, mudando de assunto, você tinha comentado que queria liderar um projeto no próximo trimestre."
+    },
+    {
+      "id": "t23",
+      "speaker": "juliana",
+      "text": "Sim! Eu queria muito. Acho que já estou pronta pra puxar alguma coisa do começo ao fim."
+    },
+    {
+      "id": "t24",
+      "speaker": "rafael",
+      "text": "Eu também acho. Tem a migração do serviço de notificações, que começa em janeiro."
+    },
+    {
+      "id": "t25",
+      "speaker": "juliana",
+      "text": "Nossa, seria perfeito. Eu conheço bem aquele código."
+    },
+    {
+      "id": "t26",
+      "speaker": "rafael",
+      "text": "Então vamos fazer assim: você lidera a migração de notificações a partir de janeiro."
+    },
+    {
+      "id": "t27",
+      "speaker": "juliana",
+      "text": "Adorei. O que você precisa de mim antes disso?"
+    },
+    {
+      "id": "t28",
+      "speaker": "rafael",
+      "text": "Escreve um documento de proposta com o plano da migração. Pode ser até o dia quatro de dezembro?"
+    },
+    {
+      "id": "t29",
+      "speaker": "juliana",
+      "text": "Pode sim, eu mando até lá."
+    },
+    {
+      "id": "t30",
+      "speaker": "rafael",
+      "text": "Fechado. Mais alguma coisa?"
+    },
+    {
+      "id": "t31",
+      "speaker": "juliana",
+      "text": "Não, acho que é isso. Valeu, Rafa."
+    },
+    {
+      "id": "t32",
+      "speaker": "rafael",
+      "text": "Valeu, Ju. Boa semana."
+    }
+  ],
+  "notes": [
+    {
+      "after_turn": "t7",
+      "text": "alerta da conciliação: sai do pager, só canal do time"
+    },
+    {
+      "after_turn": "t13",
+      "text": "ligar gerente de conta do banco amanhã"
+    },
+    {
+      "after_turn": "t19",
+      "text": "nova data conciliação: 11/12, sem corte de escopo"
+    },
+    {
+      "after_turn": "t26",
+      "text": "Ju lidera migração de notificações (jan)"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "O alerta do job de conciliação sai do pager e vai só para o canal do time até o job ser corrigido.",
+      "turn": "t7",
+      "quote": "Vamos tirar esse alerta do pager e mandar só pro canal do time"
+    },
+    {
+      "text": "A nova data de entrega da conciliação é 11 de dezembro, sem cortar o escopo de estornos.",
+      "turn": "t19",
+      "quote": "A nova data de entrega da conciliação passa a ser onze de dezembro"
+    },
+    {
+      "text": "A Juliana vai liderar a migração do serviço de notificações a partir de janeiro.",
+      "turn": "t26",
+      "quote": "você lidera a migração de notificações a partir de janeiro"
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "juliana",
+      "task": "Mudar o roteamento do alerta de conciliação para o canal do time",
+      "due": "2026-11-16",
+      "turn": "t8",
+      "quote": "Eu mesma faço essa mudança no alerta ainda hoje"
+    },
+    {
+      "owner": "rafael",
+      "task": "Ligar para o gerente de conta do banco parceiro e cobrar o ambiente de homologação",
+      "due": "2026-11-17",
+      "turn": "t13",
+      "quote": "Eu ligo pro gerente de conta do banco amanhã e cobro o ambiente"
+    },
+    {
+      "owner": "rafael",
+      "task": "Avisar o financeiro da nova data de entrega da conciliação",
+      "due": "2026-11-20",
+      "turn": "t21",
+      "quote": "Eu aviso o financeiro da nova data na sexta"
+    },
+    {
+      "owner": "juliana",
+      "task": "Escrever o documento de proposta com o plano da migração de notificações",
+      "due": "2026-12-04",
+      "turn": "t28",
+      "quote": "Escreve um documento de proposta com o plano da migração"
+    }
+  ]
+}

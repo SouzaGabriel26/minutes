@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "id": "daily-en",
+  "kind": "daily",
+  "language": "en",
+  "title": "Mobile team daily",
+  "date": "2026-11-17",
+  "topic": "Standup before Thursday's release, with a flaky CI pipeline",
+  "you": "sam",
+  "participants": [
+    {
+      "id": "sam",
+      "name": "Sam Carter",
+      "role": "iOS engineer"
+    },
+    {
+      "id": "priya",
+      "name": "Priya Nair",
+      "role": "Android engineer"
+    },
+    {
+      "id": "marcus",
+      "name": "Marcus Webb",
+      "role": "Backend engineer"
+    },
+    {
+      "id": "elena",
+      "name": "Elena Rossi",
+      "role": "Engineering manager"
+    }
+  ],
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "elena",
+      "text": "Morning everyone. Let's go quickly, we've got the release on Thursday. Priya, want to start?"
+    },
+    {
+      "id": "t2",
+      "speaker": "priya",
+      "text": "Sure. Yesterday I finished the new onboarding screens on Android. Today I'm fixing the crash on the settings page. No blockers, except CI, which failed on me three times yesterday."
+    },
+    {
+      "id": "t3",
+      "speaker": "marcus",
+      "text": "Same here. The pipeline keeps timing out on the integration tests."
+    },
+    {
+      "id": "t4",
+      "speaker": "elena",
+      "text": "Okay, let's come back to CI at the end. Marcus, your update?"
+    },
+    {
+      "id": "t5",
+      "speaker": "marcus",
+      "text": "Yesterday I shipped the new endpoint for push preferences to staging. Today I'm looking at the rate limiting bug support reported. I'll have a fix up for review by tomorrow."
+    },
+    {
+      "id": "t6",
+      "speaker": "elena",
+      "text": "Great. Sam?"
+    },
+    {
+      "id": "t7",
+      "speaker": "sam",
+      "text": "I wrapped up the iOS side of onboarding. Today I'm on the dark mode issues in the checkout flow. I'm a bit blocked, though, because I need the final icons from design."
+    },
+    {
+      "id": "t8",
+      "speaker": "elena",
+      "text": "Did you ask Lucas?"
+    },
+    {
+      "id": "t9",
+      "speaker": "sam",
+      "text": "I pinged him yesterday, but no answer yet."
+    },
+    {
+      "id": "t10",
+      "speaker": "elena",
+      "text": "I'll talk to Lucas this morning and get you the icons today."
+    },
+    {
+      "id": "t11",
+      "speaker": "sam",
+      "text": "Thanks, that would help a lot."
+    },
+    {
+      "id": "t12",
+      "speaker": "elena",
+      "text": "Alright, CI. How bad is it?"
+    },
+    {
+      "id": "t13",
+      "speaker": "priya",
+      "text": "Bad enough that people just rerun jobs until they pass. It's maybe one in three runs."
+    },
+    {
+      "id": "t14",
+      "speaker": "marcus",
+      "text": "I think it's the integration tests sharing one database. When two jobs run at the same time, they step on each other."
+    },
+    {
+      "id": "t15",
+      "speaker": "sam",
+      "text": "Could we just bump the timeout?"
+    },
+    {
+      "id": "t16",
+      "speaker": "marcus",
+      "text": "We tried that last month. It only hid the problem."
+    },
+    {
+      "id": "t17",
+      "speaker": "elena",
+      "text": "Right. And we can't ship on Thursday with a pipeline we don't trust."
+    },
+    {
+      "id": "t18",
+      "speaker": "priya",
+      "text": "What about putting the flaky tests aside for a while?"
+    },
+    {
+      "id": "t19",
+      "speaker": "marcus",
+      "text": "I'd rather not, half of them cover payments."
+    },
+    {
+      "id": "t20",
+      "speaker": "elena",
+      "text": "Agreed, we keep them. Here's the plan: until the release, integration tests run one job at a time."
+    },
+    {
+      "id": "t21",
+      "speaker": "marcus",
+      "text": "That'll make the pipeline slower, but fine. I'll change the CI config right after standup."
+    },
+    {
+      "id": "t22",
+      "speaker": "elena",
+      "text": "And after the release, someone needs to give each job its own database."
+    },
+    {
+      "id": "t23",
+      "speaker": "sam",
+      "text": "I can take that, I did something similar at my last job. I'll write up a proposal by Monday."
+    },
+    {
+      "id": "t24",
+      "speaker": "elena",
+      "text": "Perfect. Anything else before we wrap up?"
+    },
+    {
+      "id": "t25",
+      "speaker": "priya",
+      "text": "Just a heads up, I'm out Friday afternoon."
+    },
+    {
+      "id": "t26",
+      "speaker": "elena",
+      "text": "Noted. Thanks, everyone."
+    }
+  ],
+  "notes": [
+    {
+      "after_turn": "t10",
+      "text": "Elena gets icons from Lucas today"
+    },
+    {
+      "after_turn": "t14",
+      "text": "CI flaky: shared DB in integration tests"
+    },
+    {
+      "after_turn": "t20",
+      "text": "CI: one job at a time until release"
+    },
+    {
+      "after_turn": "t23",
+      "text": "me: per-job DB proposal by Mon"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Until the release, integration tests run one CI job at a time; the flaky tests are kept.",
+      "turn": "t20",
+      "quote": "until the release, integration tests run one job at a time"
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "marcus",
+      "task": "Put up a fix for the rate limiting bug for review",
+      "due": "2026-11-18",
+      "turn": "t5",
+      "quote": "I'll have a fix up for review by tomorrow"
+    },
+    {
+      "owner": "elena",
+      "task": "Talk to Lucas and get Sam the final icons",
+      "due": "2026-11-17",
+      "turn": "t10",
+      "quote": "I'll talk to Lucas this morning and get you the icons today"
+    },
+    {
+      "owner": "marcus",
+      "task": "Change the CI config so integration tests run one job at a time",
+      "due": "2026-11-17",
+      "turn": "t21",
+      "quote": "I'll change the CI config right after standup"
+    },
+    {
+      "owner": "sam",
+      "task": "Write a proposal for giving each CI job its own database",
+      "due": "2026-11-23",
+      "turn": "t23",
+      "quote": "I'll write up a proposal by Monday"
+    }
+  ]
+}

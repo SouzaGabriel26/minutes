@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "id": "interview-pt",
+  "kind": "interview",
+  "language": "pt",
+  "title": "Entrevista técnica: engenheiro de dados sênior",
+  "date": "2026-11-18",
+  "topic": "Entrevista do Thiago para a vaga de engenheiro de dados sênior",
+  "you": "camila",
+  "participants": [
+    {
+      "id": "camila",
+      "name": "Camila Ribeiro",
+      "role": "Gerente do time de dados"
+    },
+    {
+      "id": "diego",
+      "name": "Diego Almeida",
+      "role": "Engenheiro de dados sênior"
+    },
+    {
+      "id": "thiago",
+      "name": "Thiago Fernandes",
+      "role": "Candidato"
+    }
+  ],
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "camila",
+      "text": "Oi Thiago, tudo bem? Obrigada por vir. Eu sou a Camila, gerente do time de dados, e aqui comigo está o Diego, que é engenheiro sênior no time."
+    },
+    {
+      "id": "t2",
+      "speaker": "diego",
+      "text": "Oi Thiago, prazer."
+    },
+    {
+      "id": "t3",
+      "speaker": "thiago",
+      "text": "Oi, prazer, tudo ótimo. Obrigado pelo convite."
+    },
+    {
+      "id": "t4",
+      "speaker": "camila",
+      "text": "A ideia é a gente conversar uns quarenta minutos. Primeiro sobre a sua experiência, depois uma pergunta de desenho de sistema, e no fim você pergunta o que quiser. Pode ser?"
+    },
+    {
+      "id": "t5",
+      "speaker": "thiago",
+      "text": "Perfeito."
+    },
+    {
+      "id": "t6",
+      "speaker": "camila",
+      "text": "Então, me conta um pouco do que você fez com pipelines de streaming."
+    },
+    {
+      "id": "t7",
+      "speaker": "thiago",
+      "text": "Nos últimos três anos eu trabalhei numa empresa de logística, cuidando do pipeline de eventos de rastreamento. A gente processava uns dois bilhões de eventos por dia, com Kafka e Flink."
+    },
+    {
+      "id": "t8",
+      "speaker": "diego",
+      "text": "Legal. E qual foi o problema mais difícil que você resolveu ali?"
+    },
+    {
+      "id": "t9",
+      "speaker": "thiago",
+      "text": "Acho que foram os eventos chegando fora de ordem. Os caminhões ficavam sem sinal e mandavam tudo de uma vez quando voltavam. A gente teve que trabalhar com watermarks e uma janela de atraso de algumas horas."
+    },
+    {
+      "id": "t10",
+      "speaker": "diego",
+      "text": "E como vocês lidavam com o estado ficando enorme com essa janela?"
+    },
+    {
+      "id": "t11",
+      "speaker": "thiago",
+      "text": "A gente usava RocksDB pro estado, com checkpoints incrementais. E colocamos um tempo de expiração no estado de cada chave."
+    },
+    {
+      "id": "t12",
+      "speaker": "camila",
+      "text": "Bacana. E você liderava esse time ou trabalhava mais sozinho?"
+    },
+    {
+      "id": "t13",
+      "speaker": "thiago",
+      "text": "No último ano eu fui o líder técnico, com quatro pessoas."
+    },
+    {
+      "id": "t14",
+      "speaker": "camila",
+      "text": "Ótimo. Vamos pra pergunta de desenho, então. Diego, quer apresentar?"
+    },
+    {
+      "id": "t15",
+      "speaker": "diego",
+      "text": "Claro. Imagina que a gente quer mostrar num painel o total de vendas por loja, atualizado a cada minuto, pra umas cinco mil lojas. Como você desenharia isso?"
+    },
+    {
+      "id": "t16",
+      "speaker": "thiago",
+      "text": "Primeiro eu perguntaria de onde vêm as vendas. Imagino que de um sistema de ponto de venda publicando eventos?"
+    },
+    {
+      "id": "t17",
+      "speaker": "diego",
+      "text": "Isso, cada venda vira um evento num tópico."
+    },
+    {
+      "id": "t18",
+      "speaker": "thiago",
+      "text": "Então eu faria uma agregação em janelas de um minuto por loja, num job de streaming, e gravaria o resultado num banco que aguente leitura rápida, tipo um banco de séries temporais. O painel só lê de lá."
+    },
+    {
+      "id": "t19",
+      "speaker": "diego",
+      "text": "E se uma venda for cancelada depois?"
+    },
+    {
+      "id": "t20",
+      "speaker": "thiago",
+      "text": "Aí eu trataria o cancelamento como um evento negativo, que corrige a janela. Se a janela já fechou, o job emite uma atualização da janela antiga."
+    },
+    {
+      "id": "t21",
+      "speaker": "diego",
+      "text": "Faz sentido. E se o job cair por dez minutos?"
+    },
+    {
+      "id": "t22",
+      "speaker": "thiago",
+      "text": "Com checkpoint ele volta do último ponto e reprocessa. O painel fica atrasado, mas não perde nada."
+    },
+    {
+      "id": "t23",
+      "speaker": "camila",
+      "text": "Muito bom. Thiago, agora é a sua vez. O que você quer saber da gente?"
+    },
+    {
+      "id": "t24",
+      "speaker": "thiago",
+      "text": "Queria entender como funciona o plantão e qual o tamanho do time hoje."
+    },
+    {
+      "id": "t25",
+      "speaker": "diego",
+      "text": "Somos seis pessoas, e o plantão é uma semana a cada seis. Costuma ser tranquilo."
+    },
+    {
+      "id": "t26",
+      "speaker": "thiago",
+      "text": "E a vaga é mais pra construir coisa nova ou manter o que existe?"
+    },
+    {
+      "id": "t27",
+      "speaker": "camila",
+      "text": "As duas coisas, mas o foco do próximo ano é migrar os jobs em lote pra streaming. Você chegaria bem no começo disso."
+    },
+    {
+      "id": "t28",
+      "speaker": "thiago",
+      "text": "Isso me anima bastante. Acho que é isso, obrigado."
+    },
+    {
+      "id": "t29",
+      "speaker": "camila",
+      "text": "Nós que agradecemos. Eu te dou um retorno até sexta que vem. Tchau, Thiago!"
+    },
+    {
+      "id": "t30",
+      "speaker": "thiago",
+      "text": "Combinado. Tchau, obrigado!"
+    },
+    {
+      "id": "t31",
+      "speaker": "camila",
+      "text": "Diego, e aí, o que você achou?"
+    },
+    {
+      "id": "t32",
+      "speaker": "diego",
+      "text": "Gostei muito. Streaming ele domina, e a resposta do desenho foi bem madura."
+    },
+    {
+      "id": "t33",
+      "speaker": "camila",
+      "text": "Também achei. Só fiquei com dúvida sobre modelagem de dados, a gente quase não falou disso."
+    },
+    {
+      "id": "t34",
+      "speaker": "diego",
+      "text": "Verdade. Podia ter uma etapa com a Fernanda, ela é a melhor pra avaliar modelagem."
+    },
+    {
+      "id": "t35",
+      "speaker": "camila",
+      "text": "Boa. Então está decidido: o Thiago avança pra etapa final, com uma entrevista de modelagem com a Fernanda."
+    },
+    {
+      "id": "t36",
+      "speaker": "diego",
+      "text": "Eu falo com a Fernanda hoje e vejo a agenda dela pra semana que vem."
+    },
+    {
+      "id": "t37",
+      "speaker": "camila",
+      "text": "Perfeito. E eu escrevo o parecer da entrevista no sistema até amanhã."
+    },
+    {
+      "id": "t38",
+      "speaker": "diego",
+      "text": "Fechado."
+    }
+  ],
+  "notes": [
+    {
+      "after_turn": "t9",
+      "text": "eventos fora de ordem: watermarks + janela de atraso"
+    },
+    {
+      "after_turn": "t13",
+      "text": "tech lead 1 ano, time de 4"
+    },
+    {
+      "after_turn": "t22",
+      "text": "desenho: janela 1 min + séries temporais, bem resolvido"
+    },
+    {
+      "after_turn": "t33",
+      "text": "faltou modelagem de dados"
+    },
+    {
+      "after_turn": "t35",
+      "text": "avança -> entrevista de modelagem c/ Fernanda"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "O Thiago avança para a etapa final, com uma entrevista de modelagem de dados com a Fernanda.",
+      "turn": "t35",
+      "quote": "o Thiago avança pra etapa final, com uma entrevista de modelagem com a Fernanda"
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "camila",
+      "task": "Dar um retorno ao Thiago sobre o processo",
+      "due": "2026-11-27",
+      "turn": "t29",
+      "quote": "Eu te dou um retorno até sexta que vem"
+    },
+    {
+      "owner": "diego",
+      "task": "Falar com a Fernanda e ver a agenda dela para a entrevista de modelagem",
+      "due": "2026-11-18",
+      "turn": "t36",
+      "quote": "Eu falo com a Fernanda hoje e vejo a agenda dela"
+    },
+    {
+      "owner": "camila",
+      "task": "Escrever o parecer da entrevista no sistema",
+      "due": "2026-11-19",
+      "turn": "t37",
+      "quote": "eu escrevo o parecer da entrevista no sistema até amanhã"
+    }
+  ]
+}

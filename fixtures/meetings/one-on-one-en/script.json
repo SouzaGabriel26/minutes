@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "id": "one-on-one-en",
+  "kind": "one_on_one",
+  "language": "en",
+  "title": "Bakery site check-in",
+  "date": "2026-11-23",
+  "topic": "Review of the new ordering site and scope and price of delivery slots",
+  "you": "nina",
+  "participants": [
+    {
+      "id": "nina",
+      "name": "Nina Patel",
+      "role": "Freelance developer"
+    },
+    {
+      "id": "hannah",
+      "name": "Hannah Brooks",
+      "role": "Bakery owner"
+    }
+  ],
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "hannah",
+      "text": "Hi Nina! Can you hear me okay?"
+    },
+    {
+      "id": "t2",
+      "speaker": "nina",
+      "text": "Loud and clear. How's everything at the bakery?"
+    },
+    {
+      "id": "t3",
+      "speaker": "hannah",
+      "text": "Busy, which is good. The new site has been live for two weeks, and online orders are up a lot."
+    },
+    {
+      "id": "t4",
+      "speaker": "nina",
+      "text": "That's great to hear. Any problems with it so far?"
+    },
+    {
+      "id": "t5",
+      "speaker": "hannah",
+      "text": "Mostly small things. A couple of customers said the order confirmation email went to spam."
+    },
+    {
+      "id": "t6",
+      "speaker": "nina",
+      "text": "That's probably the email domain setup. It's a quick fix on my side. I'll set up the domain records this week, by Friday at the latest."
+    },
+    {
+      "id": "t7",
+      "speaker": "hannah",
+      "text": "Perfect. And the other thing is that the photos on the menu page load slowly on phones."
+    },
+    {
+      "id": "t8",
+      "speaker": "nina",
+      "text": "I can compress them. That's included in the maintenance you already pay for, so no extra cost."
+    },
+    {
+      "id": "t9",
+      "speaker": "hannah",
+      "text": "Lovely. Now, the big one. Delivery slots."
+    },
+    {
+      "id": "t10",
+      "speaker": "nina",
+      "text": "Right. Tell me again how you picture it."
+    },
+    {
+      "id": "t11",
+      "speaker": "hannah",
+      "text": "When someone orders, they pick a time window for delivery. Like ten to twelve, or two to four. And each window can only take so many orders, because we only have one van."
+    },
+    {
+      "id": "t12",
+      "speaker": "nina",
+      "text": "How many orders per window?"
+    },
+    {
+      "id": "t13",
+      "speaker": "hannah",
+      "text": "Eight, I'd say. Maybe ten on weekends."
+    },
+    {
+      "id": "t14",
+      "speaker": "nina",
+      "text": "Okay. And should you be able to change that limit yourself, from the admin page?"
+    },
+    {
+      "id": "t15",
+      "speaker": "hannah",
+      "text": "Oh, yes, that would be great."
+    },
+    {
+      "id": "t16",
+      "speaker": "nina",
+      "text": "And do you want customers to get a reminder before the delivery? Like a text message?"
+    },
+    {
+      "id": "t17",
+      "speaker": "hannah",
+      "text": "Hmm, text messages cost money, don't they?"
+    },
+    {
+      "id": "t18",
+      "speaker": "nina",
+      "text": "A little, per message. Maybe five cents each."
+    },
+    {
+      "id": "t19",
+      "speaker": "hannah",
+      "text": "Let's leave texts out for now. Email is enough."
+    },
+    {
+      "id": "t20",
+      "speaker": "nina",
+      "text": "Okay. So the scope is: time windows at checkout, a limit per window that you can edit in the admin page, and a confirmation email with the window."
+    },
+    {
+      "id": "t21",
+      "speaker": "hannah",
+      "text": "Exactly. What would that cost?"
+    },
+    {
+      "id": "t22",
+      "speaker": "nina",
+      "text": "For that scope, I'd quote twelve hundred dollars, and about three weeks of work."
+    },
+    {
+      "id": "t23",
+      "speaker": "hannah",
+      "text": "That's a bit more than I hoped. Could it be a thousand?"
+    },
+    {
+      "id": "t24",
+      "speaker": "nina",
+      "text": "I could do a thousand if we drop the editable limit and I hard code eight per window. But then every change goes through me."
+    },
+    {
+      "id": "t25",
+      "speaker": "hannah",
+      "text": "No, I want to change it myself. Okay, twelve hundred it is."
+    },
+    {
+      "id": "t26",
+      "speaker": "nina",
+      "text": "Great. I'll send you the written quote tonight so you can sign it."
+    },
+    {
+      "id": "t27",
+      "speaker": "hannah",
+      "text": "And when could it be live? Our Christmas orders start in mid December."
+    },
+    {
+      "id": "t28",
+      "speaker": "nina",
+      "text": "If you sign by Wednesday, I can have it live on December fourteenth."
+    },
+    {
+      "id": "t29",
+      "speaker": "hannah",
+      "text": "I'll sign it by Wednesday, then."
+    },
+    {
+      "id": "t30",
+      "speaker": "nina",
+      "text": "Then delivery slots go live on December fourteenth."
+    },
+    {
+      "id": "t31",
+      "speaker": "hannah",
+      "text": "Wonderful. Oh, and I need to send you the delivery areas, right?"
+    },
+    {
+      "id": "t32",
+      "speaker": "nina",
+      "text": "Yes, the list of postcodes you deliver to."
+    },
+    {
+      "id": "t33",
+      "speaker": "hannah",
+      "text": "I'll email you the postcodes tomorrow."
+    },
+    {
+      "id": "t34",
+      "speaker": "nina",
+      "text": "Perfect. I think we covered everything."
+    },
+    {
+      "id": "t35",
+      "speaker": "hannah",
+      "text": "Thanks so much, Nina. Talk soon!"
+    },
+    {
+      "id": "t36",
+      "speaker": "nina",
+      "text": "Talk soon, bye!"
+    }
+  ],
+  "notes": [
+    {
+      "after_turn": "t5",
+      "text": "confirmation email -> spam: fix domain records"
+    },
+    {
+      "after_turn": "t13",
+      "text": "8 orders/window (10 weekends), editable in admin"
+    },
+    {
+      "after_turn": "t25",
+      "text": "slots: $1,200, no SMS"
+    },
+    {
+      "after_turn": "t30",
+      "text": "go-live Dec 14 if signed Wed"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Delivery reminders go by email only; text messages are left out.",
+      "turn": "t19",
+      "quote": "Let's leave texts out for now. Email is enough."
+    },
+    {
+      "text": "The delivery slots feature is approved at $1,200, with a per-window limit editable in the admin page.",
+      "turn": "t25",
+      "quote": "Okay, twelve hundred it is"
+    },
+    {
+      "text": "Delivery slots go live on December 14.",
+      "turn": "t30",
+      "quote": "delivery slots go live on December fourteenth"
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "nina",
+      "task": "Set up the email domain records so confirmation emails stop going to spam",
+      "due": "2026-11-27",
+      "turn": "t6",
+      "quote": "I'll set up the domain records this week, by Friday at the latest"
+    },
+    {
+      "owner": "nina",
+      "task": "Compress the menu page photos",
+      "due": null,
+      "turn": "t8",
+      "quote": "I can compress them"
+    },
+    {
+      "owner": "nina",
+      "task": "Send Hannah the written quote for delivery slots",
+      "due": "2026-11-23",
+      "turn": "t26",
+      "quote": "I'll send you the written quote tonight"
+    },
+    {
+      "owner": "hannah",
+      "task": "Sign the delivery slots quote",
+      "due": "2026-11-25",
+      "turn": "t29",
+      "quote": "I'll sign it by Wednesday"
+    },
+    {
+      "owner": "hannah",
+      "task": "Email Nina the list of delivery postcodes",
+      "due": "2026-11-24",
+      "turn": "t33",
+      "quote": "I'll email you the postcodes tomorrow"
+    }
+  ]
+}
