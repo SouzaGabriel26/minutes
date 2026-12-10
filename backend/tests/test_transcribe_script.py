@@ -1,10 +1,11 @@
 import subprocess
+import time
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from minutes.adapters.transcribe_script import TranscribeScript
+from minutes.adapters.transcribe_script import TranscribeScript, run_in_group
 from minutes.ports.transcriber import TranscriptionError
 
 
@@ -42,3 +43,13 @@ def test_a_hung_run_raises(tmp_path: Path) -> None:
 
     with pytest.raises(TranscriptionError, match="no transcript after 5 s"):
         TranscribeScript(Path("t.sh"), run=hang).transcribe(tmp_path, "en")
+
+
+def test_a_timeout_kills_the_children_too(tmp_path: Path) -> None:
+    marker = tmp_path / "late"
+    # The child outlives bash unless the whole group is killed.
+    script = f"(sleep 1; touch {marker}) & wait"
+    with pytest.raises(subprocess.TimeoutExpired):
+        run_in_group(["/bin/bash", "-c", script], env={}, timeout=0.2)
+    time.sleep(1.5)
+    assert not marker.exists()
