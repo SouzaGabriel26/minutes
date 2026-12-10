@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Local-first meeting assistant backend"
 requires-python = ">=3.12"
 dependencies = [
+    "pydantic>=2",
     "typer>=0.15",
 ]
 
