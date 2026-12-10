@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Model selection (Minutes)
 
-Personal learning project: prefer cost-efficient models. Do **not** default to Extra High / Max.
+Prefer cost-efficient models. Do **not** default to Extra High / Max.
 
 Baseline numbers: [CursorBench 4.1](https://cursor.com/cursorbench) (Cursor's own harness, retrieved 2026-11-19). Revisit if that leaderboard moves a lot.
 
