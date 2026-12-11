@@ -259,6 +259,13 @@
       "quote": "I'll send you the written quote tonight"
     },
     {
+      "owner": "nina",
+      "task": "Put delivery slots live",
+      "due": "2026-12-14",
+      "turn": "t28",
+      "quote": "I can have it live on December fourteenth"
+    },
+    {
       "owner": "hannah",
       "task": "Sign the delivery slots quote",
       "due": "2026-11-25",

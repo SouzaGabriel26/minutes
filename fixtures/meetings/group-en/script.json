@@ -406,6 +406,13 @@
       "quote": "I'll email their CTO today to tell them a fix is coming next week"
     },
     {
+      "owner": "luis",
+      "task": "Build CSV export after the Northwind fix",
+      "due": null,
+      "turn": "t51",
+      "quote": "I can do export after Northwind"
+    },
+    {
       "owner": "jordan",
       "task": "Have the first team workspace designs ready",
       "due": "2026-12-04",
