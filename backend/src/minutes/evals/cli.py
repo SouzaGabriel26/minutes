@@ -64,8 +64,8 @@ def summary(
         str | None, typer.Option(help="Model for the judge's claude -p.")
     ] = None,
 ) -> None:
-    """Summarize every fixture with scripts/summarize.sh and score its decisions and
-    action items against the ground truth with an LLM judge (claude -p).
+    """Summarize every fixture with scripts/summarize.sh and score its action items
+    against the ground truth with an LLM judge (claude -p).
 
     Relative paths are read from the repository root, since `uv run --directory
     backend` runs the command from backend/."""

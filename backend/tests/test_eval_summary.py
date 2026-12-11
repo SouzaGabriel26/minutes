@@ -28,7 +28,7 @@ class FakeSummarizer:
         self.inputs.append((transcript_md, notes_md))
         if self.fail:
             raise SummaryError("claude CLI not found")
-        return Summary("# Resumo\n\n## Decisões\n- Lança sexta\n")
+        return Summary("# Resumo\n\n## Ações\n- [ ] Bruno — testes de pagamento\n")
 
 
 class FakeJudge:
@@ -40,8 +40,10 @@ class FakeJudge:
 
 
 JUDGMENT = Judgment(
-    decisions=(SummaryItem("Lança sexta", ("D1",)), SummaryItem("Contratar designer", ())),
-    action_items=(),
+    action_items=(
+        SummaryItem("Bruno — testes de pagamento", ("A1",)),
+        SummaryItem("Ana — contratar designer", ()),
+    ),
     judge_model="judge-model",
 )
 
@@ -65,15 +67,19 @@ def test_evaluate_uses_ideal_transcript_and_names_owners(script: MeetingScript) 
     summarizer = FakeSummarizer()
     result = evaluate(script, summarizer, FakeJudge(JUDGMENT))
     assert summarizer.inputs[0][0].startswith("# Transcript — Sync de lançamento")
-    assert result.decisions.score == Score(gold=1, items=2, matched_items=1, found=1)
-    assert result.decisions.extra == ("Contratar designer",)
-    assert result.action_items.missed == ("Bruno Lima: Terminar os testes de pagamento",)
+    assert result.action_items.score == Score(gold=1, items=2, matched_items=1, found=1)
+    assert result.action_items.extra == ("Ana — contratar designer",)
     assert result.judge_model == "judge-model"
+
+
+def test_missed_items_name_their_owner(script: MeetingScript) -> None:
+    result = evaluate(script, FakeSummarizer(), FakeJudge(Judgment(action_items=())))
+    assert result.action_items.missed == ("Bruno Lima: Terminar os testes de pagamento",)
 
 
 def test_aggregate_is_a_micro_average(script: MeetingScript) -> None:
     one = evaluate(script, FakeSummarizer(), FakeJudge(JUDGMENT))
-    total = aggregate([one, one], "decisions")
+    total = aggregate([one, one])
     assert total == Score(gold=2, items=4, matched_items=2, found=2)
     assert total.precision == 0.5
 
@@ -84,21 +90,28 @@ def test_baseline_round_trips_the_counts(script: MeetingScript) -> None:
     text = encode_run(run)
     data = json.loads(text)
     assert data["created_at"] == "2026-12-10T12:00:00Z"
-    assert data["fixtures"][0]["decisions"]["precision"] == 0.5
-    assert data["aggregate"]["action_items"]["recall"] == 0.0
+    assert data["schema_version"] == 2
+    assert data["fixtures"][0]["action_items"]["precision"] == 0.5
+    assert data["aggregate"]["action_items"]["recall"] == 1.0
+    assert "decisions" not in data["fixtures"][0]
     scores = decode_scores(text)
-    assert scores["sample-pt"]["decisions"] == result.decisions.score
-    assert scores[AGGREGATE]["action_items"] == Score(gold=1, items=0, matched_items=0, found=0)
+    assert scores["sample-pt"] == result.action_items.score
+    assert scores[AGGREGATE] == Score(gold=1, items=2, matched_items=1, found=1)
+
+
+def test_an_older_baseline_says_why_it_cannot_be_read() -> None:
+    with pytest.raises(ValueError, match="unsupported schema_version 1"):
+        decode_scores(json.dumps({"schema_version": 1, "decisions": {}}))
 
 
 def test_report_shows_the_change_since_the_previous_run(script: MeetingScript) -> None:
     result = evaluate(script, FakeSummarizer(), FakeJudge(JUDGMENT))
-    previous = {"sample-pt": {"decisions": Score(1, 1, 1, 1)}}
+    previous = {"sample-pt": Score(1, 1, 1, 1)}
     lines = report_lines([result], previous)
-    decisions = next(ln for ln in lines if ln.startswith("sample-pt") and "decisions" in ln)
-    assert "P 0.50 (-0.50)" in decisions
-    assert "R 1.00 (=)" in decisions
-    assert "  sample-pt extra decision: Contratar designer" in lines
+    line = next(ln for ln in lines if ln.startswith("sample-pt"))
+    assert "P 0.50 (-0.50)" in line
+    assert "R 1.00 (=)" in line
+    assert "  sample-pt extra action item: Ana — contratar designer" in lines
     assert any(ln.startswith("all ") for ln in lines)
 
 
