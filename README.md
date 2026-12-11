@@ -152,9 +152,11 @@ Baseline on ideal transcripts (`evals/baselines/summary.json`, 2026-12-11, judge
 | Decisions | 0.62 | 1.00 | 15 / 15 | 21 (8 extra) |
 | Action items | 0.90 | 1.00 | 26 / 26 | 29 (3 extra) |
 
-Today's summary misses nothing; its weak spot is listing too much. Most extra decisions are
-options the meeting ruled out, suggestions nobody committed to, or one decision split over
-several bullets (only the bullet that states the whole decision matches).
+Today's summary misses nothing; its weak spot is listing too much under Decisions. The extra
+bullets (listed per fixture in the baseline file) mix action items restated as decisions,
+suggestions nobody committed to, parts of one decision split over several bullets (only the
+bullet that states the whole decision matches) and a few that could fairly be called decisions
+the ground truth leaves out. So part of the gap is the dataset, not the summary.
 
 ### 5. System health bar
 
