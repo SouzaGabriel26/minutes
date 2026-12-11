@@ -1,230 +1,201 @@
-"""`minutes eval ...`: measure the pipeline on the rendered fixtures.
+"""`minutes eval summary`: today's summary scored against the fixtures' ground truth."""
 
-`minutes eval transcription` transcribes every rendered fixture several times,
-prints its numbers next to a reference run, and writes the run to
-fixtures/rendered/eval/transcription-last.json. With `--save` the run becomes
-the committed baseline, evals/transcription-baseline.json, even when it is worse:
-re-baselining after a deliberate change is what `--save` is for.
-"""
-
-import os
-import platform
-import subprocess
-from datetime import date
+import logging
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
-from minutes.adapters.transcribe_script import TranscribeScript
-from minutes.domain.evaluation import EvalReport
-from minutes.evals.transcription import (
-    Change,
-    FixtureError,
-    FixtureScore,
-    compare,
-    run_fixture,
-    summarize,
-)
-from minutes.fixtures.cli import DEFAULT_RENDER_DIR, REPO
-from minutes.fixtures.render import Variant
-from minutes.formats.eval_json import decode_report, encode_report
-from minutes.ports.transcriber import Transcriber, TranscriptionError
+from minutes.adapters.claude_cli import ClaudeCLI
+from minutes.adapters.summarize_script import SummarizeScript
+from minutes.domain.script import MeetingScript
+from minutes.evals.baseline_json import Scores, decode_scores, encode_run
+from minutes.evals.ideal_transcript import ideal_files
+from minutes.evals.judge import Judge, JudgeError, LLMJudge
+from minutes.evals.report import report_lines
+from minutes.evals.summary import FixtureResult, Run, evaluate
+from minutes.evals.transcription_cli import transcription
+from minutes.formats.script_json import decode_script
+from minutes.ports.llm import LLMError
+from minutes.ports.summarizer import Summarizer, SummaryError
 
-TRANSCRIBE_SH = REPO / "scripts" / "transcribe.sh"
-BASELINE = REPO / "evals" / "transcription-baseline.json"
-# Under --rendered (fixtures/rendered/, gitignored): copies of the audio, the
-# transcripts of the last run (kept to inspect), and the last run's numbers.
-WORK_SUBDIR = "eval"
-LAST_RUN_NAME = "transcription-last.json"
-# Three runs show whether the output moves at all, at three times the cost of one.
-DEFAULT_RUNS = 3
-# Shown in the comparison table: one rate per question the eval answers.
-SHOWN = ("wer", "speaker_accuracy", "realtime_factor")
+# backend/src/minutes/evals/cli.py -> the repository root (the package only runs
+# from the checkout, like `minutes fixtures`).
+REPO = Path(__file__).resolve().parents[4]
+DEFAULT_SCRIPTS = REPO / "fixtures" / "meetings"
+BASELINES = REPO / "evals" / "baselines"
+# The summaries of the last run, to read when a number looks wrong. Gitignored:
+# they change on every run and the baseline already has what was missed or extra.
+SUMMARIES_DIR = REPO / "evals" / "runs" / "summary"
 
-app = typer.Typer(help="Measure the pipeline on the rendered fixtures.", no_args_is_help=True)
+app = typer.Typer(help="Score the pipeline against the fixtures.", no_args_is_help=True)
+app.command()(transcription)
 
 
 @app.command()
-def transcription(
+def summary(
     cases: Annotated[
-        list[str] | None, typer.Argument(help="Case ids. Default: every rendered case.")
+        list[str] | None, typer.Argument(help="Case ids. Default: every script.")
     ] = None,
-    rendered: Annotated[
-        Path,
-        typer.Option(help="Folder of `minutes fixtures render`.", show_default="fixtures/rendered"),
-    ] = DEFAULT_RENDER_DIR,
-    variants: Annotated[
-        list[Variant] | None,
-        typer.Option("--variant", help="headset or speakers. Default: both."),
-    ] = None,
-    runs: Annotated[int, typer.Option(min=1, help="Times each fixture is transcribed.")] = (
-        DEFAULT_RUNS
-    ),
-    against: Annotated[
-        Path,
+    scripts: Annotated[
+        Path, typer.Option("--scripts", help="Folder of fixture scripts.", show_default=False)
+    ] = DEFAULT_SCRIPTS,
+    transcripts: Annotated[
+        Path | None,
         typer.Option(
-            help="Run to compare with, e.g. fixtures/rendered/eval/transcription-last.json.",
-            show_default="evals/transcription-baseline.json",
+            "--transcripts",
+            help="Folder of transcribed meetings (<dir>/<case>/transcript.md, e.g. "
+            "fixtures/rendered/headset). Default: ideal transcripts built from the scripts.",
         ),
-    ] = BASELINE,
+    ] = None,
+    out: Annotated[
+        Path | None,
+        typer.Option(
+            "--out",
+            help="Baseline file. Default: evals/baselines/summary.json for ideal transcripts, "
+            "summary.<folder>.json next to it with --transcripts.",
+            show_default=False,
+        ),
+    ] = None,
     save: Annotated[
-        bool, typer.Option(help="Write this run as evals/transcription-baseline.json.")
-    ] = False,
+        bool, typer.Option(help="Write the baseline file after a complete run.")
+    ] = True,
+    judge_model: Annotated[
+        str | None, typer.Option(help="Model for the judge's claude -p.")
+    ] = None,
 ) -> None:
-    """Transcribe every rendered fixture with scripts/transcribe.sh and score it."""
-    if save and (cases or variants):
-        # The baseline is the whole dataset; a subset would drop the other fixtures.
-        raise typer.BadParameter("--save needs every case and variant; drop the filters")
-    reference = _load(against)  # before the run: --against may be the last-run file
-    work = rendered / WORK_SUBDIR
-    report = run_eval(
-        TranscribeScript(TRANSCRIBE_SH),
-        "scripts/transcribe.sh",
-        _fixtures(rendered, cases, variants or list(Variant)),
-        work,
-        runs,
+    """Summarize every fixture with scripts/summarize.sh and score its action items
+    against the ground truth with an LLM judge (claude -p).
+
+    Relative paths are read from the repository root, since `uv run --directory
+    backend` runs the command from backend/."""
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    transcripts = transcripts and _from_repo(transcripts)
+    if out is None:
+        # One file per transcript source, so a run on real transcripts never
+        # replaces (or is compared with) the ideal-transcript baseline.
+        name = "summary.json" if transcripts is None else f"summary.{transcripts.name}.json"
+        out = BASELINES / name
+    run_summary_eval(
+        SummarizeScript(REPO / "scripts" / "summarize.sh"),
+        LLMJudge(ClaudeCLI(model=judge_model)),
+        cases,
+        _from_repo(scripts),
+        transcripts,
+        _from_repo(out),
+        save=save,
+        summaries_dir=SUMMARIES_DIR,
     )
-    last = work / LAST_RUN_NAME
-    last.parent.mkdir(parents=True, exist_ok=True)
-    last.write_text(encode_report(report), encoding="utf-8")
-    worse = _print_report(report, reference, against)
-    if save:
-        BASELINE.parent.mkdir(parents=True, exist_ok=True)
-        BASELINE.write_text(encode_report(report), encoding="utf-8")
-        typer.echo(f"wrote {BASELINE}")
-    if worse:
-        raise typer.Exit(1)  # a regression gate for the port tasks
 
 
-def run_eval(
-    transcriber: Transcriber,
-    name: str,
-    fixtures: list[tuple[str, Path]],
-    work: Path,
-    runs: int,
-) -> EvalReport:
-    """Runs are the outer loop, so a slowdown of the machine (heat, another job)
-    spreads over every fixture instead of landing on one."""
-    per_run: list[dict[str, FixtureScore]] = []
-    for i in range(1, runs + 1):
-        scores: dict[str, FixtureScore] = {}
-        for key, source in fixtures:
-            typer.echo(f"STATUS Transcribing {key} (run {i}/{runs})")
-            try:
-                scores[key] = run_fixture(transcriber, source, work / key)
-            except (FixtureError, TranscriptionError, OSError, ValueError) as e:
-                typer.echo(f"{key}: {e}", err=True)
-                raise typer.Exit(1) from e
-            m = scores[key].metrics()
-            typer.echo(
-                f"{key}: WER {m['wer']:.1%}, speakers {m['speaker_accuracy']:.0%}, "
-                f"{m['seconds']:.0f} s"
-            )
-        per_run.append(scores)
-    return EvalReport(date.today(), name, _environment(), summarize(per_run))
-
-
-def _fixtures(
-    rendered: Path, cases: list[str] | None, variants: list[Variant]
-) -> list[tuple[str, Path]]:
-    found = []
-    for variant in variants:
-        if cases:
-            folders = [rendered / variant / c for c in cases]
-        else:
-            # Dot folders are renderings still being written.
-            folders = sorted(
-                p.parent
-                for p in (rendered / variant).glob("*/script.json")
-                if not p.parent.name.startswith(".")
-            )
-        found += [(f"{variant}/{f.name}", f) for f in folders]
-    missing = [str(f) for _, f in found if not (f / "script.json").exists()]
-    if missing or not found:
-        typer.echo(
-            f"not rendered: {', '.join(missing) or rendered}; run `minutes fixtures render`",
-            err=True,
-        )
+def run_summary_eval(
+    summarizer: Summarizer,
+    judge: Judge,
+    cases: list[str] | None,
+    scripts: Path,
+    transcripts: Path | None,
+    out: Path,
+    *,
+    save: bool,
+    summaries_dir: Path | None,
+) -> None:
+    paths = (
+        [scripts / c / "script.json" for c in cases]
+        if cases
+        else sorted(scripts.glob("*/script.json"))
+    )
+    if not paths:
+        typer.echo(f"no scripts in {scripts}", err=True)
         raise typer.Exit(1)
-    return found
+    source = ideal_files if transcripts is None else _read_transcripts(transcripts)
+    if summaries_dir is not None:
+        # A fixture that fails this run must not leave the last run's summary behind.
+        for old in summaries_dir.glob("*.md"):
+            old.unlink()
+
+    results: list[FixtureResult] = []
+    failed = 0
+    for path in paths:
+        try:
+            script = decode_script(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            typer.echo(f"{path}: {e}", err=True)
+            failed += 1
+            continue
+        typer.echo(f"STATUS Evaluating {script.id}")
+        try:
+            result = evaluate(script, summarizer, judge, source)
+        except (OSError, SummaryError, JudgeError, LLMError) as e:
+            typer.echo(f"{script.id}: {e}", err=True)
+            failed += 1
+            continue
+        results.append(result)
+        if summaries_dir is not None:
+            summaries_dir.mkdir(parents=True, exist_ok=True)
+            (summaries_dir / f"{script.id}.md").write_text(result.summary, encoding="utf-8")
+
+    previous = _previous(out)
+    typer.echo("")
+    for line in report_lines(results, previous):
+        typer.echo(line)
+
+    if failed:
+        typer.echo(f"\n{failed} fixture(s) failed; {out} left unchanged", err=True)
+        raise typer.Exit(1)
+    if not save:
+        return
+    if cases:
+        # A baseline covers the whole dataset; a subset would hide the other fixtures.
+        typer.echo(f"\nran a subset of the fixtures; {out} left unchanged")
+        return
+    models = {r.judge_model for r in results if r.judge_model}
+    run = Run(
+        created_at=datetime.now(UTC).replace(microsecond=0),
+        transcripts="ideal" if transcripts is None else _display(transcripts),
+        judge_model=", ".join(sorted(models)) or None,
+        fixtures=tuple(results),
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".json.tmp")
+    tmp.write_text(encode_run(run), encoding="utf-8")
+    tmp.replace(out)
+    typer.echo(f"\nwrote {out}")
 
 
-def _load(path: Path) -> EvalReport | None:
-    if not path.exists():
+def _read_transcripts(folder: Path) -> Callable[[MeetingScript], tuple[str, str | None]]:
+    def read(script: MeetingScript) -> tuple[str, str | None]:
+        meeting = folder / script.id
+        transcript = meeting / "transcript.md"
+        if not transcript.exists():
+            raise OSError(f"{transcript} not found: transcribe the rendered fixture first")
+        notes = meeting / "notes.md"
+        return (
+            transcript.read_text(encoding="utf-8"),
+            notes.read_text(encoding="utf-8") if notes.exists() else None,
+        )
+
+    return read
+
+
+def _previous(out: Path) -> Scores | None:
+    if not out.exists():
         return None
     try:
-        return decode_report(path.read_text(encoding="utf-8"))
+        return decode_scores(out.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
-        typer.echo(f"ignoring {path}: {e}", err=True)
+        typer.echo(f"cannot read the previous run in {out}: {e}", err=True)
         return None
 
 
-def _print_report(report: EvalReport, reference: EvalReport | None, against: Path) -> bool:
-    """Prints the table; True when some metric got worse beyond tolerance."""
-    changes: dict[tuple[str, str], Change] = {}
-    if reference is not None:
-        changes = {(c.key, c.metric): c for c in compare(report.results, reference.results)}
-        typer.echo(f"\nCompared with {against.name} ({reference.date}); * = beyond tolerance")
-        if reference.environment != report.environment:
-            # Time depends on the machine and the model; rates mostly on the model.
-            typer.echo(
-                f"warning: measured on {_describe(reference.environment)}, "
-                f"now on {_describe(report.environment)}; times are not comparable"
-            )
-    else:
-        typer.echo(f"\nNo reference at {against}")
-    typer.echo(f"{'':28}" + "".join(f"{m:>28}" for m in SHOWN))
-    for key, summary in report.results.items():
-        cells = []
-        for metric in SHOWN:
-            value = summary.mean[metric]
-            cell = _fmt(metric, value) + f" ±{_fmt(metric, summary.spread[metric] / 2)}"
-            if c := changes.get((key, metric)):
-                mark = "*" if c.verdict != "same" else " "
-                cell += f" ({_signed(metric, c.delta)}{mark})"
-            cells.append(f"{cell:>28}")
-        typer.echo(f"{key:28}" + "".join(cells))
-    worse = [c for c in changes.values() if c.verdict == "worse"]
-    if worse:
-        typer.echo("\nWorse than the reference beyond its run-to-run variance:")
-        for c in worse:
-            typer.echo(
-                f"  {c.key} {c.metric}: {_fmt(c.metric, c.reference)} -> "
-                f"{_fmt(c.metric, c.current)} (tolerance {_fmt(c.metric, c.tolerance)})"
-            )
-    return bool(worse)
+def _from_repo(path: Path) -> Path:
+    return path if path.is_absolute() else REPO / path
 
 
-def _describe(environment: dict[str, str]) -> str:
-    return ", ".join(environment.values()) or "an unknown machine"
-
-
-def _fmt(metric: str, value: float) -> str:
-    return f"{value:.2f}" if metric in ("seconds", "realtime_factor") else f"{value:.1%}"
-
-
-def _signed(metric: str, value: float) -> str:
-    return ("+" if value >= 0 else "") + _fmt(metric, value)
-
-
-def _environment() -> dict[str, str]:
-    """What the numbers depend on besides the code. Hardware only, nothing about
-    the person: the file is committed to a public repository."""
-    env = {
-        "machine": platform.machine(),
-        "os": f"macOS {platform.mac_ver()[0]}" if platform.mac_ver()[0] else platform.system(),
-        # transcribe.py's own default when the variable is unset.
-        "whisper_model": Path(
-            os.environ.get("MINUTES_WHISPER_MODEL", "ggml-large-v3-turbo-q5_0.bin")
-        ).name,
-    }
+def _display(path: Path) -> str:
+    """Repo-relative when inside the repo, so the baseline names no home folder."""
     try:
-        chip = subprocess.run(
-            ["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True, timeout=5
-        ).stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        chip = ""
-    if chip:
-        env["chip"] = chip
-    return env
+        return str(path.resolve().relative_to(REPO))
+    except ValueError:
+        return path.name

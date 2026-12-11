@@ -1,1 +1,1 @@
-"""Evals: score a pipeline's output against the fixtures' ground truth."""
+"""Evals that score the pipeline against the fixture scripts' ground truth."""

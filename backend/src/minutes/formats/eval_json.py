@@ -1,4 +1,4 @@
-"""evals/transcription-baseline.json: the results of a transcription eval.
+"""evals/baselines/transcription.json: the results of a transcription eval.
 
     {
       "schema_version": 1,

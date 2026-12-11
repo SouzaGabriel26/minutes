@@ -1,0 +1,118 @@
+"""evals/baselines/summary.json: the summary eval's committed numbers.
+
+Written by `minutes eval summary` after every complete run and committed, so
+git history keeps every baseline and the next run can show what changed.
+Precision and recall are stored next to the counts they come from, rounded,
+for people reading the file; decoding recomputes them from the counts.
+
+Schema 2 scores action items only (schema 1 also scored a Decisions section the
+summary no longer has); a schema 1 file is reported as unreadable, so the first
+run after the change shows no deltas.
+"""
+
+import json
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from minutes.evals.summary import KindResult, Run, Score, aggregate
+from minutes.formats.timestamps import format_iso
+
+SCHEMA_VERSION = 2
+
+Count = Annotated[int, Field(ge=0)]
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+
+class ScoreJson(_Model):
+    precision: float | None
+    recall: float | None
+    gold: Count
+    items: Count
+    matched_items: Count
+    found: Count
+
+
+class KindJson(ScoreJson):
+    missed: list[str]
+    extra: list[str]
+
+
+class FixtureJson(_Model):
+    id: str
+    action_items: KindJson
+
+
+class AggregateJson(_Model):
+    action_items: ScoreJson
+
+
+class BaselineJson(_Model):
+    schema_version: int
+    created_at: str
+    transcripts: str
+    judge_model: str | None
+    aggregate: AggregateJson
+    fixtures: list[FixtureJson]
+
+
+# What a previous run is read back as: action item counts per fixture id.
+Scores = dict[str, Score]
+AGGREGATE = "all fixtures"  # not a valid fixture id (ids are slugs)
+
+
+def _score_fields(score: Score) -> dict[str, object]:
+    def rounded(value: float | None) -> float | None:
+        return None if value is None else round(value, 3)
+
+    return {
+        "precision": rounded(score.precision),
+        "recall": rounded(score.recall),
+        "gold": score.gold,
+        "items": score.items,
+        "matched_items": score.matched_items,
+        "found": score.found,
+    }
+
+
+def _kind(result: KindResult) -> KindJson:
+    return KindJson(
+        **_score_fields(result.score), missed=list(result.missed), extra=list(result.extra)
+    )
+
+
+def encode_run(run: Run) -> str:
+    results = list(run.fixtures)
+    model = BaselineJson(
+        schema_version=SCHEMA_VERSION,
+        created_at=format_iso(run.created_at),
+        transcripts=run.transcripts,
+        judge_model=run.judge_model,
+        aggregate=AggregateJson(action_items=ScoreJson(**_score_fields(aggregate(results)))),
+        fixtures=[FixtureJson(id=r.id, action_items=_kind(r.action_items)) for r in results],
+    )
+    return model.model_dump_json(indent=2) + "\n"
+
+
+def _score(j: ScoreJson) -> Score:
+    return Score(j.gold, j.items, j.matched_items, j.found)
+
+
+def decode_scores(text: str) -> Scores:
+    """Each fixture's counts under its id, and the aggregate under `AGGREGATE`.
+    Raises ValueError on a malformed file."""
+    try:
+        version = json.loads(text).get("schema_version")
+    except (json.JSONDecodeError, AttributeError) as e:
+        raise ValueError(f"not a baseline file: {e}") from e
+    # Checked before the schema, so an older file says why it cannot be read.
+    if version != SCHEMA_VERSION:
+        raise ValueError(f"unsupported schema_version {version}")
+    model = BaselineJson.model_validate_json(text)
+    scores: Scores = {AGGREGATE: _score(model.aggregate.action_items)}
+    for f in model.fixtures:
+        scores[f.id] = _score(f.action_items)
+    return scores

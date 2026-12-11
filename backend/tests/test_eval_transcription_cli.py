@@ -5,7 +5,7 @@ from typer.testing import CliRunner
 
 from minutes.cli import app
 from minutes.domain.script import MeetingScript
-from minutes.evals import cli as eval_cli
+from minutes.evals import transcription_cli as eval_cli
 from minutes.formats.eval_json import decode_report
 from test_eval_transcription import PERFECT, FakeTranscriber, rendered
 

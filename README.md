@@ -102,11 +102,60 @@ numbers are not names, and meetings transcribed before this step keep their "Me"
 
 `notes.md` + `transcript.md` are piped into `claude -p` (Claude Code's non-interactive mode) with
 the instructions in `scripts/summary-prompt.md`. Claude prioritizes your notes. For each one, it
-looks at what was said around its timestamp. It also lists decisions, action items and open
-questions, in the language of the meeting.
+looks at what was said around its timestamp. What was decided or left open is written into the
+topic it belongs to, and the summary ends with the action items, in the language of the meeting.
 
 `claude -p` runs inside the meeting's folder with the account you're already logged into in
 Claude Code. Only text goes to Claude, never audio.
+
+#### Measuring summary quality (`minutes eval summary`)
+
+Scores today's summary against the action items of the fixture meetings
+(`fixtures/meetings/*/script.json`, each item anchored to a verbatim quote). The scripts also hold
+ground-truth decisions, which are not scored: the summary has no Decisions section, and questions
+such as "what was decided?" are left to a later chat over the meeting.
+
+```bash
+uv run --directory backend minutes eval summary
+```
+
+1. For each fixture, an ideal `transcript.md` and `notes.md` are built from the script (the
+   pipeline's `You` / `Them (Speaker N)` labels, times estimated from word counts), so the
+   numbers measure the summary alone. `--transcripts fixtures/rendered/headset` reads real
+   transcripts instead, once the rendered fixtures are transcribed (relative paths are read from
+   the repo root).
+2. `scripts/summarize.sh` runs unchanged on a temporary copy.
+3. An LLM judge (`claude -p`, your Claude Code login, no API key) lists every bullet of the
+   summary's Action items section and names the ground-truth items each one states. An action
+   item matches only with the right owner; due dates are ignored.
+4. Code counts **recall** = ground-truth items found / ground-truth items, and
+   **precision** = bullets that match an item / bullets. The aggregate sums the counts over all
+   fixtures (micro average).
+
+A complete run writes `evals/baselines/summary.json` (`summary.<folder>.json` with
+`--transcripts`; committed, with the items missed and the
+extra bullets per fixture) and prints each number's change since the previous file. The
+summaries go to the gitignored `evals/runs/summary/`.
+
+Known limits: the summary and the judge are both LLM calls, so two runs differ a little;
+compare changes against that noise, not against zero. Action items written outside their
+section do not count. The judge can be wrong on paraphrases; the bullets it rejected are in the
+baseline file for a person to check. Six fixtures are a small sample, so one item moves a
+fixture's numbers a lot. Two bullets that state the same item
+both count as matched, so repetition does not lower precision. `summarize.sh` uses Claude Code's
+default model, which the baseline file does not record: a change of default shows up as a change
+in quality.
+
+Baseline on ideal transcripts (`evals/baselines/summary.json`, 2026-12-11, judge
+`claude-opus-5-5`, 6 fixtures):
+
+| | Precision | Recall | Found | Summary bullets |
+|---|---|---|---|---|
+| Action items | 0.93 | 1.00 | 26 / 26 | 28 (2 extra) |
+
+The summary misses no action item. Both extra bullets are commitments said in the first person
+that the ground truth leaves out (Luis doing the export after the Northwind fix, and the go-live
+date in one-on-one-en), so the gap is in the dataset, not the summary.
 
 ### 5. System health bar
 
@@ -248,7 +297,7 @@ This section is general information, not legal advice.
 | `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, Python 3.9 import/definition check, backend `ruff` and `pytest` |
 | `backend/` | Python 3.12+ backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation, `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
-| `backend/src/minutes/evals/`, `evals/transcription-baseline.json` | `minutes eval transcription`: transcribes a copy of every rendered fixture with `scripts/transcribe.sh` (through `ports/transcriber.py`), several runs each, and scores word error rate per channel, speaker attribution and processing time against the fixture scripts; the committed baseline holds the numbers and their run-to-run spread, and each run is compared with it |
+| `backend/src/minutes/evals/`, `evals/baselines/` | `minutes eval summary`: today's summary scored against the fixtures with an LLM judge; `minutes eval transcription`: a copy of every rendered fixture transcribed with `scripts/transcribe.sh`, several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `adapters/summarize_script.py`, `ports/transcriber.py` and `adapters/transcribe_script.py` run the scripts behind interfaces |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
 | `scripts/aec.py` | Echo removal for speakers without headphones |
 | `scripts/repair_wav.py` | Recovers audio files left open by a crash |
