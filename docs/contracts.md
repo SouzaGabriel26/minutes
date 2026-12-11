@@ -29,7 +29,7 @@ The typed versions of these formats live in `backend/src/minutes/formats/`, with
   - Transcripts made before voice separation say `Me`, and the app still reads them.
 - **Voice separation:** `diarize.py` writes `audio/speakers/turns.json` (`[{"start": ms, "end": ms, "speaker": n | null}]`, meeting timeline) and `merge.py` reads it. Its per-file cache, `audio/speakers/them.<offset-ms>.json`, holds voice embeddings, so both `transcribe.sh` and `MeetingStore.deleteAudio` delete `audio/speakers/them.*` along with the audio and keep `turns.json`.
 - **`meta.json`** has the keys `title`, `startedAt` (ISO 8601) and `language` (`auto|pt|en`), plus `endedAt` (ISO 8601), written on Stop. Meetings recorded before it existed, or cut short by a crash, have no `endedAt`. The sidebar lists only folders that contain the file, and the app rewrites it atomically on Stop.
-- `scripts/summary-prompt.md` is the whole system prompt for `claude -p`. Summary structure and tone change there.
+- `scripts/summary-prompt.md` holds the summary instructions for both `scripts/summarize.sh` (as the `claude -p` prompt, with the meeting on stdin) and `minutes summarize` (as the whole system prompt). Summary structure and tone change there. Both send notes.md, a newline, then transcript.md, and write `summary.md` through a temp file.
 
 ## Fixture scripts
 

@@ -185,6 +185,12 @@ topic it belongs to, and the summary ends with the action items, in the language
 `claude -p` runs inside the meeting's folder with the account you're already logged into in
 Claude Code. Only text goes to Claude, never audio.
 
+`minutes summarize <folder>` (in `backend/`) is the port of this step that the app will run
+instead of the script. It reads the meeting through the meeting-folder repository, sends the same
+notes and transcript with `summary-prompt.md` as the system prompt, and writes `summary.md`
+atomically with the same `STATUS` lines. Claude Code runs with no tools and outside the meeting
+folder, and each call logs its model, tokens, cost and latency to `process.log`.
+
 #### Measuring summary quality (`minutes eval summary`)
 
 Scores today's summary against the action items of the fixture meetings
@@ -201,7 +207,9 @@ uv run --directory backend minutes eval summary
    numbers measure the summary alone. `--transcripts fixtures/rendered/headset` reads real
    transcripts instead, once the rendered fixtures are transcribed (relative paths are read from
    the repo root).
-2. `scripts/summarize.sh` runs unchanged on a temporary copy.
+2. `scripts/summarize.sh` runs unchanged on a temporary copy. `--summarizer backend` scores the
+   summarizer of `minutes summarize` instead; add `--no-save` to compare it with the baseline
+   without replacing it.
 3. An LLM judge (`claude -p`, your Claude Code login, no API key) lists every bullet of the
    summary's Action items section and names the ground-truth items each one states. An action
    item matches only with the right owner; due dates are ignored.
@@ -323,6 +331,8 @@ To run the steps by hand:
 # Use an absolute path. MINUTES_KEEP_AUDIO=1 keeps the audio (otherwise it's deleted after transcribing).
 MINUTES_KEEP_AUDIO=1 bash scripts/transcribe.sh "$PWD/recordings/<meeting>" pt
 bash scripts/summarize.sh "$PWD/recordings/<meeting>"
+# Or the backend port of the summary step:
+uv run --directory backend minutes summarize "$PWD/recordings/<meeting>"
 ```
 
 ## Tips
@@ -376,7 +386,8 @@ This section is general information, not legal advice.
 | `frontend/tools/make-icon.swift`, `frontend/Resources/AppIcon.icns` | Draws the app icon (`cd frontend && swift tools/make-icon.swift`) and the result |
 | `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, Python 3.9 import/definition check, backend `ruff` and `pytest` |
 | `backend/` | Python 3.12+ backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
-| `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation, `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
+| `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation (every call logged with its purpose, model, tokens, cost and latency), `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
+| `backend/src/minutes/summary/` | `minutes summarize <folder>`: the summary step ported from `scripts/summarize.sh`, same prompt and job contract, through the meeting-folder repository and `LLMProvider` |
 | `backend/src/minutes/evals/`, `evals/baselines/` | `minutes eval summary`: today's summary scored against the fixtures with an LLM judge; `minutes eval transcription`: a copy of every rendered fixture transcribed with `scripts/transcribe.sh`, several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `adapters/summarize_script.py`, `ports/transcriber.py` and `adapters/transcribe_script.py` run the scripts behind interfaces; `minutes eval audio-prep`: the ported audio preparation next to `repair_wav.py` and `aec.py` on every rendered fixture |
 | `backend/src/minutes/audio_prep/` | Audio preparation ported from the scripts: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |

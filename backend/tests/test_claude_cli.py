@@ -1,10 +1,11 @@
 import json
 import subprocess
+from pathlib import Path
 from typing import Any
 
 import pytest
 
-from minutes.adapters.claude_cli import ClaudeCLI, parse_envelope
+from minutes.adapters.claude_cli import ClaudeCLI, find_executable, parse_envelope
 from minutes.ports.llm import LLMError, LLMRequest
 
 ENVELOPE = {
@@ -69,7 +70,7 @@ class FakeRun:
 
 def test_complete_builds_command_and_sends_prompt_on_stdin() -> None:
     run = FakeRun(json.dumps(ENVELOPE))
-    llm = ClaudeCLI(model="sonnet", run=run)
+    llm = ClaudeCLI(model="sonnet", executable="claude", run=run)
     schema = {"type": "object"}
     r = llm.complete(LLMRequest(prompt="the prompt", system="be brief", json_schema=schema))
     assert r.text == "hello"
@@ -94,7 +95,7 @@ def test_missing_executable_raises_llm_error() -> None:
         raise FileNotFoundError("claude")
 
     with pytest.raises(LLMError, match="not found"):
-        ClaudeCLI(run=run).complete(LLMRequest(prompt="p"))
+        ClaudeCLI(executable="claude", run=run).complete(LLMRequest(prompt="p"))
 
 
 def test_timeout_raises_llm_error() -> None:
@@ -103,3 +104,45 @@ def test_timeout_raises_llm_error() -> None:
 
     with pytest.raises(LLMError, match="timed out"):
         ClaudeCLI(run=run, timeout_s=1).complete(LLMRequest(prompt="p"))
+
+
+def test_logs_each_call_with_its_purpose(caplog: pytest.LogCaptureFixture) -> None:
+    llm = ClaudeCLI(run=FakeRun(json.dumps(ENVELOPE)))
+    with caplog.at_level("INFO", logger="minutes.adapters.claude_cli"):
+        llm.complete(LLMRequest(prompt="p", purpose="summary"))
+    line = caplog.messages[-1]
+    for part in ("purpose=summary", "model=claude-sonnet-5-5", "output_tokens=42", "latency_ms="):
+        assert part in line
+
+
+def test_logs_a_failed_call_before_raising(caplog: pytest.LogCaptureFixture) -> None:
+    def run(*args: Any, **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        raise FileNotFoundError("claude")
+
+    with caplog.at_level("INFO", logger="minutes.adapters.claude_cli"):
+        with pytest.raises(LLMError):
+            ClaudeCLI(executable="claude", run=run).complete(
+                LLMRequest(prompt="p", purpose="judge")
+            )
+    assert "purpose=judge failed" in caplog.messages[-1]
+
+
+def test_find_executable_looks_beyond_a_short_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home_bin = tmp_path / ".local" / "bin"
+    home_bin.mkdir(parents=True)
+    claude = home_bin / "claude"
+    claude.write_text("#!/bin/sh\n")
+    claude.chmod(0o755)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")  # launchd's PATH, as the app runs jobs
+    assert find_executable() == str(claude)
+
+
+def test_find_executable_falls_back_to_the_bare_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert find_executable("no-such-cli") == "no-such-cli"
