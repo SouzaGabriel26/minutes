@@ -98,6 +98,67 @@ other side of a real 30-minute call.
 It can split one person in two, merge two similar voices, or count a shared video as a person. The
 numbers are not names, and meetings transcribed before this step keep their "Me"/"Them" labels.
 
+#### Measuring transcription quality (`minutes eval transcription`)
+
+Scores today's `transcribe.sh` on the rendered fixtures (`minutes fixtures render`), on a Mac
+with the models from `setup.sh`:
+
+```bash
+uv run --directory backend minutes eval transcription
+```
+
+1. Each fixture, in both variants (`headset`, and `speakers` where the mic also hears the other
+   side), is copied to `fixtures/rendered/eval/` and transcribed with `MINUTES_KEEP_AUDIO=1`, three
+   times (`--runs`).
+2. **WER** (word error rate) is counted per channel (`You` = mic, `Them` = system audio) and for
+   both, after ignoring case, accents and punctuation. Numbers are not spelled out.
+3. **Speaker accuracy**: each script turn takes the label of the transcript line holding its
+   words, and each remote participant is matched to one `Them (Speaker N)` label. **Side
+   accuracy** only asks whether the turn landed on You or Them. A turn missing from the
+   transcript counts as wrong.
+4. Aggregates add up the counts of their fixtures. The spread between runs is the noise: a later
+   run is flagged, and exits 1, only when a number gets worse by more than that spread (at least
+   0.5 points of WER, 2 points of accuracy, and 25% of the time but no less than 2 s or 0.02
+   time/audio). `--save` writes the baseline.
+
+Baseline (`evals/baselines/transcription.json`, 2026-12-11, Apple M2,
+`ggml-large-v3-turbo-q5_0`, 6 fixtures × 2 variants × 3 runs):
+
+| | WER | WER You | WER Them | Speaker | Side | Time / audio |
+|---|---|---|---|---|---|---|
+| headset | 6.4% | 6.0% | 6.6% | 74% | 99% | 0.30 |
+| speakers | 7.7% | 10.7% | 6.1% | 74% | 98% | 0.35 |
+| all | 7.0% | 8.4% | 6.4% | 74% | 99% | 0.33 |
+
+| Fixture | WER headset | WER speakers | Speaker headset | Speaker speakers |
+|---|---|---|---|---|
+| crosstalk-pt | 13.6% | 14.0% | 64% | 64% |
+| daily-en | 2.2% | 1.1% | 77% | 81% |
+| group-en | 5.0% | 8.1% | 77% | 77% |
+| interview-pt | 5.5% | 5.3% | 74% | 74% |
+| one-on-one-en | 6.3% | 6.3% | 83% | 83% |
+| one-on-one-pt | 5.4% | 9.0% | 69% | 66% |
+
+- The three runs gave identical transcripts: only the time moved (by up to 49 s between runs on
+  one fixture), so quality changes are measured against the minimum tolerances. The third run of
+  the speakers variant was 35–60% slower on every fixture, which inflates its time (about 0.31
+  without it) and the time tolerance; re-baseline on an idle machine to tighten it.
+- People talking over each other cost the most: crosstalk-pt doubles the WER, 16.7% on the
+  system audio, where the overlapping voices share one channel. Part of that is word order: when
+  Whisper splits one voice's turn around another's, the moved words count as errors.
+- Echo hurts the mic, not the other side: with speakers, `You` goes from 6.0% to 10.7% WER,
+  mostly in group-en (5% to 21%) and one-on-one-pt (6% to 13%), while `Them` does not get worse
+  (6.6% to 6.1%).
+- Turns almost always land on the right side (99%), but only 74% on the right remote voice. Even
+  the one-on-ones, with a single remote voice, stay at 66–83%, which points at voice separation
+  splitting one voice into two labels.
+
+Known limits: `say` voices are cleaner and more regular than people on a call, so real meetings
+will score worse. Six fixtures are a small sample. Side accuracy is not purely echo: a lost turn,
+or a line of the other side matched by shared words, also counts, so even headset fixtures stay
+below 100%. Times depend on the machine; the comparison
+warns when the baseline came from another machine or model.
+
 ### 4. Summary (`scripts/summarize.sh`, when you click **Summarize**)
 
 `notes.md` + `transcript.md` are piped into `claude -p` (Claude Code's non-interactive mode) with
@@ -297,7 +358,7 @@ This section is general information, not legal advice.
 | `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, Python 3.9 import/definition check, backend `ruff` and `pytest` |
 | `backend/` | Python 3.12+ backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation, `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
-| `backend/src/minutes/evals/`, `evals/baselines/` | `minutes eval summary`: today's summary scored against the fixtures with an LLM judge, and its committed baseline; `ports/summarizer.py` and `adapters/summarize_script.py` run `scripts/summarize.sh` behind an interface |
+| `backend/src/minutes/evals/`, `evals/baselines/` | `minutes eval summary`: today's summary scored against the fixtures with an LLM judge; `minutes eval transcription`: a copy of every rendered fixture transcribed with `scripts/transcribe.sh`, several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `adapters/summarize_script.py`, `ports/transcriber.py` and `adapters/transcribe_script.py` run the scripts behind interfaces |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
 | `scripts/aec.py` | Echo removal for speakers without headphones |
 | `scripts/repair_wav.py` | Recovers audio files left open by a crash |

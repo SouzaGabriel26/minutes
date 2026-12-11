@@ -16,6 +16,7 @@ from minutes.evals.ideal_transcript import ideal_files
 from minutes.evals.judge import Judge, JudgeError, LLMJudge
 from minutes.evals.report import report_lines
 from minutes.evals.summary import FixtureResult, Run, evaluate
+from minutes.evals.transcription_cli import transcription
 from minutes.formats.script_json import decode_script
 from minutes.ports.llm import LLMError
 from minutes.ports.summarizer import Summarizer, SummaryError
@@ -30,6 +31,7 @@ BASELINES = REPO / "evals" / "baselines"
 SUMMARIES_DIR = REPO / "evals" / "runs" / "summary"
 
 app = typer.Typer(help="Score the pipeline against the fixtures.", no_args_is_help=True)
+app.command()(transcription)
 
 
 @app.command()
