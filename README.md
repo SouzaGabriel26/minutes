@@ -146,10 +146,16 @@ both count as matched, so repetition does not lower precision. `summarize.sh` us
 default model, which the baseline file does not record: a change of default shows up as a change
 in quality.
 
-Baseline on ideal transcripts: pending. The summary format changed (no Decisions or Open
-questions sections), so `evals/baselines/summary.json` still holds the last run of the old
-format (schema 1, action items 0.90 precision and 1.00 recall on 26 items) until the next run
-replaces it.
+Baseline on ideal transcripts (`evals/baselines/summary.json`, 2026-12-11, judge
+`claude-opus-5-5`, 6 fixtures):
+
+| | Precision | Recall | Found | Summary bullets |
+|---|---|---|---|---|
+| Action items | 0.93 | 1.00 | 26 / 26 | 28 (2 extra) |
+
+The summary misses no action item. Both extra bullets are commitments said in the first person
+that the ground truth leaves out (Luis doing the export after the Northwind fix, and the go-live
+date in one-on-one-en), so the gap is in the dataset, not the summary.
 
 ### 5. System health bar
 
