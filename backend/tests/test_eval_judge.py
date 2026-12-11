@@ -23,7 +23,7 @@ def answer(actions: list[tuple[str, list[str]]]) -> str:
 
 def test_prompt_lists_ground_truth_with_ids_and_marks_you(script: MeetingScript) -> None:
     prompt = build_prompt(script, "# Resumo")
-    assert "D1" not in prompt
+    assert "Ground-truth decisions" not in prompt
     assert "- A1: Bruno Lima: Terminar os testes de pagamento (due 2026-11-19)" in prompt
     assert "Ana Souza, Gerente de engenharia (you)" in prompt
     assert "<summary>\n# Resumo\n</summary>" in prompt
