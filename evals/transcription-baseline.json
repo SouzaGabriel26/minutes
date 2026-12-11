@@ -1,0 +1,748 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "transcriber": "scripts/transcribe.sh",
+  "environment": {
+    "machine": "arm64",
+    "os": "macOS 27.0.1",
+    "whisper_model": "ggml-large-v3-turbo-q5_0.bin",
+    "chip": "Apple M2"
+  },
+  "results": {
+    "headset/crosstalk-pt": {
+      "mean": {
+        "wer": 0.1358,
+        "wer_you": 0.0633,
+        "wer_them": 0.1667,
+        "speaker_accuracy": 0.6364,
+        "side_accuracy": 0.9773,
+        "seconds": 58.4675,
+        "realtime_factor": 0.3029
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 3.3931,
+        "realtime_factor": 0.0176
+      },
+      "runs": [
+        {
+          "wer": 0.1358,
+          "wer_you": 0.0633,
+          "wer_them": 0.1667,
+          "speaker_accuracy": 0.6364,
+          "side_accuracy": 0.9773,
+          "seconds": 59.0732,
+          "realtime_factor": 0.3061
+        },
+        {
+          "wer": 0.1358,
+          "wer_you": 0.0633,
+          "wer_them": 0.1667,
+          "speaker_accuracy": 0.6364,
+          "side_accuracy": 0.9773,
+          "seconds": 56.4681,
+          "realtime_factor": 0.2926
+        },
+        {
+          "wer": 0.1358,
+          "wer_you": 0.0633,
+          "wer_them": 0.1667,
+          "speaker_accuracy": 0.6364,
+          "side_accuracy": 0.9773,
+          "seconds": 59.8612,
+          "realtime_factor": 0.3102
+        }
+      ]
+    },
+    "headset/daily-en": {
+      "mean": {
+        "wer": 0.0225,
+        "wer_you": 0.0,
+        "wer_them": 0.0285,
+        "speaker_accuracy": 0.7692,
+        "side_accuracy": 1.0,
+        "seconds": 37.9524,
+        "realtime_factor": 0.2875
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 1.1252,
+        "realtime_factor": 0.0085
+      },
+      "runs": [
+        {
+          "wer": 0.0225,
+          "wer_you": 0.0,
+          "wer_them": 0.0285,
+          "speaker_accuracy": 0.7692,
+          "side_accuracy": 1.0,
+          "seconds": 37.5875,
+          "realtime_factor": 0.2848
+        },
+        {
+          "wer": 0.0225,
+          "wer_you": 0.0,
+          "wer_them": 0.0285,
+          "speaker_accuracy": 0.7692,
+          "side_accuracy": 1.0,
+          "seconds": 37.5723,
+          "realtime_factor": 0.2846
+        },
+        {
+          "wer": 0.0225,
+          "wer_you": 0.0,
+          "wer_them": 0.0285,
+          "speaker_accuracy": 0.7692,
+          "side_accuracy": 1.0,
+          "seconds": 38.6974,
+          "realtime_factor": 0.2932
+        }
+      ]
+    },
+    "headset/group-en": {
+      "mean": {
+        "wer": 0.0502,
+        "wer_you": 0.0529,
+        "wer_them": 0.0493,
+        "speaker_accuracy": 0.7667,
+        "side_accuracy": 1.0,
+        "seconds": 95.8688,
+        "realtime_factor": 0.2879
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 17.1088,
+        "realtime_factor": 0.0514
+      },
+      "runs": [
+        {
+          "wer": 0.0502,
+          "wer_you": 0.0529,
+          "wer_them": 0.0493,
+          "speaker_accuracy": 0.7667,
+          "side_accuracy": 1.0,
+          "seconds": 87.5185,
+          "realtime_factor": 0.2628
+        },
+        {
+          "wer": 0.0502,
+          "wer_you": 0.0529,
+          "wer_them": 0.0493,
+          "speaker_accuracy": 0.7667,
+          "side_accuracy": 1.0,
+          "seconds": 104.6273,
+          "realtime_factor": 0.3142
+        },
+        {
+          "wer": 0.0502,
+          "wer_you": 0.0529,
+          "wer_them": 0.0493,
+          "speaker_accuracy": 0.7667,
+          "side_accuracy": 1.0,
+          "seconds": 95.4608,
+          "realtime_factor": 0.2867
+        }
+      ]
+    },
+    "headset/interview-pt": {
+      "mean": {
+        "wer": 0.055,
+        "wer_you": 0.0711,
+        "wer_them": 0.0468,
+        "speaker_accuracy": 0.7368,
+        "side_accuracy": 1.0,
+        "seconds": 72.7311,
+        "realtime_factor": 0.2945
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 8.8493,
+        "realtime_factor": 0.0358
+      },
+      "runs": [
+        {
+          "wer": 0.055,
+          "wer_you": 0.0711,
+          "wer_them": 0.0468,
+          "speaker_accuracy": 0.7368,
+          "side_accuracy": 1.0,
+          "seconds": 67.0389,
+          "realtime_factor": 0.2714
+        },
+        {
+          "wer": 0.055,
+          "wer_you": 0.0711,
+          "wer_them": 0.0468,
+          "speaker_accuracy": 0.7368,
+          "side_accuracy": 1.0,
+          "seconds": 75.2662,
+          "realtime_factor": 0.3047
+        },
+        {
+          "wer": 0.055,
+          "wer_you": 0.0711,
+          "wer_them": 0.0468,
+          "speaker_accuracy": 0.7368,
+          "side_accuracy": 1.0,
+          "seconds": 75.8882,
+          "realtime_factor": 0.3072
+        }
+      ]
+    },
+    "headset/one-on-one-en": {
+      "mean": {
+        "wer": 0.0629,
+        "wer_you": 0.0753,
+        "wer_them": 0.0485,
+        "speaker_accuracy": 0.8333,
+        "side_accuracy": 0.9444,
+        "seconds": 49.893,
+        "realtime_factor": 0.3042
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 1.4201,
+        "realtime_factor": 0.0087
+      },
+      "runs": [
+        {
+          "wer": 0.0629,
+          "wer_you": 0.0753,
+          "wer_them": 0.0485,
+          "speaker_accuracy": 0.8333,
+          "side_accuracy": 0.9444,
+          "seconds": 50.5842,
+          "realtime_factor": 0.3084
+        },
+        {
+          "wer": 0.0629,
+          "wer_you": 0.0753,
+          "wer_them": 0.0485,
+          "speaker_accuracy": 0.8333,
+          "side_accuracy": 0.9444,
+          "seconds": 49.1642,
+          "realtime_factor": 0.2998
+        },
+        {
+          "wer": 0.0629,
+          "wer_you": 0.0753,
+          "wer_them": 0.0485,
+          "speaker_accuracy": 0.8333,
+          "side_accuracy": 0.9444,
+          "seconds": 49.9305,
+          "realtime_factor": 0.3045
+        }
+      ]
+    },
+    "headset/one-on-one-pt": {
+      "mean": {
+        "wer": 0.0537,
+        "wer_you": 0.0599,
+        "wer_them": 0.0466,
+        "speaker_accuracy": 0.6875,
+        "side_accuracy": 1.0,
+        "seconds": 62.3928,
+        "realtime_factor": 0.3428
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 4.0728,
+        "realtime_factor": 0.0224
+      },
+      "runs": [
+        {
+          "wer": 0.0537,
+          "wer_you": 0.0599,
+          "wer_them": 0.0466,
+          "speaker_accuracy": 0.6875,
+          "side_accuracy": 1.0,
+          "seconds": 64.8855,
+          "realtime_factor": 0.3565
+        },
+        {
+          "wer": 0.0537,
+          "wer_you": 0.0599,
+          "wer_them": 0.0466,
+          "speaker_accuracy": 0.6875,
+          "side_accuracy": 1.0,
+          "seconds": 60.8127,
+          "realtime_factor": 0.3341
+        },
+        {
+          "wer": 0.0537,
+          "wer_you": 0.0599,
+          "wer_them": 0.0466,
+          "speaker_accuracy": 0.6875,
+          "side_accuracy": 1.0,
+          "seconds": 61.4802,
+          "realtime_factor": 0.3378
+        }
+      ]
+    },
+    "speakers/crosstalk-pt": {
+      "mean": {
+        "wer": 0.1396,
+        "wer_you": 0.0759,
+        "wer_them": 0.1667,
+        "speaker_accuracy": 0.6364,
+        "side_accuracy": 0.9773,
+        "seconds": 63.1286,
+        "realtime_factor": 0.3271
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 7.7334,
+        "realtime_factor": 0.0401
+      },
+      "runs": [
+        {
+          "wer": 0.1396,
+          "wer_you": 0.0759,
+          "wer_them": 0.1667,
+          "speaker_accuracy": 0.6364,
+          "side_accuracy": 0.9773,
+          "seconds": 61.0822,
+          "realtime_factor": 0.3165
+        },
+        {
+          "wer": 0.1396,
+          "wer_you": 0.0759,
+          "wer_them": 0.1667,
+          "speaker_accuracy": 0.6364,
+          "side_accuracy": 0.9773,
+          "seconds": 60.285,
+          "realtime_factor": 0.3124
+        },
+        {
+          "wer": 0.1396,
+          "wer_you": 0.0759,
+          "wer_them": 0.1667,
+          "speaker_accuracy": 0.6364,
+          "side_accuracy": 0.9773,
+          "seconds": 68.0185,
+          "realtime_factor": 0.3524
+        }
+      ]
+    },
+    "speakers/daily-en": {
+      "mean": {
+        "wer": 0.0113,
+        "wer_you": 0.0,
+        "wer_them": 0.0142,
+        "speaker_accuracy": 0.8077,
+        "side_accuracy": 1.0,
+        "seconds": 47.0749,
+        "realtime_factor": 0.3566
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 21.9262,
+        "realtime_factor": 0.1661
+      },
+      "runs": [
+        {
+          "wer": 0.0113,
+          "wer_you": 0.0,
+          "wer_them": 0.0142,
+          "speaker_accuracy": 0.8077,
+          "side_accuracy": 1.0,
+          "seconds": 39.2924,
+          "realtime_factor": 0.2977
+        },
+        {
+          "wer": 0.0113,
+          "wer_you": 0.0,
+          "wer_them": 0.0142,
+          "speaker_accuracy": 0.8077,
+          "side_accuracy": 1.0,
+          "seconds": 40.7136,
+          "realtime_factor": 0.3084
+        },
+        {
+          "wer": 0.0113,
+          "wer_you": 0.0,
+          "wer_them": 0.0142,
+          "speaker_accuracy": 0.8077,
+          "side_accuracy": 1.0,
+          "seconds": 61.2186,
+          "realtime_factor": 0.4638
+        }
+      ]
+    },
+    "speakers/group-en": {
+      "mean": {
+        "wer": 0.0808,
+        "wer_you": 0.2115,
+        "wer_them": 0.0377,
+        "speaker_accuracy": 0.7667,
+        "side_accuracy": 1.0,
+        "seconds": 117.594,
+        "realtime_factor": 0.3531
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 48.9277,
+        "realtime_factor": 0.1469
+      },
+      "runs": [
+        {
+          "wer": 0.0808,
+          "wer_you": 0.2115,
+          "wer_them": 0.0377,
+          "speaker_accuracy": 0.7667,
+          "side_accuracy": 1.0,
+          "seconds": 99.1058,
+          "realtime_factor": 0.2976
+        },
+        {
+          "wer": 0.0808,
+          "wer_you": 0.2115,
+          "wer_them": 0.0377,
+          "speaker_accuracy": 0.7667,
+          "side_accuracy": 1.0,
+          "seconds": 105.6427,
+          "realtime_factor": 0.3172
+        },
+        {
+          "wer": 0.0808,
+          "wer_you": 0.2115,
+          "wer_them": 0.0377,
+          "speaker_accuracy": 0.7667,
+          "side_accuracy": 1.0,
+          "seconds": 148.0335,
+          "realtime_factor": 0.4445
+        }
+      ]
+    },
+    "speakers/interview-pt": {
+      "mean": {
+        "wer": 0.0533,
+        "wer_you": 0.066,
+        "wer_them": 0.0468,
+        "speaker_accuracy": 0.7368,
+        "side_accuracy": 1.0,
+        "seconds": 85.3304,
+        "realtime_factor": 0.3455
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 39.8499,
+        "realtime_factor": 0.1613
+      },
+      "runs": [
+        {
+          "wer": 0.0533,
+          "wer_you": 0.066,
+          "wer_them": 0.0468,
+          "speaker_accuracy": 0.7368,
+          "side_accuracy": 1.0,
+          "seconds": 71.3315,
+          "realtime_factor": 0.2888
+        },
+        {
+          "wer": 0.0533,
+          "wer_you": 0.066,
+          "wer_them": 0.0468,
+          "speaker_accuracy": 0.7368,
+          "side_accuracy": 1.0,
+          "seconds": 73.4784,
+          "realtime_factor": 0.2975
+        },
+        {
+          "wer": 0.0533,
+          "wer_you": 0.066,
+          "wer_them": 0.0468,
+          "speaker_accuracy": 0.7368,
+          "side_accuracy": 1.0,
+          "seconds": 111.1814,
+          "realtime_factor": 0.4501
+        }
+      ]
+    },
+    "speakers/one-on-one-en": {
+      "mean": {
+        "wer": 0.0629,
+        "wer_you": 0.0753,
+        "wer_them": 0.0485,
+        "speaker_accuracy": 0.8333,
+        "side_accuracy": 0.9444,
+        "seconds": 58.2087,
+        "realtime_factor": 0.3549
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 11.145,
+        "realtime_factor": 0.068
+      },
+      "runs": [
+        {
+          "wer": 0.0629,
+          "wer_you": 0.0753,
+          "wer_them": 0.0485,
+          "speaker_accuracy": 0.8333,
+          "side_accuracy": 0.9444,
+          "seconds": 56.479,
+          "realtime_factor": 0.3444
+        },
+        {
+          "wer": 0.0629,
+          "wer_you": 0.0753,
+          "wer_them": 0.0485,
+          "speaker_accuracy": 0.8333,
+          "side_accuracy": 0.9444,
+          "seconds": 53.501,
+          "realtime_factor": 0.3262
+        },
+        {
+          "wer": 0.0629,
+          "wer_you": 0.0753,
+          "wer_them": 0.0485,
+          "speaker_accuracy": 0.8333,
+          "side_accuracy": 0.9444,
+          "seconds": 64.646,
+          "realtime_factor": 0.3942
+        }
+      ]
+    },
+    "speakers/one-on-one-pt": {
+      "mean": {
+        "wer": 0.0902,
+        "wer_you": 0.129,
+        "wer_them": 0.0466,
+        "speaker_accuracy": 0.6562,
+        "side_accuracy": 0.9688,
+        "seconds": 67.948,
+        "realtime_factor": 0.3733
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 22.9471,
+        "realtime_factor": 0.1261
+      },
+      "runs": [
+        {
+          "wer": 0.0902,
+          "wer_you": 0.129,
+          "wer_them": 0.0466,
+          "speaker_accuracy": 0.6562,
+          "side_accuracy": 0.9688,
+          "seconds": 58.626,
+          "realtime_factor": 0.3221
+        },
+        {
+          "wer": 0.0902,
+          "wer_you": 0.129,
+          "wer_them": 0.0466,
+          "speaker_accuracy": 0.6562,
+          "side_accuracy": 0.9688,
+          "seconds": 63.645,
+          "realtime_factor": 0.3497
+        },
+        {
+          "wer": 0.0902,
+          "wer_you": 0.129,
+          "wer_them": 0.0466,
+          "speaker_accuracy": 0.6562,
+          "side_accuracy": 0.9688,
+          "seconds": 81.5731,
+          "realtime_factor": 0.4482
+        }
+      ]
+    },
+    "all": {
+      "mean": {
+        "wer": 0.0704,
+        "wer_you": 0.0836,
+        "wer_them": 0.0635,
+        "speaker_accuracy": 0.7373,
+        "side_accuracy": 0.9852,
+        "seconds": 816.5901,
+        "realtime_factor": 0.3264
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 163.3846,
+        "realtime_factor": 0.0653
+      },
+      "runs": [
+        {
+          "wer": 0.0704,
+          "wer_you": 0.0836,
+          "wer_them": 0.0635,
+          "speaker_accuracy": 0.7373,
+          "side_accuracy": 0.9852,
+          "seconds": 752.6047,
+          "realtime_factor": 0.3008
+        },
+        {
+          "wer": 0.0704,
+          "wer_you": 0.0836,
+          "wer_them": 0.0635,
+          "speaker_accuracy": 0.7373,
+          "side_accuracy": 0.9852,
+          "seconds": 781.1764,
+          "realtime_factor": 0.3122
+        },
+        {
+          "wer": 0.0704,
+          "wer_you": 0.0836,
+          "wer_them": 0.0635,
+          "speaker_accuracy": 0.7373,
+          "side_accuracy": 0.9852,
+          "seconds": 915.9893,
+          "realtime_factor": 0.3661
+        }
+      ]
+    },
+    "headset": {
+      "mean": {
+        "wer": 0.0642,
+        "wer_you": 0.0603,
+        "wer_them": 0.0663,
+        "speaker_accuracy": 0.7373,
+        "side_accuracy": 0.9873,
+        "seconds": 377.3056,
+        "realtime_factor": 0.3016
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 17.2229,
+        "realtime_factor": 0.0138
+      },
+      "runs": [
+        {
+          "wer": 0.0642,
+          "wer_you": 0.0603,
+          "wer_them": 0.0663,
+          "speaker_accuracy": 0.7373,
+          "side_accuracy": 0.9873,
+          "seconds": 366.6878,
+          "realtime_factor": 0.2931
+        },
+        {
+          "wer": 0.0642,
+          "wer_you": 0.0603,
+          "wer_them": 0.0663,
+          "speaker_accuracy": 0.7373,
+          "side_accuracy": 0.9873,
+          "seconds": 383.9107,
+          "realtime_factor": 0.3069
+        },
+        {
+          "wer": 0.0642,
+          "wer_you": 0.0603,
+          "wer_them": 0.0663,
+          "speaker_accuracy": 0.7373,
+          "side_accuracy": 0.9873,
+          "seconds": 381.3182,
+          "realtime_factor": 0.3048
+        }
+      ]
+    },
+    "speakers": {
+      "mean": {
+        "wer": 0.0766,
+        "wer_you": 0.107,
+        "wer_them": 0.0607,
+        "speaker_accuracy": 0.7373,
+        "side_accuracy": 0.9831,
+        "seconds": 439.2846,
+        "realtime_factor": 0.3511
+      },
+      "spread": {
+        "wer": 0.0,
+        "wer_you": 0.0,
+        "wer_them": 0.0,
+        "speaker_accuracy": 0.0,
+        "side_accuracy": 0.0,
+        "seconds": 148.7543,
+        "realtime_factor": 0.1189
+      },
+      "runs": [
+        {
+          "wer": 0.0766,
+          "wer_you": 0.107,
+          "wer_them": 0.0607,
+          "speaker_accuracy": 0.7373,
+          "side_accuracy": 0.9831,
+          "seconds": 385.9168,
+          "realtime_factor": 0.3085
+        },
+        {
+          "wer": 0.0766,
+          "wer_you": 0.107,
+          "wer_them": 0.0607,
+          "speaker_accuracy": 0.7373,
+          "side_accuracy": 0.9831,
+          "seconds": 397.2658,
+          "realtime_factor": 0.3176
+        },
+        {
+          "wer": 0.0766,
+          "wer_you": 0.107,
+          "wer_them": 0.0607,
+          "speaker_accuracy": 0.7373,
+          "side_accuracy": 0.9831,
+          "seconds": 534.6711,
+          "realtime_factor": 0.4274
+        }
+      ]
+    }
+  }
+}
