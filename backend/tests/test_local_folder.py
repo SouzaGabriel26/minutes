@@ -298,7 +298,7 @@ def test_audio_is_kept_replaced_and_restored(tmp_path: Path, repo: LocalFolderRe
     assert kept == folder / "audio" / "original" / "me.0.wav"
     assert kept.read_text() == "recording"
     # original/ is not a chunk, so it is never transcribed.
-    assert repo.load("m").audio == (ME0,)
+    assert repo.load("m").audio == repo.audio_chunks("m") == (ME0,)
 
     repo.restore_original_audio("m", ME0)
     assert chunk.read_text() == "recording"
@@ -338,3 +338,10 @@ def test_broken_audio_is_set_aside_and_temps_discarded(
     assert repo.load("m").broken_audio == ("me.0.wav.broken",)
     left = sorted(str(p.relative_to(folder)) for p in folder.rglob("*") if p.is_file())
     assert left == ["audio/.notes.md.tmp", "audio/me.0.wav.broken", "meta.json"]
+
+
+def test_audio_chunks_ignore_the_other_files(tmp_path: Path, repo: LocalFolderRepository) -> None:
+    make_meeting(tmp_path, "m", files={"audio/me.0.wav": "", "notes.md": "not the app's format"})
+    with pytest.raises(ValueError):
+        repo.load("m")
+    assert repo.audio_chunks("m") == (ME0,)

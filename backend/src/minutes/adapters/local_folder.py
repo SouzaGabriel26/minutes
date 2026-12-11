@@ -114,6 +114,9 @@ class LocalFolderRepository:
         text = _read_optional(self._folder(meeting_id) / TURNS)
         return None if text is None else decode_turns(text)
 
+    def audio_chunks(self, meeting_id: MeetingId) -> tuple[AudioChunk, ...]:
+        return self._scan_audio(self._folder(meeting_id) / AUDIO)[0]
+
     def original_audio_path(self, meeting_id: MeetingId, chunk: AudioChunk) -> Path | None:
         path = self._original(meeting_id, chunk)
         return path if path.exists() else None

@@ -13,7 +13,7 @@ def repair_audio(
     """Fixes every chunk's header in place and sets aside the ones with nothing to
     recover; returns what it did to each chunk it changed."""
     done: dict[AudioChunk, HeaderRepair] = {}
-    for chunk in repo.load(meeting_id).audio:
+    for chunk in repo.audio_chunks(meeting_id):
         path = repo.audio_path(meeting_id, chunk)
         result = repair_header(path)
         if result is HeaderRepair.REPAIRED:

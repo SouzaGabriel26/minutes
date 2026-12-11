@@ -76,6 +76,11 @@ class MeetingRepository(Protocol):
 
     # --- audio preparation (repair and echo removal rewrite chunks in place) ---
 
+    def audio_chunks(self, meeting_id: MeetingId) -> tuple[AudioChunk, ...]:
+        """`load(...).audio` without reading anything else, so an odd notes.md or
+        transcript.md never stops the audio stages (the scripts only glob audio/)."""
+        ...
+
     def set_aside_broken_audio(self, meeting_id: MeetingId, chunk: AudioChunk) -> None:
         """Rename a chunk no WAV reader can open to `*.wav.broken`, so it is never
         transcribed but stays listed in `broken_audio`."""

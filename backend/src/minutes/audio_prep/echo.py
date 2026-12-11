@@ -160,7 +160,7 @@ def remove_echo(
     original/ is ever partial: the repository writes each aside and renames it
     into place."""
     repo.discard_audio_temps(meeting_id)  # left by a cancelled run
-    chunks = repo.load(meeting_id).audio
+    chunks = repo.audio_chunks(meeting_id)
     system = [
         _SystemChunk(ms_to_samples(c.offset_ms), frame_count(path), path)
         for c in chunks
