@@ -15,6 +15,7 @@ from minutes.domain.audio import AudioChunk
 from minutes.domain.meeting import Meeting
 from minutes.domain.summary import Summary
 from minutes.domain.transcript import ChunkTranscript, Note, Turn, VoiceTurn
+from minutes.domain.voices import ChunkVoices
 
 # A meeting's stable name inside its repository: the folder name for the local adapter
 # (`2026-11-05 17-00 Weekly sync`). Opaque to the core.
@@ -128,6 +129,16 @@ class MeetingRepository(Protocol):
     def load_voice_turns(self, meeting_id: MeetingId) -> list[VoiceTurn] | None: ...
 
     def save_voice_turns(self, meeting_id: MeetingId, turns: list[VoiceTurn]) -> None: ...
+
+    def load_speaker_cache(self, meeting_id: MeetingId, chunk: AudioChunk) -> ChunkVoices | None:
+        """What voice separation learned about a "them" chunk on an earlier run."""
+        ...
+
+    def save_speaker_cache(
+        self, meeting_id: MeetingId, chunk: AudioChunk, voices: ChunkVoices
+    ) -> None:
+        """Holds voice embeddings (voiceprints): deleted with the audio."""
+        ...
 
     def save_transcript(self, meeting_id: MeetingId, turns: list[Turn]) -> None:
         """The header (title, `Started:`) comes from the meeting's meta.json."""
