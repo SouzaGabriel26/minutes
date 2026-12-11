@@ -1,0 +1,86 @@
+"""The whole transcription job, `minutes transcribe`: the port of
+`scripts/transcribe.sh` (#18), with the same steps, order, `STATUS` lines and
+cancel safety.
+
+1. Legacy `.caf` recordings become WAV chunks.
+2. Audio preparation: header repair, then speaker-echo removal (`audio_prep/`).
+3. Speech to text, chunk by chunk (`transcription/stage.py`).
+4. Voice separation on the system audio (`voices/`). Optional: if it breaks, the
+   transcript still gets written with a single "Them".
+5. The merge into transcript.md (`transcription/merge.py`).
+6. Unless audio is kept, the audio is deleted, last and only once the transcript
+   has a line, so a run cancelled at any point can be run again.
+"""
+
+from dataclasses import dataclass
+from functools import partial
+
+from minutes.audio_prep.stage import prepare_audio, print_flushed
+from minutes.domain.transcript import Turn
+from minutes.ports.audio_converter import AudioConverter
+from minutes.ports.chunk_transcriber import ChunkTranscriber, Log
+from minutes.ports.echo_canceller import EchoCanceller
+from minutes.ports.repository import MeetingId, MeetingRepository
+from minutes.ports.voice_engine import VoiceEngine
+from minutes.transcription.merge import merge_transcript
+from minutes.transcription.stage import transcribe_audio
+from minutes.voices.stage import separate_voices
+
+
+@dataclass(frozen=True, slots=True)
+class Engines:
+    """The tools each step runs, injected so tests use fakes."""
+
+    converter: AudioConverter
+    canceller: EchoCanceller | None  # None: speexdsp missing, the mic is kept as recorded
+    recognizer: ChunkTranscriber
+    voices: VoiceEngine
+
+
+def transcribe_meeting(
+    repo: MeetingRepository,
+    meeting_id: MeetingId,
+    language: str,
+    engines: Engines,
+    *,
+    keep_audio: bool,
+    log: Log = print_flushed,
+) -> list[Turn]:
+    """Writes transcript.md and returns its turns. Raises `TranscriptionError`, or
+    `ValueError`/`OSError` for a file no step can read."""
+    # Meetings recorded by the first version saved raw .caf files.
+    for chunk, source in repo.legacy_audio(meeting_id):
+        log("STATUS Converting audio")
+        repo.replace_audio(meeting_id, chunk, partial(engines.converter.to_wav, source))
+        repo.delete_legacy_audio(meeting_id, chunk)
+
+    prepare_audio(repo, meeting_id, engines.canceller, log)
+    transcribe_audio(repo, meeting_id, engines.recognizer, language, log)
+
+    # Tell the voices on the other side apart, so "Them" becomes Speaker 1, 2...
+    # After Whisper, so files without speech are skipped.
+    try:
+        separate_voices(repo, meeting_id, engines.voices, log)
+    except Exception as e:  # optional, like `diarize.py || echo ...` in transcribe.sh
+        log(f"{type(e).__name__}: {e}")
+        log('Voice separation failed; the other side stays "Them"')
+
+    log("STATUS Merging transcript")
+    chunks = []
+    for chunk in repo.transcribed_chunks(meeting_id):
+        transcript = repo.load_chunk_transcript(meeting_id, chunk)
+        if transcript is not None:
+            chunks.append((chunk, transcript))
+    # turns.json may be from an earlier run when voice separation is unavailable
+    # now, as merge.py reads whatever is there.
+    turns = merge_transcript(chunks, repo.load_voice_turns(meeting_id) or [])
+    repo.save_transcript(meeting_id, turns)
+    log(f"{len(turns)} turns written to transcript.md")
+
+    # Audio is only needed to transcribe. Once there's a transcript, delete it
+    # unless the app is set to keep it (Settings → Keep audio after transcribing).
+    if not keep_audio and turns:
+        log("STATUS Deleting audio")
+        repo.delete_audio(meeting_id)
+    log("STATUS Done")
+    return turns

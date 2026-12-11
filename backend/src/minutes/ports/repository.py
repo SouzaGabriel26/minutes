@@ -111,6 +111,20 @@ class MeetingRepository(Protocol):
         """Delete the temp files of audio writes a cancelled job left behind."""
         ...
 
+    def legacy_audio(self, meeting_id: MeetingId) -> tuple[tuple[AudioChunk, Path], ...]:
+        """Recordings of the first app version (`audio/<stem>.caf`), with the chunk
+        each one becomes once converted."""
+        ...
+
+    def delete_legacy_audio(self, meeting_id: MeetingId, chunk: AudioChunk) -> None:
+        """Delete a recording once its chunk has been written."""
+        ...
+
+    def delete_audio(self, meeting_id: MeetingId) -> None:
+        """Delete every recording, the kept originals and the voiceprints, keeping the
+        Whisper output and the voice turns. Only once a real transcript exists."""
+        ...
+
     # --- transcripts and summary ---
 
     def transcribed_chunks(self, meeting_id: MeetingId) -> tuple[AudioChunk, ...]:

@@ -165,6 +165,28 @@ class LocalFolderRepository:
         for stale in [*audio.glob(".*.wav.tmp"), *(audio / ORIGINALS).glob(".*.wav.tmp")]:
             stale.unlink()
 
+    def legacy_audio(self, meeting_id: MeetingId) -> tuple[tuple[AudioChunk, Path], ...]:
+        audio = self._folder(meeting_id) / AUDIO
+        found = []
+        for path in audio.glob("*.caf") if audio.is_dir() else ():
+            try:
+                found.append((parse_chunk_filename(f"{path.stem}.wav"), path))
+            except ValueError:
+                continue  # not a name the app wrote
+        return tuple(sorted(found, key=lambda f: chunk_sort_key(f[0])))
+
+    def delete_legacy_audio(self, meeting_id: MeetingId, chunk: AudioChunk) -> None:
+        (self._folder(meeting_id) / AUDIO / f"{chunk_stem(chunk)}.caf").unlink()
+
+    def delete_audio(self, meeting_id: MeetingId) -> None:
+        # transcribe.sh's order: recordings, originals, then the voiceprints.
+        audio = self._folder(meeting_id) / AUDIO
+        for path in [*audio.glob("*.wav"), *audio.glob(f"*{BROKEN_SUFFIX}")]:
+            path.unlink(missing_ok=True)
+        shutil.rmtree(audio / ORIGINALS, ignore_errors=True)
+        for path in (self._folder(meeting_id) / SPEAKERS).glob("them.*"):
+            path.unlink(missing_ok=True)
+
     def save_chunk_transcript(
         self, meeting_id: MeetingId, chunk: AudioChunk, transcript: ChunkTranscript
     ) -> None:
