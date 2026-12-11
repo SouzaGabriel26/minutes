@@ -159,6 +159,22 @@ or a line of the other side matched by shared words, also counts, so even headse
 below 100%. Times depend on the machine; the comparison
 warns when the baseline came from another machine or model.
 
+#### Checking the audio preparation port (`minutes eval audio-prep`)
+
+`backend/src/minutes/audio_prep/` is the backend's port of `repair_wav.py` and `aec.py`, with
+`audioop` replaced by an exact pure-Python RMS. Until `minutes transcribe` replaces
+`transcribe.sh`, this command checks it against the scripts on the rendered fixtures, on a Mac with
+speexdsp from `setup.sh`:
+
+```bash
+uv run --directory backend minutes eval audio-prep
+```
+
+Each fixture is copied twice into `fixtures/rendered/eval-audio-prep/`: one copy goes through the
+scripts on `/usr/bin/python3`, the other through the port. Every mic file must get the same
+decision (echo removed or kept) and the same audio, within one 16-bit step per sample; otherwise
+the command lists the files that differ and exits 1.
+
 ### 4. Summary (`scripts/summarize.sh`, when you click **Summarize**)
 
 `notes.md` + `transcript.md` are piped into `claude -p` (Claude Code's non-interactive mode) with
@@ -361,7 +377,8 @@ This section is general information, not legal advice.
 | `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, Python 3.9 import/definition check, backend `ruff` and `pytest` |
 | `backend/` | Python 3.12+ backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation, `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
-| `backend/src/minutes/evals/`, `evals/baselines/` | `minutes eval summary`: today's summary scored against the fixtures with an LLM judge; `minutes eval transcription`: a copy of every rendered fixture transcribed with `scripts/transcribe.sh`, several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `adapters/summarize_script.py`, `ports/transcriber.py` and `adapters/transcribe_script.py` run the scripts behind interfaces |
+| `backend/src/minutes/evals/`, `evals/baselines/` | `minutes eval summary`: today's summary scored against the fixtures with an LLM judge; `minutes eval transcription`: a copy of every rendered fixture transcribed with `scripts/transcribe.sh`, several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `adapters/summarize_script.py`, `ports/transcriber.py` and `adapters/transcribe_script.py` run the scripts behind interfaces; `minutes eval audio-prep`: the ported audio preparation next to `repair_wav.py` and `aec.py` on every rendered fixture |
+| `backend/src/minutes/audio_prep/` | Audio preparation ported from the scripts: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
 | `scripts/aec.py` | Echo removal for speakers without headphones |
 | `scripts/repair_wav.py` | Recovers audio files left open by a crash |
