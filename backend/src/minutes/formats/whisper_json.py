@@ -72,3 +72,18 @@ def encode_whisper(transcript: ChunkTranscript, chunk: AudioChunk) -> str:
         ],
     }
     return json.dumps(data, ensure_ascii=False, indent=1)
+
+
+class _CliOutput(BaseModel):
+    # whisper-cli's own `-oj` file: `transcription` beside systeminfo, model,
+    # params and result, which are ignored. A file with no speech has no items.
+    model_config = _STRICT
+
+    transcription: list[_Item] = []
+
+
+def decode_whisper_cli(text: str) -> list[tuple[int, int, str]]:
+    """whisper-cli's `<clip>.wav.json` -> [(from_ms, to_ms, text)], offsets relative
+    to the clip it transcribed."""
+    output = _CliOutput.model_validate_json(text)
+    return [(i.offsets.from_ms, i.offsets.to_ms, i.text) for i in output.transcription]

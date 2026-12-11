@@ -1,8 +1,10 @@
+import json
+
 import pytest
 
 from minutes.domain.audio import AudioChunk, Channel
 from minutes.domain.transcript import ChunkTranscript, Segment
-from minutes.formats.whisper_json import decode_whisper, encode_whisper
+from minutes.formats.whisper_json import decode_whisper, decode_whisper_cli, encode_whisper
 
 WHISPER = """{
  "language": "en",
@@ -79,3 +81,21 @@ def test_decode_whisper_ignores_extra_keys_and_missing_transcription() -> None:
 def test_decode_whisper_rejects_malformed(text: str) -> None:
     with pytest.raises(ValueError):
         decode_whisper(text, CHUNK)
+
+
+def test_decode_whisper_cli_reads_whisper_cli_own_output() -> None:
+    text = json.dumps(
+        {
+            "systeminfo": "AVX = 0",
+            "result": {"language": "pt"},
+            "transcription": [
+                {
+                    "timestamps": {"from": "00:00:00,000", "to": "00:00:01,500"},
+                    "offsets": {"from": 0, "to": 1500},
+                    "text": " Olá",
+                }
+            ],
+        }
+    )
+    assert decode_whisper_cli(text) == [(0, 1500, " Olá")]
+    assert decode_whisper_cli('{"result": {"language": "en"}}') == []
