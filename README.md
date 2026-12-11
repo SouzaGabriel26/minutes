@@ -139,8 +139,9 @@ summaries go to the gitignored `evals/runs/summary/`.
 
 Known limits: the summary and the judge are both LLM calls, so two runs differ a little;
 compare changes against that noise, not against zero. Action items written outside their
-section do not count. The judge can be wrong on paraphrases; the bullets it rejected are in the baseline file for a person to check. Six fixtures are a
-small sample, so one item moves a fixture's numbers a lot. Two bullets that state the same item
+section do not count. The judge can be wrong on paraphrases; the bullets it rejected are in the
+baseline file for a person to check. Six fixtures are a small sample, so one item moves a
+fixture's numbers a lot. Two bullets that state the same item
 both count as matched, so repetition does not lower precision. `summarize.sh` uses Claude Code's
 default model, which the baseline file does not record: a change of default shows up as a change
 in quality.
