@@ -2,8 +2,9 @@
 (today `adapters/claude_cli.py`) runs it, and the core never knows which model or
 transport answered.
 
-Minimal on purpose: the fixture generator (#11) needs a prompt in and text out,
-optionally constrained by a JSON Schema. The summary port (#19) extends it.
+A prompt in and text out, optionally constrained by a JSON Schema, plus what the
+call cost. Every provider logs each call, failed ones included, with its
+`purpose`, so a log line says which step spent the tokens.
 """
 
 from dataclasses import dataclass
@@ -17,6 +18,8 @@ class LLMRequest:
     # A JSON Schema the answer must follow. Adapters that support structured output
     # enforce it; the caller still validates the text it gets back.
     json_schema: dict[str, Any] | None = None
+    # What the call is for ("summary", "judge", "fixture"), only for the log line.
+    purpose: str = "llm"
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,5 +41,6 @@ class LLMError(RuntimeError):
 
 class LLMProvider(Protocol):
     def complete(self, request: LLMRequest) -> LLMResponse:
-        """Raises `LLMError` when no answer came back."""
+        """Logs the call (purpose, model, tokens, cost, latency) and raises
+        `LLMError` when no answer came back."""
         ...
