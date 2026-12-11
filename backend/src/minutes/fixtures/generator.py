@@ -106,7 +106,12 @@ class ScriptGenerator:
         found: list[str] = []
         for _ in range(self._max_attempts):
             answer = self._llm.complete(
-                LLMRequest(prompt=prompt, system=SYSTEM_PROMPT, json_schema=draft_json_schema())
+                LLMRequest(
+                    prompt=prompt,
+                    system=SYSTEM_PROMPT,
+                    json_schema=draft_json_schema(),
+                    purpose="fixture",
+                )
             ).text
             try:
                 script = decode_draft(

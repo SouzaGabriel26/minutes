@@ -134,7 +134,7 @@ class LLMJudge:
         error = ""
         for _ in range(self._max_attempts):
             response = self._llm.complete(
-                LLMRequest(prompt=prompt, system=SYSTEM_PROMPT, json_schema=schema)
+                LLMRequest(prompt=prompt, system=SYSTEM_PROMPT, json_schema=schema, purpose="judge")
             )
             try:
                 judgment = parse_answer(response.text, script)
