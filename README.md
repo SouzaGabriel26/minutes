@@ -144,7 +144,17 @@ both count as matched, so repetition does not lower precision. `summarize.sh` us
 default model, which the baseline file does not record: a change of default shows up as a change
 in quality.
 
-Baseline (ideal transcripts): see `evals/baselines/summary.json`.
+Baseline on ideal transcripts (`evals/baselines/summary.json`, 2026-12-11, judge
+`claude-opus-5-5`, 6 fixtures):
+
+| | Precision | Recall | Found | Summary bullets |
+|---|---|---|---|---|
+| Decisions | 0.62 | 1.00 | 15 / 15 | 21 (8 extra) |
+| Action items | 0.90 | 1.00 | 26 / 26 | 29 (3 extra) |
+
+Today's summary misses nothing; its weak spot is listing too much. Most extra decisions are
+options the meeting ruled out, suggestions nobody committed to, or one decision split over
+several bullets (only the bullet that states the whole decision matches).
 
 ### 5. System health bar
 
