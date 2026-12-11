@@ -102,16 +102,18 @@ numbers are not names, and meetings transcribed before this step keep their "Me"
 
 `notes.md` + `transcript.md` are piped into `claude -p` (Claude Code's non-interactive mode) with
 the instructions in `scripts/summary-prompt.md`. Claude prioritizes your notes. For each one, it
-looks at what was said around its timestamp. It also lists decisions, action items and open
-questions, in the language of the meeting.
+looks at what was said around its timestamp. What was decided or left open is written into the
+topic it belongs to, and the summary ends with the action items, in the language of the meeting.
 
 `claude -p` runs inside the meeting's folder with the account you're already logged into in
 Claude Code. Only text goes to Claude, never audio.
 
 #### Measuring summary quality (`minutes eval summary`)
 
-Scores today's summary against the decisions and action items of the fixture meetings
-(`fixtures/meetings/*/script.json`, each item anchored to a verbatim quote):
+Scores today's summary against the action items of the fixture meetings
+(`fixtures/meetings/*/script.json`, each item anchored to a verbatim quote). The scripts also hold
+ground-truth decisions, which are not scored: the summary has no Decisions section, and questions
+such as "what was decided?" are left to a later chat over the meeting.
 
 ```bash
 uv run --directory backend minutes eval summary
@@ -124,9 +126,9 @@ uv run --directory backend minutes eval summary
    the repo root).
 2. `scripts/summarize.sh` runs unchanged on a temporary copy.
 3. An LLM judge (`claude -p`, your Claude Code login, no API key) lists every bullet of the
-   summary's Decisions and Action items sections and names the ground-truth items each one
-   states. An action item matches only with the right owner; due dates are ignored.
-4. Code counts, per kind: **recall** = ground-truth items found / ground-truth items, and
+   summary's Action items section and names the ground-truth items each one states. An action
+   item matches only with the right owner; due dates are ignored.
+4. Code counts **recall** = ground-truth items found / ground-truth items, and
    **precision** = bullets that match an item / bullets. The aggregate sums the counts over all
    fixtures (micro average).
 
@@ -136,27 +138,17 @@ extra bullets per fixture) and prints each number's change since the previous fi
 summaries go to the gitignored `evals/runs/summary/`.
 
 Known limits: the summary and the judge are both LLM calls, so two runs differ a little;
-compare changes against that noise, not against zero. Items outside the two sections (a
-decision mentioned only in the TL;DR) do not count. The judge can be wrong on paraphrases;
-the bullets it rejected are in the baseline file for a person to check. Six fixtures are a
+compare changes against that noise, not against zero. Action items written outside their
+section do not count. The judge can be wrong on paraphrases; the bullets it rejected are in the baseline file for a person to check. Six fixtures are a
 small sample, so one item moves a fixture's numbers a lot. Two bullets that state the same item
 both count as matched, so repetition does not lower precision. `summarize.sh` uses Claude Code's
 default model, which the baseline file does not record: a change of default shows up as a change
 in quality.
 
-Baseline on ideal transcripts (`evals/baselines/summary.json`, 2026-12-11, judge
-`claude-opus-5-5`, 6 fixtures):
-
-| | Precision | Recall | Found | Summary bullets |
-|---|---|---|---|---|
-| Decisions | 0.62 | 1.00 | 15 / 15 | 21 (8 extra) |
-| Action items | 0.90 | 1.00 | 26 / 26 | 29 (3 extra) |
-
-Today's summary misses nothing; its weak spot is listing too much under Decisions. The extra
-bullets (listed per fixture in the baseline file) mix action items restated as decisions,
-suggestions nobody committed to, parts of one decision split over several bullets (only the
-bullet that states the whole decision matches) and a few that could fairly be called decisions
-the ground truth leaves out. So part of the gap is the dataset, not the summary.
+Baseline on ideal transcripts: pending. The summary format changed (no Decisions or Open
+questions sections), so `evals/baselines/summary.json` still holds the last run of the old
+format (schema 1, action items 0.90 precision and 1.00 recall on 26 items) until the next run
+replaces it.
 
 ### 5. System health bar
 
