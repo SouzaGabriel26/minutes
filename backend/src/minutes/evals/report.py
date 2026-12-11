@@ -1,9 +1,7 @@
 """Text report of a summary eval run, with the change since the previous run."""
 
 from minutes.evals.baseline_json import AGGREGATE, Scores
-from minutes.evals.summary import KINDS, FixtureResult, Score, aggregate
-
-_LABEL = {"decisions": "decisions", "action_items": "action items"}
+from minutes.evals.summary import FixtureResult, Score, aggregate
 
 
 def _metric(new: float | None, old: float | None, has_old: bool) -> str:
@@ -16,33 +14,25 @@ def _metric(new: float | None, old: float | None, has_old: bool) -> str:
     return f"{text} ({'=' if abs(delta) < 0.005 else f'{delta:+.2f}'})"
 
 
-def _line(name: str, kind: str, score: Score, old: Score | None) -> str:
+def _line(name: str, score: Score, old: Score | None) -> str:
     has_old = old is not None
     precision = _metric(score.precision, old.precision if old else None, has_old)
     recall = _metric(score.recall, old.recall if old else None, has_old)
     extra = score.items - score.matched_items
     return (
-        f"{name:<16} {_LABEL[kind]:<13} P {precision:<14} R {recall:<14} "
+        f"{name:<16} action items  P {precision:<14} R {recall:<14} "
         f"{score.found}/{score.gold} found, {extra} extra"
     )
 
 
 def report_lines(results: list[FixtureResult], previous: Scores | None) -> list[str]:
-    """One line per fixture and kind, then the aggregate. Each metric shows its
-    change since `previous` (the last committed run) when there is one."""
+    """One line per fixture, then the aggregate. Each metric shows its change
+    since `previous` (the last committed run) when there is one."""
     previous = previous or {}
-
-    def old(name: str, kind: str) -> Score | None:
-        return previous.get(name, {}).get(kind)
-
-    lines = [
-        _line(r.id, kind, r.kind(kind).score, old(r.id, kind)) for r in results for kind in KINDS
-    ]
+    lines = [_line(r.id, r.action_items.score, previous.get(r.id)) for r in results]
     lines.append("")
-    lines += [_line("all", kind, aggregate(results, kind), old(AGGREGATE, kind)) for kind in KINDS]
+    lines.append(_line("all", aggregate(results), previous.get(AGGREGATE)))
     for r in results:
-        for kind in KINDS:
-            result = r.kind(kind)
-            lines += [f"  {r.id} missed {_LABEL[kind][:-1]}: {m}" for m in result.missed]
-            lines += [f"  {r.id} extra {_LABEL[kind][:-1]}: {e}" for e in result.extra]
+        lines += [f"  {r.id} missed action item: {m}" for m in r.action_items.missed]
+        lines += [f"  {r.id} extra action item: {e}" for e in r.action_items.extra]
     return lines

@@ -1,7 +1,6 @@
-"""Summary eval: how many of a fixture's decisions and action items the summary
-gets (recall), and how many of the summary's items are real (precision).
+"""Summary eval: how many of a fixture's action items the summary gets (recall),
+and how many of the summary's action items are real (precision).
 
-Per kind (decisions, action items):
 - recall = ground-truth items stated by at least one summary bullet / ground-truth items;
 - precision = summary bullets that state at least one ground-truth item / summary bullets.
 
@@ -16,10 +15,8 @@ from datetime import datetime
 
 from minutes.domain.script import MeetingScript
 from minutes.evals.ideal_transcript import ideal_files
-from minutes.evals.judge import Judge, SummaryItem, action_item_ids, decision_ids
+from minutes.evals.judge import Judge, SummaryItem, action_item_ids
 from minutes.ports.summarizer import Summarizer
-
-KINDS = ("decisions", "action_items")
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,13 +56,9 @@ class KindResult:
 @dataclass(frozen=True, slots=True)
 class FixtureResult:
     id: str
-    decisions: KindResult
     action_items: KindResult
     summary: str
     judge_model: str | None
-
-    def kind(self, name: str) -> KindResult:
-        return self.decisions if name == "decisions" else self.action_items
 
 
 def score_kind(items: tuple[SummaryItem, ...], gold: list[tuple[str, str]]) -> KindResult:
@@ -91,7 +84,6 @@ def evaluate(
     summary = summarizer.summarize(transcript_md, notes_md).markdown
     judgment = judge.judge(script, summary)
     names = {p.id: p.name for p in script.participants}
-    decisions = list(zip(decision_ids(script), (d.text for d in script.decisions), strict=True))
     actions = list(
         zip(
             action_item_ids(script),
@@ -101,15 +93,14 @@ def evaluate(
     )
     return FixtureResult(
         script.id,
-        score_kind(judgment.decisions, decisions),
         score_kind(judgment.action_items, actions),
         summary,
         judgment.judge_model,
     )
 
 
-def aggregate(results: list[FixtureResult], kind: str) -> Score:
-    return sum((r.kind(kind).score for r in results), ZERO)
+def aggregate(results: list[FixtureResult]) -> Score:
+    return sum((r.action_items.score for r in results), ZERO)
 
 
 @dataclass(frozen=True, slots=True)
