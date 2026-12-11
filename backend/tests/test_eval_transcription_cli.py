@@ -99,3 +99,15 @@ def test_an_os_update_is_still_the_same_machine() -> None:
     mac = {"machine": "arm64", "os": "macOS 27.0", "whisper_model": "m.bin", "chip": "M2"}
     assert eval_cli._same_machine(mac, {**mac, "os": "macOS 27.1"})
     assert not eval_cli._same_machine(mac, {**mac, "chip": "M4"})
+
+
+def test_save_refuses_the_backend_transcriber() -> None:
+    from typer.testing import CliRunner
+
+    from minutes.cli import app
+
+    result = CliRunner().invoke(
+        app, ["eval", "transcription", "--transcriber", "backend", "--save"]
+    )
+    assert result.exit_code != 0
+    assert "scripts/transcribe.sh only" in result.output
