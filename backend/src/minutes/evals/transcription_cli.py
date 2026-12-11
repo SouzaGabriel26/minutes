@@ -49,13 +49,13 @@ SHOWN = ("wer", "speaker_accuracy", "realtime_factor")
 
 class TranscriberChoice(StrEnum):
     script = "script"  # scripts/transcribe.sh, what the app runs today
-    backend = "backend"  # the stages ported to the backend so far (#16, #17), then the scripts
+    backend = "backend"  # the ported pipeline, what `minutes transcribe` runs
 
 
 # The name written into the run's `transcriber` field.
 TRANSCRIBER_NAMES = {
     TranscriberChoice.script: "scripts/transcribe.sh",
-    TranscriberChoice.backend: "backend (audio prep, speech to text) + diarize.py, merge.py",
+    TranscriberChoice.backend: "minutes transcribe",
 }
 
 
@@ -87,8 +87,7 @@ def transcription(
     transcriber: Annotated[
         TranscriberChoice,
         typer.Option(
-            help="script: scripts/transcribe.sh. backend: the ported stages, then the "
-            "scripts not yet ported."
+            help="script: scripts/transcribe.sh. backend: the ported pipeline (minutes transcribe)."
         ),
     ] = TranscriberChoice.script,
 ) -> None:
@@ -155,7 +154,7 @@ def run_eval(
 
 def _transcriber(choice: TranscriberChoice) -> Transcriber:
     if choice is TranscriberChoice.backend:
-        return PortedPipeline(WhisperCpp(), REPO / "scripts")
+        return PortedPipeline(WhisperCpp())
     return TranscribeScript(TRANSCRIBE_SH)
 
 
