@@ -12,13 +12,16 @@ import os
 import platform
 import subprocess
 from datetime import date
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
 from minutes.adapters.transcribe_script import TranscribeScript
+from minutes.adapters.whisper_cpp import WhisperCpp
 from minutes.domain.evaluation import EvalReport
+from minutes.evals.ported_pipeline import PortedPipeline
 from minutes.evals.transcription import (
     Change,
     FixtureError,
@@ -42,6 +45,18 @@ LAST_RUN_NAME = "transcription-last.json"
 DEFAULT_RUNS = 3
 # Shown in the comparison table: one rate per question the eval answers.
 SHOWN = ("wer", "speaker_accuracy", "realtime_factor")
+
+
+class TranscriberChoice(StrEnum):
+    script = "script"  # scripts/transcribe.sh, what the app runs today
+    backend = "backend"  # the stages ported to the backend so far (#16, #17), then the scripts
+
+
+# The name written into the run's `transcriber` field.
+TRANSCRIBER_NAMES = {
+    TranscriberChoice.script: "scripts/transcribe.sh",
+    TranscriberChoice.backend: "backend (audio prep, speech to text) + diarize.py, merge.py",
+}
 
 
 def transcription(
@@ -69,19 +84,29 @@ def transcription(
     save: Annotated[
         bool, typer.Option(help="Write this run as evals/baselines/transcription.json.")
     ] = False,
+    transcriber: Annotated[
+        TranscriberChoice,
+        typer.Option(
+            help="script: scripts/transcribe.sh. backend: the ported stages, then the "
+            "scripts not yet ported."
+        ),
+    ] = TranscriberChoice.script,
 ) -> None:
-    """Transcribe every rendered fixture with scripts/transcribe.sh and score it."""
+    """Transcribe every rendered fixture (with scripts/transcribe.sh by default) and score it."""
     if save and (cases or variants):
         # The baseline is the whole dataset; a subset would drop the other fixtures.
         raise typer.BadParameter("--save needs every case and variant; drop the filters")
+    if save and transcriber is not TranscriberChoice.script:
+        # The baseline is today's pipeline, the reference every port is checked against.
+        raise typer.BadParameter("--save records scripts/transcribe.sh only")
     # Relative paths are read from the repository root, since `uv run --directory
     # backend` runs the command from backend/.
     rendered, against = _from_repo(rendered), _from_repo(against)
     reference = _load(against)  # before the run: --against may be the last-run file
     work = rendered / WORK_SUBDIR
     report = run_eval(
-        TranscribeScript(TRANSCRIBE_SH),
-        "scripts/transcribe.sh",
+        _transcriber(transcriber),
+        TRANSCRIBER_NAMES[transcriber],
         rendered_fixtures(rendered, cases, variants or list(Variant)),
         work,
         runs,
@@ -126,6 +151,12 @@ def run_eval(
             )
         per_run.append(scores)
     return EvalReport(date.today(), name, _environment(), summarize(per_run))
+
+
+def _transcriber(choice: TranscriberChoice) -> Transcriber:
+    if choice is TranscriberChoice.backend:
+        return PortedPipeline(WhisperCpp(), REPO / "scripts")
+    return TranscribeScript(TRANSCRIBE_SH)
 
 
 def rendered_fixtures(
