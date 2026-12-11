@@ -16,13 +16,9 @@ For each of my notes, in order: a short heading taken from the note, then what w
 ## Other topics discussed
 Important topics that my notes didn't cover, as short bullets.
 
-## Decisions
-Bullets. Leave this section out if nothing was decided.
-
 ## Action items
-- [ ] Owner — task (due date if mentioned). Use "Me" for things I committed to. Leave this section out if there are none.
+- [ ] Owner — task (due date if mentioned). Only tasks someone committed to do, not decisions or ideas nobody took on. Use "Me" for things I committed to. Leave this section out if there are none.
 
-## Open questions
-Leave this section out if there are none.
+Write what was decided, and what was left open, inside the highlight or topic it belongs to: there is no separate section for decisions or open questions.
 
 Be concise and factual. Don't invent anything that isn't in the notes or the transcript.
