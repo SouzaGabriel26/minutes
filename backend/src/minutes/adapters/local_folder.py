@@ -2,6 +2,7 @@
 
     <root>/<id>/meta.json, notes.md, transcript.md, summary.md
     <root>/<id>/audio/<me|them>.<offset-ms>.wav (+ .json from Whisper, or .wav.broken)
+    <root>/<id>/audio/original/<me|them>.<offset-ms>.wav (recordings echo removal replaced)
     <root>/<id>/audio/speakers/turns.json
 
 Reads match MeetingStore.swift and the scripts; writes go to a hidden temp
@@ -10,6 +11,8 @@ so a job cancelled mid-write never leaves a partial file behind.
 """
 
 import os
+import shutil
+from collections.abc import Callable
 from pathlib import Path
 
 from minutes.domain.audio import AudioChunk
@@ -28,22 +31,32 @@ NOTES = "notes.md"
 TRANSCRIPT = "transcript.md"
 SUMMARY = "summary.md"
 AUDIO = "audio"
+ORIGINALS = "original"  # under audio/; the *.wav globs and `_scan_audio` skip folders
 TURNS = Path(AUDIO, "speakers", "turns.json")
 BROKEN_SUFFIX = ".wav.broken"  # repair_wav.py's name for a chunk it couldn't read
 
 
 def write_atomically(path: Path, text: str) -> None:
-    """Write `.<name>.tmp` next to `path`, then rename it over `path`.
+    """Write `text` to `path` through a temp file, see `replace_atomically`."""
+    replace_atomically(path, lambda temp: temp.write_text(text, encoding="utf-8"))
+
+
+def replace_atomically(path: Path, write: Callable[[Path], None]) -> None:
+    """`write(.<name>.tmp)` next to `path`, then rename it over `path`.
 
     The leading dot keeps the temp out of the app's listing (`skipsHiddenFiles`)
     and the `.tmp` suffix keeps it out of the scripts' `*.wav`/`*.json` globs.
     `os.replace` is atomic within one filesystem, which a sibling temp guarantees."""
-    temp = path.with_name(f".{path.name}.tmp")
+    temp = _temp_for(path)
     try:
-        temp.write_text(text, encoding="utf-8")
+        write(temp)
         os.replace(temp, path)
     finally:
         temp.unlink(missing_ok=True)  # only still there if the write or rename failed
+
+
+def _temp_for(path: Path) -> Path:
+    return path.with_name(f".{path.name}.tmp")
 
 
 class LocalFolderRepository:
@@ -101,7 +114,36 @@ class LocalFolderRepository:
         text = _read_optional(self._folder(meeting_id) / TURNS)
         return None if text is None else decode_turns(text)
 
+    def original_audio_path(self, meeting_id: MeetingId, chunk: AudioChunk) -> Path | None:
+        path = self._original(meeting_id, chunk)
+        return path if path.exists() else None
+
     # --- writing ---
+
+    def set_aside_broken_audio(self, meeting_id: MeetingId, chunk: AudioChunk) -> None:
+        path = self.audio_path(meeting_id, chunk)
+        path.rename(path.with_name(path.name + ".broken"))
+
+    def keep_original_audio(self, meeting_id: MeetingId, chunk: AudioChunk) -> None:
+        original = self._original(meeting_id, chunk)
+        original.parent.mkdir(exist_ok=True)
+        source = self.audio_path(meeting_id, chunk)
+        replace_atomically(original, lambda temp: shutil.copyfile(source, temp))
+
+    def restore_original_audio(self, meeting_id: MeetingId, chunk: AudioChunk) -> None:
+        # A rename within audio/, so atomic: the chunk is the processed or the
+        # original audio, never a mix.
+        os.replace(self._original(meeting_id, chunk), self.audio_path(meeting_id, chunk))
+
+    def replace_audio(
+        self, meeting_id: MeetingId, chunk: AudioChunk, write: Callable[[Path], None]
+    ) -> None:
+        replace_atomically(self.audio_path(meeting_id, chunk), write)
+
+    def discard_audio_temps(self, meeting_id: MeetingId) -> None:
+        audio = self._folder(meeting_id) / AUDIO
+        for stale in [*audio.glob(".*.wav.tmp"), *(audio / ORIGINALS).glob(".*.wav.tmp")]:
+            stale.unlink()
 
     def save_chunk_transcript(
         self, meeting_id: MeetingId, chunk: AudioChunk, transcript: ChunkTranscript
@@ -134,6 +176,9 @@ class LocalFolderRepository:
         if not (folder / META).is_file():
             raise MeetingNotFoundError(meeting_id)
         return folder
+
+    def _original(self, meeting_id: MeetingId, chunk: AudioChunk) -> Path:
+        return self._folder(meeting_id) / AUDIO / ORIGINALS / f"{chunk_stem(chunk)}.wav"
 
     def _chunk_json(self, meeting_id: MeetingId, chunk: AudioChunk) -> Path:
         return self._folder(meeting_id) / AUDIO / f"{chunk_stem(chunk)}.json"

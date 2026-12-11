@@ -6,6 +6,7 @@ records into (`minutes.adapters.local_folder`); a cloud adapter (Phase 6) would
 implement the same protocol.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -72,6 +73,39 @@ class MeetingRepository(Protocol):
     def audio_path(self, meeting_id: MeetingId, chunk: AudioChunk) -> Path:
         """A local file whisper.cpp can open. A remote adapter would download it first."""
         ...
+
+    # --- audio preparation (repair and echo removal rewrite chunks in place) ---
+
+    def set_aside_broken_audio(self, meeting_id: MeetingId, chunk: AudioChunk) -> None:
+        """Rename a chunk no WAV reader can open to `*.wav.broken`, so it is never
+        transcribed but stays listed in `broken_audio`."""
+        ...
+
+    def original_audio_path(self, meeting_id: MeetingId, chunk: AudioChunk) -> Path | None:
+        """The unprocessed recording `keep_original_audio` kept, if any."""
+        ...
+
+    def keep_original_audio(self, meeting_id: MeetingId, chunk: AudioChunk) -> None:
+        """Copy the chunk aside before it is first replaced, so re-running starts
+        from the recording again. Atomic, like every write."""
+        ...
+
+    def restore_original_audio(self, meeting_id: MeetingId, chunk: AudioChunk) -> None:
+        """Move the kept recording back over the chunk (a later run undid a change)."""
+        ...
+
+    def replace_audio(
+        self, meeting_id: MeetingId, chunk: AudioChunk, write: Callable[[Path], None]
+    ) -> None:
+        """`write(temp)` writes the new audio to a temp file, which then replaces
+        the chunk atomically."""
+        ...
+
+    def discard_audio_temps(self, meeting_id: MeetingId) -> None:
+        """Delete the temp files of audio writes a cancelled job left behind."""
+        ...
+
+    # --- transcripts and summary ---
 
     def load_chunk_transcript(
         self, meeting_id: MeetingId, chunk: AudioChunk
