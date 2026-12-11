@@ -98,6 +98,60 @@ other side of a real 30-minute call.
 It can split one person in two, merge two similar voices, or count a shared video as a person. The
 numbers are not names, and meetings transcribed before this step keep their "Me"/"Them" labels.
 
+#### Measuring transcription quality (`minutes eval transcription`)
+
+Scores today's `transcribe.sh` on the rendered fixtures (`minutes fixtures render`), on a Mac
+with the models from `setup.sh`:
+
+```bash
+uv run --directory backend minutes eval transcription
+```
+
+1. Each fixture, in both variants (`headset`, and `speakers` where the mic also hears the other
+   side), is copied to `fixtures/rendered/eval/` and transcribed with `MINUTES_KEEP_AUDIO=1`, three
+   times (`--runs`).
+2. **WER** (word error rate) is counted per channel (`You` = mic, `Them` = system audio) and for
+   both, after ignoring case, accents and punctuation. Numbers are not spelled out.
+3. **Speaker accuracy**: each script turn takes the label of the transcript line holding its
+   words, and each remote participant is matched to one `Them (Speaker N)` label. **Side
+   accuracy** only asks whether the turn landed on You or Them. A turn missing from the
+   transcript counts as wrong.
+4. Aggregates add up the counts of their fixtures. The spread between runs is the noise: a later
+   run is flagged, and exits 1, only when a number gets worse by more than that spread (at least
+   0.5 points of WER, 2 points of accuracy, 25% of the time). `--save` writes the baseline.
+
+Baseline (`evals/baselines/transcription.json`, 2026-12-11, Apple M2,
+`ggml-large-v3-turbo-q5_0`, 6 fixtures × 2 variants × 3 runs):
+
+| | WER | WER You | WER Them | Speaker | Side | Time / audio |
+|---|---|---|---|---|---|---|
+| headset | 6.4% | 6.0% | 6.6% | 74% | 99% | 0.30 |
+| speakers | 7.7% | 10.7% | 6.1% | 74% | 98% | 0.35 |
+| all | 7.0% | 8.4% | 6.4% | 74% | 99% | 0.33 |
+
+| Fixture | WER headset | WER speakers | Speaker headset | Speaker speakers |
+|---|---|---|---|---|
+| crosstalk-pt | 13.6% | 14.0% | 64% | 64% |
+| daily-en | 2.2% | 1.1% | 77% | 81% |
+| group-en | 5.0% | 8.1% | 77% | 77% |
+| interview-pt | 5.5% | 5.3% | 74% | 74% |
+| one-on-one-en | 6.3% | 6.3% | 83% | 83% |
+| one-on-one-pt | 5.4% | 9.0% | 69% | 66% |
+
+- The three runs gave identical transcripts: only the time moved (up to ±49 s on one fixture),
+  so quality changes are measured against the minimum tolerances.
+- People talking over each other cost the most: crosstalk-pt doubles the WER, 16.7% on the
+  system audio, where the overlapping voices share one channel.
+- Echo hurts the mic, not the other side: with speakers, `You` goes from 6.0% to 10.7% WER,
+  mostly in group-en (5% to 21%) and one-on-one-pt (6% to 13%), while `Them` is unchanged.
+- Turns almost always land on the right side (99%), but only 74% on the right remote voice. Even
+  the one-on-ones, with a single remote voice, stay at 66–83%, which points at voice separation
+  splitting one voice into two labels.
+
+Known limits: `say` voices are cleaner and more regular than people on a call, so real meetings
+will score worse. Six fixtures are a small sample. Times depend on the machine; the comparison
+warns when the baseline came from another machine or model.
+
 ### 4. Summary (`scripts/summarize.sh`, when you click **Summarize**)
 
 `notes.md` + `transcript.md` are piped into `claude -p` (Claude Code's non-interactive mode) with
