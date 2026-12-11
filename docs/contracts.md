@@ -13,11 +13,11 @@ The typed versions of these formats live in `backend/src/minutes/formats/`, with
 
 - **Progress protocol:** each stdout line `STATUS <text>` becomes the job's progress label in the UI. A non-zero exit marks the job failed, and the last output line becomes the error message, unless the user cancelled it. The app buffers the output and appends it to `<meeting>/process.log` when the job exits, so a running job has no entry there yet.
 - **Cancel:** the app starts each job in its own process group and cancels it with SIGTERM to the whole group, then logs `== cancelled` instead of a failure. Every script must leave the meeting consistent when killed at any line:
-  - write each output to a temp name the globs skip, then rename it into place (`aec.py`, `merge.py`, `summarize.sh`, and the backend's `LocalFolderRepository`, which the ported audio preparation in `backend/src/minutes/audio_prep/` writes through);
+  - write each output to a temp name the globs skip, then rename it into place (`aec.py`, `merge.py`, `summarize.sh`, and the backend's `LocalFolderRepository`, which every stage of `minutes transcribe` and `minutes summarize` writes through);
   - delete audio only as the last step.
 
   `repair_wav.py` renames a file it can't read to `*.wav.broken`, which the `*.wav` globs skip.
-- **`MINUTES_KEEP_AUDIO`:** the app sets it from Settings. `transcribe.sh` deletes the WAVs once a transcript exists unless it is `1`. Whenever you run the script by hand:
+- **`MINUTES_KEEP_AUDIO`:** the app sets it from Settings. `transcribe.sh` and `minutes transcribe` delete the WAVs once a transcript exists unless it is `1`. Whenever you run the script by hand:
   - set `MINUTES_KEEP_AUDIO=1`;
   - pass an absolute folder path, because the script `cd`s into the folder and then passes the same path to the Python scripts.
 
@@ -27,7 +27,7 @@ The typed versions of these formats live in `backend/src/minutes/formats/`, with
 - **Transcript lines** look like `**[HH:MM:SS] You:** text`. `transcribe.sh` greps `^\*\*\[` to decide that a transcript is real before it deletes audio.
   - Remote voices are labelled `Them (Speaker N)` when more than one was found, or plain `Them`. `Theme.speakerNumber` parses `\(Speaker (\d+)\)$` for the color and avatar, so the label format and that regex change together.
   - Transcripts made before voice separation say `Me`, and the app still reads them.
-- **Voice separation:** `diarize.py` writes `audio/speakers/turns.json` (`[{"start": ms, "end": ms, "speaker": n | null}]`, meeting timeline) and `merge.py` reads it. Its per-file cache, `audio/speakers/them.<offset-ms>.json`, holds voice embeddings, so both `transcribe.sh` and `MeetingStore.deleteAudio` delete `audio/speakers/them.*` along with the audio and keep `turns.json`.
+- **Voice separation:** `diarize.py` (and its port, `backend/src/minutes/voices/`) writes `audio/speakers/turns.json` (`[{"start": ms, "end": ms, "speaker": n | null}]`, meeting timeline) and `merge.py` reads it. Its per-file cache, `audio/speakers/them.<offset-ms>.json` (`{"turns": [{"start": s, "end": s, "speaker": n}], "embeddings": {"n": [...]}, "seconds": {"n": s}}`, seconds from the file's start), holds voice embeddings, so `transcribe.sh`, `minutes transcribe` and `MeetingStore.deleteAudio` delete `audio/speakers/them.*` along with the audio and keep `turns.json`. The script and the port read each other's caches.
 - **`meta.json`** has the keys `title`, `startedAt` (ISO 8601) and `language` (`auto|pt|en`), plus `endedAt` (ISO 8601), written on Stop. Meetings recorded before it existed, or cut short by a crash, have no `endedAt`. The sidebar lists only folders that contain the file, and the app rewrites it atomically on Stop.
 - `scripts/summary-prompt.md` holds the summary instructions for both `scripts/summarize.sh` (as the `claude -p` prompt, with the meeting on stdin) and `minutes summarize` (as the whole system prompt). Summary structure and tone change there. Both send notes.md, a newline, then transcript.md, and write `summary.md` through a temp file.
 

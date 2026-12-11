@@ -75,7 +75,7 @@ class WhisperCpp:
     def transcribe(
         self, audio: Sequence[ChunkAudio], language: str, log: Log
     ) -> list[TranscribedChunk]:
-        self._check_installed()
+        self.check_installed()
         with tempfile.TemporaryDirectory(prefix="minutes-") as tmp:
             work = Path(tmp)
             found: list[tuple[AudioChunk, list[Clip], list[Path]]] = []
@@ -115,7 +115,8 @@ class WhisperCpp:
                 for chunk, clips, paths in found
             ]
 
-    def _check_installed(self) -> None:
+    def check_installed(self) -> None:
+        """Raises `TranscriptionError` naming the first missing tool or model."""
         for tool in (self._whisper, self._vad):
             if not Path(tool).is_absolute():
                 raise TranscriptionError(f"Missing {tool} — run setup.sh")

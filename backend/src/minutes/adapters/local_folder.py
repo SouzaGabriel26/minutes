@@ -3,7 +3,7 @@
     <root>/<id>/meta.json, notes.md, transcript.md, summary.md
     <root>/<id>/audio/<me|them>.<offset-ms>.wav (+ .json from Whisper, or .wav.broken)
     <root>/<id>/audio/original/<me|them>.<offset-ms>.wav (recordings echo removal replaced)
-    <root>/<id>/audio/speakers/turns.json
+    <root>/<id>/audio/speakers/turns.json, them.<offset-ms>.json (voice separation's cache)
 
 Reads match MeetingStore.swift and the scripts; writes go to a hidden temp
 name in the same folder and are renamed into place, as merge.py and aec.py do,
@@ -18,9 +18,11 @@ from pathlib import Path
 from minutes.domain.audio import AudioChunk
 from minutes.domain.summary import Summary
 from minutes.domain.transcript import ChunkTranscript, Turn, VoiceTurn
+from minutes.domain.voices import ChunkVoices
 from minutes.formats.audio_names import chunk_sort_key, chunk_stem, parse_chunk_filename
 from minutes.formats.meta_json import decode_meta
 from minutes.formats.notes_md import decode_notes
+from minutes.formats.speaker_cache_json import decode_speaker_cache, encode_speaker_cache
 from minutes.formats.transcript_md import decode_transcript, encode_transcript
 from minutes.formats.turns_json import decode_turns, encode_turns
 from minutes.formats.whisper_json import decode_whisper, encode_whisper
@@ -32,7 +34,8 @@ TRANSCRIPT = "transcript.md"
 SUMMARY = "summary.md"
 AUDIO = "audio"
 ORIGINALS = "original"  # under audio/; the *.wav globs and `_scan_audio` skip folders
-TURNS = Path(AUDIO, "speakers", "turns.json")
+SPEAKERS = Path(AUDIO, "speakers")  # outside the audio/*.json and *.wav globs
+TURNS = SPEAKERS / "turns.json"
 BROKEN_SUFFIX = ".wav.broken"  # repair_wav.py's name for a chunk it couldn't read
 
 
@@ -110,9 +113,23 @@ class LocalFolderRepository:
         text = _read_optional(self._chunk_json(meeting_id, chunk))
         return None if text is None else decode_whisper(text, chunk)
 
+    def transcribed_chunks(self, meeting_id: MeetingId) -> tuple[AudioChunk, ...]:
+        audio = self._folder(meeting_id) / AUDIO
+        chunks = []
+        for path in audio.glob("*.json") if audio.is_dir() else ():
+            try:
+                chunks.append(parse_chunk_filename(path.name))
+            except ValueError:
+                continue  # not Whisper output (a hidden temp has a .tmp suffix anyway)
+        return tuple(sorted(chunks, key=chunk_sort_key))
+
     def load_voice_turns(self, meeting_id: MeetingId) -> list[VoiceTurn] | None:
         text = _read_optional(self._folder(meeting_id) / TURNS)
         return None if text is None else decode_turns(text)
+
+    def load_speaker_cache(self, meeting_id: MeetingId, chunk: AudioChunk) -> ChunkVoices | None:
+        text = _read_optional(self._speaker_cache(meeting_id, chunk))
+        return None if text is None else decode_speaker_cache(text)
 
     def audio_chunks(self, meeting_id: MeetingId) -> tuple[AudioChunk, ...]:
         return self._scan_audio(self._folder(meeting_id) / AUDIO)[0]
@@ -148,6 +165,28 @@ class LocalFolderRepository:
         for stale in [*audio.glob(".*.wav.tmp"), *(audio / ORIGINALS).glob(".*.wav.tmp")]:
             stale.unlink()
 
+    def legacy_audio(self, meeting_id: MeetingId) -> tuple[tuple[AudioChunk, Path], ...]:
+        audio = self._folder(meeting_id) / AUDIO
+        found = []
+        for path in audio.glob("*.caf") if audio.is_dir() else ():
+            try:
+                found.append((parse_chunk_filename(f"{path.stem}.wav"), path))
+            except ValueError:
+                continue  # not a name the app wrote
+        return tuple(sorted(found, key=lambda f: chunk_sort_key(f[0])))
+
+    def delete_legacy_audio(self, meeting_id: MeetingId, chunk: AudioChunk) -> None:
+        (self._folder(meeting_id) / AUDIO / f"{chunk_stem(chunk)}.caf").unlink()
+
+    def delete_audio(self, meeting_id: MeetingId) -> None:
+        # transcribe.sh's order: recordings, originals, then the voiceprints.
+        audio = self._folder(meeting_id) / AUDIO
+        for path in [*audio.glob("*.wav"), *audio.glob(f"*{BROKEN_SUFFIX}")]:
+            path.unlink(missing_ok=True)
+        shutil.rmtree(audio / ORIGINALS, ignore_errors=True)
+        for path in (self._folder(meeting_id) / SPEAKERS).glob("them.*"):
+            path.unlink(missing_ok=True)
+
     def save_chunk_transcript(
         self, meeting_id: MeetingId, chunk: AudioChunk, transcript: ChunkTranscript
     ) -> None:
@@ -157,6 +196,13 @@ class LocalFolderRepository:
         path = self._folder(meeting_id) / TURNS
         path.parent.mkdir(parents=True, exist_ok=True)
         write_atomically(path, encode_turns(turns))
+
+    def save_speaker_cache(
+        self, meeting_id: MeetingId, chunk: AudioChunk, voices: ChunkVoices
+    ) -> None:
+        path = self._speaker_cache(meeting_id, chunk)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_atomically(path, encode_speaker_cache(voices))
 
     def save_transcript(self, meeting_id: MeetingId, turns: list[Turn]) -> None:
         folder = self._folder(meeting_id)
@@ -182,6 +228,9 @@ class LocalFolderRepository:
 
     def _original(self, meeting_id: MeetingId, chunk: AudioChunk) -> Path:
         return self._folder(meeting_id) / AUDIO / ORIGINALS / f"{chunk_stem(chunk)}.wav"
+
+    def _speaker_cache(self, meeting_id: MeetingId, chunk: AudioChunk) -> Path:
+        return self._folder(meeting_id) / SPEAKERS / f"{chunk_stem(chunk)}.json"
 
     def _chunk_json(self, meeting_id: MeetingId, chunk: AudioChunk) -> Path:
         return self._folder(meeting_id) / AUDIO / f"{chunk_stem(chunk)}.json"

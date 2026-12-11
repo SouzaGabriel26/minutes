@@ -15,6 +15,7 @@ from minutes.domain.audio import AudioChunk
 from minutes.domain.meeting import Meeting
 from minutes.domain.summary import Summary
 from minutes.domain.transcript import ChunkTranscript, Note, Turn, VoiceTurn
+from minutes.domain.voices import ChunkVoices
 
 # A meeting's stable name inside its repository: the folder name for the local adapter
 # (`2026-11-05 17-00 Weekly sync`). Opaque to the core.
@@ -110,7 +111,26 @@ class MeetingRepository(Protocol):
         """Delete the temp files of audio writes a cancelled job left behind."""
         ...
 
+    def legacy_audio(self, meeting_id: MeetingId) -> tuple[tuple[AudioChunk, Path], ...]:
+        """Recordings of the first app version (`audio/<stem>.caf`), with the chunk
+        each one becomes once converted."""
+        ...
+
+    def delete_legacy_audio(self, meeting_id: MeetingId, chunk: AudioChunk) -> None:
+        """Delete a recording once its chunk has been written."""
+        ...
+
+    def delete_audio(self, meeting_id: MeetingId) -> None:
+        """Delete every recording, the kept originals and the voiceprints, keeping the
+        Whisper output and the voice turns. Only once a real transcript exists."""
+        ...
+
     # --- transcripts and summary ---
+
+    def transcribed_chunks(self, meeting_id: MeetingId) -> tuple[AudioChunk, ...]:
+        """Chunks with a saved `ChunkTranscript`, whether or not their audio is still
+        there (merge.py reads every `audio/*.json`), sorted like `audio_chunks`."""
+        ...
 
     def load_chunk_transcript(
         self, meeting_id: MeetingId, chunk: AudioChunk
@@ -123,6 +143,16 @@ class MeetingRepository(Protocol):
     def load_voice_turns(self, meeting_id: MeetingId) -> list[VoiceTurn] | None: ...
 
     def save_voice_turns(self, meeting_id: MeetingId, turns: list[VoiceTurn]) -> None: ...
+
+    def load_speaker_cache(self, meeting_id: MeetingId, chunk: AudioChunk) -> ChunkVoices | None:
+        """What voice separation learned about a "them" chunk on an earlier run."""
+        ...
+
+    def save_speaker_cache(
+        self, meeting_id: MeetingId, chunk: AudioChunk, voices: ChunkVoices
+    ) -> None:
+        """Holds voice embeddings (voiceprints): deleted with the audio."""
+        ...
 
     def save_transcript(self, meeting_id: MeetingId, turns: list[Turn]) -> None:
         """The header (title, `Started:`) comes from the meeting's meta.json."""
