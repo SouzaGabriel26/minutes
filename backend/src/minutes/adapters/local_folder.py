@@ -110,6 +110,16 @@ class LocalFolderRepository:
         text = _read_optional(self._chunk_json(meeting_id, chunk))
         return None if text is None else decode_whisper(text, chunk)
 
+    def transcribed_chunks(self, meeting_id: MeetingId) -> tuple[AudioChunk, ...]:
+        audio = self._folder(meeting_id) / AUDIO
+        chunks = []
+        for path in audio.glob("*.json") if audio.is_dir() else ():
+            try:
+                chunks.append(parse_chunk_filename(path.name))
+            except ValueError:
+                continue  # not Whisper output (a hidden temp has a .tmp suffix anyway)
+        return tuple(sorted(chunks, key=chunk_sort_key))
+
     def load_voice_turns(self, meeting_id: MeetingId) -> list[VoiceTurn] | None:
         text = _read_optional(self._folder(meeting_id) / TURNS)
         return None if text is None else decode_turns(text)

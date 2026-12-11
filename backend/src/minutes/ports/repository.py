@@ -112,6 +112,11 @@ class MeetingRepository(Protocol):
 
     # --- transcripts and summary ---
 
+    def transcribed_chunks(self, meeting_id: MeetingId) -> tuple[AudioChunk, ...]:
+        """Chunks with a saved `ChunkTranscript`, whether or not their audio is still
+        there (merge.py reads every `audio/*.json`), sorted like `audio_chunks`."""
+        ...
+
     def load_chunk_transcript(
         self, meeting_id: MeetingId, chunk: AudioChunk
     ) -> ChunkTranscript | None: ...
