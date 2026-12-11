@@ -151,12 +151,14 @@ Baseline on ideal transcripts (`evals/baselines/summary.json`, 2026-12-11, judge
 
 | | Precision | Recall | Found | Summary bullets |
 |---|---|---|---|---|
-| Action items | 0.93 | 1.00 | 26 / 26 | 28 (2 extra) |
+| Action items | 1.00 | 1.00 | 28 / 28 | 28 (0 extra) |
 
-The summary misses no action item. Both extra bullets were commitments said in the first person
-that the ground truth left out (Luis doing the export after the Northwind fix, and the go-live
-date in one-on-one-en), so the gap was in the dataset, not the summary. Both are now in the
-ground truth (28 action items); the next run updates these numbers.
+The summary finds every action item and lists nothing else. The first run of this format scored
+0.93 precision: both extra bullets were commitments said in the first person that the ground
+truth left out (Luis doing the export after the Northwind fix, and the go-live date in
+one-on-one-en), so they were added to the dataset. With a perfect score on ideal transcripts,
+this eval now mainly guards against regressions; the harder test is real transcripts
+(`--transcripts`).
 
 ### 5. System health bar
 
