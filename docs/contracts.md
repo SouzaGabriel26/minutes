@@ -13,7 +13,7 @@ The typed versions of these formats live in `backend/src/minutes/formats/`, with
 
 - **Progress protocol:** each stdout line `STATUS <text>` becomes the job's progress label in the UI. A non-zero exit marks the job failed, and the last output line becomes the error message, unless the user cancelled it. The app buffers the output and appends it to `<meeting>/process.log` when the job exits, so a running job has no entry there yet.
 - **Cancel:** the app starts each job in its own process group and cancels it with SIGTERM to the whole group, then logs `== cancelled` instead of a failure. Every script must leave the meeting consistent when killed at any line:
-  - write each output to a temp name the globs skip, then rename it into place (`aec.py`, `merge.py`, `summarize.sh`);
+  - write each output to a temp name the globs skip, then rename it into place (`aec.py`, `merge.py`, `summarize.sh`, and the backend's `LocalFolderRepository`, which the ported audio preparation in `backend/src/minutes/audio_prep/` writes through);
   - delete audio only as the last step.
 
   `repair_wav.py` renames a file it can't read to `*.wav.broken`, which the `*.wav` globs skip.

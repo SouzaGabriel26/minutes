@@ -82,7 +82,7 @@ def transcription(
     report = run_eval(
         TranscribeScript(TRANSCRIBE_SH),
         "scripts/transcribe.sh",
-        _fixtures(rendered, cases, variants or list(Variant)),
+        rendered_fixtures(rendered, cases, variants or list(Variant)),
         work,
         runs,
     )
@@ -128,7 +128,7 @@ def run_eval(
     return EvalReport(date.today(), name, _environment(), summarize(per_run))
 
 
-def _fixtures(
+def rendered_fixtures(
     rendered: Path, cases: list[str] | None, variants: list[Variant]
 ) -> list[tuple[str, Path]]:
     found = []

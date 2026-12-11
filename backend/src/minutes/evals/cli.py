@@ -12,6 +12,7 @@ import typer
 from minutes.adapters.claude_cli import ClaudeCLI
 from minutes.adapters.summarize_script import SummarizeScript
 from minutes.domain.script import MeetingScript
+from minutes.evals.audio_prep_cli import audio_prep
 from minutes.evals.baseline_json import Scores, decode_scores, encode_run
 from minutes.evals.ideal_transcript import ideal_files
 from minutes.evals.judge import Judge, JudgeError, LLMJudge
@@ -41,6 +42,7 @@ class SummarizerChoice(StrEnum):
 
 app = typer.Typer(help="Score the pipeline against the fixtures.", no_args_is_help=True)
 app.command()(transcription)
+app.command(name="audio-prep")(audio_prep)
 
 
 @app.command()

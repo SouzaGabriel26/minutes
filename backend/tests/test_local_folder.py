@@ -279,3 +279,69 @@ def test_write_atomically_replaces_and_leaves_no_temp(tmp_path: Path) -> None:
     write_atomically(target, "new")
     assert target.read_text() == "new"
     assert list(tmp_path.iterdir()) == [target]
+
+
+# --- audio preparation ---
+
+ME0 = AudioChunk(Channel.ME, 0)
+
+
+def test_audio_is_kept_replaced_and_restored(tmp_path: Path, repo: LocalFolderRepository) -> None:
+    folder = make_meeting(tmp_path, "m", files={"audio/me.0.wav": "recording"})
+    chunk = folder / "audio" / "me.0.wav"
+    assert repo.original_audio_path("m", ME0) is None
+
+    repo.keep_original_audio("m", ME0)
+    repo.replace_audio("m", ME0, lambda temp: temp.write_text("cleaned"))
+    assert chunk.read_text() == "cleaned"
+    kept = repo.original_audio_path("m", ME0)
+    assert kept == folder / "audio" / "original" / "me.0.wav"
+    assert kept.read_text() == "recording"
+    # original/ is not a chunk, so it is never transcribed.
+    assert repo.load("m").audio == repo.audio_chunks("m") == (ME0,)
+
+    repo.restore_original_audio("m", ME0)
+    assert chunk.read_text() == "recording"
+    assert repo.original_audio_path("m", ME0) is None
+
+
+def test_a_failed_audio_write_leaves_the_chunk_and_no_temp(
+    tmp_path: Path, repo: LocalFolderRepository
+) -> None:
+    folder = make_meeting(tmp_path, "m", files={"audio/me.0.wav": "recording"})
+
+    def fail(temp: Path) -> None:
+        temp.write_text("half")
+        raise OSError("disk full")
+
+    with pytest.raises(OSError):
+        repo.replace_audio("m", ME0, fail)
+    assert sorted(p.name for p in (folder / "audio").iterdir()) == ["me.0.wav"]
+    assert (folder / "audio" / "me.0.wav").read_text() == "recording"
+
+
+def test_broken_audio_is_set_aside_and_temps_discarded(
+    tmp_path: Path, repo: LocalFolderRepository
+) -> None:
+    folder = make_meeting(
+        tmp_path,
+        "m",
+        files={
+            "audio/me.0.wav": "RIFF",
+            "audio/.me.5000.wav.tmp": "partial",
+            "audio/original/.me.5000.wav.tmp": "partial",
+            "audio/.notes.md.tmp": "not audio: left alone",
+        },
+    )
+    repo.set_aside_broken_audio("m", ME0)
+    repo.discard_audio_temps("m")
+    assert repo.load("m").broken_audio == ("me.0.wav.broken",)
+    left = sorted(str(p.relative_to(folder)) for p in folder.rglob("*") if p.is_file())
+    assert left == ["audio/.notes.md.tmp", "audio/me.0.wav.broken", "meta.json"]
+
+
+def test_audio_chunks_ignore_the_other_files(tmp_path: Path, repo: LocalFolderRepository) -> None:
+    make_meeting(tmp_path, "m", files={"audio/me.0.wav": "", "notes.md": "not the app's format"})
+    with pytest.raises(ValueError):
+        repo.load("m")
+    assert repo.audio_chunks("m") == (ME0,)
