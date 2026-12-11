@@ -92,7 +92,9 @@ def transcription(
     worse = _print_report(report, reference, against)
     if save:
         BASELINE.parent.mkdir(parents=True, exist_ok=True)
-        BASELINE.write_text(encode_report(report), encoding="utf-8")
+        tmp = BASELINE.with_suffix(".json.tmp")
+        tmp.write_text(encode_report(report), encoding="utf-8")
+        tmp.replace(BASELINE)  # atomic: an interrupted save never truncates the baseline
         typer.echo(f"wrote {BASELINE}")
     if worse:
         raise typer.Exit(1)  # a regression gate for the port tasks
@@ -167,11 +169,11 @@ def _print_report(report: EvalReport, reference: EvalReport | None, against: Pat
     if reference is not None:
         changes = {(c.key, c.metric): c for c in compare(report.results, reference.results)}
         typer.echo(f"\nCompared with {against.name} ({reference.date}); * = beyond tolerance")
-        if reference.environment != report.environment:
+        if not _same_machine(reference.environment, report.environment):
             # Time depends on the machine and the model; rates mostly on the model.
             typer.echo(
                 f"warning: measured on {_describe(reference.environment)}, "
-                f"now on {_describe(report.environment)}; times are not comparable"
+                f"now on {_describe(report.environment)}; times are not compared"
             )
     else:
         typer.echo(f"\nNo reference at {against}")
@@ -187,6 +189,8 @@ def _print_report(report: EvalReport, reference: EvalReport | None, against: Pat
             cells.append(f"{cell:>28}")
         typer.echo(f"{key:28}" + "".join(cells))
     worse = [c for c in changes.values() if c.verdict == "worse"]
+    if reference is not None and not _same_machine(reference.environment, report.environment):
+        worse = [c for c in worse if c.metric not in TIME_METRICS]
     if worse:
         typer.echo("\nWorse than the reference beyond its run-to-run variance:")
         for c in worse:
@@ -195,6 +199,15 @@ def _print_report(report: EvalReport, reference: EvalReport | None, against: Pat
                 f"{_fmt(c.metric, c.current)} (tolerance {_fmt(c.metric, c.tolerance)})"
             )
     return bool(worse)
+
+
+# Compared only on the same hardware and model; an OS update does not count.
+TIME_METRICS = ("seconds", "realtime_factor")
+_MACHINE_KEYS = ("machine", "chip", "whisper_model")
+
+
+def _same_machine(a: dict[str, str], b: dict[str, str]) -> bool:
+    return all(a.get(k) == b.get(k) for k in _MACHINE_KEYS)
 
 
 def _from_repo(path: Path) -> Path:

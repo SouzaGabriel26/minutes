@@ -24,7 +24,7 @@ Runner = Callable[..., subprocess.CompletedProcess[str]]
 def run_in_group(
     command: list[str], *, env: dict[str, str], timeout: float
 ) -> subprocess.CompletedProcess[str]:
-    """Runs `command` in its own process group and, on timeout, kills the whole
+    """Runs `command` in its own process group and, on timeout or interrupt, kills the whole
     group, as the app's Cancel does: killing bash alone would leave whisper-cli
     writing into a folder the next run deletes."""
     with subprocess.Popen(
@@ -37,7 +37,9 @@ def run_in_group(
     ) as process:
         try:
             stdout, stderr = process.communicate(timeout=timeout)
-        except subprocess.TimeoutExpired:
+        except BaseException:
+            # Timeout, or Ctrl-C: the child runs in its own session, so the
+            # terminal's SIGINT never reaches it.
             os.killpg(process.pid, signal.SIGKILL)
             process.communicate()
             raise

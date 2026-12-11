@@ -93,3 +93,9 @@ def test_save_refuses_a_subset(repo: Path) -> None:
     result = invoke(repo, "--variant", "headset", "--save")
     assert result.exit_code == 2
     assert not (repo / "baseline.json").exists()
+
+
+def test_an_os_update_is_still_the_same_machine() -> None:
+    mac = {"machine": "arm64", "os": "macOS 27.0", "whisper_model": "m.bin", "chip": "M2"}
+    assert eval_cli._same_machine(mac, {**mac, "os": "macOS 27.1"})
+    assert not eval_cli._same_machine(mac, {**mac, "chip": "M4"})
