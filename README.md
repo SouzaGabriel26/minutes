@@ -175,6 +175,23 @@ scripts on `/usr/bin/python3`, the other through the port. Every mic file must g
 decision (echo removed or kept) and the same audio, within one 16-bit step per sample; otherwise
 the command lists the files that differ and exits 1.
 
+#### Checking the speech-to-text port (`minutes eval transcription --transcriber backend`)
+
+`backend/src/minutes/transcription/` with `adapters/whisper_cpp.py` is the backend's port of
+`transcribe.py`: the same Silero VAD, clips of up to 28 s, language detected once per channel,
+one `whisper-cli` run per language per 400 clips, and the same `audio/<stem>.json` files and log
+lines. A unit test runs `transcribe.py` and the port on the same fake whisper.cpp and requires
+identical files. On real audio, the transcription eval scores it against the same baseline:
+
+```bash
+uv run --directory backend minutes eval transcription --transcriber backend
+```
+
+Audio preparation and speech to text run in the backend; voice separation and the merge still run
+`diarize.py` and `merge.py` until `minutes transcribe` replaces `transcribe.sh`. The command exits 1
+when WER or speaker accuracy is worse than the baseline beyond its tolerance.
+
+
 ### 4. Summary (`scripts/summarize.sh`, when you click **Summarize**)
 
 `notes.md` + `transcript.md` are piped into `claude -p` (Claude Code's non-interactive mode) with
@@ -390,6 +407,7 @@ This section is general information, not legal advice.
 | `backend/src/minutes/summary/` | `minutes summarize <folder>`: the summary step ported from `scripts/summarize.sh`, same prompt and job contract, through the meeting-folder repository and `LLMProvider` |
 | `backend/src/minutes/evals/`, `evals/baselines/` | `minutes eval summary`: today's summary scored against the fixtures with an LLM judge; `minutes eval transcription`: a copy of every rendered fixture transcribed with `scripts/transcribe.sh`, several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `adapters/summarize_script.py`, `ports/transcriber.py` and `adapters/transcribe_script.py` run the scripts behind interfaces; `minutes eval audio-prep`: the ported audio preparation next to `repair_wav.py` and `aec.py` on every rendered fixture |
 | `backend/src/minutes/audio_prep/` | Audio preparation ported from the scripts: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
+| `backend/src/minutes/transcription/` | Speech to text ported from `scripts/transcribe.py`: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools |
 | `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
 | `scripts/aec.py` | Echo removal for speakers without headphones |
 | `scripts/repair_wav.py` | Recovers audio files left open by a crash |
