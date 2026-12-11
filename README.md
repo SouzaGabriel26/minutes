@@ -153,9 +153,10 @@ Baseline on ideal transcripts (`evals/baselines/summary.json`, 2026-12-11, judge
 |---|---|---|---|---|
 | Action items | 0.93 | 1.00 | 26 / 26 | 28 (2 extra) |
 
-The summary misses no action item. Both extra bullets are commitments said in the first person
-that the ground truth leaves out (Luis doing the export after the Northwind fix, and the go-live
-date in one-on-one-en), so the gap is in the dataset, not the summary.
+The summary misses no action item. Both extra bullets were commitments said in the first person
+that the ground truth left out (Luis doing the export after the Northwind fix, and the go-live
+date in one-on-one-en), so the gap was in the dataset, not the summary. Both are now in the
+ground truth (28 action items); the next run updates these numbers.
 
 ### 5. System health bar
 
