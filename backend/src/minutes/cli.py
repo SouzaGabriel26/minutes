@@ -6,6 +6,7 @@ Thin adapter over core modules; keep domain and pipeline logic out of this file.
 import typer
 
 from minutes.evals.cli import app as eval_app
+from minutes.evals.run_cli import run
 from minutes.fixtures.cli import app as fixtures_app
 from minutes.summary.cli import summarize
 from minutes.transcription.cli import transcribe
@@ -26,3 +27,4 @@ app.add_typer(fixtures_app, name="fixtures")
 app.add_typer(eval_app, name="eval")
 app.command()(transcribe)
 app.command()(summarize)
+app.command()(run)
