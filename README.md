@@ -273,6 +273,37 @@ one-on-one-en), so they were added to the dataset. With a perfect score on ideal
 this eval now mainly guards against regressions; the harder test is real transcripts
 (`--transcripts`).
 
+#### One fixture end to end (`minutes run`)
+
+```bash
+uv run --directory backend minutes run fixtures/meetings/daily-en
+```
+
+Renders the fixture if `fixtures/rendered/` has no copy yet, transcribes a copy of it in
+`fixtures/rendered/run/<variant>/<id>/` with the pipeline of `minutes transcribe`, summarizes the
+transcript with the summarizer of `minutes summarize`, and scores both like the evals above. It
+prints the transcription numbers next to `evals/baselines/transcription.json` and the action
+items next to `evals/baselines/summary.json` (made on ideal transcripts, so a gap there includes
+the transcription's errors). It exits 1 when a step fails or the transcript's quality (WER,
+speaker accuracy) is worse than its baseline beyond the tolerance. Time and the summary's scores
+are reported, not gated, since one run varies; a failed summary still prints the transcription's
+numbers. `--variant speakers` picks the echo variant, `--no-summary` skips the two `claude -p`
+calls, and a bare id (`minutes run daily-en`) works too. The copy keeps its transcript, summary
+and audio to inspect. An existing rendering is reused as it is: after changing a script, render it
+again with `minutes fixtures render`.
+
+End-to-end tests run the same steps with the real tools on the shortest fixture. They take
+minutes and spend a summary and a judge call, so `pytest` (and `check.sh`) leave them out; run
+them on a Mac set up with `setup.sh`:
+
+```bash
+uv run --directory backend pytest -m e2e
+```
+
+Each test is skipped when a tool or model it needs is missing (`say`, whisper.cpp, ffmpeg,
+`speech`, the default Whisper model). Without `-m e2e`, pytest deselects them, even when the file
+is named.
+
 ### 5. System health bar
 
 The health bar at the bottom of the sidebar warns about conditions that make a Mac stutter during calls, along with how to fix them. While recording, thermal or memory pressure also shows as a live badge in the recorder header, and pulse/meter animations ease off under serious or critical thermal throttling:
@@ -417,7 +448,7 @@ This section is general information, not legal advice.
 | `backend/` | Python 3.12+ backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation (every call logged with its purpose, model, tokens, cost and latency), `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
 | `backend/src/minutes/summary/` | `minutes summarize <folder>`: the summary step ported from `scripts/summarize.sh`, same prompt and job contract, through the meeting-folder repository and `LLMProvider` |
-| `backend/src/minutes/evals/`, `evals/baselines/` | `minutes eval summary`: today's summary scored against the fixtures with an LLM judge; `minutes eval transcription`: a copy of every rendered fixture transcribed with `scripts/transcribe.sh`, several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `adapters/summarize_script.py`, `ports/transcriber.py` and `adapters/transcribe_script.py` run the scripts behind interfaces; `minutes eval audio-prep`: the ported audio preparation next to `repair_wav.py` and `aec.py` on every rendered fixture |
+| `backend/src/minutes/evals/`, `evals/baselines/` | `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: today's summary scored against the fixtures with an LLM judge; `minutes eval transcription`: a copy of every rendered fixture transcribed with `scripts/transcribe.sh`, several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `adapters/summarize_script.py`, `ports/transcriber.py` and `adapters/transcribe_script.py` run the scripts behind interfaces; `minutes eval audio-prep`: the ported audio preparation next to `repair_wav.py` and `aec.py` on every rendered fixture |
 | `backend/src/minutes/audio_prep/` | Audio preparation ported from the scripts: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the whole job ported from `scripts/transcribe.sh` (`pipeline.py`, `cli.py`); speech to text from `transcribe.py`: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge from `merge.py` (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
 | `backend/src/minutes/voices/` | Voice separation ported from `scripts/diarize.py`: the stage with its per-file cache (`stage.py`) and the clustering of voices across files (`linking.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |
