@@ -26,6 +26,10 @@ packages = ["src/minutes"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# End-to-end tests run Whisper, `speech`, `say` and claude -p on real fixtures: minutes
+# per test, and a cost per summary. Opt in with `pytest -m e2e`; the default stays fast.
+markers = ["e2e: end to end on a real fixture (macOS tools and models; opt in with -m e2e)"]
+addopts = "-m 'not e2e'"
 
 [tool.ruff]
 target-version = "py312"
