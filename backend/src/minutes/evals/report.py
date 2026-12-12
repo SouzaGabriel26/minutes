@@ -25,6 +25,14 @@ def _line(name: str, score: Score, old: Score | None) -> str:
     )
 
 
+def fixture_lines(result: FixtureResult, previous: Scores | None) -> list[str]:
+    """One fixture's line and its misses, without the aggregate (`minutes run`)."""
+    lines = [_line(result.id, result.action_items.score, (previous or {}).get(result.id))]
+    lines += [f"  missed action item: {m}" for m in result.action_items.missed]
+    lines += [f"  extra action item: {e}" for e in result.action_items.extra]
+    return lines
+
+
 def report_lines(results: list[FixtureResult], previous: Scores | None) -> list[str]:
     """One line per fixture, then the aggregate. Each metric shows its change
     since `previous` (the last committed run) when there is one."""
