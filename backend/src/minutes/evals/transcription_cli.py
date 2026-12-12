@@ -101,7 +101,7 @@ def transcription(
     # Relative paths are read from the repository root, since `uv run --directory
     # backend` runs the command from backend/.
     rendered, against = _from_repo(rendered), _from_repo(against)
-    reference = _load(against)  # before the run: --against may be the last-run file
+    reference = load_report(against)  # before the run: --against may be the last-run file
     work = rendered / WORK_SUBDIR
     report = run_eval(
         _transcriber(transcriber),
@@ -113,7 +113,7 @@ def transcription(
     last = work / LAST_RUN_NAME
     last.parent.mkdir(parents=True, exist_ok=True)
     last.write_text(encode_report(report), encoding="utf-8")
-    worse = _print_report(report, reference, against)
+    worse = print_report(report, reference, against)
     if save:
         BASELINE.parent.mkdir(parents=True, exist_ok=True)
         tmp = BASELINE.with_suffix(".json.tmp")
@@ -149,7 +149,7 @@ def run_eval(
                 f"{m['seconds']:.0f} s"
             )
         per_run.append(scores)
-    return EvalReport(date.today(), name, _environment(), summarize(per_run))
+    return EvalReport(date.today(), name, machine_environment(), summarize(per_run))
 
 
 def _transcriber(choice: TranscriberChoice) -> Transcriber:
@@ -183,7 +183,7 @@ def rendered_fixtures(
     return found
 
 
-def _load(path: Path) -> EvalReport | None:
+def load_report(path: Path) -> EvalReport | None:
     if not path.exists():
         return None
     try:
@@ -193,8 +193,11 @@ def _load(path: Path) -> EvalReport | None:
         return None
 
 
-def _print_report(report: EvalReport, reference: EvalReport | None, against: Path) -> bool:
-    """Prints the table; True when some metric got worse beyond tolerance."""
+def print_report(
+    report: EvalReport, reference: EvalReport | None, against: Path, *, gate_time: bool = True
+) -> bool:
+    """Prints the table; True when some metric got worse beyond tolerance. Time
+    counts only on the reference's machine, and only with `gate_time`."""
     changes: dict[tuple[str, str], Change] = {}
     if reference is not None:
         changes = {(c.key, c.metric): c for c in compare(report.results, reference.results)}
@@ -219,7 +222,10 @@ def _print_report(report: EvalReport, reference: EvalReport | None, against: Pat
             cells.append(f"{cell:>28}")
         typer.echo(f"{key:28}" + "".join(cells))
     worse = [c for c in changes.values() if c.verdict == "worse"]
-    if reference is not None and not _same_machine(reference.environment, report.environment):
+    different = reference is not None and not _same_machine(
+        reference.environment, report.environment
+    )
+    if different or not gate_time:
         worse = [c for c in worse if c.metric not in TIME_METRICS]
     if worse:
         typer.echo("\nWorse than the reference beyond its run-to-run variance:")
@@ -256,7 +262,7 @@ def _signed(metric: str, value: float) -> str:
     return ("+" if value >= 0 else "") + _fmt(metric, value)
 
 
-def _environment() -> dict[str, str]:
+def machine_environment() -> dict[str, str]:
     """What the numbers depend on besides the code. Hardware only, nothing about
     the person: the file is committed to a public repository."""
     env = {
