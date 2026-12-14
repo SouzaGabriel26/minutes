@@ -1,6 +1,7 @@
 """`minutes run`: one fixture through fake engines, scored and compared with
 baselines written under tmp_path."""
 
+import re
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -183,4 +184,7 @@ def test_time_alone_does_not_fail_a_run(tmp_path: Path, script: MeetingScript) -
 def test_an_unknown_fixture_is_refused(repo: Path) -> None:
     result = runner.invoke(app, ["run", "fixtures/meetings/nope"])
     assert result.exit_code == 2
-    assert "has no script.json" in result.output
+    # Typer prints the error in a box sized to the terminal, colored on CI: a long
+    # temp path (macOS) wraps the message across box lines.
+    plain = re.sub(r"\x1b\[[0-9;]*m|[│╭╮╰╯─]", " ", result.output)
+    assert "has no script.json" in " ".join(plain.split())
