@@ -6,11 +6,12 @@ turn that states it. A gold item the speakers never say would make every eval
 that uses it wrong, so a script with problems is never written.
 """
 
-import re
-import unicodedata
 from collections import Counter
 
 from minutes.domain.script import MeetingScript
+from minutes.text import normalize
+
+__all__ = ["normalize", "problems"]
 
 
 def problems(script: MeetingScript) -> list[str]:
@@ -49,14 +50,6 @@ def problems(script: MeetingScript) -> list[str]:
             found.append(f"{label}: due {a.due} is before the meeting ({script.date})")
         found += _quote_problems(label, a.turn, a.quote, text_of)
     return found
-
-
-def normalize(text: str) -> str:
-    """Case, accents, punctuation and spacing do not count when matching a quote,
-    so "Fechado, então!" matches "fechado entao". The words must still match."""
-    decomposed = unicodedata.normalize("NFKD", text.casefold())
-    letters = "".join(c for c in decomposed if not unicodedata.combining(c))
-    return " ".join(re.sub(r"[^\w]+", " ", letters).split())
 
 
 def _quote_problems(label: str, turn: str, quote: str, text_of: dict[str, str]) -> list[str]:

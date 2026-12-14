@@ -9,7 +9,7 @@ scripts write numbers as words, and a Whisper that switches to digits shows up.
 
 from dataclasses import dataclass
 
-from minutes.fixtures.ground_truth import normalize
+from minutes.text import normalize
 
 
 @dataclass(frozen=True, slots=True)
