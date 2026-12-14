@@ -29,7 +29,7 @@ def _quote_line(score: Score, dropped: int | None) -> str:
     """The code-only match of a structured summary, under the judge's line."""
     precision = "  -  " if score.precision is None else f"{score.precision:.2f}"
     recall = "  -  " if score.recall is None else f"{score.recall:.2f}"
-    tail = "" if dropped is None else f", {dropped} dropped by the quote check"
+    tail = "" if dropped is None else f", {dropped} failed the quote check"
     found = f"{score.found}/{score.gold} found{tail}"
     return f"{'':<16} by quote      P {precision:<14} R {recall:<14} {found}"
 
@@ -37,7 +37,7 @@ def _quote_line(score: Score, dropped: int | None) -> str:
 def _quote_details(result: FixtureResult, prefix: str) -> list[str]:
     if result.quotes is None:
         return []
-    return [f"  {prefix}owner wrong or missing: {m}" for m in result.quotes.owner_misses]
+    return [f"  {prefix}found by quote, rejected by judge: {m}" for m in result.quotes.owner_misses]
 
 
 def fixture_lines(result: FixtureResult, previous: Scores | None) -> list[str]:
