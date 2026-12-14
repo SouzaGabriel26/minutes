@@ -11,8 +11,9 @@ from minutes.adapters.local_folder import LocalFolderRepository, write_atomicall
 from minutes.domain.audio import AudioChunk, Channel
 from minutes.domain.meeting import Meeting
 from minutes.domain.speaker import Speaker
-from minutes.domain.summary import Summary
+from minutes.domain.summary import StructuredSummary, Summary
 from minutes.domain.transcript import ChunkTranscript, Note, Segment, Turn, VoiceTurn
+from minutes.formats.summary_json import decode_summary
 from minutes.ports.repository import MeetingNotFoundError, MeetingRepository
 
 START = datetime(2026, 11, 5, 17, 0, 0, tzinfo=UTC)
@@ -221,6 +222,20 @@ def test_save_summary_round_trips(tmp_path: Path, repo: LocalFolderRepository) -
     make_meeting(tmp_path, "m")
     repo.save_summary("m", Summary("## Resumo\n\nTudo certo.\n"))
     assert repo.load("m").summary == Summary("## Resumo\n\nTudo certo.\n")
+
+
+def test_a_structured_summary_also_writes_summary_json(
+    tmp_path: Path, repo: LocalFolderRepository
+) -> None:
+    folder = make_meeting(tmp_path, "m")
+    structured = StructuredSummary("m", "pt", "Tudo certo.", (), (), ())
+    repo.save_summary("m", Summary("# m\n", structured))
+    assert decode_summary((folder / "summary.json").read_text(encoding="utf-8")) == structured
+    # load reads summary.md alone.
+    assert repo.load("m").summary == Summary("# m\n")
+    # A later free-form summary does not leave a JSON that no longer matches.
+    repo.save_summary("m", Summary("# free\n"))
+    assert sorted(p.name for p in folder.iterdir()) == ["meta.json", "summary.md"]
 
 
 def test_chunk_transcript_round_trips_next_to_its_wav(
