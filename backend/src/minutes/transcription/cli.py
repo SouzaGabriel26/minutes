@@ -1,5 +1,6 @@
-"""`minutes transcribe <folder> [language]`: the job the app runs today as
-`scripts/transcribe.sh`, with the same arguments and contract (docs/contracts.md):
+"""`minutes transcribe <folder> [language]`: the transcription job the app runs
+(ported from `scripts/transcribe.sh`, since removed), with the same arguments and
+contract (docs/contracts.md):
 `STATUS <text>` lines on stdout, a non-zero exit with the error on the last
 output line, audio deleted last unless `MINUTES_KEEP_AUDIO=1`, and the folder
 consistent when the job's process group gets SIGTERM at any point.

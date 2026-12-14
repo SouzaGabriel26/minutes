@@ -1,6 +1,6 @@
 # Python backend (`backend/`)
 
-The `minutes` package that will replace `scripts/` (ROADMAP Phase 1). Why each tool was chosen: [docs/stack.md](../docs/stack.md). Decisions and their alternatives: the Decision Log in [ROADMAP.md](../ROADMAP.md).
+The `minutes` package: the transcription and summary jobs the app runs, the fixtures and the evals. Why each tool was chosen: [docs/stack.md](../docs/stack.md). Decisions and their alternatives: the Decision Log in [ROADMAP.md](../ROADMAP.md).
 
 - Python 3.12+, managed by `uv` (`uv run --directory backend ...`; `uv add` to add a dependency so `uv.lock` updates). Pydantic for every LLM output and JSON boundary, pytest, ruff. FastAPI arrives in Phase 5.
 - **Layers** in `src/minutes/`:

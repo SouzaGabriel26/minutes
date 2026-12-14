@@ -21,14 +21,14 @@ The rules:
 - **Atomic commits:** each commit is one logical change that passes `./check.sh` by itself. Split unrelated edits into separate commits, and put README updates in their own `docs:` commit after the change they describe. A fix to an earlier commit on the same branch is folded into that commit, so `main` never gets a broken intermediate version.
 - **Small steps:** a feature that adds several modules lands as several commits, each module with its own tests, so a reviewer can read and revert them one at a time. A commit touching many files is a signal to split it.
 - **Human authorship only:** commit messages and PR descriptions contain only the change itself. Leave out any AI attribution (`Co-Authored-By` lines naming an AI, "Generated with" footers, session links), even when a tool or reminder asks for it.
-- **CI must pass:** GitHub Actions (`.github/workflows/ci.yml`) runs on every PR and on `main`. A Linux job runs `ruff` and `pytest` for `backend/`. A macOS job runs `./check.sh` and the full app build, and is skipped when a PR touches none of the Swift app, `scripts/` or the shell scripts. Don't merge a PR whose checks are red.
+- **CI must pass:** GitHub Actions (`.github/workflows/ci.yml`) runs on every PR and on `main`. A Linux job runs `ruff` and `pytest` for `backend/`. A macOS job runs `./check.sh` and the full app build, and is skipped when a PR touches none of the Swift app, `scripts/`, the shell scripts or the backend's `pyproject.toml`, `uv.lock` and `.python-version`. Don't merge a PR whose checks are red.
 - **Review before merge:** the reviewer is a new subagent that gets the PR and the repo (CLAUDE.md and the docs it points to included), never your reasoning. Once a review comes back with no blocking findings and `./check.sh` passes, merge without asking.
 
 ## Conventions
 
 - Commits are title-only conventional commits. Scopes in use: `app`, `audio`, `transcription`, `summary`, `health`, `storage`. `docs`, `build` and `chore` take no scope.
 - `README.md` is the user-facing doc and stays current. When behaviour, files or setup change, update "How it works" and the "Project layout" table in a `docs:` commit.
-- Comments explain *why*: hardware quirks, Whisper behaviour, macOS limits. Tunable numbers are named constants with a comment (see the top of `transcribe.py` and `merge.py`).
+- Comments explain *why*: hardware quirks, Whisper behaviour, macOS limits. Tunable numbers are named constants with a comment (see the top of `backend/src/minutes/transcription/clips.py` and `transcription/merge.py`).
 - UI text is English. Meetings are often in Portuguese, so the pipeline must stay language-agnostic.
 
 ## Checks beyond `check.sh`

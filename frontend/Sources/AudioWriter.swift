@@ -51,7 +51,7 @@ final class ChannelStats: @unchecked Sendable {
 ///
 /// The recording is split into files of about `chunkSeconds`, named
 /// <speaker>.<offset-ms>.wav like a device-change segment. A crash then loses at
-/// most the open file, and the scripts only ever hold one file in memory.
+/// most the open file, and the pipeline only ever holds one file in memory.
 /// Switching files keeps the converter, so no sample is lost or doubled.
 final class CompactAudioWriter {
     static let outputFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000,

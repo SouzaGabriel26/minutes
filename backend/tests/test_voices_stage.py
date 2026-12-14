@@ -13,7 +13,6 @@ from minutes.domain.transcript import VoiceTurn
 from minutes.ports.voice_engine import VoiceEngine
 from minutes.voices.stage import separate_voices
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "diarize.py"
 RATE = 16_000
 
 # The diarizer's answer per chunk stem: (start s, end s, local speaker).

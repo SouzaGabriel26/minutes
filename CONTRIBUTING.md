@@ -7,7 +7,7 @@ Thanks for your interest in Minutes. Issues and pull requests are welcome.
 - For anything larger than a small fix, open an issue first so the approach can be discussed.
 - Read [README.md](README.md) for how the app works, [ROADMAP.md](ROADMAP.md) for the plan,
   and [docs/workflow.md](docs/workflow.md) for the commit and pull request conventions.
-- The app, the scripts and the backend share file formats that no compiler checks. If you change
+- The app and the backend share file formats that no compiler checks. If you change
   what one of them reads or writes, read [docs/contracts.md](docs/contracts.md) first.
 
 ## Making a change
@@ -16,8 +16,7 @@ Thanks for your interest in Minutes. Issues and pull requests are welcome.
 2. Keep each commit to one logical change, with a title-only
    [conventional commit](https://www.conventionalcommits.org/) message, for example
    `fix(transcription): keep audio when Whisper fails`.
-3. Run `./check.sh` and make sure it passes. It runs on macOS only (Swift typecheck, system
-   Python 3.9) and needs [`uv`](https://docs.astral.sh/uv/) for the backend checks.
+3. Run `./check.sh` and make sure it passes. It runs on macOS only (Swift typecheck) and needs [`uv`](https://docs.astral.sh/uv/) for the backend checks.
 4. Open a pull request that explains what changed and how you verified it. CI must be green
    before it can be merged.
 
