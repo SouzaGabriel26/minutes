@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "date": "2026-12-11",
-  "transcriber": "scripts/transcribe.sh",
+  "date": "2026-12-14",
+  "transcriber": "minutes transcribe",
   "environment": {
     "machine": "arm64",
     "os": "macOS 27.0.1",
@@ -16,8 +16,8 @@
         "wer_them": 0.1667,
         "speaker_accuracy": 0.6364,
         "side_accuracy": 0.9773,
-        "seconds": 58.4675,
-        "realtime_factor": 0.3029
+        "seconds": 58.6586,
+        "realtime_factor": 0.3039
       },
       "spread": {
         "wer": 0.0,
@@ -25,8 +25,8 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 3.3931,
-        "realtime_factor": 0.0176
+        "seconds": 8.4349,
+        "realtime_factor": 0.0437
       },
       "runs": [
         {
@@ -35,8 +35,8 @@
           "wer_them": 0.1667,
           "speaker_accuracy": 0.6364,
           "side_accuracy": 0.9773,
-          "seconds": 59.0732,
-          "realtime_factor": 0.3061
+          "seconds": 53.6435,
+          "realtime_factor": 0.2779
         },
         {
           "wer": 0.1358,
@@ -44,8 +44,8 @@
           "wer_them": 0.1667,
           "speaker_accuracy": 0.6364,
           "side_accuracy": 0.9773,
-          "seconds": 56.4681,
-          "realtime_factor": 0.2926
+          "seconds": 60.2539,
+          "realtime_factor": 0.3122
         },
         {
           "wer": 0.1358,
@@ -53,20 +53,20 @@
           "wer_them": 0.1667,
           "speaker_accuracy": 0.6364,
           "side_accuracy": 0.9773,
-          "seconds": 59.8612,
-          "realtime_factor": 0.3102
+          "seconds": 62.0784,
+          "realtime_factor": 0.3216
         }
       ]
     },
     "headset/daily-en": {
       "mean": {
-        "wer": 0.0225,
+        "wer": 0.0113,
         "wer_you": 0.0,
-        "wer_them": 0.0285,
-        "speaker_accuracy": 0.7692,
+        "wer_them": 0.0142,
+        "speaker_accuracy": 0.8077,
         "side_accuracy": 1.0,
-        "seconds": 37.9524,
-        "realtime_factor": 0.2875
+        "seconds": 33.1399,
+        "realtime_factor": 0.2511
       },
       "spread": {
         "wer": 0.0,
@@ -74,48 +74,48 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 1.1252,
-        "realtime_factor": 0.0085
+        "seconds": 4.5889,
+        "realtime_factor": 0.0348
       },
       "runs": [
         {
-          "wer": 0.0225,
+          "wer": 0.0113,
           "wer_you": 0.0,
-          "wer_them": 0.0285,
-          "speaker_accuracy": 0.7692,
+          "wer_them": 0.0142,
+          "speaker_accuracy": 0.8077,
           "side_accuracy": 1.0,
-          "seconds": 37.5875,
-          "realtime_factor": 0.2848
+          "seconds": 30.2031,
+          "realtime_factor": 0.2288
         },
         {
-          "wer": 0.0225,
+          "wer": 0.0113,
           "wer_you": 0.0,
-          "wer_them": 0.0285,
-          "speaker_accuracy": 0.7692,
+          "wer_them": 0.0142,
+          "speaker_accuracy": 0.8077,
           "side_accuracy": 1.0,
-          "seconds": 37.5723,
-          "realtime_factor": 0.2846
+          "seconds": 34.4247,
+          "realtime_factor": 0.2608
         },
         {
-          "wer": 0.0225,
+          "wer": 0.0113,
           "wer_you": 0.0,
-          "wer_them": 0.0285,
-          "speaker_accuracy": 0.7692,
+          "wer_them": 0.0142,
+          "speaker_accuracy": 0.8077,
           "side_accuracy": 1.0,
-          "seconds": 38.6974,
-          "realtime_factor": 0.2932
+          "seconds": 34.792,
+          "realtime_factor": 0.2636
         }
       ]
     },
     "headset/group-en": {
       "mean": {
-        "wer": 0.0502,
-        "wer_you": 0.0529,
-        "wer_them": 0.0493,
+        "wer": 0.036,
+        "wer_you": 0.0308,
+        "wer_them": 0.0377,
         "speaker_accuracy": 0.7667,
         "side_accuracy": 1.0,
-        "seconds": 95.8688,
-        "realtime_factor": 0.2879
+        "seconds": 91.5511,
+        "realtime_factor": 0.2749
       },
       "spread": {
         "wer": 0.0,
@@ -123,36 +123,36 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 17.1088,
-        "realtime_factor": 0.0514
+        "seconds": 15.3045,
+        "realtime_factor": 0.046
       },
       "runs": [
         {
-          "wer": 0.0502,
-          "wer_you": 0.0529,
-          "wer_them": 0.0493,
+          "wer": 0.036,
+          "wer_you": 0.0308,
+          "wer_them": 0.0377,
           "speaker_accuracy": 0.7667,
           "side_accuracy": 1.0,
-          "seconds": 87.5185,
-          "realtime_factor": 0.2628
+          "seconds": 81.6931,
+          "realtime_factor": 0.2453
         },
         {
-          "wer": 0.0502,
-          "wer_you": 0.0529,
-          "wer_them": 0.0493,
+          "wer": 0.036,
+          "wer_you": 0.0308,
+          "wer_them": 0.0377,
           "speaker_accuracy": 0.7667,
           "side_accuracy": 1.0,
-          "seconds": 104.6273,
-          "realtime_factor": 0.3142
+          "seconds": 96.9976,
+          "realtime_factor": 0.2913
         },
         {
-          "wer": 0.0502,
-          "wer_you": 0.0529,
-          "wer_them": 0.0493,
+          "wer": 0.036,
+          "wer_you": 0.0308,
+          "wer_them": 0.0377,
           "speaker_accuracy": 0.7667,
           "side_accuracy": 1.0,
-          "seconds": 95.4608,
-          "realtime_factor": 0.2867
+          "seconds": 95.9625,
+          "realtime_factor": 0.2882
         }
       ]
     },
@@ -163,8 +163,8 @@
         "wer_them": 0.0468,
         "speaker_accuracy": 0.7368,
         "side_accuracy": 1.0,
-        "seconds": 72.7311,
-        "realtime_factor": 0.2945
+        "seconds": 70.3678,
+        "realtime_factor": 0.2849
       },
       "spread": {
         "wer": 0.0,
@@ -172,8 +172,8 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 8.8493,
-        "realtime_factor": 0.0358
+        "seconds": 3.9244,
+        "realtime_factor": 0.0159
       },
       "runs": [
         {
@@ -182,8 +182,8 @@
           "wer_them": 0.0468,
           "speaker_accuracy": 0.7368,
           "side_accuracy": 1.0,
-          "seconds": 67.0389,
-          "realtime_factor": 0.2714
+          "seconds": 67.8085,
+          "realtime_factor": 0.2745
         },
         {
           "wer": 0.055,
@@ -191,8 +191,8 @@
           "wer_them": 0.0468,
           "speaker_accuracy": 0.7368,
           "side_accuracy": 1.0,
-          "seconds": 75.2662,
-          "realtime_factor": 0.3047
+          "seconds": 71.7329,
+          "realtime_factor": 0.2904
         },
         {
           "wer": 0.055,
@@ -200,8 +200,8 @@
           "wer_them": 0.0468,
           "speaker_accuracy": 0.7368,
           "side_accuracy": 1.0,
-          "seconds": 75.8882,
-          "realtime_factor": 0.3072
+          "seconds": 71.5621,
+          "realtime_factor": 0.2897
         }
       ]
     },
@@ -212,8 +212,8 @@
         "wer_them": 0.0485,
         "speaker_accuracy": 0.8333,
         "side_accuracy": 0.9444,
-        "seconds": 49.893,
-        "realtime_factor": 0.3042
+        "seconds": 52.6874,
+        "realtime_factor": 0.3213
       },
       "spread": {
         "wer": 0.0,
@@ -221,8 +221,8 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 1.4201,
-        "realtime_factor": 0.0087
+        "seconds": 3.2363,
+        "realtime_factor": 0.0197
       },
       "runs": [
         {
@@ -231,8 +231,8 @@
           "wer_them": 0.0485,
           "speaker_accuracy": 0.8333,
           "side_accuracy": 0.9444,
-          "seconds": 50.5842,
-          "realtime_factor": 0.3084
+          "seconds": 54.0334,
+          "realtime_factor": 0.3295
         },
         {
           "wer": 0.0629,
@@ -240,8 +240,8 @@
           "wer_them": 0.0485,
           "speaker_accuracy": 0.8333,
           "side_accuracy": 0.9444,
-          "seconds": 49.1642,
-          "realtime_factor": 0.2998
+          "seconds": 50.797,
+          "realtime_factor": 0.3097
         },
         {
           "wer": 0.0629,
@@ -249,8 +249,8 @@
           "wer_them": 0.0485,
           "speaker_accuracy": 0.8333,
           "side_accuracy": 0.9444,
-          "seconds": 49.9305,
-          "realtime_factor": 0.3045
+          "seconds": 53.2317,
+          "realtime_factor": 0.3246
         }
       ]
     },
@@ -261,8 +261,8 @@
         "wer_them": 0.0466,
         "speaker_accuracy": 0.6875,
         "side_accuracy": 1.0,
-        "seconds": 62.3928,
-        "realtime_factor": 0.3428
+        "seconds": 65.6576,
+        "realtime_factor": 0.3608
       },
       "spread": {
         "wer": 0.0,
@@ -270,8 +270,8 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 4.0728,
-        "realtime_factor": 0.0224
+        "seconds": 6.9809,
+        "realtime_factor": 0.0384
       },
       "runs": [
         {
@@ -280,8 +280,8 @@
           "wer_them": 0.0466,
           "speaker_accuracy": 0.6875,
           "side_accuracy": 1.0,
-          "seconds": 64.8855,
-          "realtime_factor": 0.3565
+          "seconds": 69.8549,
+          "realtime_factor": 0.3838
         },
         {
           "wer": 0.0537,
@@ -289,8 +289,8 @@
           "wer_them": 0.0466,
           "speaker_accuracy": 0.6875,
           "side_accuracy": 1.0,
-          "seconds": 60.8127,
-          "realtime_factor": 0.3341
+          "seconds": 62.874,
+          "realtime_factor": 0.3455
         },
         {
           "wer": 0.0537,
@@ -298,8 +298,8 @@
           "wer_them": 0.0466,
           "speaker_accuracy": 0.6875,
           "side_accuracy": 1.0,
-          "seconds": 61.4802,
-          "realtime_factor": 0.3378
+          "seconds": 64.2439,
+          "realtime_factor": 0.353
         }
       ]
     },
@@ -310,8 +310,8 @@
         "wer_them": 0.1667,
         "speaker_accuracy": 0.6364,
         "side_accuracy": 0.9773,
-        "seconds": 63.1286,
-        "realtime_factor": 0.3271
+        "seconds": 60.3192,
+        "realtime_factor": 0.3125
       },
       "spread": {
         "wer": 0.0,
@@ -319,8 +319,8 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 7.7334,
-        "realtime_factor": 0.0401
+        "seconds": 5.1698,
+        "realtime_factor": 0.0268
       },
       "runs": [
         {
@@ -329,8 +329,8 @@
           "wer_them": 0.1667,
           "speaker_accuracy": 0.6364,
           "side_accuracy": 0.9773,
-          "seconds": 61.0822,
-          "realtime_factor": 0.3165
+          "seconds": 58.3368,
+          "realtime_factor": 0.3023
         },
         {
           "wer": 0.1396,
@@ -338,8 +338,8 @@
           "wer_them": 0.1667,
           "speaker_accuracy": 0.6364,
           "side_accuracy": 0.9773,
-          "seconds": 60.285,
-          "realtime_factor": 0.3124
+          "seconds": 59.1143,
+          "realtime_factor": 0.3063
         },
         {
           "wer": 0.1396,
@@ -347,8 +347,8 @@
           "wer_them": 0.1667,
           "speaker_accuracy": 0.6364,
           "side_accuracy": 0.9773,
-          "seconds": 68.0185,
-          "realtime_factor": 0.3524
+          "seconds": 63.5066,
+          "realtime_factor": 0.329
         }
       ]
     },
@@ -359,8 +359,8 @@
         "wer_them": 0.0142,
         "speaker_accuracy": 0.8077,
         "side_accuracy": 1.0,
-        "seconds": 47.0749,
-        "realtime_factor": 0.3566
+        "seconds": 37.5928,
+        "realtime_factor": 0.2848
       },
       "spread": {
         "wer": 0.0,
@@ -368,8 +368,8 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 21.9262,
-        "realtime_factor": 0.1661
+        "seconds": 2.8358,
+        "realtime_factor": 0.0215
       },
       "runs": [
         {
@@ -378,8 +378,8 @@
           "wer_them": 0.0142,
           "speaker_accuracy": 0.8077,
           "side_accuracy": 1.0,
-          "seconds": 39.2924,
-          "realtime_factor": 0.2977
+          "seconds": 36.3067,
+          "realtime_factor": 0.2751
         },
         {
           "wer": 0.0113,
@@ -387,8 +387,8 @@
           "wer_them": 0.0142,
           "speaker_accuracy": 0.8077,
           "side_accuracy": 1.0,
-          "seconds": 40.7136,
-          "realtime_factor": 0.3084
+          "seconds": 37.3292,
+          "realtime_factor": 0.2828
         },
         {
           "wer": 0.0113,
@@ -396,8 +396,8 @@
           "wer_them": 0.0142,
           "speaker_accuracy": 0.8077,
           "side_accuracy": 1.0,
-          "seconds": 61.2186,
-          "realtime_factor": 0.4638
+          "seconds": 39.1425,
+          "realtime_factor": 0.2965
         }
       ]
     },
@@ -408,8 +408,8 @@
         "wer_them": 0.0377,
         "speaker_accuracy": 0.7667,
         "side_accuracy": 1.0,
-        "seconds": 117.594,
-        "realtime_factor": 0.3531
+        "seconds": 101.0058,
+        "realtime_factor": 0.3033
       },
       "spread": {
         "wer": 0.0,
@@ -417,8 +417,8 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 48.9277,
-        "realtime_factor": 0.1469
+        "seconds": 3.6857,
+        "realtime_factor": 0.0111
       },
       "runs": [
         {
@@ -427,8 +427,8 @@
           "wer_them": 0.0377,
           "speaker_accuracy": 0.7667,
           "side_accuracy": 1.0,
-          "seconds": 99.1058,
-          "realtime_factor": 0.2976
+          "seconds": 98.7171,
+          "realtime_factor": 0.2964
         },
         {
           "wer": 0.0808,
@@ -436,8 +436,8 @@
           "wer_them": 0.0377,
           "speaker_accuracy": 0.7667,
           "side_accuracy": 1.0,
-          "seconds": 105.6427,
-          "realtime_factor": 0.3172
+          "seconds": 101.8973,
+          "realtime_factor": 0.306
         },
         {
           "wer": 0.0808,
@@ -445,8 +445,8 @@
           "wer_them": 0.0377,
           "speaker_accuracy": 0.7667,
           "side_accuracy": 1.0,
-          "seconds": 148.0335,
-          "realtime_factor": 0.4445
+          "seconds": 102.4029,
+          "realtime_factor": 0.3075
         }
       ]
     },
@@ -457,8 +457,8 @@
         "wer_them": 0.0468,
         "speaker_accuracy": 0.7368,
         "side_accuracy": 1.0,
-        "seconds": 85.3304,
-        "realtime_factor": 0.3455
+        "seconds": 72.6883,
+        "realtime_factor": 0.2943
       },
       "spread": {
         "wer": 0.0,
@@ -466,8 +466,8 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 39.8499,
-        "realtime_factor": 0.1613
+        "seconds": 1.9471,
+        "realtime_factor": 0.0079
       },
       "runs": [
         {
@@ -476,8 +476,8 @@
           "wer_them": 0.0468,
           "speaker_accuracy": 0.7368,
           "side_accuracy": 1.0,
-          "seconds": 71.3315,
-          "realtime_factor": 0.2888
+          "seconds": 71.502,
+          "realtime_factor": 0.2895
         },
         {
           "wer": 0.0533,
@@ -485,8 +485,8 @@
           "wer_them": 0.0468,
           "speaker_accuracy": 0.7368,
           "side_accuracy": 1.0,
-          "seconds": 73.4784,
-          "realtime_factor": 0.2975
+          "seconds": 73.114,
+          "realtime_factor": 0.296
         },
         {
           "wer": 0.0533,
@@ -494,8 +494,8 @@
           "wer_them": 0.0468,
           "speaker_accuracy": 0.7368,
           "side_accuracy": 1.0,
-          "seconds": 111.1814,
-          "realtime_factor": 0.4501
+          "seconds": 73.449,
+          "realtime_factor": 0.2974
         }
       ]
     },
@@ -506,8 +506,8 @@
         "wer_them": 0.0485,
         "speaker_accuracy": 0.8333,
         "side_accuracy": 0.9444,
-        "seconds": 58.2087,
-        "realtime_factor": 0.3549
+        "seconds": 55.3849,
+        "realtime_factor": 0.3377
       },
       "spread": {
         "wer": 0.0,
@@ -515,8 +515,8 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 11.145,
-        "realtime_factor": 0.068
+        "seconds": 6.3392,
+        "realtime_factor": 0.0387
       },
       "runs": [
         {
@@ -525,8 +525,8 @@
           "wer_them": 0.0485,
           "speaker_accuracy": 0.8333,
           "side_accuracy": 0.9444,
-          "seconds": 56.479,
-          "realtime_factor": 0.3444
+          "seconds": 51.782,
+          "realtime_factor": 0.3157
         },
         {
           "wer": 0.0629,
@@ -534,8 +534,8 @@
           "wer_them": 0.0485,
           "speaker_accuracy": 0.8333,
           "side_accuracy": 0.9444,
-          "seconds": 53.501,
-          "realtime_factor": 0.3262
+          "seconds": 58.1212,
+          "realtime_factor": 0.3544
         },
         {
           "wer": 0.0629,
@@ -543,8 +543,8 @@
           "wer_them": 0.0485,
           "speaker_accuracy": 0.8333,
           "side_accuracy": 0.9444,
-          "seconds": 64.646,
-          "realtime_factor": 0.3942
+          "seconds": 56.2515,
+          "realtime_factor": 0.343
         }
       ]
     },
@@ -555,8 +555,8 @@
         "wer_them": 0.0466,
         "speaker_accuracy": 0.6562,
         "side_accuracy": 0.9688,
-        "seconds": 67.948,
-        "realtime_factor": 0.3733
+        "seconds": 65.0437,
+        "realtime_factor": 0.3574
       },
       "spread": {
         "wer": 0.0,
@@ -564,8 +564,8 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 22.9471,
-        "realtime_factor": 0.1261
+        "seconds": 6.6875,
+        "realtime_factor": 0.0367
       },
       "runs": [
         {
@@ -574,8 +574,8 @@
           "wer_them": 0.0466,
           "speaker_accuracy": 0.6562,
           "side_accuracy": 0.9688,
-          "seconds": 58.626,
-          "realtime_factor": 0.3221
+          "seconds": 61.5689,
+          "realtime_factor": 0.3383
         },
         {
           "wer": 0.0902,
@@ -583,8 +583,8 @@
           "wer_them": 0.0466,
           "speaker_accuracy": 0.6562,
           "side_accuracy": 0.9688,
-          "seconds": 63.645,
-          "realtime_factor": 0.3497
+          "seconds": 68.2563,
+          "realtime_factor": 0.375
         },
         {
           "wer": 0.0902,
@@ -592,20 +592,20 @@
           "wer_them": 0.0466,
           "speaker_accuracy": 0.6562,
           "side_accuracy": 0.9688,
-          "seconds": 81.5731,
-          "realtime_factor": 0.4482
+          "seconds": 65.3059,
+          "realtime_factor": 0.3588
         }
       ]
     },
     "all": {
       "mean": {
-        "wer": 0.0704,
-        "wer_you": 0.0836,
-        "wer_them": 0.0635,
-        "speaker_accuracy": 0.7373,
+        "wer": 0.0678,
+        "wer_you": 0.0814,
+        "wer_them": 0.0607,
+        "speaker_accuracy": 0.7394,
         "side_accuracy": 0.9852,
-        "seconds": 816.5901,
-        "realtime_factor": 0.3264
+        "seconds": 764.0971,
+        "realtime_factor": 0.3054
       },
       "spread": {
         "wer": 0.0,
@@ -613,48 +613,48 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 163.3846,
-        "realtime_factor": 0.0653
+        "seconds": 46.4791,
+        "realtime_factor": 0.0186
       },
       "runs": [
         {
-          "wer": 0.0704,
-          "wer_you": 0.0836,
-          "wer_them": 0.0635,
-          "speaker_accuracy": 0.7373,
+          "wer": 0.0678,
+          "wer_you": 0.0814,
+          "wer_them": 0.0607,
+          "speaker_accuracy": 0.7394,
           "side_accuracy": 0.9852,
-          "seconds": 752.6047,
-          "realtime_factor": 0.3008
+          "seconds": 735.4499,
+          "realtime_factor": 0.2939
         },
         {
-          "wer": 0.0704,
-          "wer_you": 0.0836,
-          "wer_them": 0.0635,
-          "speaker_accuracy": 0.7373,
+          "wer": 0.0678,
+          "wer_you": 0.0814,
+          "wer_them": 0.0607,
+          "speaker_accuracy": 0.7394,
           "side_accuracy": 0.9852,
-          "seconds": 781.1764,
-          "realtime_factor": 0.3122
+          "seconds": 774.9125,
+          "realtime_factor": 0.3097
         },
         {
-          "wer": 0.0704,
-          "wer_you": 0.0836,
-          "wer_them": 0.0635,
-          "speaker_accuracy": 0.7373,
+          "wer": 0.0678,
+          "wer_you": 0.0814,
+          "wer_them": 0.0607,
+          "speaker_accuracy": 0.7394,
           "side_accuracy": 0.9852,
-          "seconds": 915.9893,
-          "realtime_factor": 0.3661
+          "seconds": 781.929,
+          "realtime_factor": 0.3125
         }
       ]
     },
     "headset": {
       "mean": {
-        "wer": 0.0642,
-        "wer_you": 0.0603,
-        "wer_them": 0.0663,
-        "speaker_accuracy": 0.7373,
+        "wer": 0.059,
+        "wer_you": 0.0558,
+        "wer_them": 0.0607,
+        "speaker_accuracy": 0.7415,
         "side_accuracy": 0.9873,
-        "seconds": 377.3056,
-        "realtime_factor": 0.3016
+        "seconds": 372.0624,
+        "realtime_factor": 0.2974
       },
       "spread": {
         "wer": 0.0,
@@ -662,36 +662,36 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 17.2229,
-        "realtime_factor": 0.0138
+        "seconds": 24.6341,
+        "realtime_factor": 0.0197
       },
       "runs": [
         {
-          "wer": 0.0642,
-          "wer_you": 0.0603,
-          "wer_them": 0.0663,
-          "speaker_accuracy": 0.7373,
+          "wer": 0.059,
+          "wer_you": 0.0558,
+          "wer_them": 0.0607,
+          "speaker_accuracy": 0.7415,
           "side_accuracy": 0.9873,
-          "seconds": 366.6878,
-          "realtime_factor": 0.2931
+          "seconds": 357.2364,
+          "realtime_factor": 0.2856
         },
         {
-          "wer": 0.0642,
-          "wer_you": 0.0603,
-          "wer_them": 0.0663,
-          "speaker_accuracy": 0.7373,
+          "wer": 0.059,
+          "wer_you": 0.0558,
+          "wer_them": 0.0607,
+          "speaker_accuracy": 0.7415,
           "side_accuracy": 0.9873,
-          "seconds": 383.9107,
-          "realtime_factor": 0.3069
+          "seconds": 377.0801,
+          "realtime_factor": 0.3014
         },
         {
-          "wer": 0.0642,
-          "wer_you": 0.0603,
-          "wer_them": 0.0663,
-          "speaker_accuracy": 0.7373,
+          "wer": 0.059,
+          "wer_you": 0.0558,
+          "wer_them": 0.0607,
+          "speaker_accuracy": 0.7415,
           "side_accuracy": 0.9873,
-          "seconds": 381.3182,
-          "realtime_factor": 0.3048
+          "seconds": 381.8706,
+          "realtime_factor": 0.3053
         }
       ]
     },
@@ -702,8 +702,8 @@
         "wer_them": 0.0607,
         "speaker_accuracy": 0.7373,
         "side_accuracy": 0.9831,
-        "seconds": 439.2846,
-        "realtime_factor": 0.3511
+        "seconds": 392.0347,
+        "realtime_factor": 0.3134
       },
       "spread": {
         "wer": 0.0,
@@ -711,8 +711,8 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
-        "seconds": 148.7543,
-        "realtime_factor": 0.1189
+        "seconds": 21.845,
+        "realtime_factor": 0.0175
       },
       "runs": [
         {
@@ -721,8 +721,8 @@
           "wer_them": 0.0607,
           "speaker_accuracy": 0.7373,
           "side_accuracy": 0.9831,
-          "seconds": 385.9168,
-          "realtime_factor": 0.3085
+          "seconds": 378.2134,
+          "realtime_factor": 0.3023
         },
         {
           "wer": 0.0766,
@@ -730,8 +730,8 @@
           "wer_them": 0.0607,
           "speaker_accuracy": 0.7373,
           "side_accuracy": 0.9831,
-          "seconds": 397.2658,
-          "realtime_factor": 0.3176
+          "seconds": 397.8323,
+          "realtime_factor": 0.318
         },
         {
           "wer": 0.0766,
@@ -739,8 +739,8 @@
           "wer_them": 0.0607,
           "speaker_accuracy": 0.7373,
           "side_accuracy": 0.9831,
-          "seconds": 534.6711,
-          "realtime_factor": 0.4274
+          "seconds": 400.0584,
+          "realtime_factor": 0.3198
         }
       ]
     }
