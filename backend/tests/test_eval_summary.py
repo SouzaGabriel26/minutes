@@ -162,10 +162,11 @@ def test_quote_metrics_round_trip_and_older_files_still_read(script: MeetingScri
 def test_report_shows_the_quote_match_under_the_judge(script: MeetingScript) -> None:
     result = evaluate(script, StructuredSummarizer("X"), FakeJudge(Judgment(())))
     lines = report_lines([result], None)
-    assert sum("by quote" in ln for ln in lines) == 2  # the fixture and the aggregate
-    assert any("1/1 found, 1 dropped by the quote check" in ln for ln in lines)
+    assert sum(" by quote  " in ln for ln in lines) == 2  # the fixture and the aggregate
+    assert any("1/1 found, 1 failed the quote check" in ln for ln in lines)
     assert (
-        "  sample-pt owner wrong or missing: Bruno Lima: Terminar os testes de pagamento" in lines
+        "  sample-pt found by quote, rejected by judge: Bruno Lima: Terminar os testes de pagamento"
+        in lines
     )
 
 

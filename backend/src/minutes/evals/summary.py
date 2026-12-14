@@ -63,8 +63,8 @@ class QuoteResult:
     """The extra, code-only metrics of a structured summary (Phase 2)."""
 
     match: KindResult  # action items matched to the ground truth by quote, owners ignored
-    owner_misses: tuple[str, ...]  # gold items found by quote that the judge did not accept
-    dropped: int  # items the summarizer left out because their quote was not found
+    owner_misses: tuple[str, ...]  # gold items found by quote that the judge rejected
+    dropped: int  # items that failed the quote check (removed, or highlights kept unquoted)
 
 
 @dataclass(frozen=True, slots=True)

@@ -6,7 +6,8 @@ may replace it once they agree over several runs.
 
 A summary item and a ground-truth item match when their quotes share a run of
 words. Owners are not compared: a task found by quote that the judge rejects is
-usually a task given to the wrong person (or to an unnamed `Them (Speaker N)`).
+usually a task given to the wrong person (or to an unnamed `Them (Speaker N)`),
+though the judge may also have rejected its wording.
 """
 
 from collections.abc import Sequence

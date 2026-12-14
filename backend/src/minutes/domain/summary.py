@@ -69,7 +69,8 @@ class StructuredSummary:
 class Summary:
     """`markdown` is summary.md. `structured` is what it was rendered from, None for
     a free-form summary (made before Phase 2, or read back from summary.md alone).
-    `dropped` names the items left out because their quote was not found."""
+    `dropped` names the items whose quote was not found: topics and action items
+    left out, and highlights kept without their evidence."""
 
     markdown: str
     structured: StructuredSummary | None = None
