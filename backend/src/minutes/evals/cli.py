@@ -50,7 +50,7 @@ def summary(
         typer.Option(
             "--transcripts",
             help="Folder of transcribed meetings (<dir>/<case>/transcript.md, e.g. "
-            "fixtures/rendered/headset). Default: ideal transcripts built from the scripts.",
+            "fixtures/rendered/eval/headset). Default: ideal transcripts built from the scripts.",
         ),
     ] = None,
     out: Annotated[
