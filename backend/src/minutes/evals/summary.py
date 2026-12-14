@@ -1,6 +1,10 @@
 """Summary eval: how many of a fixture's action items the summary gets (recall),
 and how many of the summary's action items are real (precision).
 
+The judge's match is the official one. For a structured summary, the same counts
+are also made by quote in code (`quote_match`), with the items the judge missed only
+for their owner and the items the quote check dropped.
+
 - recall = ground-truth items stated by at least one summary bullet / ground-truth items;
 - precision = summary bullets that state at least one ground-truth item / summary bullets.
 
@@ -16,6 +20,7 @@ from datetime import datetime
 from minutes.domain.script import MeetingScript
 from minutes.evals.ideal_transcript import ideal_files
 from minutes.evals.judge import Judge, SummaryItem, action_item_ids
+from minutes.evals.quote_match import match_by_quote
 from minutes.ports.summarizer import Summarizer
 
 
@@ -54,11 +59,21 @@ class KindResult:
 
 
 @dataclass(frozen=True, slots=True)
+class QuoteResult:
+    """The extra, code-only metrics of a structured summary (Phase 2)."""
+
+    match: KindResult  # action items matched to the ground truth by quote, owners ignored
+    owner_misses: tuple[str, ...]  # gold items found by quote that the judge did not accept
+    dropped: int  # items the summarizer left out because their quote was not found
+
+
+@dataclass(frozen=True, slots=True)
 class FixtureResult:
     id: str
     action_items: KindResult
     summary: str
     judge_model: str | None
+    quotes: QuoteResult | None = None  # None for a free-form summary
 
 
 def score_kind(items: tuple[SummaryItem, ...], gold: list[tuple[str, str]]) -> KindResult:
@@ -81,26 +96,37 @@ def evaluate(
     """Summarizes one fixture and scores it. `transcript` gives the
     (transcript.md, notes.md) the summarizer reads; by default the ideal ones."""
     transcript_md, notes_md = transcript(script)
-    summary = summarizer.summarize(transcript_md, notes_md).markdown
-    judgment = judge.judge(script, summary)
+    summary = summarizer.summarize(transcript_md, notes_md)
+    judgment = judge.judge(script, summary.markdown)
     names = {p.id: p.name for p in script.participants}
+    ids = action_item_ids(script)
     actions = list(
         zip(
-            action_item_ids(script),
+            ids,
             (f"{names.get(a.owner, a.owner)}: {a.task}" for a in script.action_items),
             strict=True,
         )
     )
-    return FixtureResult(
-        script.id,
-        score_kind(judgment.action_items, actions),
-        summary,
-        judgment.judge_model,
-    )
+    judged = score_kind(judgment.action_items, actions)
+    quotes = None
+    if summary.structured is not None:
+        gold_quotes = [(gid, a.quote) for gid, a in zip(ids, script.action_items, strict=True)]
+        match = score_kind(match_by_quote(summary.structured.action_items, gold_quotes), actions)
+        missed_by_quote = set(match.missed)
+        owner_misses = tuple(m for m in judged.missed if m not in missed_by_quote)
+        quotes = QuoteResult(match, owner_misses, len(summary.dropped))
+    return FixtureResult(script.id, judged, summary.markdown, judgment.judge_model, quotes)
 
 
 def aggregate(results: list[FixtureResult]) -> Score:
     return sum((r.action_items.score for r in results), ZERO)
+
+
+def aggregate_quotes(results: list[FixtureResult]) -> Score | None:
+    """The quote match over every fixture, or None unless every summary was structured."""
+    if not results or any(r.quotes is None for r in results):
+        return None
+    return sum((r.quotes.match.score for r in results if r.quotes is not None), ZERO)
 
 
 @dataclass(frozen=True, slots=True)
