@@ -166,7 +166,7 @@ fake `speech`, 40 random meetings for the merge) and required identical files an
 The first baseline (2026-12-11) was measured on the scripts. The first full run of the port
 (2026-12-14) stayed within its tolerance everywhere and scored better on two headset fixtures
 (daily-en WER 2.2% to 1.1% and speakers 77% to 81%, group-en WER 5.0% to 3.6%); the cause was not
-isolated (the fixtures were rendered again for that run). That run is the baseline above. One
+isolated (the fixtures were rendered again for that run, and the speakers variant did not change). That run is the baseline above. One
 deliberate difference: a missing Whisper model is named with its path. A SIGTERM at any step leaves
 the folder ready for a second run, which a test checks at each step from echo removal on.
 
@@ -197,8 +197,8 @@ uv run --directory backend minutes eval summary
 1. For each fixture, an ideal `transcript.md` and `notes.md` are built from the script (the
    pipeline's `You` / `Them (Speaker N)` labels, times estimated from word counts), so the
    numbers measure the summary alone. `--transcripts fixtures/rendered/eval/headset` reads
-   the real transcripts that `minutes eval transcription` leaves there instead (relative paths are read from
-   the repo root).
+   the real transcripts that `minutes eval transcription` leaves there instead (relative paths
+   are read from the repo root).
 2. The summarizer of `minutes summarize` writes each summary. Add `--no-save` to compare a change
    with the baseline without replacing it.
 3. An LLM judge (`claude -p`, your Claude Code login, no API key) lists every bullet of the
