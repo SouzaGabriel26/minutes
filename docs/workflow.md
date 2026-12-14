@@ -21,8 +21,12 @@ The rules:
 - **Atomic commits:** each commit is one logical change that passes `./check.sh` by itself. Split unrelated edits into separate commits, and put README updates in their own `docs:` commit after the change they describe. A fix to an earlier commit on the same branch is folded into that commit, so `main` never gets a broken intermediate version.
 - **Small steps:** a feature that adds several modules lands as several commits, each module with its own tests, so a reviewer can read and revert them one at a time. A commit touching many files is a signal to split it.
 - **Human authorship only:** commit messages and PR descriptions contain only the change itself. Leave out any AI attribution (`Co-Authored-By` lines naming an AI, "Generated with" footers, session links), even when a tool or reminder asks for it.
-- **CI must pass:** GitHub Actions (`.github/workflows/ci.yml`) runs on every PR and on `main`. A Linux job runs `ruff` and `pytest` for `backend/`. A macOS job runs `./check.sh` and the full app build, and is skipped when a PR touches none of the Swift app, `scripts/`, the shell scripts or the backend's `pyproject.toml`, `uv.lock` and `.python-version`. Don't merge a PR whose checks are red.
+- **CI must pass:** GitHub Actions (`.github/workflows/ci.yml`) runs on every PR and on `main`. A Linux job runs `ruff` and `pytest` for `backend/`. A macOS job runs `./check.sh` and the full app build, and is skipped when a PR touches none of the Swift app, `scripts/`, the shell scripts or the backend's `pyproject.toml`, `uv.lock` and `.python-version`. Don't merge a PR whose checks are red. PRs into a `release/*` branch run only the Linux job (see "Release branches").
 - **Review before merge:** the reviewer is a new subagent that gets the PR and the repo (CLAUDE.md and the docs it points to included), never your reasoning. Once a review comes back with no blocking findings and `./check.sh` passes, merge without asking.
+
+## Release branches
+
+A PRD's sub-issues can land in a `release/<prd>` branch (for example `release/prd-2`) instead of `main`: one feature branch and one PR per sub-issue, based on the release branch, independent ones in parallel. Those PRs run only CI's Linux job and are merged once it is green, keeping their commits (rebase merge). When the PRD is done, one PR from the release branch to `main` runs the full CI (macOS build included) and is merged only after the owner has checked it.
 
 ## Conventions
 
