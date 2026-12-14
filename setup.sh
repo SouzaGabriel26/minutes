@@ -1,11 +1,12 @@
 #!/bin/bash
-# One-time setup: installs whisper.cpp + ffmpeg and downloads the models.
+# One-time setup: installs whisper.cpp, ffmpeg, speech and uv, and downloads the models.
 set -euo pipefail
 
 brew list whisper-cpp >/dev/null 2>&1 || brew install whisper-cpp
 brew list ffmpeg >/dev/null 2>&1 || brew install ffmpeg
 brew list speexdsp >/dev/null 2>&1 || brew install speexdsp  # echo cancellation
 brew list speech >/dev/null 2>&1 || brew install speech      # tells the remote voices apart
+brew list uv >/dev/null 2>&1 || command -v uv >/dev/null || brew install uv  # builds the backend copy the app runs
 
 # speech downloads its models (~100 MB, in ~/Library/Caches) on first use.
 # Fetch them now, on a few seconds of noise, so transcription doesn't have to.
