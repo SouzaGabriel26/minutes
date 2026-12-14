@@ -135,6 +135,10 @@ def test_an_item_still_unsupported_is_dropped_and_logged(
     assert summary.markdown == MARKDOWN
     assert "summary quotes attempt=1 found=2 total=3" in caplog.text
     assert "dropped unsupported item: action item Me — 'Book a room'" in caplog.text
+    assert summary.dropped == (
+        "action item Me — 'Book a room': quote \"I'll book a room\" is not in a transcript "
+        "line near 00:00:05",
+    )
 
 
 def test_a_worse_correction_does_not_replace_the_first_answer() -> None:
