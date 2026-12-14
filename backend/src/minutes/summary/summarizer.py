@@ -99,7 +99,7 @@ def _finish(draft: StructuredSummary, turns: list[Turn]) -> Summary:
     kept, dropped = drop_unsupported(draft, turns)
     for problem in dropped:
         log.warning("summary dropped unsupported item: %s", problem)
-    return Summary(render_markdown(kept), kept)
+    return Summary(render_markdown(kept), kept, tuple(dropped))
 
 
 def _log_quotes(draft: StructuredSummary, problems: list[str], attempt: int) -> None:

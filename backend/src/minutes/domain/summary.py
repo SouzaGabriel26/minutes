@@ -68,7 +68,9 @@ class StructuredSummary:
 @dataclass(frozen=True, slots=True)
 class Summary:
     """`markdown` is summary.md. `structured` is what it was rendered from, None for
-    a free-form summary (made before Phase 2, or read back from summary.md alone)."""
+    a free-form summary (made before Phase 2, or read back from summary.md alone).
+    `dropped` names the items left out because their quote was not found."""
 
     markdown: str
     structured: StructuredSummary | None = None
+    dropped: tuple[str, ...] = ()
