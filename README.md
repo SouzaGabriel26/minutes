@@ -214,6 +214,12 @@ uv run --directory backend minutes eval summary
 4. Code counts **recall** = ground-truth items found / ground-truth items, and
    **precision** = bullets that match an item / bullets. The aggregate sums the counts over all
    fixtures (micro average).
+5. For a structured summary, code also matches each action item to the ground truth **by quote**
+   (owners ignored; a match needs 4 words in a row in common, or the whole of a shorter quote),
+   and prints it under the judge's line with the items the quote check dropped. A ground-truth
+   item found by quote but not by the judge is listed as "owner wrong or missing". The judge stays
+   the official number; the quote match is deterministic and free, and can replace it once both
+   agree over several runs.
 
 A complete run writes `evals/baselines/summary.json` (`summary.<folder>.json` with
 `--transcripts`; committed, with the items missed and the
