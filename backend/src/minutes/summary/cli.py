@@ -2,9 +2,9 @@
 `scripts/summarize.sh`, since removed).
 
 It keeps the job contract in docs/contracts.md: `STATUS <text>` lines on stdout,
-a non-zero exit with the error on the last output line, and summary.md written
-atomically, so a SIGTERM to the process group at any point leaves the old file
-or the new one.
+a non-zero exit with the error on the last output line, and summary.json then
+summary.md, each written atomically, so a SIGTERM to the process group at any point
+leaves each file old or new, never partial.
 """
 
 import logging
@@ -34,7 +34,7 @@ def summarize(
         str | None, typer.Option(help="Model for claude -p. Default: the CLI's own.")
     ] = None,
 ) -> None:
-    """Summarize a transcribed meeting into its summary.md with claude -p."""
+    """Summarize a transcribed meeting into its summary.json and summary.md with claude -p."""
     # Model, tokens, cost and latency on stderr, which the app appends to process.log.
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     folder = folder.resolve()
