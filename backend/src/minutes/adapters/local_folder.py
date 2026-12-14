@@ -1,6 +1,6 @@
 """`MeetingRepository` over today's on-disk layout, one folder per meeting:
 
-    <root>/<id>/meta.json, notes.md, transcript.md, summary.md
+    <root>/<id>/meta.json, notes.md, transcript.md, summary.md (+ summary.json)
     <root>/<id>/audio/<me|them>.<offset-ms>.wav (+ .json from Whisper, or .wav.broken)
     <root>/<id>/audio/original/<me|them>.<offset-ms>.wav (recordings echo removal replaced)
     <root>/<id>/audio/speakers/turns.json, them.<offset-ms>.json (voice separation's cache)
@@ -23,6 +23,7 @@ from minutes.formats.audio_names import chunk_sort_key, chunk_stem, parse_chunk_
 from minutes.formats.meta_json import decode_meta
 from minutes.formats.notes_md import decode_notes
 from minutes.formats.speaker_cache_json import decode_speaker_cache, encode_speaker_cache
+from minutes.formats.summary_json import encode_summary
 from minutes.formats.transcript_md import decode_transcript, encode_transcript
 from minutes.formats.turns_json import decode_turns, encode_turns
 from minutes.formats.whisper_json import decode_whisper, encode_whisper
@@ -32,6 +33,9 @@ META = "meta.json"
 NOTES = "notes.md"
 TRANSCRIPT = "transcript.md"
 SUMMARY = "summary.md"
+# What summary.md was rendered from (Phase 2). Written, not read: the app and
+# `load` read summary.md alone.
+SUMMARY_JSON = "summary.json"
 AUDIO = "audio"
 ORIGINALS = "original"  # under audio/; the *.wav globs and `_scan_audio` skip folders
 SPEAKERS = Path(AUDIO, "speakers")  # outside the audio/*.json and *.wav globs
@@ -212,7 +216,15 @@ class LocalFolderRepository:
         )
 
     def save_summary(self, meeting_id: MeetingId, summary: Summary) -> None:
-        write_atomically(self._folder(meeting_id) / SUMMARY, summary.markdown)
+        """summary.json first, then summary.md, each atomic: a cancel between the two
+        leaves the new JSON next to the old Markdown, never a half-written file. A
+        free-form summary removes the JSON of an earlier structured one."""
+        folder = self._folder(meeting_id)
+        if summary.structured is None:
+            (folder / SUMMARY_JSON).unlink(missing_ok=True)
+        else:
+            write_atomically(folder / SUMMARY_JSON, encode_summary(summary.structured))
+        write_atomically(folder / SUMMARY, summary.markdown)
 
     # --- helpers ---
 
