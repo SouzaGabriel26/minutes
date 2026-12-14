@@ -220,19 +220,13 @@ def test_cli_reads_relative_paths_from_the_repo(monkeypatch: pytest.MonkeyPatch)
     assert out == eval_cli.REPO / "evals" / "baselines" / "summary.headset.json"
 
 
-@pytest.mark.parametrize(
-    ("argv", "kind"),
-    [([], "SummarizeScript"), (["--summarizer", "backend"], "LLMSummarizer")],
-)
-def test_cli_picks_the_summarizer(
-    monkeypatch: pytest.MonkeyPatch, argv: list[str], kind: str
-) -> None:
+def test_cli_scores_the_backend_summarizer(monkeypatch: pytest.MonkeyPatch) -> None:
     seen: dict[str, object] = {}
 
     def fake_run(*args: object, **kwargs: object) -> None:
         seen["summarizer"] = args[0]
 
     monkeypatch.setattr(eval_cli, "run_summary_eval", fake_run)
-    result = CliRunner().invoke(app, ["eval", "summary", *argv])
+    result = CliRunner().invoke(app, ["eval", "summary"])
     assert result.exit_code == 0, result.output
-    assert type(seen["summarizer"]).__name__ == kind
+    assert type(seen["summarizer"]).__name__ == "LLMSummarizer"

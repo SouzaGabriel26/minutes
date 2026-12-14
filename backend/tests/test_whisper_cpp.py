@@ -1,11 +1,7 @@
-"""The whisper.cpp adapter against a fake whisper.cpp, and against
-`scripts/transcribe.py` run on the same fake: both must write the same files and
-print the same lines."""
+"""The whisper.cpp adapter against a fake whisper.cpp."""
 
-import importlib.util
 import json
 import subprocess
-import types
 import wave
 from pathlib import Path
 from typing import Any
@@ -193,52 +189,3 @@ def test_a_hung_tool_raises(tmp_path: Path) -> None:
     w = WhisperCpp(*whisper_paths(tmp_path), "/bin/whisper-cli", "/bin/vad", hang, timeout_s=5)
     with pytest.raises(TranscriptionError, match="vad: no answer after 5 s"):
         transcribe_audio(LocalFolderRepository(tmp_path), "m", w, "pt", print)
-
-
-def _load_script(run: FakeWhisper) -> types.ModuleType:
-    spec = importlib.util.spec_from_file_location("transcribe_script_under_test", SCRIPT)
-    assert spec and spec.loader
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    module.subprocess = types.SimpleNamespace(run=run)  # type: ignore[attr-defined]
-    return module
-
-
-@pytest.mark.parametrize("language", ["auto", "pt"])
-def test_writes_what_transcribe_py_writes(
-    tmp_path: Path,
-    language: str,
-    capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.delenv("MINUTES_WHISPER_MODEL", raising=False)
-    script_folder = make_meeting(tmp_path / "script")
-    port_folder = make_meeting(tmp_path / "port")
-
-    script_run = FakeWhisper()
-    _load_script(script_run).main(str(script_folder), language)
-    script_lines = capsys.readouterr().out.splitlines()
-
-    port_run = FakeWhisper()
-    port_lines: list[str] = []
-    transcribe_audio(
-        LocalFolderRepository(port_folder.parent),
-        port_folder.name,
-        whisper(tmp_path, port_run),
-        language,
-        port_lines.append,
-    )
-
-    assert port_lines == script_lines
-    names = sorted(p.name for p in (script_folder / "audio").glob("*.json"))
-    assert names == sorted(p.name for p in (port_folder / "audio").glob("*.json"))
-    assert len(names) == 4
-    for name in names:
-        script_json = (script_folder / "audio" / name).read_text(encoding="utf-8")
-        assert (port_folder / "audio" / name).read_text(encoding="utf-8") == script_json
-
-    # Same tool calls, apart from the executables' and models' paths and the temp folder.
-    def shape(calls: list[list[str]]) -> list[list[str]]:
-        return [[Path(a).name for a in c] for c in calls]
-
-    assert shape(port_run.calls) == shape(script_run.calls)

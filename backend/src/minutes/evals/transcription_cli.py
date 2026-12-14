@@ -1,5 +1,5 @@
-"""`minutes eval transcription`: today's transcription measured on the rendered
-fixtures. Registered on the `minutes eval` app by `evals/cli.py`.
+"""`minutes eval transcription`: `minutes transcribe`'s pipeline measured on the
+rendered fixtures. Registered on the `minutes eval` app by `evals/cli.py`.
 
 It transcribes every rendered fixture several times,
 prints its numbers next to a reference run, and writes the run to
@@ -12,13 +12,11 @@ import os
 import platform
 import subprocess
 from datetime import date
-from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
-from minutes.adapters.transcribe_script import TranscribeScript
 from minutes.adapters.whisper_cpp import WhisperCpp
 from minutes.domain.evaluation import EvalReport
 from minutes.evals.ported_pipeline import PortedPipeline
@@ -35,7 +33,6 @@ from minutes.fixtures.render import Variant
 from minutes.formats.eval_json import decode_report, encode_report
 from minutes.ports.transcriber import Transcriber, TranscriptionError
 
-TRANSCRIBE_SH = REPO / "scripts" / "transcribe.sh"
 BASELINE = REPO / "evals" / "baselines" / "transcription.json"
 # Under --rendered (fixtures/rendered/, gitignored): copies of the audio, the
 # transcripts of the last run (kept to inspect), and the last run's numbers.
@@ -47,16 +44,9 @@ DEFAULT_RUNS = 3
 SHOWN = ("wer", "speaker_accuracy", "realtime_factor")
 
 
-class TranscriberChoice(StrEnum):
-    script = "script"  # scripts/transcribe.sh, what the app runs today
-    backend = "backend"  # the ported pipeline, what `minutes transcribe` runs
-
-
-# The name written into the run's `transcriber` field.
-TRANSCRIBER_NAMES = {
-    TranscriberChoice.script: "scripts/transcribe.sh",
-    TranscriberChoice.backend: "minutes transcribe",
-}
+# The name written into the run's `transcriber` field. Baselines saved before the
+# app switched (#21) say "scripts/transcribe.sh", which the port matched exactly.
+TRANSCRIBER_NAME = "minutes transcribe"
 
 
 def transcription(
@@ -84,28 +74,19 @@ def transcription(
     save: Annotated[
         bool, typer.Option(help="Write this run as evals/baselines/transcription.json.")
     ] = False,
-    transcriber: Annotated[
-        TranscriberChoice,
-        typer.Option(
-            help="script: scripts/transcribe.sh. backend: the ported pipeline (minutes transcribe)."
-        ),
-    ] = TranscriberChoice.script,
 ) -> None:
-    """Transcribe every rendered fixture (with scripts/transcribe.sh by default) and score it."""
+    """Transcribe every rendered fixture with `minutes transcribe`'s pipeline and score it."""
     if save and (cases or variants):
         # The baseline is the whole dataset; a subset would drop the other fixtures.
         raise typer.BadParameter("--save needs every case and variant; drop the filters")
-    if save and transcriber is not TranscriberChoice.script:
-        # The baseline is today's pipeline, the reference every port is checked against.
-        raise typer.BadParameter("--save records scripts/transcribe.sh only")
     # Relative paths are read from the repository root, since `uv run --directory
     # backend` runs the command from backend/.
     rendered, against = _from_repo(rendered), _from_repo(against)
     reference = load_report(against)  # before the run: --against may be the last-run file
     work = rendered / WORK_SUBDIR
     report = run_eval(
-        _transcriber(transcriber),
-        TRANSCRIBER_NAMES[transcriber],
+        _transcriber(),
+        TRANSCRIBER_NAME,
         rendered_fixtures(rendered, cases, variants or list(Variant)),
         work,
         runs,
@@ -152,10 +133,8 @@ def run_eval(
     return EvalReport(date.today(), name, machine_environment(), summarize(per_run))
 
 
-def _transcriber(choice: TranscriberChoice) -> Transcriber:
-    if choice is TranscriberChoice.backend:
-        return PortedPipeline(WhisperCpp())
-    return TranscribeScript(TRANSCRIBE_SH)
+def _transcriber() -> Transcriber:
+    return PortedPipeline(WhisperCpp())
 
 
 def rendered_fixtures(
@@ -268,7 +247,7 @@ def machine_environment() -> dict[str, str]:
     env = {
         "machine": platform.machine(),
         "os": f"macOS {platform.mac_ver()[0]}" if platform.mac_ver()[0] else platform.system(),
-        # transcribe.py's own default when the variable is unset.
+        # WhisperCpp's own default when the variable is unset.
         "whisper_model": Path(
             os.environ.get("MINUTES_WHISPER_MODEL", "ggml-large-v3-turbo-q5_0.bin")
         ).name,

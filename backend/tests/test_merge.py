@@ -1,30 +1,9 @@
-"""The ported merge against `scripts/merge.py`: both must write the same
-transcript.md from the same `audio/*.json` and turns.json."""
+"""The merge of both channels' Whisper segments and voice turns into transcript lines."""
 
-import importlib.util
-import json
-import random
-import types
-from pathlib import Path
-
-import pytest
-
-from minutes.adapters.local_folder import LocalFolderRepository
 from minutes.domain.audio import AudioChunk, Channel
 from minutes.domain.speaker import Speaker
 from minutes.domain.transcript import ChunkTranscript, Segment, Turn, VoiceTurn
 from minutes.transcription.merge import merge_transcript
-
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "merge.py"
-META = {"title": "Weekly", "startedAt": "2026-12-01T10:00:00Z", "language": "auto"}
-
-
-def load_script() -> types.ModuleType:
-    spec = importlib.util.spec_from_file_location("merge_script_under_test", SCRIPT)
-    assert spec and spec.loader
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def seg(channel: Channel, start: int, end: int, text: str) -> Segment:
@@ -82,56 +61,3 @@ def test_remote_voices_are_numbered_in_order_of_appearance() -> None:
 def test_a_single_remote_voice_has_no_number() -> None:
     turns = merge([seg(Channel.THEM, 0, 1000, " hi")], [VoiceTurn(0, 1000, 4)])
     assert turns == [Turn(0, Speaker.them(), "hi")]
-
-
-def random_meeting(folder: Path, rng: random.Random) -> None:
-    """Whisper files and voice turns with every case merge.py handles: echoes, loops,
-    noise markers, equal start times across files, ties between voices, unlinked voices."""
-    vocabulary = ["ship", "friday", "ok", "then", "we", "test", "the", "app", "não", "é"]
-    audio = folder / "audio"
-    (audio / "speakers").mkdir(parents=True)
-    (folder / "meta.json").write_text(json.dumps(META), encoding="utf-8")
-    for channel in ("me", "them"):
-        for offset in (0, 5000, 300_000, 95_000):
-            items = []
-            for _ in range(rng.randint(0, 25)):
-                start = rng.randrange(0, 200_000, 250)
-                text = " " + " ".join(rng.choices(vocabulary, k=rng.randint(1, 4)))
-                text = rng.choice([text, text, text.upper(), " [Music]", " (silence)", "  "])
-                items.append(
-                    {
-                        "offsets": {"from": start, "to": start + rng.randrange(0, 6000, 250)},
-                        "text": text,
-                    }
-                )
-            data = {"language": "en", "transcription": items}
-            (audio / f"{channel}.{offset}.json").write_text(json.dumps(data), encoding="utf-8")
-    voices = []
-    for _ in range(rng.randint(0, 40)):
-        start = rng.randrange(0, 500_000, 500)
-        end = start + rng.randrange(0, 8000, 500)
-        voices.append({"start": start, "end": end, "speaker": rng.choice([0, 1, 2, None])})
-    if voices:
-        (audio / "speakers" / "turns.json").write_text(json.dumps(voices), encoding="utf-8")
-
-
-@pytest.mark.parametrize("seed", range(40))
-def test_writes_what_merge_py_writes(
-    tmp_path: Path, seed: int, capsys: pytest.CaptureFixture[str]
-) -> None:
-    script_folder, port_folder = tmp_path / "script" / "m", tmp_path / "port" / "m"
-    random_meeting(script_folder, random.Random(seed))
-    random_meeting(port_folder, random.Random(seed))
-
-    load_script().main(str(script_folder))
-    capsys.readouterr()
-
-    repo = LocalFolderRepository(port_folder.parent)
-    chunks = [(c, repo.load_chunk_transcript("m", c)) for c in repo.transcribed_chunks("m")]
-    turns = merge_transcript(
-        [(c, t) for c, t in chunks if t is not None], repo.load_voice_turns("m") or []
-    )
-    repo.save_transcript("m", turns)
-
-    expected = (script_folder / "transcript.md").read_text(encoding="utf-8")
-    assert (port_folder / "transcript.md").read_text(encoding="utf-8") == expected

@@ -1,7 +1,6 @@
 """Transcription: the door the evals use to turn a meeting folder's audio into
-transcript.md. Today's adapter runs `scripts/transcribe.sh`
-(`adapters/transcribe_script.py`); the Phase 1 port plugs in here too, so the
-same eval measures both.
+transcript.md. Its adapter is `evals/ported_pipeline.py`, `minutes transcribe`'s
+pipeline; a Phase 2 pipeline plugs in here too, so the same eval measures both.
 """
 
 from pathlib import Path
