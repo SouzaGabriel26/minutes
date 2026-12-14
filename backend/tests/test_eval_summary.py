@@ -8,7 +8,7 @@ from typer.testing import CliRunner
 
 from minutes.cli import app
 from minutes.domain.script import MeetingScript
-from minutes.domain.summary import Summary
+from minutes.domain.summary import ActionItem, Evidence, StructuredSummary, Summary
 from minutes.evals import cli as eval_cli
 from minutes.evals.baseline_json import AGGREGATE, decode_scores, encode_run
 from minutes.evals.cli import run_summary_eval
@@ -113,6 +113,60 @@ def test_report_shows_the_change_since_the_previous_run(script: MeetingScript) -
     assert "R 1.00 (=)" in line
     assert "  sample-pt extra action item: Ana — contratar designer" in lines
     assert any(ln.startswith("all ") for ln in lines)
+
+
+class StructuredSummarizer:
+    """A Phase 2 summary: Bruno's task quoted, and one item the quote check dropped."""
+
+    def __init__(self, owner: str = "Bruno") -> None:
+        self.owner = owner
+
+    def summarize(self, transcript_md: str, notes_md: str | None) -> Summary:
+        item = ActionItem(
+            self.owner, "testes de pagamento", None, Evidence(0, "termino os testes de pagamento")
+        )
+        structured = StructuredSummary("Sync", "pt", "x", (), (), (item,))
+        return Summary("# Sync\n", structured, ("action item Me — 'x': quote not found",))
+
+
+def test_a_structured_summary_is_also_matched_by_quote(script: MeetingScript) -> None:
+    result = evaluate(script, StructuredSummarizer(), FakeJudge(JUDGMENT))
+    assert result.quotes is not None
+    assert result.quotes.match.score == Score(gold=1, items=1, matched_items=1, found=1)
+    assert result.quotes.dropped == 1
+    assert result.quotes.owner_misses == ()
+    assert evaluate(script, FakeSummarizer(), FakeJudge(JUDGMENT)).quotes is None
+
+
+def test_a_task_found_by_quote_but_not_by_the_judge_is_an_owner_miss(
+    script: MeetingScript,
+) -> None:
+    result = evaluate(script, StructuredSummarizer("Them (Speaker 1)"), FakeJudge(Judgment(())))
+    assert result.action_items.missed == ("Bruno Lima: Terminar os testes de pagamento",)
+    assert result.quotes is not None
+    assert result.quotes.owner_misses == result.action_items.missed
+
+
+def test_quote_metrics_round_trip_and_older_files_still_read(script: MeetingScript) -> None:
+    result = evaluate(script, StructuredSummarizer(), FakeJudge(JUDGMENT))
+    run = Run(datetime(2026, 12, 14, tzinfo=UTC), "ideal", "judge-model", (result,))
+    data = json.loads(encode_run(run))
+    assert data["aggregate"]["quote_match"]["recall"] == 1.0
+    assert data["fixtures"][0]["quotes"]["dropped"] == 1
+    for fixture in data["fixtures"]:
+        del fixture["quotes"]
+    del data["aggregate"]["quote_match"]
+    assert decode_scores(json.dumps(data))["sample-pt"] == result.action_items.score
+
+
+def test_report_shows_the_quote_match_under_the_judge(script: MeetingScript) -> None:
+    result = evaluate(script, StructuredSummarizer("X"), FakeJudge(Judgment(())))
+    lines = report_lines([result], None)
+    assert sum("by quote" in ln for ln in lines) == 2  # the fixture and the aggregate
+    assert any("1/1 found, 1 dropped by the quote check" in ln for ln in lines)
+    assert (
+        "  sample-pt owner wrong or missing: Bruno Lima: Terminar os testes de pagamento" in lines
+    )
 
 
 def write_script(folder: Path, script: MeetingScript) -> None:

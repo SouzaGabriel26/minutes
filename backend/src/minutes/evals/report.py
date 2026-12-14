@@ -1,7 +1,7 @@
 """Text report of a summary eval run, with the change since the previous run."""
 
 from minutes.evals.baseline_json import AGGREGATE, Scores
-from minutes.evals.summary import FixtureResult, Score, aggregate
+from minutes.evals.summary import FixtureResult, Score, aggregate, aggregate_quotes
 
 
 def _metric(new: float | None, old: float | None, has_old: bool) -> str:
@@ -25,11 +25,29 @@ def _line(name: str, score: Score, old: Score | None) -> str:
     )
 
 
+def _quote_line(score: Score, dropped: int | None) -> str:
+    """The code-only match of a structured summary, under the judge's line."""
+    precision = "  -  " if score.precision is None else f"{score.precision:.2f}"
+    recall = "  -  " if score.recall is None else f"{score.recall:.2f}"
+    tail = "" if dropped is None else f", {dropped} dropped by the quote check"
+    found = f"{score.found}/{score.gold} found{tail}"
+    return f"{'':<16} by quote      P {precision:<14} R {recall:<14} {found}"
+
+
+def _quote_details(result: FixtureResult, prefix: str) -> list[str]:
+    if result.quotes is None:
+        return []
+    return [f"  {prefix}owner wrong or missing: {m}" for m in result.quotes.owner_misses]
+
+
 def fixture_lines(result: FixtureResult, previous: Scores | None) -> list[str]:
     """One fixture's line and its misses, without the aggregate (`minutes run`)."""
     lines = [_line(result.id, result.action_items.score, (previous or {}).get(result.id))]
+    if result.quotes is not None:
+        lines.append(_quote_line(result.quotes.match.score, result.quotes.dropped))
     lines += [f"  missed action item: {m}" for m in result.action_items.missed]
     lines += [f"  extra action item: {e}" for e in result.action_items.extra]
+    lines += _quote_details(result, "")
     return lines
 
 
@@ -37,10 +55,19 @@ def report_lines(results: list[FixtureResult], previous: Scores | None) -> list[
     """One line per fixture, then the aggregate. Each metric shows its change
     since `previous` (the last committed run) when there is one."""
     previous = previous or {}
-    lines = [_line(r.id, r.action_items.score, previous.get(r.id)) for r in results]
+    lines: list[str] = []
+    for r in results:
+        lines.append(_line(r.id, r.action_items.score, previous.get(r.id)))
+        if r.quotes is not None:
+            lines.append(_quote_line(r.quotes.match.score, r.quotes.dropped))
     lines.append("")
     lines.append(_line("all", aggregate(results), previous.get(AGGREGATE)))
+    quotes = aggregate_quotes(results)
+    if quotes is not None:
+        dropped = sum(r.quotes.dropped for r in results if r.quotes is not None)
+        lines.append(_quote_line(quotes, dropped))
     for r in results:
         lines += [f"  {r.id} missed action item: {m}" for m in r.action_items.missed]
         lines += [f"  {r.id} extra action item: {e}" for e in r.action_items.extra]
+        lines += _quote_details(r, f"{r.id} ")
     return lines
