@@ -1,6 +1,6 @@
-# Contracts between the app, the scripts and the backend
+# Contracts between the app and the backend
 
-Read this before changing how the Swift app (`frontend/`), the scripts (`scripts/`) or the backend (`backend/`) read or write a meeting's files, or how a job reports progress. These contracts cross language boundaries, and no compiler checks them. Change both sides together.
+Read this before changing how the Swift app (`frontend/`) or the backend (`backend/`) read or write a meeting's files, or how a job reports progress. These contracts cross language boundaries, and no compiler checks them. Change both sides together.
 
 The typed versions of these formats live in `backend/src/minutes/formats/`, with tests that pin them. Keep them in step with this page.
 
@@ -19,24 +19,22 @@ The typed versions of these formats live in `backend/src/minutes/formats/`, with
 
 - **Progress protocol:** each stdout line `STATUS <text>` becomes the job's progress label in the UI. A non-zero exit marks the job failed, and the last output line becomes the error message, unless the user cancelled it. The app buffers the output and appends it to `<meeting>/process.log` when the job exits, so a running job has no entry there yet.
 - **Command line:** the app starts `minutes transcribe <folder> <language>` and `minutes summarize <folder>` from the pinned copy, through `/usr/bin/python3`, which puts the job in its own process group and `exec`s the venv's entrypoint. Because the venv's path holds a space, that entrypoint is a `/bin/sh` trampoline that `exec`s the venv's Python, so a job shows up as `…/pipeline/<commit>/backend/.venv/bin/minutes transcribe|summarize …`. The app sets `PYTHONUNBUFFERED=1` so `STATUS` lines arrive as they are printed.
-- **Cancel:** the app starts each job in its own process group and cancels it with SIGTERM to the whole group, then logs `== cancelled` instead of a failure. Every script must leave the meeting consistent when killed at any line:
-  - write each output to a temp name the globs skip, then rename it into place (`aec.py`, `merge.py`, `summarize.sh`, and the backend's `LocalFolderRepository`, which every stage of `minutes transcribe` and `minutes summarize` writes through);
+- **Cancel:** the app starts each job in its own process group and cancels it with SIGTERM to the whole group, then logs `== cancelled` instead of a failure. Every job must leave the meeting consistent when killed at any line:
+  - write each output to a temp name the globs skip, then rename it into place (`LocalFolderRepository`, which every stage of `minutes transcribe` and `minutes summarize` writes through);
   - delete audio only as the last step.
 
-  `repair_wav.py` renames a file it can't read to `*.wav.broken`, which the `*.wav` globs skip.
-- **`MINUTES_KEEP_AUDIO`:** the app sets it from Settings. `transcribe.sh` and `minutes transcribe` delete the WAVs once a transcript exists unless it is `1`. Whenever you run the script by hand:
-  - set `MINUTES_KEEP_AUDIO=1`;
-  - pass an absolute folder path, because the script `cd`s into the folder and then passes the same path to the Python scripts.
+  Crash recovery renames a file it can't read to `*.wav.broken`, which the `*.wav` globs skip. `minutes transcribe` turns SIGTERM into `SystemExit`, so temp folders and half-done writes unwind.
+- **`MINUTES_KEEP_AUDIO`:** the app sets it from Settings. `minutes transcribe` deletes the WAVs once a transcript exists unless it is `1`. Whenever you run it by hand, set `MINUTES_KEEP_AUDIO=1`.
 
 ## Meeting files
 
-- **Audio file names** are `audio/<me|them>.<offset-ms>.wav`, where the offset is milliseconds from the meeting start. A new segment starts on every device or sample-rate change, and every ~5 minutes (`CompactAudioWriter.chunkSeconds`), so a meeting has many files per speaker. Sort them by the numeric offset, not by name. `transcribe.py` writes a `.json` with the same stem, and `merge.py` parses the stem for speaker and offset.
-- **Transcript lines** look like `**[HH:MM:SS] You:** text`. `transcribe.sh` greps `^\*\*\[` to decide that a transcript is real before it deletes audio.
+- **Audio file names** are `audio/<me|them>.<offset-ms>.wav`, where the offset is milliseconds from the meeting start. A new segment starts on every device or sample-rate change, and every ~5 minutes (`CompactAudioWriter.chunkSeconds`), so a meeting has many files per speaker. Sort them by the numeric offset, not by name. Speech to text writes a `.json` with the same stem (Whisper's JSON), and the merge parses the stem for speaker and offset.
+- **Transcript lines** look like `**[HH:MM:SS] You:** text`. `minutes transcribe` deletes audio only when the merge wrote at least one such line.
   - Remote voices are labelled `Them (Speaker N)` when more than one was found, or plain `Them`. `Theme.speakerNumber` parses `\(Speaker (\d+)\)$` for the color and avatar, so the label format and that regex change together.
   - Transcripts made before voice separation say `Me`, and the app still reads them.
-- **Voice separation:** `diarize.py` (and its port, `backend/src/minutes/voices/`) writes `audio/speakers/turns.json` (`[{"start": ms, "end": ms, "speaker": n | null}]`, meeting timeline) and `merge.py` reads it. Its per-file cache, `audio/speakers/them.<offset-ms>.json` (`{"turns": [{"start": s, "end": s, "speaker": n}], "embeddings": {"n": [...]}, "seconds": {"n": s}}`, seconds from the file's start), holds voice embeddings, so `transcribe.sh`, `minutes transcribe` and `MeetingStore.deleteAudio` delete `audio/speakers/them.*` along with the audio and keep `turns.json`. The script and the port read each other's caches.
+- **Voice separation:** `backend/src/minutes/voices/` writes `audio/speakers/turns.json` (`[{"start": ms, "end": ms, "speaker": n | null}]`, meeting timeline) and the merge reads it. Its per-file cache, `audio/speakers/them.<offset-ms>.json` (`{"turns": [{"start": s, "end": s, "speaker": n}], "embeddings": {"n": [...]}, "seconds": {"n": s}}`, seconds from the file's start), holds voice embeddings, so `minutes transcribe` and `MeetingStore.deleteAudio` delete `audio/speakers/them.*` along with the audio and keep `turns.json`. Caches written by the old `diarize.py` script read the same.
 - **`meta.json`** has the keys `title`, `startedAt` (ISO 8601) and `language` (`auto|pt|en`), plus `endedAt` (ISO 8601), written on Stop. Meetings recorded before it existed, or cut short by a crash, have no `endedAt`. The sidebar lists only folders that contain the file, and the app rewrites it atomically on Stop.
-- `scripts/summary-prompt.md` holds the summary instructions for both `scripts/summarize.sh` (as the `claude -p` prompt, with the meeting on stdin) and `minutes summarize` (as the whole system prompt). Summary structure and tone change there. Both send notes.md, a newline, then transcript.md, and write `summary.md` through a temp file.
+- `scripts/summary-prompt.md` holds the summary instructions: `minutes summarize` sends it as the whole system prompt of `claude -p`, with notes.md, a newline, then transcript.md as the message, and writes `summary.md` through a temp file. Summary structure and tone change there. The app's backend copy holds the committed version (see "Build and bundle").
 
 ## Fixture scripts
 
@@ -48,5 +46,5 @@ The typed versions of these formats live in `backend/src/minutes/formats/`, with
   - `decisions`: `{"text", "turn", "quote"}`. `action_items`: `{"owner", "task", "due", "turn", "quote"}`, `due` is `YYYY-MM-DD` or `null`.
   - Every decision and action item points at the turn that states it, and its `quote` must appear in that turn's text (ignoring case, accents and punctuation). The list is exhaustive: anything said in the turns that is not listed is not a decision or action item.
 - **`fixtures/rendered/<headset|speakers>/<id>/`** (gitignored) is a script rendered by `minutes fixtures render` with macOS `say`, laid out like a recorded meeting so the pipeline runs on it unchanged: `meta.json`, `notes.md`, `audio/<me|them>.<offset-ms>.wav` (16 kHz mono 16-bit, cut about every 5 minutes, never inside a turn) and `script.json`, the script with each turn's `start_ms` and `end_ms` on the meeting timeline. That copy is the ground truth for that rendering: the times depend on the voices installed, so they are never written back to `fixtures/meetings/`.
-  - "You" (`you`) is the mic channel, every other participant the system channel. In `speakers` the mic also gets the system audio 80 ms late at 0.3 gain, for `aec.py` to remove. Both mic variants carry a low noise floor, like a real mic.
-  - Run the pipeline on a copy of the folder, never on the rendering itself: `transcribe.sh` writes into the folder and, without `MINUTES_KEEP_AUDIO=1`, deletes the audio.
+  - "You" (`you`) is the mic channel, every other participant the system channel. In `speakers` the mic also gets the system audio 80 ms late at 0.3 gain, for echo removal to remove. Both mic variants carry a low noise floor, like a real mic.
+  - Run the pipeline on a copy of the folder, never on the rendering itself: `minutes transcribe` writes into the folder and, without `MINUTES_KEEP_AUDIO=1`, deletes the audio.

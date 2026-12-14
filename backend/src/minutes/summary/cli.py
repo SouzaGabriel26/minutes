@@ -1,4 +1,5 @@
-"""`minutes summarize <folder>`: the job the app runs today as `scripts/summarize.sh`.
+"""`minutes summarize <folder>`: the summary job the app runs (ported from
+`scripts/summarize.sh`, since removed).
 
 It keeps the job contract in docs/contracts.md: `STATUS <text>` lines on stdout,
 a non-zero exit with the error on the last output line, and summary.md written
@@ -18,8 +19,8 @@ from minutes.ports.repository import MeetingNotFoundError
 from minutes.ports.summarizer import SummaryError
 from minutes.summary.summarizer import LLMSummarizer, summarize_meeting
 
-# backend/src/minutes/summary/cli.py -> the repository root. The prompt stays in
-# scripts/ while summarize.sh still uses it, so both read the same file.
+# backend/src/minutes/summary/cli.py -> the repository root, or the root of the
+# app's pinned copy, which keeps the same layout (frontend/build.sh).
 REPO = Path(__file__).resolve().parents[4]
 DEFAULT_PROMPT = REPO / "scripts" / "summary-prompt.md"
 

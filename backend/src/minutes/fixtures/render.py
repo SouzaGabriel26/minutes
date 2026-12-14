@@ -11,7 +11,7 @@ turn, the ground truth for this rendering.
 Two variants:
 - headset: the mic hears only "You";
 - speakers: the mic also hears the system audio, delayed and attenuated, so the
-  echo canceller (`scripts/aec.py`) has something to remove.
+  echo canceller (`audio_prep/echo.py`) has something to remove.
 
 Turns marked `overlaps_previous` start before the previous turn ends (crosstalk).
 Pauses between turns are pseudo-random from a fixed seed, so one machine always
@@ -48,11 +48,11 @@ PAUSE_MS = (250, 900)  # pause between turns, drawn per turn
 OVERLAP_MS = 1_500
 MIN_HEARD_MS = 600
 CHUNK_MS = 300_000  # the app's default chunk length (`chunkSeconds` in AudioWriter.swift)
-# Speakers variant: what a laptop mic picks up from its own speakers. aec.py looks
+# Speakers variant: what a laptop mic picks up from its own speakers. Echo removal looks
 # for delays up to 2 s and gives up on echo quieter than about -50 dBFS.
 ECHO_DELAY_MS = 80
 ECHO_GAIN = 0.3
-# A real mic is never digitally silent; aec.py measures echo against its noise floor.
+# A real mic is never digitally silent; echo removal measures echo against its noise floor.
 MIC_NOISE_RMS = 30
 # `say` pads its output with near-silence; trimmed so turn times are when speech is heard.
 SILENCE_LEVEL = 100

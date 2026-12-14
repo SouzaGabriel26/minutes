@@ -1,5 +1,5 @@
 """`LLMProvider` backed by the `claude` CLI (`claude -p`), the same tool
-`scripts/summarize.sh` uses, so calls run on the user's logged-in Claude account.
+`scripts/summarize.sh` used, so calls run on the user's logged-in Claude account.
 
 `--output-format json` wraps the answer in an envelope with usage and cost:
 `{"result": str, "is_error": bool, "usage": {...}, "total_cost_usd": float,
@@ -26,7 +26,7 @@ log = logging.getLogger(__name__)
 DEFAULT_TIMEOUT_S = 600
 
 # Where Claude Code's installers put `claude`. The app starts jobs with launchd's
-# short PATH, which has none of these, so summarize.sh adds them too.
+# short PATH, which has none of these, as summarize.sh did.
 EXTRA_PATH = ("/opt/homebrew/bin", "/usr/local/bin", "~/.local/bin")
 
 Runner = Callable[..., subprocess.CompletedProcess[str]]

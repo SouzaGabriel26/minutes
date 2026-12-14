@@ -1,4 +1,4 @@
-"""Writes a meeting's summary with one LLM call, as `scripts/summarize.sh` does.
+"""Writes a meeting's summary with one LLM call, as `scripts/summarize.sh` did.
 
 The prompt is `scripts/summary-prompt.md`, unchanged, sent as the system prompt;
 the meeting (notes, then transcript) is the user message, in the same order and
@@ -18,7 +18,7 @@ NO_TRANSCRIPT = "No transcript.md yet — transcribe first"
 
 
 def summary_input(transcript_md: str, notes_md: str | None) -> str:
-    """What summarize.sh pipes into `claude -p`: notes.md, a newline, transcript.md."""
+    """What summarize.sh piped into `claude -p`: notes.md, a newline, transcript.md."""
     return f"{notes_md or ''}\n{transcript_md}"
 
 

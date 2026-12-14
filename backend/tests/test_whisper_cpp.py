@@ -15,7 +15,6 @@ from minutes.ports.chunk_transcriber import ChunkAudio, ChunkTranscriber
 from minutes.ports.transcriber import TranscriptionError
 from minutes.transcription.stage import transcribe_audio
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "transcribe.py"
 RATE = 16_000
 
 # Speech per chunk stem, as whisper-vad-speech-segments prints it (centiseconds).
@@ -90,7 +89,7 @@ def make_meeting(root: Path) -> Path:
 
 
 def whisper_paths(tmp_path: Path) -> tuple[Path, Path]:
-    # The real names, so the calls compare equal to transcribe.py's.
+    # The real file names, as setup.sh downloads them.
     models = tmp_path / "models"
     model, vad = models / "ggml-large-v3-turbo-q5_0.bin", models / "ggml-silero-v5.1.2.bin"
     model.parent.mkdir(exist_ok=True)

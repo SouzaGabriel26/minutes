@@ -1,6 +1,6 @@
 ---
 name: debug-meeting
-description: Diagnose a recorded meeting and replay its pipeline (echo removal, transcription, voice separation, merge, summary) on a safe copy. Use when a transcript or summary is wrong, missing, garbled or mislabeled, when a job failed, or to validate a change to scripts/ against real audio.
+description: Diagnose a recorded meeting and replay its pipeline (echo removal, transcription, voice separation, merge, summary) on a safe copy. Use when a transcript or summary is wrong, missing, garbled or mislabeled, when a job failed, or to validate a change to the backend's pipeline against real audio.
 ---
 
 # Debug a meeting
@@ -25,40 +25,39 @@ Map the symptom to a stage:
 |---|---|---|
 | "Missing …" / "No audio found" | setup or audio already deleted | `setup.sh`, `ls audio/` |
 | Them lines missing or silent | capture (permission, tap) | `capture.log`, `them.*.wav` size |
-| A stretch of the meeting missing | crash recovery: a file with no readable header | `repair_wav.py` output in `process.log`, `*.wav.broken` files |
-| Them speech duplicated as You (or Me) | echo removal / merge echo filter | `aec.py` output in `process.log`, `ECHO_*` in `merge.py` |
+| A stretch of the meeting missing | crash recovery: a file with no readable header | crash-recovery lines in `process.log` (`audio_prep/repair.py`), `*.wav.broken` files |
+| Them speech duplicated as You (or Me) | echo removal / merge echo filter | echo removal lines in `process.log` (`audio_prep/echo.py`), `ECHO_*` in `transcription/merge.py` |
 | Wrong timestamps, drift | segment offsets, rate correction | `capture.log`, file stems |
-| Repeated or hallucinated lines | Whisper / VAD clipping, merge repeat filter | `.json` segments, `transcribe.py` constants, `REPEAT_WINDOW_MS` in `merge.py` |
-| Lines right but badly joined | merge | `merge.py` constants |
-| Plain "Them" where voices were expected, or wrong Speaker numbers | voice separation, merge labelling | `diarize.py` output in `process.log` (`speech can't run` means offline or stalled), `audio/speakers/turns.json`, `SAME_VOICE` in `diarize.py`, `voice_of` in `merge.py` |
+| Repeated or hallucinated lines | Whisper / VAD clipping, merge repeat filter | `.json` segments, `transcription/clips.py` constants, `REPEAT_WINDOW_MS` in `transcription/merge.py` |
+| Lines right but badly joined | merge | `transcription/merge.py` constants |
+| Plain "Them" where voices were expected, or wrong Speaker numbers | voice separation, merge labelling | voice separation lines in `process.log` (`speech can't run` means offline or stalled), `audio/speakers/turns.json`, `SAME_VOICE` in `voices/linking.py`, the voice labelling in `transcription/merge.py` |
 | Summary off | prompt or inputs | `notes.md`, `transcript.md`, `scripts/summary-prompt.md` |
 
 Done when you can name the stage and point at the evidence (a log line, a file, a JSON segment).
 
 ## 2. Replay on a copy
 
-Work on a copy in the scratchpad, never on the original folder. Run with the repo's `scripts/`, not the bundled ones, so your edits take effect without a rebuild.
+Work on a copy in the scratchpad, never on the original folder. Run the checkout's `backend/` with `uv run --directory backend minutes …`, not the app's pinned copy, so your edits take effect without a commit or a rebuild. Paths under `backend/src/minutes/` below are relative to that package.
 
-`SRC` is the meeting folder under the app's recordings folder, the `MinutesRecordingsFolder` in `~/Applications/Minutes.app/Contents/Info.plist`. Use the absolute path, because `transcribe.sh` `cd`s into the folder. `WORK` is `<scratchpad>/replay`. Shell variables don't survive between tool calls, so put both assignments at the start of **every** command below:
+`SRC` is the meeting folder under the app's recordings folder, the `MinutesRecordingsFolder` in `~/Applications/Minutes.app/Contents/Info.plist`. Use absolute paths, because `uv run --directory backend` runs from `backend/`. `WORK` is `<scratchpad>/replay`. Shell variables don't survive between tool calls, so put both assignments at the start of **every** command below:
 
 ```bash
 SRC="<absolute recordings folder>/<meeting>"; WORK="<scratchpad>/replay"
 rm -rf "$WORK" && cp -R "$SRC" "$WORK"
 ```
 
-`diarize.py` reuses its per-file results in `audio/speakers/them.*.json`. They depend on `DIARIZE`, `EMBED`, `EMBED_SECONDS`, `MIN_EMBED_SECONDS` and the `speech` version. When you change one of those, delete them in the copy first, or the replay won't show your change: `rm -f "$WORK"/audio/speakers/them.*`. `SAME_VOICE` and the clustering in `link()` run after the cache, so they need no wipe. A wipe re-diarizes every chunk, which takes minutes and needs the network.
+Voice separation reuses its per-file results in `audio/speakers/them.*.json`. They depend on `DIARIZE`, `EMBED` (`adapters/speech_cli.py`), `EMBED_SECONDS`, `MIN_EMBED_SECONDS` (`voices/stage.py`) and the `speech` version. When you change one of those, delete them in the copy first, or the replay won't show your change: `rm -f "$WORK"/audio/speakers/them.*`. `SAME_VOICE` and the clustering in `voices/linking.py` run after the cache, so they need no wipe. A wipe re-diarizes every chunk, which takes minutes and needs the network.
 
-Pick the cheapest replay that covers the stage:
+Pick the replay that covers the stage:
 
-- **Merge only** (seconds; works even after audio was deleted, because the `.json` files stay): `/usr/bin/python3 -I scripts/merge.py "$WORK"`
-- **Full transcription** (minutes; needs WAVs): `MINUTES_KEEP_AUDIO=1 bash scripts/transcribe.sh "$WORK" <auto|pt|en>`. Without `MINUTES_KEEP_AUDIO=1` the script deletes the copy's audio at the end.
+- **Transcription** (minutes; needs WAVs): `MINUTES_KEEP_AUDIO=1 uv run --directory backend minutes transcribe "$WORK" <auto|pt|en>`. Without `MINUTES_KEEP_AUDIO=1` it deletes the copy's audio at the end.
   - Echo removal copies the mic originals to `audio/original/`, and each later run starts again from those, so replays are repeatable.
-- **Summary** (sends the notes and transcript text to Claude): `bash scripts/summarize.sh "$WORK"`
+- **Summary** (sends the notes and transcript text to Claude): `uv run --directory backend minutes summarize "$WORK"`
 
 ## 3. Compare and conclude
 
 `diff "$SRC/transcript.md" "$WORK/transcript.md"` (or the summary) shows what your change did. Done when the symptom is gone in the replay and the rest of the transcript did not get worse. Read the diff, not only the line you targeted. Report the stage, the cause, and the before/after evidence. Then delete the copy, which holds private audio: `rm -rf "$WORK"`.
 
-If the fix is in `scripts/`, the app picks it up only after `./frontend/build.sh` (`launch-app` skill). Re-processing the original meeting is the user's call, done in the app after the rebuild: ⋯ → **Transcribe Again** (only while the meeting still has audio) or **Summarize Again**. When you offer it, tell them:
+If the fix is in `backend/` or `scripts/summary-prompt.md`, the app picks it up only once it is committed on `main` and `./frontend/build.sh` runs again (`launch-app` skill). Re-processing the original meeting is the user's call, done in the app after the rebuild: ⋯ → **Transcribe Again** (only while the meeting still has audio) or **Summarize Again**. When you offer it, tell them:
 - it overwrites `transcript.md` (or `summary.md`);
 - with *Keep audio after transcribing* off, Transcribe Again deletes the meeting's audio when it finishes.

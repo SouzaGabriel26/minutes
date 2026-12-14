@@ -11,7 +11,7 @@ brew list speech >/dev/null 2>&1 || brew install speech      # tells the remote 
 # Fetch them now, on a few seconds of noise, so transcription doesn't have to.
 # Best-effort: voice separation is optional, and a Hugging Face hiccup here must not
 # stop the Whisper models below from downloading. A failed fetch retries at the next
-# transcription, where a slow link can hit diarize.py's timeout and leave a single "Them".
+# transcription, where a slow link can hit speech's timeout and leave a single "Them".
 WARMUP=$(mktemp -d)
 /usr/bin/python3 -I - "$WARMUP/noise.wav" <<'EOF'
 import random, struct, sys, wave

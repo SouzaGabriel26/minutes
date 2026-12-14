@@ -49,7 +49,7 @@ Runner = Callable[..., subprocess.CompletedProcess[str]]
 
 
 def default_model() -> Path:
-    """`MINUTES_WHISPER_MODEL` overrides the model, as for transcribe.py."""
+    """`MINUTES_WHISPER_MODEL` overrides the model (`setup.sh` downloads the default)."""
     return Path(os.environ.get("MINUTES_WHISPER_MODEL", MODELS / DEFAULT_MODEL))
 
 

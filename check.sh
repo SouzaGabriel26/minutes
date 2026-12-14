@@ -9,13 +9,9 @@ swiftc -typecheck -swift-version 5 -parse-as-library -target arm64-apple-macos14
 swiftc -typecheck -swift-version 5 frontend/tools/make-icon.swift
 
 # One file per bash -n: with several files, bash checks only the first and passes the rest as arguments.
-for f in scripts/*.sh frontend/build.sh setup.sh check.sh; do
+for f in frontend/build.sh setup.sh check.sh; do
   bash -n "$f"
 done
-
-# Runs each script's module body (imports, definitions, annotations) on the Python the app uses,
-# skipping its __main__ block. Catches 3.9 runtime errors such as `int | None` that a parse would miss.
-/usr/bin/python3 -I -c "import runpy, sys; [runpy.run_path(f, run_name='check') for f in sys.argv[1:]]" scripts/*.py
 
 # Backend lint and tests on the Python minor version in backend/.python-version, which the app's copy runs too.
 command -v uv >/dev/null || { echo "uv is required (brew install uv)"; exit 1; }

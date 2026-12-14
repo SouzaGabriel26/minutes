@@ -1,4 +1,4 @@
-"""`AudioConverter` over ffmpeg, with the flags `scripts/transcribe.sh` uses."""
+"""`AudioConverter` over ffmpeg, with the flags `scripts/transcribe.sh` used."""
 
 import subprocess
 from collections.abc import Callable
