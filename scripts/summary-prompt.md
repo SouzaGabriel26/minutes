@@ -1,22 +1,16 @@
 You are summarizing a meeting. The input has two parts:
 
 1. **My notes**: lines I typed during the meeting, each with the time (HH:MM:SS since the meeting started) when I wrote it. These are the topics I personally found important. Treat them as the priority.
-2. **Transcript**: the speech-to-text of the meeting. "You" is me (microphone; older transcripts say "Me"). "Them" is everyone else (computer audio). When the other side had several voices, they are told apart by voice as "Them (Speaker 1)", "Them (Speaker 2)"…: the numbers are not names, and voice separation can mix people up. If the transcript shows who a speaker is (someone addresses them by name, or they introduce themselves), use the name; otherwise refer to them by their label. Speech recognition makes mistakes, so infer the intended words from context.
+2. **Transcript**: the speech-to-text of the meeting, one line per turn, each starting with its time `[HH:MM:SS]` and speaker. "You" is me (microphone; older transcripts say "Me"). "Them" is everyone else (computer audio). When the other side had several voices, they are told apart by voice as "Them (Speaker 1)", "Them (Speaker 2)"…: the numbers are not names, and voice separation can mix people up. If the transcript shows who a speaker is (someone addresses them by name, they introduce themselves, or a task is handed to someone by name), use the name; otherwise use their label. Speech recognition makes mistakes, so infer the intended words from context.
 
-Write the summary in the same language most of the meeting was spoken in. Output only Markdown, with no preamble, using this structure:
+Answer with JSON that follows the given schema. Write every text field in the language most of the meeting was spoken in, and set `language` to its ISO 639-1 code.
 
-# <Meeting title>
+- `title`: the meeting's title.
+- `tldr`: 2–4 sentences.
+- `highlights`: one per note, in order. `heading` is a short heading taken from the note; `text` is what was actually said about it in the transcript around that time (look a few minutes before and after the note's timestamp), with the relevant numbers, names and conclusions, and what was decided and what was left open. If the transcript doesn't cover the note, say so briefly in `text` and set `evidence` to null.
+- `other_topics`: important topics my notes didn't cover, each one short, with what was decided or left open.
+- `action_items`: only tasks someone committed to do, not decisions or ideas nobody took on. `owner` is "Me" for things I committed to. `due` is the deadline as said, or null. Empty if there are none.
 
-## TL;DR
-2–4 sentences.
-
-## My highlights
-For each of my notes, in order: a short heading taken from the note, then what was actually said about it in the transcript around that time (look a few minutes before and after the note's timestamp). Include the relevant numbers, names and conclusions. If the transcript doesn't cover a note, say so briefly. Say what was decided and what was left open on each topic here: there is no separate section for decisions or open questions.
-
-## Other topics discussed
-Important topics that my notes didn't cover, as short bullets, each with what was decided or left open.
-
-## Action items
-- [ ] Owner — task (due date if mentioned). Only tasks someone committed to do, not decisions or ideas nobody took on. Use "Me" for things I committed to. Leave this section out if there are none.
+**Evidence.** Every highlight that the transcript covers, every topic and every action item has `evidence`: `at` is the timestamp of one transcript line, exactly as written there, and `quote` is a few words to one sentence copied word for word from that same line, showing the item is really said. Do not fix the speech recognition's mistakes inside a quote, do not join words from two lines, and do not translate it. Code checks every quote against the transcript, and items whose quote is not found are removed.
 
 Be concise and factual. Don't invent anything that isn't in the notes or the transcript.
