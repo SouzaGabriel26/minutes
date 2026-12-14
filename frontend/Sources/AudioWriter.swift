@@ -58,7 +58,7 @@ final class CompactAudioWriter {
                                             channels: 1, interleaved: false)!
     /// About 5 minutes per file. Override for testing with
     /// `defaults write dev.gabrielsouza.minutes chunkSeconds 30` (minimum 30:
-    /// aec.py needs 20 s of audio in a file to measure the speaker→mic delay).
+    /// echo removal needs 20 s of audio in a file to measure the speaker→mic delay).
     static var chunkSeconds: Double {
         let override = UserDefaults.standard.double(forKey: "chunkSeconds")
         return override > 0 ? max(30, override) : 300

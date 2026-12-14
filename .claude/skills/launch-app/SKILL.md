@@ -1,6 +1,6 @@
 ---
 name: launch-app
-description: Build, install and launch Minutes.app to see a change running. Use when asked to run, start, rebuild or screenshot the app, or to confirm a Swift or script change works in the real app.
+description: Build, install and launch Minutes.app to see a change running. Use when asked to run, start, rebuild or screenshot the app, or to confirm a Swift or backend change works in the real app.
 ---
 
 # Launch the app
@@ -23,16 +23,21 @@ The installed app is the user's real recorder. Every step keeps it pointed at th
 
    Done when it prints `SAME CHECKOUT`, or the user has confirmed a first install.
 
-3. **Build only with no job running, and relaunch only when idle.** Two hazards:
-   - **A running job loads each Python step from the bundle as it reaches it.** Rebuilding during a job mixes old and new scripts, and a mismatched merge can still pass the transcript check and delete the audio.
+3. **Commit what the app should run.** The jobs run a copy of `backend/` (and `scripts/summary-prompt.md`) exported from the committed `HEAD`, and `frontend/build.sh` refuses to build when either has uncommitted changes, or when the checkout is not on `main`.
+   - On `main`: commit or stash first.
+   - To try a branch in the real app: commit on the branch, and set `MINUTES_ALLOW_BRANCH=1` on the build below. The app then runs that branch's backend on real meetings, and transcribe deletes their audio, so rebuild from `main` once you are done.
+
+   Done when `git status --short -- backend scripts/summary-prompt.md` prints nothing.
+
+4. **Build, and relaunch only when idle.** Building is safe while the new app is running: each commit gets its own backend copy, and the build removes no older copy while Minutes is running. (An app from before the backend switch loads its bundled scripts step by step, so for that first build, wait for its jobs to finish.) Relaunching is not safe:
+   - **A relaunch kills a running job** and drops the queued ones, which live only in the app's memory (their meetings go back to *Not transcribed*). Check the sidebar for *Waiting…* before you relaunch.
    - **The app has no quit handler.** Quitting mid-recording loses the rest of the meeting.
 
-   A recording alone is safe to build over, because the running binary isn't touched. So check for jobs before the build, and check everything again right before the quit:
+   So build, then check everything right before the quit:
    ```bash
-   job() { pgrep -f 'Resources/(transcribe|summarize)\.sh' >/dev/null; }
+   job() { pgrep -f 'pipeline/[^/]+/backend/\.venv/bin/minutes (transcribe|summarize)' >/dev/null; }
    recording() { [ -n "$(find "$PWD/recordings" -name '*.wav' -mmin -1 2>/dev/null)" ]; }
-   if job; then echo "BUSY: job running, not built"
-   elif ! ./frontend/build.sh; then echo "BUILD FAILED"
+   if ! ./frontend/build.sh; then echo "BUILD FAILED"
    elif job || recording; then echo "BUSY: built, not relaunched"
    else
      osascript -e 'quit app "Minutes"' 2>/dev/null
@@ -40,17 +45,18 @@ The installed app is the user's real recorder. Every step keeps it pointed at th
      open ~/Applications/Minutes.app
    fi
    ```
+   (Prefix `./frontend/build.sh` with `MINUTES_ALLOW_BRANCH=1` for a branch, as in step 3.)
    - A WAV written in the last minute means a recording is in progress.
-   - A `transcribe.sh` or `summarize.sh` process means a job is running.
-   - Queued transcriptions live only in the app's memory. A relaunch drops them, and their meetings go back to *Not transcribed*, so check the sidebar for *Waiting…* before you relaunch.
+   - A `…/pipeline/<commit>/backend/.venv/bin/minutes transcribe` or `summarize` process means a job is running.
+   - The first build of a commit runs `uv sync`, which needs the network and takes a little longer; later builds of the same commit reuse the copy.
 
-   On `BUSY: job running`, wait for the job to finish (its `STATUS Done`, or `pgrep` going empty), then re-run this step. On `BUSY: built, not relaunched`:
-   - tell the user the new build is installed but the running app is the old one;
+   On `BUSY: built, not relaunched`:
+   - tell the user the new build is installed but the running app is the old one, still running the old backend copy;
    - ask them to quit and reopen Minutes once the meeting or job is done (or re-run the relaunch half of this step then).
 
    Done when `pgrep -x Minutes` prints a PID after `Installed ~/Applications/Minutes.app`, or the user has been told about `BUSY`.
 
-4. **Observe.**
+5. **Observe.**
    - Screenshot only the Minutes window, because other windows may show private content:
      ```bash
      R=$(osascript -e 'tell application "System Events" to tell process "Minutes" to set {p, s} to {position, size} of window "Minutes"' -e 'return (item 1 of p as text) & "," & (item 2 of p as text) & "," & (item 1 of s as text) & "," & (item 2 of s as text)')
@@ -64,4 +70,4 @@ The installed app is the user's real recorder. Every step keeps it pointed at th
 
 - Each rebuild re-signs ad hoc, so macOS may ask for Microphone and System Audio Recording permission again. Only the user can click those dialogs: tell them to, and wait.
 - Recording needs real audio and a person in the loop. Ask the user to run a short Start → Stop test meeting rather than trying to drive one yourself. Then inspect the new folder in `recordings/` with the `debug-meeting` skill.
-- Script-only change (`scripts/`)? Replay a meeting by hand (`debug-meeting` skill) instead of rebuilding. Rebuild only to test the app↔script wiring.
+- Backend-only change (`backend/`, `scripts/summary-prompt.md`)? Replay a meeting by hand with `uv run --directory backend minutes …` (`debug-meeting` skill) instead of rebuilding. Rebuild only to test the app↔backend wiring.
