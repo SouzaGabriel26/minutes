@@ -7,7 +7,9 @@ for people reading the file; decoding recomputes them from the counts.
 
 Schema 2 scores action items only (schema 1 also scored a Decisions section the
 summary no longer has); a schema 1 file is reported as unreadable, so the first
-run after the change shows no deltas.
+run after the change shows no deltas. A structured summary adds an optional
+`quotes` per fixture and `quote_match` in the aggregate; files without them still
+read, so Phase 2 runs compare with the Phase 1 baselines.
 """
 
 import json
@@ -15,7 +17,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from minutes.evals.summary import KindResult, Run, Score, aggregate
+from minutes.evals.summary import KindResult, QuoteResult, Run, Score, aggregate, aggregate_quotes
 from minutes.formats.timestamps import format_iso
 
 SCHEMA_VERSION = 2
@@ -41,13 +43,22 @@ class KindJson(ScoreJson):
     extra: list[str]
 
 
+class QuotesJson(_Model):
+    match: KindJson
+    owner_misses: list[str]
+    dropped: Count
+
+
 class FixtureJson(_Model):
     id: str
     action_items: KindJson
+    # Only for a structured summary (Phase 2); older files have none.
+    quotes: QuotesJson | None = None
 
 
 class AggregateJson(_Model):
     action_items: ScoreJson
+    quote_match: ScoreJson | None = None
 
 
 class BaselineJson(_Model):
@@ -86,15 +97,30 @@ def _kind(result: KindResult) -> KindJson:
 
 def encode_run(run: Run) -> str:
     results = list(run.fixtures)
+    quotes = aggregate_quotes(results)
     model = BaselineJson(
         schema_version=SCHEMA_VERSION,
         created_at=format_iso(run.created_at),
         transcripts=run.transcripts,
         judge_model=run.judge_model,
-        aggregate=AggregateJson(action_items=ScoreJson(**_score_fields(aggregate(results)))),
-        fixtures=[FixtureJson(id=r.id, action_items=_kind(r.action_items)) for r in results],
+        aggregate=AggregateJson(
+            action_items=ScoreJson(**_score_fields(aggregate(results))),
+            quote_match=None if quotes is None else ScoreJson(**_score_fields(quotes)),
+        ),
+        fixtures=[
+            FixtureJson(id=r.id, action_items=_kind(r.action_items), quotes=_quotes(r.quotes))
+            for r in results
+        ],
     )
     return model.model_dump_json(indent=2) + "\n"
+
+
+def _quotes(result: QuoteResult | None) -> QuotesJson | None:
+    if result is None:
+        return None
+    return QuotesJson(
+        match=_kind(result.match), owner_misses=list(result.owner_misses), dropped=result.dropped
+    )
 
 
 def _score(j: ScoreJson) -> Score:
