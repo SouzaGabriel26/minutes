@@ -20,13 +20,13 @@ QUOTE_WINDOW_MS = 60_000
 
 
 def quote_found(evidence: Evidence, turns: Sequence[Turn]) -> bool:
-    """The quote (case, accents and punctuation aside) is inside one transcript line
-    that starts within QUOTE_WINDOW_MS of the cited time."""
+    """The quote's words (case, accents and punctuation aside) appear in a row, as whole
+    words, in one transcript line that starts within QUOTE_WINDOW_MS of the cited time."""
     quote = normalize(evidence.quote)
     if not quote:
         return False
     return any(
-        quote in normalize(t.text)
+        f" {quote} " in f" {normalize(t.text)} "
         for t in turns
         if abs(t.start_ms - evidence.at_ms) <= QUOTE_WINDOW_MS
     )
