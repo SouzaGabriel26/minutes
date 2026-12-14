@@ -16,19 +16,26 @@ HEADINGS: dict[str, tuple[str, str, str, str]] = {
 
 
 def render_markdown(summary: StructuredSummary) -> str:
-    """Sections with nothing in them are left out, as the prompt allowed for action items."""
+    """Sections with nothing in them are left out, as the prompt allowed for action items.
+    Line breaks inside a heading or a bullet are folded into spaces, so an LLM answer
+    cannot break the Markdown structure; the TL;DR and highlight texts keep theirs."""
     tldr, highlights, topics, actions = HEADINGS.get(summary.language, HEADINGS["en"])
-    parts = [f"# {summary.title}", f"## {tldr}\n{summary.tldr}"]
+    parts = [f"# {_line(summary.title)}", f"## {tldr}\n{summary.tldr.strip()}"]
     if summary.highlights:
         parts.append(f"## {highlights}")
-        parts += [f"### {h.heading}\n{h.text}" for h in summary.highlights]
+        parts += [f"### {_line(h.heading)}\n{h.text.strip()}" for h in summary.highlights]
     if summary.other_topics:
-        parts.append(f"## {topics}\n" + "\n".join(f"- {t.text}" for t in summary.other_topics))
+        bullets = "\n".join(f"- {_line(t.text)}" for t in summary.other_topics)
+        parts.append(f"## {topics}\n{bullets}")
     if summary.action_items:
         parts.append(f"## {actions}\n" + "\n".join(_action(a) for a in summary.action_items))
     return "\n\n".join(parts) + "\n"
 
 
+def _line(text: str) -> str:
+    return " ".join(text.split())
+
+
 def _action(a: ActionItem) -> str:
-    due = f" ({a.due})" if a.due else ""
-    return f"- [ ] {a.owner} — {a.task}{due}"
+    due = f" ({_line(a.due)})" if a.due and a.due.strip() else ""
+    return f"- [ ] {_line(a.owner)} — {_line(a.task)}{due}"

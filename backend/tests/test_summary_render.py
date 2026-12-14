@@ -38,3 +38,18 @@ def test_headings_follow_the_language_and_empty_sections_are_left_out() -> None:
 def test_unknown_language_gets_english_headings() -> None:
     summary = StructuredSummary("R", "de", "x", (), (Topic("Budget", E),), ())
     assert "## Other topics discussed\n- Budget\n" in render_markdown(summary)
+
+
+def test_line_breaks_cannot_break_headings_or_bullets() -> None:
+    summary = StructuredSummary(
+        "Sync\n# not a title",
+        "en",
+        "x",
+        (),
+        (Topic("one\n- two", E),),
+        (ActionItem("Ana\n", "test\nit", " ", E),),
+    )
+    md = render_markdown(summary)
+    assert md.startswith("# Sync # not a title\n")
+    assert "- one - two\n" in md
+    assert md.endswith("- [ ] Ana — test it\n")
