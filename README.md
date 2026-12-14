@@ -283,8 +283,8 @@ The health bar at the bottom of the sidebar warns about conditions that make a M
 ## Setup
 
 ```bash
-./setup.sh   # whisper.cpp, ffmpeg, speech and uv (Homebrew), Whisper models (~550 MB) in ~/Library/Application Support/Minutes,
-             # and speech's voice models (~100 MB) in ~/Library/Caches
+./setup.sh   # whisper.cpp, ffmpeg, speexdsp, speech and uv (Homebrew), Whisper models (~550 MB) in
+             # ~/Library/Application Support/Minutes, and speech's voice models (~100 MB) in ~/Library/Caches
 ./frontend/build.sh   # builds and installs ~/Applications/Minutes.app (Command Line Tools only, no Xcode)
                       # with its copy of the committed backend/ (run it on main; uv needs the network the first time)
 ```
@@ -356,6 +356,71 @@ MINUTES_KEEP_AUDIO=1 uv run --directory backend minutes transcribe "$PWD/recordi
 uv run --directory backend minutes summarize "$PWD/recordings/<meeting>"
 ```
 
+## Development
+
+You need macOS 14.4+ on Apple Silicon, the Xcode Command Line Tools (`xcode-select --install`),
+[Homebrew](https://brew.sh), and Claude Code signed in (`claude`) for the summary and the summary
+eval. The backend alone (`ruff`, `pytest`) also runs on Linux with [`uv`](https://docs.astral.sh/uv/).
+
+```bash
+./setup.sh                                # tools and models (see Setup)
+./check.sh                                # Swift typecheck, shell syntax, backend ruff and pytest
+```
+
+`uv` installs the Python pinned in `backend/.python-version` (3.12) and the locked dependencies
+on the first `uv run`. Every backend command runs as `uv run --directory backend minutes …`;
+`--help` lists them.
+
+**Try the pipeline without recording anyone.** `fixtures/meetings/` holds six synthetic meetings
+(Portuguese and English, two to five people), each a `script.json` with its ground-truth action
+items. One command speaks a fixture with macOS `say`, transcribes it, summarizes it and scores
+both against the committed baselines:
+
+```bash
+uv run --directory backend minutes run daily-en                 # or --no-summary to skip claude -p
+uv run --directory backend minutes run daily-en --variant speakers   # mic also hears the speakers
+```
+
+The result is in `fixtures/rendered/run/<variant>/daily-en/` (`transcript.md`, `summary.md`,
+`process.log`). See [One fixture end to end](#one-fixture-end-to-end-minutes-run) for what it
+gates on.
+
+**Measure a change.** The evals score every fixture and compare with
+`evals/baselines/`. Run them before and after a backend change:
+
+```bash
+uv run --directory backend minutes fixtures render              # once: all fixtures, both variants
+uv run --directory backend minutes eval transcription           # WER and speaker accuracy, 3 runs each
+uv run --directory backend minutes eval summary --no-save        # action items precision and recall
+uv run --directory backend pytest -m e2e                         # opt-in end-to-end tests (minutes)
+```
+
+Today's numbers, which Phase 2 has to beat:
+
+| Baseline | Number |
+|---|---|
+| Transcription WER (all fixtures, both variants) | 7.0% (headset 6.4%, speakers 7.7%) |
+| Speaker accuracy / side accuracy | 74% / 99% |
+| Transcription time / audio length (Apple M2) | 0.33 |
+| Summary action items, on ideal transcripts | precision 1.00, recall 1.00 (28 / 28) |
+
+Details and known limits are under [Measuring transcription quality](#measuring-transcription-quality-minutes-eval-transcription)
+and [Measuring summary quality](#measuring-summary-quality-minutes-eval-summary).
+
+**Try a change in the app.** The app runs a copy of the committed `backend/` and
+`scripts/summary-prompt.md`, made by `frontend/build.sh`. Commit first, then build:
+
+```bash
+./frontend/build.sh                          # on main
+MINUTES_ALLOW_BRANCH=1 ./frontend/build.sh   # a branch, on purpose
+```
+
+`recordings/` holds real meetings. To replay one by hand, work on a copy and set
+`MINUTES_KEEP_AUDIO=1` (see the end of [Usage](#usage)), or transcribing deletes its audio.
+
+How to commit and open a pull request: [CONTRIBUTING.md](CONTRIBUTING.md) and
+[docs/workflow.md](docs/workflow.md).
+
 ## Tips
 
 - Your Mac's state matters more than the app. Keep 20+ GB free and restart every few days.
@@ -388,6 +453,24 @@ and the other participants are.
 This section is general information, not legal advice.
 
 ## Project layout
+
+```
+ Minutes.app (Swift, frontend/)                        minutes CLI (Python 3.12, backend/)
+ ──────────────────────────────                        ───────────────────────────────────
+ MicRecorder, SystemAudioRecorder ─► audio/*.wav
+ Notes window ─────────────────────► notes.md
+ MeetingStore job queue ── one process per job ──────► minutes transcribe <folder> [language]
+                        ◄─ STATUS lines, exit code ──    audio_prep ─► transcription ─► voices ─► merge
+                        ── Cancel: SIGTERM ──────────►  minutes summarize <folder>
+                                                          summary ─► LLMProvider (claude -p)
+ Sidebar, tabs ◄── reads ── recordings/<meeting>/ ◄─── MeetingRepository (the meeting folder)
+
+ Every external tool sits behind a port (backend/src/minutes/ports/) with one adapter
+ (adapters/): whisper.cpp, speech, speexdsp, ffmpeg, claude -p, macOS say, the meeting folder.
+ Fixtures and evals (minutes run, minutes eval) drive the same pipeline through those ports.
+```
+
+The formats and the job protocol between the two sides are in [docs/contracts.md](docs/contracts.md).
 
 | Path | Purpose |
 |---|---|
