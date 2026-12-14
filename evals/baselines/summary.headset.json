@@ -1,0 +1,108 @@
+{
+  "schema_version": 2,
+  "created_at": "2026-12-14T18:52:36Z",
+  "transcripts": "fixtures/rendered/eval/headset",
+  "judge_model": "claude-opus-5-5",
+  "aggregate": {
+    "action_items": {
+      "precision": 0.893,
+      "recall": 0.893,
+      "gold": 28,
+      "items": 28,
+      "matched_items": 25,
+      "found": 25
+    }
+  },
+  "fixtures": [
+    {
+      "id": "crosstalk-pt",
+      "action_items": {
+        "precision": 0.75,
+        "recall": 0.75,
+        "gold": 4,
+        "items": 4,
+        "matched_items": 3,
+        "found": 3,
+        "missed": [
+          "Lucas Pereira: Fazer o teste de carga e subir o aumento do pool de conexões"
+        ],
+        "extra": [
+          "Speaker 1 (identidade incerta na transcrição) — fazer o teste de carga e subir o aumento do pool de conexões (hoje à tarde, 20/11)"
+        ]
+      }
+    },
+    {
+      "id": "daily-en",
+      "action_items": {
+        "precision": 0.75,
+        "recall": 0.75,
+        "gold": 4,
+        "items": 4,
+        "matched_items": 3,
+        "found": 3,
+        "missed": [
+          "Marcus Webb: Change the CI config so integration tests run one job at a time"
+        ],
+        "extra": [
+          "Speaker 3 — Change the CI config so integration tests run one job at a time (right after stand-up)"
+        ]
+      }
+    },
+    {
+      "id": "group-en",
+      "action_items": {
+        "precision": 0.857,
+        "recall": 0.857,
+        "gold": 7,
+        "items": 7,
+        "matched_items": 6,
+        "found": 6,
+        "missed": [
+          "Wei Zhang: Write a draft technical design for workspace permissions"
+        ],
+        "extra": [
+          "[ ] Owner unclear (said in the same turn as the designs; the transcript may have merged two speakers) — Draft the technical design for workspace permissions (by Dec 1)"
+        ]
+      }
+    },
+    {
+      "id": "interview-pt",
+      "action_items": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "gold": 3,
+        "items": 3,
+        "matched_items": 3,
+        "found": 3,
+        "missed": [],
+        "extra": []
+      }
+    },
+    {
+      "id": "one-on-one-en",
+      "action_items": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "gold": 6,
+        "items": 6,
+        "matched_items": 6,
+        "found": 6,
+        "missed": [],
+        "extra": []
+      }
+    },
+    {
+      "id": "one-on-one-pt",
+      "action_items": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "gold": 4,
+        "items": 4,
+        "matched_items": 4,
+        "found": 4,
+        "missed": [],
+        "extra": []
+      }
+    }
+  ]
+}
