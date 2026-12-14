@@ -38,6 +38,10 @@ def test_missing_or_paraphrased_quote_fails() -> None:
     assert not quote_found(Evidence(1_000, "!!!"), TURNS)
 
 
+def test_fragments_of_words_fail() -> None:
+    assert not quote_found(Evidence(1_000, "hip it on Fri"), TURNS)
+
+
 def test_quote_across_two_lines_fails() -> None:
     assert not quote_found(Evidence(1_000, "on Friday? Sim, eu termino"), TURNS)
 
