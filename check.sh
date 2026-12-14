@@ -17,14 +17,7 @@ done
 # skipping its __main__ block. Catches 3.9 runtime errors such as `int | None` that a parse would miss.
 /usr/bin/python3 -I -c "import runpy, sys; [runpy.run_path(f, run_name='check') for f in sys.argv[1:]]" scripts/*.py
 
-# The app runs bundled copies of the scripts, so each one must be on frontend/build.sh's cp line.
-# CLAUDE.md and its AGENTS.md symlink are agent docs, not scripts.
-for f in scripts/*; do
-  case "$(basename "$f")" in CLAUDE.md|AGENTS.md) continue ;; esac
-  grep -q "scripts/$(basename "$f")" frontend/build.sh || { echo "$f is not copied into the app by frontend/build.sh"; exit 1; }
-done
-
-# Backend lint and tests in the uv-managed Python 3.12+ environment.
+# Backend lint and tests on the Python minor version in backend/.python-version, which the app's copy runs too.
 command -v uv >/dev/null || { echo "uv is required (brew install uv)"; exit 1; }
 uv run --directory backend ruff check .
 uv run --directory backend pytest

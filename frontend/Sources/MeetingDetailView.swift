@@ -297,7 +297,7 @@ struct JobProgress: View {
     }
 }
 
-/// transcript.md rendered as a conversation, one block per turn. merge.py
+/// transcript.md rendered as a conversation, one block per turn. The merge
 /// already joins a speaker's lines across short pauses, so two turns in a row
 /// by the same speaker mean a long pause: they stay apart, each with its time.
 struct TranscriptView: View {

@@ -60,6 +60,11 @@ final class MeetingStore: ObservableObject {
             .appendingPathComponent("Documents/Minutes", isDirectory: true)
     }()
 
+    /// frontend/build.sh stores the pinned copy of backend/ it built for this app in
+    /// Info.plist; the jobs run its `minutes` command. Read once, at launch.
+    static let pipelineFolder: URL? = (Bundle.main.object(forInfoDictionaryKey: "MinutesPipelineFolder") as? String)
+        .map { URL(fileURLWithPath: $0, isDirectory: true) }
+
     init() {
         refresh()
     }
@@ -117,11 +122,11 @@ final class MeetingStore: ObservableObject {
             cancelled.insert(key)
             jobs[key] = "Cancelling…"
             // Jobs run in their own process group (see run), so this also stops
-            // whisper-cli and the Python scripts the shell script started.
+            // whisper-cli, speech or claude, whatever the job started.
             let pid = process.processIdentifier
             if kill(-pid, SIGTERM) != 0 {
                 // The launcher hasn't created the group yet: stop it before it
-                // starts the script, and the group in case it just did.
+                // starts the job, and the group in case it just did.
                 process.terminate()
                 kill(-pid, SIGTERM)
             }
@@ -159,7 +164,7 @@ final class MeetingStore: ObservableObject {
         for file in files where ["wav", "caf", "broken"].contains(file.pathExtension) || file.lastPathComponent == "original" {
             try? FileManager.default.removeItem(at: file)
         }
-        // diarize.py's per-file cache holds voice embeddings (voiceprints); only
+        // Voice separation's per-file cache holds voice embeddings (voiceprints); only
         // speakers/turns.json, who spoke when, is kept with the transcript.
         let speakers = audio.appendingPathComponent("speakers")
         let cached = (try? FileManager.default.contentsOfDirectory(at: speakers, includingPropertiesForKeys: nil)) ?? []
@@ -227,16 +232,20 @@ final class MeetingStore: ObservableObject {
         }
     }
 
-    /// Python puts the job in its own process group before running the script,
+    /// Python puts the job in its own process group before running the command,
     /// so cancel can stop the whole tree at once. Foundation's Process can't.
     private static let launcher = "import os, sys; os.setpgid(0, 0); os.execv(sys.argv[1], sys.argv[1:])"
 
-    private func run(_ script: String, on folder: URL, arguments: [String],
+    /// Runs `minutes <command> <folder> <arguments>` from the pinned backend copy.
+    private func run(_ command: String, on folder: URL, arguments: [String],
                      completion: ((Bool) -> Void)? = nil) {
         let key = folder.path
         guard jobs[key] == nil else { return }
-        guard let scriptURL = Bundle.main.url(forResource: script, withExtension: "sh") else {
-            failures[key] = "\(script).sh is missing from the app bundle"
+        guard let minutes = Self.pipelineFolder?.appendingPathComponent("backend/.venv/bin/minutes"),
+              FileManager.default.isExecutableFile(atPath: minutes.path) else {
+            // No key: built before the backend copy existed. A missing file: the copy
+            // was removed by a later build while this app kept running.
+            failures[key] = "The app's backend is missing: quit and reopen Minutes, or run frontend/build.sh"
             completion?(false)
             return
         }
@@ -245,15 +254,20 @@ final class MeetingStore: ObservableObject {
 
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-        task.arguments = ["-I", "-c", Self.launcher, "/bin/bash", scriptURL.path, folder.path] + arguments
+        task.arguments = ["-I", "-c", Self.launcher, minutes.path, command, folder.path] + arguments
         var environment = ProcessInfo.processInfo.environment
         environment["MINUTES_KEEP_AUDIO"] = Preferences.shared.keepAudio ? "1" : "0"
+        // STATUS lines must reach the UI as they are printed, not when a pipe buffer fills.
+        environment["PYTHONUNBUFFERED"] = "1"
+        // The venv's Python runs without -I, so nothing from launchctl may redirect it.
+        environment["PYTHONPATH"] = nil
+        environment["PYTHONHOME"] = nil
         task.environment = environment
         let pipe = Pipe()
         task.standardOutput = pipe
         task.standardError = pipe
 
-        var log = "== \(script) \(Date().ISO8601Format())\n"
+        var log = "== \(command) \(Date().ISO8601Format())\n"
         pipe.fileHandleForReading.readabilityHandler = { handle in
             guard let chunk = String(data: handle.availableData, encoding: .utf8), !chunk.isEmpty else { return }
             Task { @MainActor in
@@ -276,7 +290,7 @@ final class MeetingStore: ObservableObject {
                 self.processes[key] = nil
                 if !wasCancelled && !succeeded {
                     let lastLine = log.split(separator: "\n").last.map(String.init) ?? "unknown error"
-                    self.failures[key] = "\(script.capitalized) failed: \(lastLine)"
+                    self.failures[key] = "\(command.capitalized) failed: \(lastLine)"
                 }
                 self.refresh()
                 completion?(succeeded)
