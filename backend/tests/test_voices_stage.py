@@ -1,17 +1,11 @@
-"""Voice separation against a fake `speech` tool, and against `scripts/diarize.py`
-run on the same fake: both must write the same files and print the same lines."""
+"""Voice separation against a fake `speech` tool."""
 
-import importlib.util
 import json
-import shutil
 import subprocess
-import types
 import wave
 from array import array
 from pathlib import Path
 from typing import Any
-
-import pytest
 
 from minutes.adapters.local_folder import LocalFolderRepository
 from minutes.adapters.speech_cli import SpeechCLI
@@ -164,65 +158,37 @@ def test_a_hung_speech_stops_the_stage(tmp_path: Path) -> None:
     assert "Voice separation stopped: speech can't run (no answer after 300 s)" in lines
 
 
-def load_script(run: FakeSpeech) -> types.ModuleType:
-    spec = importlib.util.spec_from_file_location("diarize_script_under_test", SCRIPT)
-    assert spec and spec.loader
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    module.subprocess = types.SimpleNamespace(  # type: ignore[attr-defined]
-        run=run, TimeoutExpired=subprocess.TimeoutExpired
+def test_offline_stops_the_stage_and_keeps_what_was_found(tmp_path: Path) -> None:
+    make_meeting(tmp_path)
+    lines: list[str] = []
+    turns = separate_voices(
+        LocalFolderRepository(tmp_path),
+        "m",
+        speech(FakeSpeech({"them.300000": "download"})),
+        lines.append,
     )
-    module.shutil = types.SimpleNamespace(  # type: ignore[attr-defined]
-        which=lambda name: f"/bin/{name}", rmtree=shutil.rmtree
+    assert "Voice separation stopped: speech can't run (it needs the network to start)" in lines
+    # Only the first file has voices; the rest of the meeting stays plain "Them".
+    assert turns and all(t.start_ms < 300_000 for t in turns)
+
+
+def test_a_file_that_fails_loses_only_its_own_labels(tmp_path: Path) -> None:
+    make_meeting(tmp_path)
+    lines: list[str] = []
+    turns = separate_voices(
+        LocalFolderRepository(tmp_path), "m", speech(FakeSpeech({"them.0": "error"})), lines.append
     )
-    return module
+    assert "them.0.wav: diarization failed (Error: bad audio)" in lines
+    assert turns and all(t.start_ms >= 300_000 for t in turns)
+    assert len({t.voice for t in turns}) == 3
 
 
-@pytest.mark.parametrize(
-    "fail",
-    [
-        {},
-        {"them.300000": "download"},  # offline: the rest of the meeting stays "Them"
-        {"them.0": "error"},  # one bad file loses its labels
-        {"them.0.0": "error"},  # one speaker loses its embedding
-    ],
-)
-@pytest.mark.parametrize("cached", [False, True])
-def test_writes_what_diarize_py_writes(
-    tmp_path: Path, fail: dict[str, str], cached: bool, capsys: pytest.CaptureFixture[str]
-) -> None:
-    script_folder = make_meeting(tmp_path / "script")
-    port_folder = make_meeting(tmp_path / "port")
-    if cached:
-        # A run cancelled after the first file: both start from the script's cache.
-        load_script(FakeSpeech()).main(str(script_folder))
-        for folder in (script_folder, port_folder):
-            speakers = folder / "audio" / "speakers"
-            speakers.mkdir(exist_ok=True)
-            source = script_folder / "audio" / "speakers" / "them.0.json"
-            (speakers / "them.0.json").write_bytes(source.read_bytes())
-            for other in speakers.iterdir():
-                if other.name != "them.0.json":
-                    other.unlink()
-        capsys.readouterr()
-
-    script_run = FakeSpeech(fail)
-    load_script(script_run).main(str(script_folder))
-    script_lines = capsys.readouterr().out.splitlines()
-
-    port_run = FakeSpeech(fail)
-    port_lines: list[str] = []
-    repo = LocalFolderRepository(port_folder.parent)
-    separate_voices(repo, port_folder.name, speech(port_run), port_lines.append)
-
-    assert port_lines == script_lines
-    script_files = sorted(p.name for p in (script_folder / "audio" / "speakers").iterdir())
-    assert script_files == sorted(p.name for p in (port_folder / "audio" / "speakers").iterdir())
-    for name in script_files:
-        expected = (script_folder / "audio" / "speakers" / name).read_text(encoding="utf-8")
-        assert (port_folder / "audio" / "speakers" / name).read_text(encoding="utf-8") == expected
-
-    def shape(calls: list[list[str]]) -> list[list[str]]:
-        return [[Path(a).name for a in c] for c in calls]
-
-    assert shape(port_run.calls) == shape(script_run.calls)
+def test_a_failed_embedding_keeps_the_file_s_turns(tmp_path: Path) -> None:
+    make_meeting(tmp_path)
+    turns = separate_voices(
+        LocalFolderRepository(tmp_path),
+        "m",
+        speech(FakeSpeech({"them.0.0": "error"})),
+        lambda _: None,
+    )
+    assert turns and any(t.start_ms < 300_000 for t in turns)

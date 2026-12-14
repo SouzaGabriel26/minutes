@@ -14,11 +14,11 @@ runner = CliRunner()
 
 @pytest.fixture
 def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, script: MeetingScript) -> Path:
-    """A rendered fixture in both variants, a fake transcribe.sh, and every
+    """A rendered fixture in both variants, a fake transcriber, and every
     output redirected under tmp_path."""
     for variant in ("headset", "speakers"):
         rendered(tmp_path / "rendered" / variant / "sample-pt", script)
-    monkeypatch.setattr(eval_cli, "TranscribeScript", lambda _: FakeTranscriber(PERFECT))
+    monkeypatch.setattr(eval_cli, "_transcriber", lambda: FakeTranscriber(PERFECT))
     monkeypatch.setattr(eval_cli, "BASELINE", tmp_path / "baseline.json")
     return tmp_path
 
@@ -70,7 +70,7 @@ def test_a_missing_rendering_is_reported(repo: Path) -> None:
 def test_a_regression_fails_the_run(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert invoke(repo, "--runs", "1", "--save").exit_code == 0
     lost = FakeTranscriber(PERFECT[:2])
-    monkeypatch.setattr(eval_cli, "TranscribeScript", lambda _: lost)
+    monkeypatch.setattr(eval_cli, "_transcriber", lambda: lost)
     result = invoke(repo, "--runs", "1")
     assert result.exit_code == 1
     assert "all wer: 0.0% -> " in result.output
@@ -82,7 +82,7 @@ def test_a_subset_is_not_compared_with_full_aggregates(
     assert invoke(repo, "--runs", "1", "--save").exit_code == 0
     # Only the speakers variant, and worse: its own rows are flagged, but "all"
     # and "headset" add up other fixtures than the baseline's and are not compared.
-    monkeypatch.setattr(eval_cli, "TranscribeScript", lambda _: FakeTranscriber(PERFECT[:2]))
+    monkeypatch.setattr(eval_cli, "_transcriber", lambda: FakeTranscriber(PERFECT[:2]))
     result = invoke(repo, "--runs", "1", "--variant", "speakers")
     assert result.exit_code == 1
     assert "speakers wer" in result.output
@@ -99,15 +99,3 @@ def test_an_os_update_is_still_the_same_machine() -> None:
     mac = {"machine": "arm64", "os": "macOS 27.0", "whisper_model": "m.bin", "chip": "M2"}
     assert eval_cli._same_machine(mac, {**mac, "os": "macOS 27.1"})
     assert not eval_cli._same_machine(mac, {**mac, "chip": "M4"})
-
-
-def test_save_refuses_the_backend_transcriber() -> None:
-    from typer.testing import CliRunner
-
-    from minutes.cli import app
-
-    result = CliRunner().invoke(
-        app, ["eval", "transcription", "--transcriber", "backend", "--save"]
-    )
-    assert result.exit_code != 0
-    assert "scripts/transcribe.sh only" in result.output

@@ -1,18 +1,16 @@
-"""`minutes eval summary`: today's summary scored against the fixtures' ground truth."""
+"""`minutes eval summary`: `minutes summarize`'s summary scored against the fixtures'
+ground truth."""
 
 import logging
 from collections.abc import Callable
 from datetime import UTC, datetime
-from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
 from minutes.adapters.claude_cli import ClaudeCLI
-from minutes.adapters.summarize_script import SummarizeScript
 from minutes.domain.script import MeetingScript
-from minutes.evals.audio_prep_cli import audio_prep
 from minutes.evals.baseline_json import Scores, decode_scores, encode_run
 from minutes.evals.ideal_transcript import ideal_files
 from minutes.evals.judge import Judge, JudgeError, LLMJudge
@@ -35,14 +33,8 @@ BASELINES = REPO / "evals" / "baselines"
 SUMMARIES_DIR = REPO / "evals" / "runs" / "summary"
 
 
-class SummarizerChoice(StrEnum):
-    script = "script"  # scripts/summarize.sh, what the app runs today
-    backend = "backend"  # `minutes summarize`'s summarizer, the port (#19)
-
-
 app = typer.Typer(help="Score the pipeline against the fixtures.", no_args_is_help=True)
 app.command()(transcription)
-app.command(name="audio-prep")(audio_prep)
 
 
 @app.command()
@@ -76,14 +68,8 @@ def summary(
     judge_model: Annotated[
         str | None, typer.Option(help="Model for the judge's claude -p.")
     ] = None,
-    summarizer: Annotated[
-        SummarizerChoice,
-        typer.Option(
-            help="script: scripts/summarize.sh. backend: the summarizer of `minutes summarize`."
-        ),
-    ] = SummarizerChoice.script,
 ) -> None:
-    """Summarize every fixture (with scripts/summarize.sh by default) and score its action items
+    """Summarize every fixture with `minutes summarize`'s summarizer and score its action items
     against the ground truth with an LLM judge (claude -p).
 
     Relative paths are read from the repository root, since `uv run --directory
@@ -96,7 +82,7 @@ def summary(
         name = "summary.json" if transcripts is None else f"summary.{transcripts.name}.json"
         out = BASELINES / name
     run_summary_eval(
-        _summarizer(summarizer),
+        _summarizer(),
         LLMJudge(ClaudeCLI(model=judge_model)),
         cases,
         _from_repo(scripts),
@@ -181,10 +167,8 @@ def run_summary_eval(
     typer.echo(f"\nwrote {out}")
 
 
-def _summarizer(choice: SummarizerChoice) -> Summarizer:
-    if choice is SummarizerChoice.backend:
-        return LLMSummarizer(ClaudeCLI(), DEFAULT_PROMPT.read_text(encoding="utf-8"))
-    return SummarizeScript(REPO / "scripts" / "summarize.sh")
+def _summarizer() -> Summarizer:
+    return LLMSummarizer(ClaudeCLI(), DEFAULT_PROMPT.read_text(encoding="utf-8"))
 
 
 def _read_transcripts(folder: Path) -> Callable[[MeetingScript], tuple[str, str | None]]:

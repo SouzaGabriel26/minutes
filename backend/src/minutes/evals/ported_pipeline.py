@@ -1,5 +1,5 @@
-"""A `Transcriber` for `minutes eval transcription --transcriber backend`: the
-ported pipeline, `minutes transcribe`'s `transcribe_meeting`, run in-process.
+"""The `Transcriber` of `minutes eval transcription` and `minutes run`: the
+pipeline, `minutes transcribe`'s `transcribe_meeting`, run in-process.
 
 Audio is always kept, as with `MINUTES_KEEP_AUDIO=1`, so a fixture's work copy
 can be scored and inspected afterwards."""
