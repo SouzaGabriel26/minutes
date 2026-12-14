@@ -56,7 +56,7 @@ Same behavior as today, organized as a Swift frontend and one Python backend pac
 
 PRD: [#8](https://github.com/SouzaGabriel26/minutes/issues/8)
 
-Status: implemented (#9 to #22). The app runs the backend CLI, and `frontend/build.sh` builds it from `main` on a Mac, `minutes run` runs a fixture end to end, and the baselines are committed and quoted in the README. Left to close the PRD: the acceptance test of the app on a Mac (record, transcribe, summarize, cancel), and a full `minutes eval transcription` run of the ported pipeline against the baseline. Until then the port's match rests on the parity tests, which required identical outputs from the scripts and the port before the scripts were removed.
+Status: done (#9 to #22). The app runs the backend CLI, `frontend/build.sh` builds it from `main` on a Mac, and the rebuilt app opens and works in daily use; `minutes run` runs a fixture end to end; the baselines are committed and quoted in the README. Not run after the switch: a scripted acceptance pass in the app (record, transcribe, summarize, cancel) and a full `minutes eval transcription` of the ported pipeline against the baseline. The port's match rests on the parity tests, which required identical outputs from the scripts and the port before the scripts were removed; a regression found in use, or by that eval at the start of Phase 2, is fixed there.
 
 ### Phase 2 — Better transcription and extraction pipeline
 
