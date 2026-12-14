@@ -5,7 +5,8 @@ Thanks for your interest in Minutes. Issues and pull requests are welcome.
 ## Before you start
 
 - For anything larger than a small fix, open an issue first so the approach can be discussed.
-- Read [README.md](README.md) for how the app works, [ROADMAP.md](ROADMAP.md) for the plan,
+- Read [README.md](README.md) for how the app works and its "Development" section to set up, run
+  a fixture and build the app, [ROADMAP.md](ROADMAP.md) for the plan,
   and [docs/workflow.md](docs/workflow.md) for the commit and pull request conventions.
 - The app and the backend share file formats that no compiler checks. If you change
   what one of them reads or writes, read [docs/contracts.md](docs/contracts.md) first.
