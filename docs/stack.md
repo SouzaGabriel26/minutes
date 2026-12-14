@@ -4,7 +4,7 @@ Why each tool and library was chosen for `backend/`.
 
 ## Package and environment: `uv` + `src/` layout
 
-- **`uv`** manages the Python 3.12+ interpreter, virtual environment (`backend/.venv`), dependency resolution, and lockfile (`backend/uv.lock`) in one fast tool. `uv run` executes commands (`uv run minutes --help`, `uv run ruff check .`, `uv run pytest`) inside the locked environment without manual activation.
+- **`uv`** manages the Python interpreter (3.12, pinned in `backend/.python-version`, which `check.sh`, CI and the app's backend copy all use), virtual environment (`backend/.venv`), dependency resolution, and lockfile (`backend/uv.lock`) in one fast tool. `uv run` executes commands (`uv run minutes --help`, `uv run ruff check .`, `uv run pytest`) inside the locked environment without manual activation.
 - **`src/` layout (`backend/src/minutes/`)** keeps the importable package separate from `backend/tests/` and the repo root. `uv run` installs `minutes` in editable mode from `src/`, keeping imports explicit rather than relying on the working directory on `PYTHONPATH`.
 - **Entrypoints separate from core:** `cli.py` (and later `api.py` for FastAPI in Phase 5, `mcp.py` in Phase 7) is a thin adapter. Domain types and pipeline stages live in separate modules so every entrypoint calls the same core.
 

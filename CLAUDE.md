@@ -16,6 +16,7 @@ This file holds only the rules that apply to every task. Everything else is in t
 
 | When you are about to… | Read |
 |---|---|
+| Set up, run a fixture end to end, measure a backend change against the baselines | "Development" in [README.md](README.md) |
 | Understand how recording, transcription and summary work | "How it works" and "Project layout" in [README.md](README.md) (the architecture doc) |
 | Change the Swift app (`frontend/`) | [frontend/Sources/CLAUDE.md](frontend/Sources/CLAUDE.md): no Xcode, no SwiftUI macros, threading |
 | Change the Python backend | [backend/CLAUDE.md](backend/CLAUDE.md), [docs/stack.md](docs/stack.md) |
