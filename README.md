@@ -122,34 +122,31 @@ uv run --directory backend minutes eval transcription
    0.5 points of WER, 2 points of accuracy, and 25% of the time but no less than 2 s or 0.02
    time/audio). `--save` writes the baseline.
 
-Baseline (`evals/baselines/transcription.json`, 2026-12-11, Apple M2,
+Baseline (`evals/baselines/transcription.json`, 2026-12-14, `minutes transcribe`, Apple M2,
 `ggml-large-v3-turbo-q5_0`, 6 fixtures × 2 variants × 3 runs):
 
 | | WER | WER You | WER Them | Speaker | Side | Time / audio |
 |---|---|---|---|---|---|---|
-| headset | 6.4% | 6.0% | 6.6% | 74% | 99% | 0.30 |
-| speakers | 7.7% | 10.7% | 6.1% | 74% | 98% | 0.35 |
-| all | 7.0% | 8.4% | 6.4% | 74% | 99% | 0.33 |
+| headset | 5.9% | 5.6% | 6.1% | 74% | 99% | 0.30 |
+| speakers | 7.7% | 10.7% | 6.1% | 74% | 98% | 0.31 |
+| all | 6.8% | 8.1% | 6.1% | 74% | 99% | 0.31 |
 
 | Fixture | WER headset | WER speakers | Speaker headset | Speaker speakers |
 |---|---|---|---|---|
 | crosstalk-pt | 13.6% | 14.0% | 64% | 64% |
-| daily-en | 2.2% | 1.1% | 77% | 81% |
-| group-en | 5.0% | 8.1% | 77% | 77% |
+| daily-en | 1.1% | 1.1% | 81% | 81% |
+| group-en | 3.6% | 8.1% | 77% | 77% |
 | interview-pt | 5.5% | 5.3% | 74% | 74% |
 | one-on-one-en | 6.3% | 6.3% | 83% | 83% |
 | one-on-one-pt | 5.4% | 9.0% | 69% | 66% |
 
-- The three runs gave identical transcripts: only the time moved (by up to 49 s between runs on
-  one fixture), so quality changes are measured against the minimum tolerances. The third run of
-  the speakers variant was 35–60% slower on every fixture, which inflates its time (about 0.31
-  without it) and the time tolerance; re-baseline on an idle machine to tighten it.
+- The three runs gave identical transcripts: only the time moved (by up to 15 s between runs on
+  one fixture), so quality changes are measured against the minimum tolerances.
 - People talking over each other cost the most: crosstalk-pt doubles the WER, 16.7% on the
   system audio, where the overlapping voices share one channel. Part of that is word order: when
   Whisper splits one voice's turn around another's, the moved words count as errors.
-- Echo hurts the mic, not the other side: with speakers, `You` goes from 6.0% to 10.7% WER,
-  mostly in group-en (5% to 21%) and one-on-one-pt (6% to 13%), while `Them` does not get worse
-  (6.6% to 6.1%).
+- Echo hurts the mic, not the other side: with speakers, `You` goes from 5.6% to 10.7% WER,
+  mostly in group-en (3% to 21%) and one-on-one-pt (6% to 13%), while `Them` stays at 6.1%.
 - Turns almost always land on the right side (99%), but only 74% on the right remote voice. Even
   the one-on-ones, with a single remote voice, stay at 66–83%, which points at voice separation
   splitting one voice into two labels.
@@ -166,7 +163,10 @@ warns when the baseline came from another machine or model.
 switch, unit tests ran the scripts next to their ports on the same input (a fake whisper.cpp, a
 fake `speech`, 40 random meetings for the merge) and required identical files and log lines, and
 `minutes eval audio-prep` required the same echo decisions and audio on every rendered fixture.
-The baseline above was measured on the scripts; the port must stay within its tolerance. One
+The first baseline (2026-12-11) was measured on the scripts. The first full run of the port
+(2026-12-14) stayed within its tolerance everywhere and scored better on two headset fixtures
+(daily-en WER 2.2% to 1.1% and speakers 77% to 81%, group-en WER 5.0% to 3.6%); the cause was not
+isolated (the fixtures were rendered again for that run). That run is the baseline above. One
 deliberate difference: a missing Whisper model is named with its path. A SIGTERM at any step leaves
 the folder ready for a second run, which a test checks at each step from echo removal on.
 
@@ -196,8 +196,8 @@ uv run --directory backend minutes eval summary
 
 1. For each fixture, an ideal `transcript.md` and `notes.md` are built from the script (the
    pipeline's `You` / `Them (Speaker N)` labels, times estimated from word counts), so the
-   numbers measure the summary alone. `--transcripts fixtures/rendered/headset` reads real
-   transcripts instead, once the rendered fixtures are transcribed (relative paths are read from
+   numbers measure the summary alone. `--transcripts fixtures/rendered/eval/headset` reads
+   the real transcripts that `minutes eval transcription` leaves there instead (relative paths are read from
    the repo root).
 2. The summarizer of `minutes summarize` writes each summary. Add `--no-save` to compare a change
    with the baseline without replacing it.
@@ -233,8 +233,25 @@ The summary finds every action item and lists nothing else. The first run of thi
 0.93 precision: both extra bullets were commitments said in the first person that the ground
 truth left out (Luis doing the export after the Northwind fix, and the go-live date in
 one-on-one-en), so they were added to the dataset. With a perfect score on ideal transcripts,
-this eval now mainly guards against regressions; the harder test is real transcripts
-(`--transcripts`).
+this eval now mainly guards against regressions; the harder test is real transcripts.
+
+Baseline on real transcripts (`evals/baselines/summary.headset.json`, 2026-12-14, judge
+`claude-opus-5-5`, the headset transcripts of the transcription baseline above):
+
+| | Precision | Recall | Found | Summary bullets |
+|---|---|---|---|---|
+| Action items | 0.89 | 0.89 | 25 / 28 | 28 (3 extra) |
+
+All three misses are the same fault: the summary found the task but not its owner, because voice
+separation left the speaker under a `Them (Speaker N)` label the summary could not name
+(crosstalk-pt, daily-en), or the summary could not tell who said it (group-en). Each one counts as a
+missed item and an extra bullet. The tasks themselves were all found, so on these fixtures the
+gap comes from speaker attribution, not from word errors.
+
+```bash
+uv run --directory backend minutes eval transcription
+uv run --directory backend minutes eval summary --transcripts fixtures/rendered/eval/headset
+```
 
 #### One fixture end to end (`minutes run`)
 
@@ -392,6 +409,7 @@ gates on.
 uv run --directory backend minutes fixtures render              # once: all fixtures, both variants
 uv run --directory backend minutes eval transcription           # WER and speaker accuracy, 3 runs each
 uv run --directory backend minutes eval summary --no-save        # action items precision and recall
+uv run --directory backend minutes eval summary --no-save --transcripts fixtures/rendered/eval/headset  # on the real transcripts
 uv run --directory backend pytest -m e2e                         # opt-in end-to-end tests (minutes)
 ```
 
@@ -399,10 +417,11 @@ Today's numbers, which Phase 2 has to beat:
 
 | Baseline | Number |
 |---|---|
-| Transcription WER (all fixtures, both variants) | 7.0% (headset 6.4%, speakers 7.7%) |
+| Transcription WER (all fixtures, both variants) | 6.8% (headset 5.9%, speakers 7.7%) |
 | Speaker accuracy / side accuracy | 74% / 99% |
-| Transcription time / audio length (Apple M2) | 0.33 |
+| Transcription time / audio length (Apple M2) | 0.31 |
 | Summary action items, on ideal transcripts | precision 1.00, recall 1.00 (28 / 28) |
+| Summary action items, on real headset transcripts | precision 0.89, recall 0.89 (25 / 28) |
 
 Details and known limits are under [Measuring transcription quality](#measuring-transcription-quality-minutes-eval-transcription)
 and [Measuring summary quality](#measuring-summary-quality-minutes-eval-summary).
