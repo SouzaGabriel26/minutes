@@ -174,14 +174,21 @@ the folder ready for a second run, which a test checks at each step from echo re
 ### 4. Summary (`minutes summarize`, when you click **Summarize**)
 
 `notes.md` + `transcript.md` are sent to `claude -p` (Claude Code's non-interactive mode) with
-the instructions in `scripts/summary-prompt.md` as the system prompt. Claude prioritizes your notes. For each one, it
-looks at what was said around its timestamp. What was decided or left open is written into the
-topic it belongs to, and the summary ends with the action items, in the language of the meeting.
+the instructions in `scripts/summary-prompt.md` as the system prompt. Claude prioritizes your
+notes. For each one, it looks at what was said around its timestamp. What was decided or left open
+is written into the topic it belongs to, and the summary ends with the action items, in the
+language of the meeting.
+
+Claude answers with JSON (`summary.json`): a TL;DR, one highlight per note, other topics and action
+items, each item with the time of a transcript line and a quote copied from it. Code checks every
+quote against the transcript. Items whose quote is not found are sent back to Claude once, and
+dropped if the second answer still cannot quote them, so the summary cannot list something nobody
+said. `summary.md` is rendered from the JSON.
 
 `claude -p` runs with the account you're already logged into in Claude Code, with no tools and
 outside the meeting folder. Only text goes to Claude, never audio. The job reads the meeting
-through the meeting-folder repository, writes `summary.md` atomically, and logs each call's model,
-tokens, cost and latency to `process.log`.
+through the meeting-folder repository, writes `summary.json` and `summary.md` atomically, and
+logs each call's model, tokens, cost and latency, and how many quotes were found, to `process.log`.
 
 #### Measuring summary quality (`minutes eval summary`)
 
@@ -359,6 +366,7 @@ recordings/2026-11-05 14h00 Launch sync/
 ├── notes.md        your timestamped notes
 ├── transcript.md   merged timeline: You, Them (Speaker 1), Them (Speaker 2)…
 ├── summary.md      Claude's summary (after Summarize)
+├── summary.json    what summary.md is rendered from: each item with a transcript quote
 ├── meta.json       title, start and end time, language
 ├── process.log     output of transcription/summary runs
 └── audio/          Whisper JSON, capture.log, speakers/ (who spoke when; voice embeddings until the audio is deleted)
@@ -510,7 +518,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, backend `ruff` and `pytest` |
 | `backend/` | Python 3.12 backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation (every call logged with its purpose, model, tokens, cost and latency), `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
-| `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt |
+| `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt: one structured call (`summarizer.py`, schema in `formats/summary_json.py`), the quote check (`evidence.py`) and the Markdown rendering (`render.py`) |
 | `backend/src/minutes/evals/`, `evals/baselines/` | `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures with an LLM judge; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
