@@ -1,10 +1,74 @@
-"""The summary `claude -p` writes for a meeting."""
+"""The summary of a meeting: the Markdown the app shows and, from Phase 2, the
+structured items it is rendered from.
+
+Every structured item points at the transcript line it comes from (`Evidence`),
+so code can check that the summary did not invent it.
+"""
 
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True, slots=True)
+class Evidence:
+    """Where an item is said: the start of a transcript line and words copied from it."""
+
+    at_ms: int
+    quote: str
+
+    def __post_init__(self) -> None:
+        if self.at_ms < 0:
+            raise ValueError(f"evidence time is negative: {self.at_ms}")
+        if not self.quote.strip():
+            raise ValueError("evidence quote is empty")
+
+
+@dataclass(frozen=True, slots=True)
+class Highlight:
+    """What was said about one of the user's notes. `evidence` is None when the
+    transcript does not cover the note."""
+
+    note: str
+    heading: str
+    text: str
+    evidence: Evidence | None
+
+
+@dataclass(frozen=True, slots=True)
+class Topic:
+    """A topic the notes did not cover, with what was decided or left open."""
+
+    text: str
+    evidence: Evidence
+
+
+@dataclass(frozen=True, slots=True)
+class ActionItem:
+    """A task someone committed to. `owner` is a name, a transcript label such as
+    `Them (Speaker 2)`, or `Me` for the user; `due` is as said ("Friday")."""
+
+    owner: str
+    task: str
+    due: str | None
+    evidence: Evidence
+
+
+@dataclass(frozen=True, slots=True)
+class StructuredSummary:
+    """The summary as data. `language` is the meeting's (ISO 639-1, e.g. "en", "pt"),
+    which picks the section headings of the Markdown."""
+
+    title: str
+    language: str
+    tldr: str
+    highlights: tuple[Highlight, ...]
+    other_topics: tuple[Topic, ...]
+    action_items: tuple[ActionItem, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class Summary:
-    """Just Markdown for now; structured items (action items, decisions) come later."""
+    """`markdown` is summary.md. `structured` is what it was rendered from, None for
+    a free-form summary (made before Phase 2, or read back from summary.md alone)."""
 
     markdown: str
+    structured: StructuredSummary | None = None
