@@ -9,6 +9,7 @@ from typer.testing import CliRunner
 
 from minutes.adapters.local_folder import LocalFolderRepository
 from minutes.cli import app
+from minutes.formats.summary_json import summary_json_schema
 from minutes.ports.llm import LLMError, LLMRequest, LLMResponse
 from minutes.ports.summarizer import Summarizer, SummaryError
 from minutes.summary import cli as summary_cli
@@ -22,14 +23,58 @@ TRANSCRIPT = (
 NOTES = "# Notes — Sync\n\n- [00:00:03] ship date\n"
 
 
+def answer(**changes: object) -> str:
+    """A valid structured answer for TRANSCRIPT and NOTES."""
+    data: dict[str, object] = {
+        "title": "Sync",
+        "language": "en",
+        "tldr": "Ships Friday.",
+        "highlights": [
+            {
+                "note": "ship date",
+                "heading": "Ship date",
+                "text": "Friday, tests by Thursday.",
+                "evidence": {"at": "00:00:01", "quote": "ship it on Friday"},
+            }
+        ],
+        "other_topics": [],
+        "action_items": [
+            {
+                "owner": "Them (Speaker 1)",
+                "task": "Finish the tests",
+                "due": "Thursday",
+                "evidence": {"at": "00:00:05", "quote": "I'll finish the tests"},
+            }
+        ],
+    }
+    data.update(changes)
+    return json.dumps(data)
+
+
+MARKDOWN = (
+    "# Sync\n\n## TL;DR\nShips Friday.\n\n## My highlights\n\n"
+    "### Ship date\nFriday, tests by Thursday.\n\n"
+    "## Action items\n- [ ] Them (Speaker 1) — Finish the tests (Thursday)\n"
+)
+INVENTED = {
+    "owner": "Me",
+    "task": "Book a room",
+    "due": None,
+    "evidence": {"at": "00:00:05", "quote": "I'll book a room"},
+}
+
+
 class FakeLLM:
-    def __init__(self, text: str = "# Sync\n\n## TL;DR\nShips Friday.") -> None:
-        self.text = text
+    """Answers with `texts` in turn, the last one again once they run out."""
+
+    def __init__(self, *texts: str) -> None:
+        self.texts = list(texts) or [answer()]
         self.requests: list[LLMRequest] = []
 
     def complete(self, request: LLMRequest) -> LLMResponse:
         self.requests.append(request)
-        return LLMResponse(text=self.text, model="m", latency_ms=1)
+        text = self.texts[min(len(self.requests), len(self.texts)) - 1]
+        return LLMResponse(text=text, model="m", latency_ms=1)
 
 
 class FailingLLM:
@@ -60,9 +105,66 @@ def test_sends_the_prompt_as_system_and_the_meeting_as_the_message() -> None:
     summarizer: Summarizer = LLMSummarizer(llm, "the prompt")
     summary = summarizer.summarize(TRANSCRIPT, NOTES)
     request = llm.requests[0]
-    assert (request.system, request.purpose, request.json_schema) == ("the prompt", "summary", None)
+    assert (request.system, request.purpose) == ("the prompt", "summary")
+    assert request.json_schema == summary_json_schema()
     assert request.prompt == f"{NOTES}\n{TRANSCRIPT}"
-    assert summary.markdown == "# Sync\n\n## TL;DR\nShips Friday.\n"
+    assert len(llm.requests) == 1
+    assert summary.markdown == MARKDOWN
+    assert summary.structured is not None
+    assert summary.structured.action_items[0].owner == "Them (Speaker 1)"
+
+
+def test_a_failed_quote_is_sent_back_once_with_the_problem() -> None:
+    llm = FakeLLM(answer(action_items=[INVENTED]), answer())
+    summary = LLMSummarizer(llm, "p").summarize(TRANSCRIPT, NOTES)
+    retry = llm.requests[1]
+    assert retry.purpose == "summary-correction"
+    assert retry.prompt.startswith(f"{NOTES}\n{TRANSCRIPT}")
+    assert "'Book a room'" in retry.prompt and "I'll book a room" in retry.prompt
+    assert summary.markdown == MARKDOWN
+
+
+def test_an_item_still_unsupported_is_dropped_and_logged(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level("INFO")
+    bad = answer(action_items=[*json.loads(answer())["action_items"], INVENTED])
+    llm = FakeLLM(bad)
+    summary = LLMSummarizer(llm, "p").summarize(TRANSCRIPT, NOTES)
+    assert len(llm.requests) == 2
+    assert summary.markdown == MARKDOWN
+    assert "summary quotes attempt=1 found=2 total=3" in caplog.text
+    assert "dropped unsupported item: action item Me — 'Book a room'" in caplog.text
+
+
+def test_a_worse_correction_does_not_replace_the_first_answer() -> None:
+    first = answer(action_items=[INVENTED, *json.loads(answer())["action_items"]])
+    worse = answer(action_items=[INVENTED, INVENTED], highlights=[])
+    summary = LLMSummarizer(FakeLLM(first, worse), "p").summarize(TRANSCRIPT, NOTES)
+    assert summary.markdown == MARKDOWN
+
+
+def test_an_answer_off_the_schema_is_retried() -> None:
+    llm = FakeLLM("not json", answer())
+    assert LLMSummarizer(llm, "p").summarize(TRANSCRIPT, NOTES).markdown == MARKDOWN
+    assert "does not follow the JSON Schema" in llm.requests[1].prompt
+
+
+def test_no_valid_answer_is_an_error() -> None:
+    with pytest.raises(SummaryError, match="no valid summary after 2 attempts"):
+        LLMSummarizer(FakeLLM("{}"), "p").summarize(TRANSCRIPT, None)
+
+
+def test_a_failed_correction_keeps_the_first_answer() -> None:
+    class FailsSecond(FakeLLM):
+        def complete(self, request: LLMRequest) -> LLMResponse:
+            if self.requests:
+                raise LLMError("timed out")
+            return super().complete(request)
+
+    llm = FailsSecond(answer(action_items=[INVENTED]))
+    summary = LLMSummarizer(llm, "p").summarize(TRANSCRIPT, NOTES)
+    assert summary.structured is not None and summary.structured.action_items == ()
 
 
 def test_llm_failure_becomes_summary_error() -> None:
@@ -70,9 +172,11 @@ def test_llm_failure_becomes_summary_error() -> None:
         LLMSummarizer(FailingLLM(), "p").summarize(TRANSCRIPT, None)
 
 
-def test_empty_answer_is_an_error() -> None:
-    with pytest.raises(SummaryError, match="empty"):
-        LLMSummarizer(FakeLLM("  \n"), "p").summarize(TRANSCRIPT, None)
+def test_a_malformed_transcript_is_an_error_before_any_call() -> None:
+    llm = FakeLLM()
+    with pytest.raises(SummaryError, match="cannot read the transcript"):
+        LLMSummarizer(llm, "p").summarize("garbage\n", None)
+    assert llm.requests == []
 
 
 # --- the job ---
@@ -86,7 +190,8 @@ def test_summarizes_and_saves_with_status_lines(tmp_path: Path) -> None:
         LocalFolderRepository(tmp_path), folder.name, LLMSummarizer(llm, "p"), statuses.append
     )
     assert statuses == ["Summarizing with Claude", "Done"]
-    assert (folder / "summary.md").read_text(encoding="utf-8") == llm.text + "\n"
+    assert (folder / "summary.md").read_text(encoding="utf-8") == MARKDOWN
+    assert json.loads((folder / "summary.json").read_text(encoding="utf-8"))["schema_version"] == 1
     # The files the app wrote reach the LLM as they are.
     assert llm.requests[0].prompt == f"{NOTES}\n{TRANSCRIPT}"
 

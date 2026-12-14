@@ -1,7 +1,8 @@
 """Writes a meeting's summary from its transcript and notes.
 
-Its implementation is `minutes summarize`'s `LLMSummarizer`; a Phase 2 summary
-will be another one, so the summary eval compares them through this interface.
+Its implementation is `minutes summarize`'s `LLMSummarizer` (one structured call
+since Phase 2, step A); later steps are other implementations, so the summary eval
+compares them through this interface.
 """
 
 from typing import Protocol
