@@ -1,20 +1,33 @@
-"""Writes a meeting's summary with one LLM call, as `scripts/summarize.sh` did.
+"""Writes a meeting's summary with one structured LLM call (Phase 2, step A).
 
-The prompt is `scripts/summary-prompt.md`, unchanged, sent as the system prompt;
-the meeting (notes, then transcript) is the user message, in the same order and
-with the same blank line between them as the script's pipe.
+The prompt is `scripts/summary-prompt.md`, sent as the system prompt; the meeting
+(notes, then transcript) is the user message, as `scripts/summarize.sh` sent it.
+The answer is JSON that follows `summary_json_schema()`: every item carries a quote
+of the transcript, which code checks (`evidence.py`). Quotes that fail are sent
+back once; items still unsupported after that are dropped and logged. summary.md
+is rendered from what is left.
 """
 
+import logging
 from collections.abc import Callable
 
-from minutes.domain.summary import Summary
+from minutes.domain.summary import StructuredSummary, Summary
+from minutes.domain.transcript import Turn
 from minutes.formats.notes_md import encode_notes
-from minutes.formats.transcript_md import encode_transcript
+from minutes.formats.summary_json import decode_draft, summary_json_schema
+from minutes.formats.transcript_md import decode_transcript, encode_transcript
 from minutes.ports.llm import LLMError, LLMProvider, LLMRequest
 from minutes.ports.repository import MeetingId, MeetingRepository
 from minutes.ports.summarizer import Summarizer, SummaryError
+from minutes.summary.evidence import cited, drop_unsupported, evidence_problems
+from minutes.summary.render import render_markdown
+
+log = logging.getLogger(__name__)
 
 NO_TRANSCRIPT = "No transcript.md yet — transcribe first"
+# The first answer and one correction. A second correction rarely fixes what the
+# first did not, and each call costs as much as the summary.
+MAX_ATTEMPTS = 2
 
 
 def summary_input(transcript_md: str, notes_md: str | None) -> str:
@@ -22,25 +35,76 @@ def summary_input(transcript_md: str, notes_md: str | None) -> str:
     return f"{notes_md or ''}\n{transcript_md}"
 
 
+def correction_input(meeting: str, answer: str, problems: list[str]) -> str:
+    """The meeting again, the rejected answer, and what to fix in it."""
+    listed = "\n".join(f"- {p}" for p in problems)
+    return (
+        f"{meeting}\n\n---\n\nYour previous answer:\n{answer}\n\n"
+        f"It was rejected for these reasons:\n{listed}\n\n"
+        "Answer again with the whole summary. Copy each quote word for word from one "
+        "transcript line and give that line's timestamp; drop an item you cannot quote."
+    )
+
+
 class LLMSummarizer:
     """Implements `minutes.ports.summarizer.Summarizer` over any `LLMProvider`."""
 
-    def __init__(self, llm: LLMProvider, prompt: str) -> None:
+    def __init__(self, llm: LLMProvider, prompt: str, max_attempts: int = MAX_ATTEMPTS) -> None:
         self._llm = llm
         self._prompt = prompt
+        self._max_attempts = max_attempts
 
     def summarize(self, transcript_md: str, notes_md: str | None) -> Summary:
-        request = LLMRequest(
-            prompt=summary_input(transcript_md, notes_md), system=self._prompt, purpose="summary"
-        )
         try:
-            markdown = self._llm.complete(request).text
-        except LLMError as e:
-            raise SummaryError(str(e)) from e
-        if not markdown.strip():
-            raise SummaryError("the summary came back empty")
-        # `claude -p > summary.md` ends the file with a newline; keep that.
-        return Summary(markdown if markdown.endswith("\n") else markdown + "\n")
+            _, _, turns = decode_transcript(transcript_md)
+        except ValueError as e:
+            raise SummaryError(f"cannot read the transcript: {e}") from e
+        meeting = summary_input(transcript_md, notes_md)
+        schema = summary_json_schema()
+        prompt = meeting
+        best: StructuredSummary | None = None
+        best_problems = 0
+        for attempt in range(1, self._max_attempts + 1):
+            request = LLMRequest(
+                prompt=prompt,
+                system=self._prompt,
+                json_schema=schema,
+                purpose="summary" if attempt == 1 else "summary-correction",
+            )
+            try:
+                answer = self._llm.complete(request).text
+            except LLMError as e:
+                if best is not None:
+                    break  # keep the first answer, minus what fails the check
+                raise SummaryError(str(e)) from e
+            try:
+                draft = decode_draft(answer)
+            except ValueError as e:
+                problems = [f"the answer does not follow the JSON Schema: {e}"]
+            else:
+                problems = evidence_problems(draft, turns)
+                _log_quotes(draft, problems, attempt)
+                # A correction that made things worse does not replace the first answer.
+                if best is None or len(problems) <= best_problems:
+                    best, best_problems = draft, len(problems)
+                if not problems:
+                    break
+            prompt = correction_input(meeting, answer, problems)
+        if best is None:
+            raise SummaryError(f"no valid summary after {self._max_attempts} attempts")
+        return _finish(best, turns)
+
+
+def _finish(draft: StructuredSummary, turns: list[Turn]) -> Summary:
+    kept, dropped = drop_unsupported(draft, turns)
+    for problem in dropped:
+        log.warning("summary dropped unsupported item: %s", problem)
+    return Summary(render_markdown(kept), kept)
+
+
+def _log_quotes(draft: StructuredSummary, problems: list[str], attempt: int) -> None:
+    total = sum(1 for _ in cited(draft))
+    log.info("summary quotes attempt=%d found=%d total=%d", attempt, total - len(problems), total)
 
 
 def summarize_meeting(
@@ -49,8 +113,8 @@ def summarize_meeting(
     summarizer: Summarizer,
     status: Callable[[str], None],
 ) -> Summary:
-    """Summarizes a stored meeting and saves summary.md (atomically, through the
-    repository). `status` gets the progress labels the app shows.
+    """Summarizes a stored meeting and saves summary.md and summary.json (each
+    atomically, through the repository). `status` gets the progress labels the app shows.
 
     Raises `SummaryError` when there is no transcript or no summary came back, and
     whatever `repo.load` raises for a missing or malformed meeting."""
