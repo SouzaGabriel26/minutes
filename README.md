@@ -216,8 +216,9 @@ uv run --directory backend minutes eval summary
    fixtures (micro average).
 5. For a structured summary, code also matches each action item to the ground truth **by quote**
    (owners ignored; a match needs 4 words in a row in common, or the whole of a shorter quote),
-   and prints it under the judge's line with the items the quote check dropped. A ground-truth
-   item found by quote but not by the judge is listed as "owner wrong or missing". The judge stays
+   and prints it under the judge's line with the number of items that failed the quote check. A
+   ground-truth item found by quote but rejected by the judge is listed as "found by quote,
+   rejected by judge", usually a task given to the wrong or an unnamed owner. The judge stays
    the official number; the quote match is deterministic and free, and can replace it once both
    agree over several runs.
 
