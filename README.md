@@ -18,10 +18,10 @@ Requires macOS 14.4+ on Apple Silicon.
 ```
  During the meeting                     When you click Transcribe (local)                   When you click Summarize
  ──────────────────                     ─────────────────────────────────                   ────────────────────────
- Microphone ──► audio/me.<ms>.wav   ─┬─► echo removal (aec.py) ─┐
-                                     │                          ├─► Silero VAD ─► speech clips ─► whisper.cpp ─► merge.py ─► transcript.md ─┐
+ Microphone ──► audio/me.<ms>.wav   ─┬─► echo removal ──────────┐
+                                     │                          ├─► Silero VAD ─► speech clips ─► whisper.cpp ─► merge ────► transcript.md ─┐
  System audio ─► audio/them.<ms>.wav ─┼─────(reference)──────────┘                                                  ▲                       ├─► claude -p ─► summary.md
-                                     └─► voice separation (diarize.py, speech) ─────────────────────────────────────┘                       │
+                                     └─► voice separation (speech) ─────────────────────────────────────────────────┘                       │
  Notes window ─► notes.md  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -52,36 +52,37 @@ Requires macOS 14.4+ on Apple Silicon.
 A single text field. Each note you add gets the elapsed time (`[00:12:40] pricing objection`)
 and is saved to `notes.md` right away.
 
-### 3. Transcription (`scripts/transcribe.sh`, when you click Transcribe)
+### 3. Transcription (`minutes transcribe`, when you click Transcribe)
 
-Transcriptions run one at a time, in a queue: Whisper keeps the GPU busy, so a second one would
+The app runs `minutes transcribe` from its own copy of `backend/` (paths below are under
+`backend/src/minutes/`). Transcriptions run one at a time, in a queue: Whisper keeps the GPU busy, so a second one would
 only compete for it. While a meeting is recording, queued transcriptions wait until you press Stop.
 
-0. **Crash recovery** (`repair_wav.py`): a file the app never closed (crash, power loss) still holds
-   its audio, but its header says it's empty. The script fixes the header. A file cut inside its
+0. **Crash recovery** (`audio_prep/repair.py`): a file the app never closed (crash, power loss) still holds
+   its audio, but its header says it's empty. The job fixes the header. A file cut inside its
    header has no audio to recover and is set aside as `.wav.broken`.
-1. **Echo removal** (`aec.py`): without headphones, the mic also hears the other people through the
+1. **Echo removal** (`audio_prep/echo.py`): without headphones, the mic also hears the other people through the
    speakers. The "Them" channel is exactly what the speakers played, so it's a perfect reference for
-   an acoustic echo canceller ([speexdsp](https://speex.org/)). The script estimates the
+   an acoustic echo canceller ([speexdsp](https://speex.org/)). The job estimates the
    speaker→mic delay, then cancels the echo and suppresses what's left of it. It keeps the result only
    if the canceller removed real echo, so headset recordings pass through. Your own voice comes through
    at about the same level. It works one mic file at a time, reading only the matching stretch of
    system audio, and warms the canceller up on the end of the previous file. The originals are kept
    in `audio/original/`.
-2. `transcribe.py` runs **Silero VAD** (`whisper-vad-speech-segments`) to find where people speak.
+2. Speech to text (`transcription/`) runs **Silero VAD** (`whisper-vad-speech-segments`) to find where people speak.
 3. Nearby speech is grouped into clips of up to 28 s and sliced out of the WAV.
 4. The language is detected once per channel, from about 30 s of its longest clips across all its
    files, unless you chose one.
 5. `whisper-cli` (large-v3-turbo, Metal) transcribes the clips of every file in one run per language
    (per 400 clips), so the model isn't reloaded for each file. Each result is shifted back to meeting
    time, so timestamps stay exact even across long silences.
-6. **Voice separation** (`diarize.py`): the system audio mixes everyone on the other side. For each
+6. **Voice separation** (`voices/`): the system audio mixes everyone on the other side. For each
    5-minute file that has speech, [`speech`](https://soniqo.audio) (pyannote Community-1 on Core ML)
    finds who speaks when, and turns each voice into a voice embedding. Embeddings are compared across
    files, so the same person keeps the same number for the whole meeting. One file at a time keeps
    memory near 550 MB, however long the meeting. Results go to `audio/speakers/` and are reused if the
    job is cancelled and started again. Without `speech` installed, this step is skipped.
-7. `merge.py` puts both channels on one timeline. It drops Whisper repetition loops and "You" lines
+7. The merge (`transcription/merge.py`) puts both channels on one timeline. It drops Whisper repetition loops and "You" lines
    that echo what the other side said at the same moment (your mic hearing your speakers). Each line
    from the system audio goes to the voice that speaks most during it: **Them (Speaker 1)**,
    **Them (Speaker 2)**…, numbered in order of appearance, or just **Them** when only one voice was
@@ -100,7 +101,7 @@ numbers are not names, and meetings transcribed before this step keep their "Me"
 
 #### Measuring transcription quality (`minutes eval transcription`)
 
-Scores today's `transcribe.sh` on the rendered fixtures (`minutes fixtures render`), on a Mac
+Scores `minutes transcribe`'s pipeline on the rendered fixtures (`minutes fixtures render`), on a Mac
 with the models from `setup.sh`:
 
 ```bash
@@ -159,69 +160,32 @@ or a line of the other side matched by shared words, also counts, so even headse
 below 100%. Times depend on the machine; the comparison
 warns when the baseline came from another machine or model.
 
-#### Checking the audio preparation port (`minutes eval audio-prep`)
+#### How the port was checked
 
-`backend/src/minutes/audio_prep/` is the backend's port of `repair_wav.py` and `aec.py`, with
-`audioop` replaced by an exact pure-Python RMS. While the app still runs `transcribe.sh`, this
-command checks it against the scripts on the rendered fixtures, on a Mac with speexdsp from
-`setup.sh`:
-
-```bash
-uv run --directory backend minutes eval audio-prep
-```
-
-Each fixture is copied twice into `fixtures/rendered/eval-audio-prep/`: one copy goes through the
-scripts on `/usr/bin/python3`, the other through the port. Every mic file must get the same
-decision (echo removed or kept) and the same audio, within one 16-bit step per sample; otherwise
-the command lists the files that differ and exits 1.
-
-#### Checking the transcription port (`minutes transcribe`, `--transcriber backend`)
-
-`minutes transcribe <folder> [auto|pt|en]` (in `backend/`) is the backend's port of
-`transcribe.sh`, which the app will run instead of the script: the same steps in the same order,
-the same `STATUS` lines, a non-zero exit with the error on the last line, `MINUTES_KEEP_AUDIO`, and
-the audio deleted last, only once the transcript has a line. A SIGTERM at any step leaves the
-folder ready for a second run, which a test checks at each step from echo removal on. One
-deliberate difference: a missing Whisper model is named with its path.
-
-- `audio_prep/` ports `repair_wav.py` and `aec.py`.
-- `transcription/` with `adapters/whisper_cpp.py` ports `transcribe.py`: the same Silero VAD, clips
-  of up to 28 s, language detected once per channel, one `whisper-cli` run per language per 400 clips.
-- `voices/` with `adapters/speech_cli.py` ports `diarize.py`: the same `speech` calls, per-file
-  cache and clustering.
-- `transcription/merge.py` ports `merge.py`.
-
-Unit tests run `transcribe.py`, `diarize.py` and `merge.py` next to their ports on the same input
-(a fake whisper.cpp, a fake `speech`, and 40 random meetings) and require identical files and log
-lines; audio preparation is checked by `minutes eval audio-prep` (above). On real audio, the
-transcription eval scores the port against the same baseline:
-
-```bash
-uv run --directory backend minutes eval transcription --transcriber backend
-```
-
-The command exits 1 when WER or speaker accuracy is worse than the baseline beyond its tolerance.
+`minutes transcribe` replaced `scripts/transcribe.sh` and its Python scripts (#21). Before the
+switch, unit tests ran the scripts next to their ports on the same input (a fake whisper.cpp, a
+fake `speech`, 40 random meetings for the merge) and required identical files and log lines, and
+`minutes eval audio-prep` required the same echo decisions and audio on every rendered fixture.
+The baseline above was measured on the scripts; the port must stay within its tolerance. One
+deliberate difference: a missing Whisper model is named with its path. A SIGTERM at any step leaves
+the folder ready for a second run, which a test checks at each step from echo removal on.
 
 
-### 4. Summary (`scripts/summarize.sh`, when you click **Summarize**)
+### 4. Summary (`minutes summarize`, when you click **Summarize**)
 
-`notes.md` + `transcript.md` are piped into `claude -p` (Claude Code's non-interactive mode) with
-the instructions in `scripts/summary-prompt.md`. Claude prioritizes your notes. For each one, it
+`notes.md` + `transcript.md` are sent to `claude -p` (Claude Code's non-interactive mode) with
+the instructions in `scripts/summary-prompt.md` as the system prompt. Claude prioritizes your notes. For each one, it
 looks at what was said around its timestamp. What was decided or left open is written into the
 topic it belongs to, and the summary ends with the action items, in the language of the meeting.
 
-`claude -p` runs inside the meeting's folder with the account you're already logged into in
-Claude Code. Only text goes to Claude, never audio.
-
-`minutes summarize <folder>` (in `backend/`) is the port of this step that the app will run
-instead of the script. It reads the meeting through the meeting-folder repository, sends the same
-notes and transcript with `summary-prompt.md` as the system prompt, and writes `summary.md`
-atomically with the same `STATUS` lines. Claude Code runs with no tools and outside the meeting
-folder, and each call logs its model, tokens, cost and latency to `process.log`.
+`claude -p` runs with the account you're already logged into in Claude Code, with no tools and
+outside the meeting folder. Only text goes to Claude, never audio. The job reads the meeting
+through the meeting-folder repository, writes `summary.md` atomically, and logs each call's model,
+tokens, cost and latency to `process.log`.
 
 #### Measuring summary quality (`minutes eval summary`)
 
-Scores today's summary against the action items of the fixture meetings
+Scores `minutes summarize`'s summary against the action items of the fixture meetings
 (`fixtures/meetings/*/script.json`, each item anchored to a verbatim quote). The scripts also hold
 ground-truth decisions, which are not scored: the summary has no Decisions section, and questions
 such as "what was decided?" are left to a later chat over the meeting.
@@ -235,9 +199,8 @@ uv run --directory backend minutes eval summary
    numbers measure the summary alone. `--transcripts fixtures/rendered/headset` reads real
    transcripts instead, once the rendered fixtures are transcribed (relative paths are read from
    the repo root).
-2. `scripts/summarize.sh` runs unchanged on a temporary copy. `--summarizer backend` scores the
-   summarizer of `minutes summarize` instead; add `--no-save` to compare it with the baseline
-   without replacing it.
+2. The summarizer of `minutes summarize` writes each summary. Add `--no-save` to compare a change
+   with the baseline without replacing it.
 3. An LLM judge (`claude -p`, your Claude Code login, no API key) lists every bullet of the
    summary's Action items section and names the ground-truth items each one states. An action
    item matches only with the right owner; due dates are ignored.
@@ -255,7 +218,7 @@ compare changes against that noise, not against zero. Action items written outsi
 section do not count. The judge can be wrong on paraphrases; the bullets it rejected are in the
 baseline file for a person to check. Six fixtures are a small sample, so one item moves a
 fixture's numbers a lot. Two bullets that state the same item
-both count as matched, so repetition does not lower precision. `summarize.sh` uses Claude Code's
+both count as matched, so repetition does not lower precision. `minutes summarize` uses Claude Code's
 default model, which the baseline file does not record: a change of default shows up as a change
 in quality.
 
@@ -320,9 +283,10 @@ The health bar at the bottom of the sidebar warns about conditions that make a M
 ## Setup
 
 ```bash
-./setup.sh   # whisper.cpp, ffmpeg and speech (Homebrew), Whisper models (~550 MB) in ~/Library/Application Support/Minutes,
+./setup.sh   # whisper.cpp, ffmpeg, speech and uv (Homebrew), Whisper models (~550 MB) in ~/Library/Application Support/Minutes,
              # and speech's voice models (~100 MB) in ~/Library/Caches
 ./frontend/build.sh   # builds and installs ~/Applications/Minutes.app (Command Line Tools only, no Xcode)
+                      # with its copy of the committed backend/ (run it on main; uv needs the network the first time)
 ```
 
 On the first Start, macOS asks for **Microphone** and **System Audio Recording** permission. If the
@@ -388,9 +352,6 @@ To run the steps by hand:
 
 ```bash
 # Use an absolute path. MINUTES_KEEP_AUDIO=1 keeps the audio (otherwise it's deleted after transcribing).
-MINUTES_KEEP_AUDIO=1 bash scripts/transcribe.sh "$PWD/recordings/<meeting>" pt
-bash scripts/summarize.sh "$PWD/recordings/<meeting>"
-# Or the backend ports of both steps:
 MINUTES_KEEP_AUDIO=1 uv run --directory backend minutes transcribe "$PWD/recordings/<meeting>" pt
 uv run --directory backend minutes summarize "$PWD/recordings/<meeting>"
 ```
@@ -442,28 +403,22 @@ This section is general information, not legal advice.
 | `frontend/Sources/SystemAudioRecorder.swift` | System audio via Core Audio process tap |
 | `frontend/Sources/AudioWriter.swift` | 16 kHz conversion, 5-minute files and live levels |
 | `frontend/Sources/SystemHealth.swift` | Thermal, memory, disk, uptime and Bluetooth checks |
-| `frontend/build.sh`, `frontend/Info.plist` | Builds and installs the app; the bundle's base `Info.plist` |
+| `frontend/build.sh`, `frontend/Info.plist` | Builds and installs the app with its pinned copy of the committed `backend/` (in `~/Library/Application Support/Minutes/pipeline/`); the bundle's base `Info.plist` |
 | `frontend/tools/make-icon.swift`, `frontend/Resources/AppIcon.icns` | Draws the app icon (`cd frontend && swift tools/make-icon.swift`) and the result |
-| `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, Python 3.9 import/definition check, backend `ruff` and `pytest` |
-| `backend/` | Python 3.12+ backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
+| `check.sh` | Fast checks: Swift typecheck (app and icon generator), shell syntax, backend `ruff` and `pytest` |
+| `backend/` | Python 3.12 backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation (every call logged with its purpose, model, tokens, cost and latency), `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
-| `backend/src/minutes/summary/` | `minutes summarize <folder>`: the summary step ported from `scripts/summarize.sh`, same prompt and job contract, through the meeting-folder repository and `LLMProvider` |
-| `backend/src/minutes/evals/`, `evals/baselines/` | `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: today's summary scored against the fixtures with an LLM judge; `minutes eval transcription`: a copy of every rendered fixture transcribed with `scripts/transcribe.sh`, several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `adapters/summarize_script.py`, `ports/transcriber.py` and `adapters/transcribe_script.py` run the scripts behind interfaces; `minutes eval audio-prep`: the ported audio preparation next to `repair_wav.py` and `aec.py` on every rendered fixture |
-| `backend/src/minutes/audio_prep/` | Audio preparation ported from the scripts: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
-| `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the whole job ported from `scripts/transcribe.sh` (`pipeline.py`, `cli.py`); speech to text from `transcribe.py`: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge from `merge.py` (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
-| `backend/src/minutes/voices/` | Voice separation ported from `scripts/diarize.py`: the stage with its per-file cache (`stage.py`) and the clustering of voices across files (`linking.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |
-| `scripts/transcribe.sh`, `transcribe.py` | VAD, clipping, Whisper |
-| `scripts/aec.py` | Echo removal for speakers without headphones |
-| `scripts/repair_wav.py` | Recovers audio files left open by a crash |
-| `scripts/diarize.py` | Tells the voices on the system audio apart (`speech`) |
-| `scripts/merge.py` | Two channels → one transcript, with a label per voice |
-| `scripts/summarize.sh`, `summary-prompt.md` | Claude summary |
+| `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt |
+| `backend/src/minutes/evals/`, `evals/baselines/` | `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures with an LLM judge; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
+| `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
+| `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
+| `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`) and the clustering of voices across files (`linking.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |
 | `docs/granola-research.md` | How Granola works, from inspecting the installed app |
 | `docs/ideas.md` | Feature ideas and the decisions taken on each (Portuguese) |
 | `docs/stack.md` | Stack choices for the Python backend (`uv`, `pytest`, `ruff`, dataclasses/Pydantic, Typer) |
 | `CLAUDE.md` (= `AGENTS.md`) | Agent entry point: the rules for every task and an index of the docs to read per task |
-| `frontend/Sources/`, `scripts/`, `backend/` `CLAUDE.md` | Agent rules for that folder, loaded when an agent works there |
-| `docs/contracts.md` | File formats and the job protocol shared by the app, the scripts and the backend |
+| `frontend/Sources/`, `backend/` `CLAUDE.md` | Agent rules for that folder, loaded when an agent works there |
+| `docs/contracts.md` | File formats, the job protocol and the backend copy shared by the app and the backend |
 | `docs/workflow.md` | Roadmap rounds, shipping rules, commit and code conventions |
 | `ROADMAP.md` | Phases (linked to GitHub PRD issues), current state and the Decision Log |
 | `.cursor/rules/model-selection.mdc` | Cursor model defaults for this repo (always applied) |
