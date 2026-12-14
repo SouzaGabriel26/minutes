@@ -28,9 +28,13 @@ jobs:
       - id: filter
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
           # Pushes to main always run everything.
           if [ -z "$BASE" ]; then echo "macos=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # A PRD's feature branches merge into release/<prd> with the fast Linux checks
+          # only; the release branch's own PR to main runs everything once, on the whole PRD.
+          case "$BASE_REF" in release/*) echo "macos=false" >> "$GITHUB_OUTPUT"; exit 0;; esac
           # Everything check.sh and frontend/build.sh read on macOS: the Swift app in
           # frontend/, the summary prompt the app's backend copy holds, the shell entry
           # points, what the backend copy's `uv sync` installs from, and the modules
