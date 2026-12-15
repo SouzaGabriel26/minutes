@@ -38,7 +38,8 @@ The architecture doc is the "How it works" and "Project layout" sections of [REA
 - **Known pain points (Phase 2 and 3 material):**
   - Voice separation splits one remote voice into two labels: speaker accuracy is 74%, and even the one-on-ones stay at 66–83%.
   - Overlapping speech costs the most WER (crosstalk-pt about 14%), and echo doubles the mic's WER without headphones.
-  - `speech` needs the network at start-up. Offline, it gives up and the transcript keeps a single "Them".
+  - `speech` needs the network at start-up. Since #71 the job notices in up to 3 s and skips voice separation, so offline the transcript keeps a single "Them" (files cached earlier keep their voices) instead of waiting minutes.
+  - Phase 3 (built, measured in its release PR): attendees in `meta.json` cap the remote voices (#68, plus `--max-speakers` in #71), the summary names labels with a score and `speakers.json` shows the sure ones (#69), and the app edits attendees and names voices (#70). Without attendees, voice separation behaves as in Phase 2.
   - The summary is a single prompt. It scores perfectly on ideal transcripts and 0.89 / 0.89 on real ones, where all three misses are a task found without its owner: two left under an unnamed `Them (Speaker N)` label, one where the summary could not tell who said it.
   - `say` voices are cleaner than people on a call, and six fixtures are a small sample, so real meetings will score worse than the baseline.
 
@@ -69,6 +70,8 @@ PRD: [#23](https://github.com/SouzaGabriel26/minutes/issues/23)
 Know who said what, by name. Voice separation is built (`voices/`, `transcription/merge.py`); left are fewer split voices (speaker accuracy is 74% on the fixtures), names with a confidence threshold, the app's attendee list and naming of unknown voices, and voice separation without the network. The summary's misses on real transcripts are all owners under another person's voice label.
 
 PRD: [#24](https://github.com/SouzaGabriel26/minutes/issues/24)
+
+Status: built in `release/prd-3` (#67 to #71); measuring it and the release PR into `main` are #72. Speaker errors now get a cause in `minutes eval transcription`, and the summary eval scores speaker names.
 
 ### Phase 4 — Evals (core portfolio piece)
 
