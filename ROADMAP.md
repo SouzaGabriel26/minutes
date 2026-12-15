@@ -103,6 +103,7 @@ PRD: [#28](https://github.com/SouzaGabriel26/minutes/issues/28)
 - Calendar integration (auto-name meetings, attendees as speaker names).
 - Export to Notion/Linear (action items become issues).
 - Weekly digest across meetings.
+- Speaker-name confidence from a model built for typed decisions with calibrated confidence, in place of the summary's high/medium/low levels; keep it only if the names eval (accuracy and precision of shown names) improves.
 
 ---
 
