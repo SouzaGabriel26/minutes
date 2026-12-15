@@ -79,7 +79,9 @@ only compete for it. While a meeting is recording, queued transcriptions wait un
 6. **Voice separation** (`voices/`): the system audio mixes everyone on the other side. For each
    5-minute file that has speech, [`speech`](https://soniqo.audio) (pyannote Community-1 on Core ML)
    finds who speaks when, and turns each voice into a voice embedding. Embeddings are compared across
-   files, so the same person keeps the same number for the whole meeting. One file at a time keeps
+   files, so the same person keeps the same number for the whole meeting. When `meta.json` lists the
+   attendees, the other side cannot have more voices than attendees minus you: the closest voices are
+   merged until it fits, since the usual fault is one person split in two. One file at a time keeps
    memory near 550 MB, however long the meeting. Results go to `audio/speakers/` and are reused if the
    job is cancelled and started again. Without `speech` installed, this step is skipped.
 7. The merge (`transcription/merge.py`) puts both channels on one timeline. It drops Whisper repetition loops and "You" lines
