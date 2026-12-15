@@ -5,10 +5,12 @@ process group at every step and then run again."""
 import json
 import os
 import signal
+import socket
 import subprocess
 import sys
 import time
 import wave
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -56,7 +58,17 @@ def write_wav(path: Path, seconds: float) -> None:
 
 
 @pytest.fixture
-def env(tmp_path: Path) -> dict[str, str]:
+def hub() -> Iterator[str]:
+    """A local listener standing in for the Hugging Face Hub, so speech's network
+    check passes without the network."""
+    with socket.socket() as server:
+        server.bind(("127.0.0.1", 0))
+        server.listen()
+        yield f"http://127.0.0.1:{server.getsockname()[1]}"
+
+
+@pytest.fixture
+def env(tmp_path: Path, hub: str) -> dict[str, str]:
     """A HOME with the Whisper models and a PATH whose tools are all fakes."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -71,7 +83,7 @@ def env(tmp_path: Path) -> dict[str, str]:
     # the fakes win over any real tool there.
     path = os.pathsep.join([str(bin_dir), "/usr/bin", "/bin"])
     clean = {k: v for k, v in os.environ.items() if not k.startswith(("MINUTES_", "FAKE_"))}
-    return {**clean, "HOME": str(tmp_path / "home"), "PATH": path}
+    return {**clean, "HOME": str(tmp_path / "home"), "PATH": path, "HF_ENDPOINT": hub}
 
 
 def meeting(root: Path) -> Path:

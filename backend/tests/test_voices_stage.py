@@ -98,7 +98,7 @@ class FakeSpeech:
 
 
 def speech(run: FakeSpeech) -> SpeechCLI:
-    return SpeechCLI("/bin/speech", run)
+    return SpeechCLI("/bin/speech", run, reachable=lambda: True)
 
 
 def test_satisfies_the_protocol() -> None:
@@ -151,7 +151,10 @@ def test_a_hung_speech_stops_the_stage(tmp_path: Path) -> None:
 
     lines: list[str] = []
     turns = separate_voices(
-        LocalFolderRepository(tmp_path), "m", SpeechCLI("/s", hang), lines.append
+        LocalFolderRepository(tmp_path),
+        "m",
+        SpeechCLI("/s", hang, reachable=lambda: True),
+        lines.append,
     )
     assert turns == []
     assert "Voice separation stopped: speech can't run (no answer after 300 s)" in lines
@@ -191,3 +194,55 @@ def test_a_failed_embedding_keeps_the_file_s_turns(tmp_path: Path) -> None:
         lambda _: None,
     )
     assert turns and any(t.start_ms < 300_000 for t in turns)
+
+
+def test_without_the_network_the_stage_stops_before_running_speech(tmp_path: Path) -> None:
+    make_meeting(tmp_path)
+    fake = FakeSpeech()
+    checks: list[bool] = []
+
+    def offline() -> bool:
+        checks.append(False)
+        return False
+
+    lines: list[str] = []
+    engine = SpeechCLI("/bin/speech", fake, reachable=offline)
+    turns = separate_voices(LocalFolderRepository(tmp_path), "m", engine, lines.append)
+    assert turns == [] and fake.calls == [] and checks == [False]
+    assert "Voice separation stopped: speech can't run (no network: speech needs it to start)" in (
+        lines
+    )
+
+
+def test_cached_files_keep_their_voices_offline(tmp_path: Path) -> None:
+    make_meeting(tmp_path)
+    repo = LocalFolderRepository(tmp_path)
+    first = separate_voices(repo, "m", speech(FakeSpeech()), lambda _: None)
+    offline = SpeechCLI("/bin/speech", FakeSpeech(), reachable=lambda: False)
+    assert separate_voices(repo, "m", offline, lambda _: None) == first
+
+
+def test_the_attendee_cap_reaches_speech_and_older_builds_run_without_it(
+    tmp_path: Path,
+) -> None:
+    make_meeting(tmp_path)
+    fake = FakeSpeech()
+    separate_voices(LocalFolderRepository(tmp_path), "m", speech(fake), lambda _: None, 2)
+    diarized = [c for c in fake.calls if c[4] == "diarize"]
+    assert all(c[-3:-1] == ["--max-speakers", "2"] for c in diarized)
+
+    class Older(FakeSpeech):
+        def __call__(self, cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+            if "--max-speakers" in cmd:
+                self.calls.append(cmd)
+                usage = "Error: Unknown option '--max-speakers'\\nUsage: speech diarize <audio>"
+                return subprocess.CompletedProcess(cmd, 64, "", usage)
+            return super().__call__(cmd, **kwargs)
+
+    folder = tmp_path / "older"
+    make_meeting(folder)
+    older = Older()
+    turns = separate_voices(LocalFolderRepository(folder), "m", speech(older), lambda _: None, 2)
+    assert turns
+    flagged = [c for c in older.calls if "--max-speakers" in c]
+    assert len(flagged) == 1  # tried once, then never again
