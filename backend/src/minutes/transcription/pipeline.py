@@ -37,6 +37,17 @@ class Engines:
     voices: VoiceEngine
 
 
+def remote_attendees(repo: MeetingRepository, meeting_id: MeetingId) -> int | None:
+    """How many people can be on the other side: every attendee but the person
+    recording. None when meta.json lists no attendees, or when the meeting cannot
+    be read (an odd summary must not cost the voices)."""
+    try:
+        attendees = repo.load(meeting_id).meeting.attendees
+    except (ValueError, OSError):
+        return None
+    return max(len(attendees) - 1, 1) if attendees else None
+
+
 def transcribe_meeting(
     repo: MeetingRepository,
     meeting_id: MeetingId,
@@ -60,7 +71,7 @@ def transcribe_meeting(
     # Tell the voices on the other side apart, so "Them" becomes Speaker 1, 2...
     # After Whisper, so files without speech are skipped.
     try:
-        separate_voices(repo, meeting_id, engines.voices, log)
+        separate_voices(repo, meeting_id, engines.voices, log, remote_attendees(repo, meeting_id))
     except Exception as e:  # optional, like `diarize.py || echo ...` in transcribe.sh
         log(f"{type(e).__name__}: {e}")
         log('Voice separation failed; the other side stays "Them"')

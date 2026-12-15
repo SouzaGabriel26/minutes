@@ -41,9 +41,11 @@ def separate_voices(
     meeting_id: MeetingId,
     engine: VoiceEngine,
     log: Log = print_flushed,
+    max_voices: int | None = None,
 ) -> list[VoiceTurn] | None:
     """Saves and returns the meeting's voice turns, or None when the engine is not
-    installed (the other side stays a single "Them" and turns.json is left alone)."""
+    installed (the other side stays a single "Them" and turns.json is left alone).
+    `max_voices` caps the remote voices when the attendees are known (`link_voices`)."""
     if not engine.available():
         log('speech is not installed (run setup.sh): the other side stays a single "Them"')
         return None
@@ -95,7 +97,7 @@ def separate_voices(
                     )
                 )
 
-        voice = link_voices(items)
+        voice = link_voices(items, max_voices)
         output = [VoiceTurn(s, e, voice[i]) for s, e, i in sorted(turns)]
         repo.save_voice_turns(meeting_id, output)
         voices = {v for v in voice if v is not None}
