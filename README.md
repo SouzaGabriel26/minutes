@@ -179,8 +179,10 @@ notes. For each one, it looks at what was said around its timestamp. What was de
 is written into the topic it belongs to, and the summary ends with the action items, in the
 language of the meeting.
 
-Claude answers with JSON (`summary.json`): a TL;DR, one highlight per note, other topics and action
-items, each item with the time of a transcript line and a quote copied from it. Code checks every
+Claude answers with JSON (`summary.json`): who each `Them (Speaker N)` label is (a name only when
+the transcript shows it, with its line, else a role such as "design"), a TL;DR, one highlight per
+note, other topics and action items, each item with the time of a transcript line and a quote
+copied from it. An action item's owner is written as that name, or as the label with its role. Code checks every
 quote against the transcript. Items whose quote is not found are sent back to Claude once, and
 dropped if the second answer still cannot quote them, so the summary cannot list something nobody
 said. `summary.md` is rendered from the JSON.
