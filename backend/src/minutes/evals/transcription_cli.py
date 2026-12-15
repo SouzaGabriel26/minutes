@@ -134,8 +134,18 @@ def run_eval(
     return EvalReport(date.today(), name, machine_environment(), summarize(per_run))
 
 
+VOICE_TROUBLE = ("Voice separation stopped", "diarization failed", "unreadable")
+
+
+def _voice_trouble(line: str) -> None:
+    """A run whose voice separation stopped or skipped files scores its lines as a
+    single "Them": said next to that run, so its numbers are not taken at face value."""
+    if any(t in line for t in VOICE_TROUBLE):
+        typer.echo(f"  warning: {line}", err=True)
+
+
 def _transcriber() -> Transcriber:
-    return PortedPipeline(WhisperCpp())
+    return PortedPipeline(WhisperCpp(), log=_voice_trouble)
 
 
 def rendered_fixtures(

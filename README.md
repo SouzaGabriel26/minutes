@@ -97,7 +97,10 @@ about 2 minutes before giving up. So the job first checks, in at most 3 seconds,
 offline it skips voice separation at once (files separated on an earlier run keep their voices), and
 the rest of the transcript keeps a single "Them". When the attendees are known, `speech` is also told
 at most how many people can be in each file (`--max-speakers`; an older `speech` without the flag runs
-without it).
+without it). `MINUTES_VOICE_HINTS` picks who gets the attendee count, to measure each one alone:
+`all` (default), `diarize` (only `--max-speakers`), `link` (only the cap when linking voices) or
+`none`. The transcription eval warns next to a run whose voice separation stopped or skipped files,
+since their lines score as a single "Them".
 
 Voice separation tested at 9–12% diarization error on a 5-minute synthetic four-person meeting in
 Portuguese (clean and call-quality audio) and 16% on a 30-minute one, and found both people on the

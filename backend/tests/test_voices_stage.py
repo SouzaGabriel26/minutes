@@ -278,3 +278,46 @@ def test_the_network_check_goes_to_the_proxy_when_there_is_one(
     monkeypatch.setenv("HTTPS_PROXY", "http://proxy.local:3128")
     assert speech_cli.hub_reachable()
     assert tried == [("huggingface.co", 443), ("proxy.local", 3128)]
+
+
+def test_a_failing_file_does_not_cost_the_flag_for_the_next_ones(tmp_path: Path) -> None:
+    class Flaky(FakeSpeech):
+        failed = False
+
+        def __call__(self, cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+            if "diarize" in cmd and not self.failed:
+                self.failed = True
+                self.calls.append(cmd)
+                return subprocess.CompletedProcess(cmd, 1, "", "Error: model crashed")
+            return super().__call__(cmd, **kwargs)
+
+    make_meeting(tmp_path)
+    flaky = Flaky()
+    separate_voices(LocalFolderRepository(tmp_path), "m", speech(flaky), lambda _: None, 2)
+    diarized = [c for c in flaky.calls if c[4] == "diarize"]
+    assert len(diarized) > 1
+    assert all("--max-speakers" in c for c in diarized)
+
+
+@pytest.mark.parametrize(
+    ("hints", "flagged"), [("all", True), ("diarize", True), ("link", False), ("none", False)]
+)
+def test_voice_hints_pick_who_gets_the_attendee_count(
+    tmp_path: Path, hints: str, flagged: bool
+) -> None:
+    make_meeting(tmp_path)
+    fake = FakeSpeech()
+    separate_voices(
+        LocalFolderRepository(tmp_path), "m", speech(fake), lambda _: None, 2, hints=hints
+    )
+    diarized = [c for c in fake.calls if c[4] == "diarize"]
+    assert diarized
+    assert all(("--max-speakers" in c) == flagged for c in diarized)
+
+
+def test_unknown_voice_hints_are_refused(tmp_path: Path) -> None:
+    make_meeting(tmp_path)
+    with pytest.raises(ValueError, match="voice hints"):
+        separate_voices(
+            LocalFolderRepository(tmp_path), "m", speech(FakeSpeech()), lambda _: None, 2, hints="x"
+        )
