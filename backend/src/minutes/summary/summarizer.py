@@ -9,17 +9,22 @@ is rendered from what is left.
 """
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Mapping, Sequence
 
 from minutes.domain.summary import StructuredSummary, Summary
 from minutes.domain.transcript import Note, Turn
 from minutes.formats.notes_md import decode_notes, encode_notes
 from minutes.formats.summary_json import decode_draft, summary_json_schema
-from minutes.formats.transcript_md import decode_transcript, encode_transcript
+from minutes.formats.transcript_md import (
+    decode_transcript,
+    encode_transcript,
+    format_speaker_label,
+)
 from minutes.ports.llm import LLMError, LLMProvider, LLMRequest
 from minutes.ports.repository import MeetingId, MeetingRepository
 from minutes.ports.summarizer import Summarizer, SummaryError
 from minutes.summary.evidence import cited, drop_unsupported, evidence_problems
+from minutes.summary.names import name_speakers
 from minutes.summary.render import render_markdown
 
 log = logging.getLogger(__name__)
@@ -30,9 +35,21 @@ NO_TRANSCRIPT = "No transcript.md yet — transcribe first"
 MAX_ATTEMPTS = 2
 
 
-def summary_input(transcript_md: str, notes_md: str | None) -> str:
-    """What summarize.sh piped into `claude -p`: notes.md, a newline, transcript.md."""
-    return f"{notes_md or ''}\n{transcript_md}"
+def summary_input(
+    transcript_md: str,
+    notes_md: str | None,
+    attendees: Sequence[str] = (),
+    named: Mapping[str, str] | None = None,
+) -> str:
+    """What summarize.sh piped into `claude -p`: notes.md, a newline, transcript.md;
+    preceded, when known, by who took part and the labels the user already named."""
+    context = []
+    if attendees:
+        context.append(f"Attendees: {', '.join(attendees)}")
+    if named:
+        context.append("Named by me: " + "; ".join(f"{k} = {v}" for k, v in named.items()))
+    head = f"# Meeting context\n\n{chr(10).join(context)}\n\n" if context else ""
+    return f"{head}{notes_md or ''}\n{transcript_md}"
 
 
 def correction_input(meeting: str, answer: str, problems: list[str]) -> str:
@@ -54,13 +71,19 @@ class LLMSummarizer:
         self._prompt = prompt
         self._max_attempts = max_attempts
 
-    def summarize(self, transcript_md: str, notes_md: str | None) -> Summary:
+    def summarize(
+        self,
+        transcript_md: str,
+        notes_md: str | None,
+        attendees: Sequence[str] = (),
+        named: Mapping[str, str] | None = None,
+    ) -> Summary:
         try:
             _, _, turns = decode_transcript(transcript_md)
         except ValueError as e:
             raise SummaryError(f"cannot read the transcript: {e}") from e
         notes = _notes(notes_md)
-        meeting = summary_input(transcript_md, notes_md)
+        meeting = summary_input(transcript_md, notes_md, attendees, named)
         schema = summary_json_schema()
         prompt = meeting
         best: StructuredSummary | None = None
@@ -136,8 +159,28 @@ def summarize_meeting(
     meeting = stored.meeting
     transcript_md = encode_transcript(meeting.title, meeting.started_at, list(stored.transcript))
     notes_md = None if stored.notes is None else encode_notes(meeting.title, list(stored.notes))
+    user = _user_names(repo, meeting_id)
     status("Summarizing with Claude")
-    summary = summarizer.summarize(transcript_md, notes_md)
+    summary = summarizer.summarize(transcript_md, notes_md, meeting.attendees, user)
     repo.save_summary(meeting_id, summary)
+    labels = remote_labels(stored.transcript)
+    identities = () if summary.structured is None else summary.structured.speakers
+    repo.save_speaker_names(meeting_id, name_speakers(labels, identities, meeting.attendees, user))
     status("Done")
     return summary
+
+
+def remote_labels(turns: Iterable[Turn]) -> list[str]:
+    """The transcript's "Them" labels, in order of first appearance."""
+    labels = (format_speaker_label(t.speaker) for t in turns if t.speaker.side == "them")
+    return list(dict.fromkeys(labels))
+
+
+def _user_names(repo: MeetingRepository, meeting_id: MeetingId) -> dict[str, str]:
+    """The labels the user named. An unreadable speakers.json only loses them."""
+    try:
+        names = repo.load_speaker_names(meeting_id)
+    except (ValueError, OSError) as e:
+        log.warning("cannot read speakers.json, summarizing without the user's names: %s", e)
+        return {}
+    return {n.label: n.name for n in names if n.source == "user"}

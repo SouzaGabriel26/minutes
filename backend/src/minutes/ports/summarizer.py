@@ -5,6 +5,7 @@ since Phase 2, step A); later steps are other implementations, so the summary ev
 compares them through this interface.
 """
 
+from collections.abc import Mapping, Sequence
 from typing import Protocol
 
 from minutes.domain.summary import Summary
@@ -15,7 +16,15 @@ class SummaryError(RuntimeError):
 
 
 class Summarizer(Protocol):
-    def summarize(self, transcript_md: str, notes_md: str | None) -> Summary:
+    def summarize(
+        self,
+        transcript_md: str,
+        notes_md: str | None,
+        attendees: Sequence[str] = (),
+        named: Mapping[str, str] | None = None,
+    ) -> Summary:
         """`transcript_md` and `notes_md` are the files' contents, as the app writes
-        them. Raises `SummaryError` when no summary came back."""
+        them. `attendees` is meta.json's list (the user first), `named` the labels the
+        user already named (speakers.json). Raises `SummaryError` when no summary
+        came back."""
         ...
