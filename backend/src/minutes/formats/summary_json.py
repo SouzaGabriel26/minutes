@@ -75,6 +75,15 @@ class SpeakerJson(_Model):
             description="The transcript line or note that shows the name; null when name is null."
         ),
     ]
+    # Optional so summary.json files written before it still read.
+    confidence: Annotated[
+        Literal["high", "medium", "low"] | None,
+        Field(
+            description="How sure the name is: high when the line leaves no doubt (they are "
+            "addressed by name and answer, or introduce themselves), medium when it is likely, "
+            "low when it is a guess. Null when name is null."
+        ),
+    ] = None
 
 
 class HighlightJson(_Model):
@@ -162,7 +171,13 @@ def encode_summary(s: StructuredSummary) -> str:
         "title": s.title,
         "language": s.language,
         "speakers": [
-            {"label": p.label, "name": p.name, "role": p.role, "evidence": evidence(p.evidence)}
+            {
+                "label": p.label,
+                "name": p.name,
+                "role": p.role,
+                "evidence": evidence(p.evidence),
+                "confidence": p.confidence,
+            }
             for p in s.speakers
         ],
         "tldr": s.tldr,
@@ -199,7 +214,11 @@ def _domain(d: SummaryDraft) -> StructuredSummary:
             ),
             speakers=tuple(
                 SpeakerIdentity(
-                    p.label, p.name, p.role, None if p.evidence is None else _evidence(p.evidence)
+                    p.label,
+                    p.name,
+                    p.role,
+                    None if p.evidence is None else _evidence(p.evidence),
+                    p.confidence,
                 )
                 for p in d.speakers
             ),

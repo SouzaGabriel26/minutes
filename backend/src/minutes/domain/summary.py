@@ -56,12 +56,15 @@ class ActionItem:
 class SpeakerIdentity:
     """Who a transcript label is, as far as the transcript shows: a name (someone
     addresses them, they introduce themselves) or at least a role ("design",
-    "support"). `evidence` is the line that shows the name, None when there is none."""
+    "support"). `evidence` is the line that shows the name, None when there is none.
+    `confidence` is the LLM's own: "high", "medium" or "low" (None in summaries
+    written before it was asked)."""
 
     label: str
     name: str | None
     role: str | None
     evidence: Evidence | None
+    confidence: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
