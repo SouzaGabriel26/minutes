@@ -84,7 +84,7 @@ def drop_unsupported(
         speakers=tuple(
             p
             if p.evidence is None or quote_found(p.evidence, turns, notes)
-            else replace(p, name=None, evidence=None)
+            else replace(p, name=None, evidence=None, confidence=None)
             for p in summary.speakers
         ),
         highlights=tuple(

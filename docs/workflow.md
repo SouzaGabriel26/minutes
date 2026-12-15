@@ -26,7 +26,7 @@ The rules:
 
 ## Release branches
 
-A PRD's sub-issues can land in a `release/<prd>` branch (for example `release/prd-2`) instead of `main`: one feature branch and one PR per sub-issue, based on the release branch, independent ones in parallel. Those PRs run only CI's Linux job and are merged once it is green, keeping their commits (rebase merge). When the PRD is done, one PR from the release branch to `main` runs the full CI (macOS build included) and is merged only after the owner has checked it.
+A PRD's sub-issues can land in a `release/<prd>` branch (for example `release/prd-2`) instead of `main`: one feature branch and one PR per sub-issue, based on the release branch, independent ones in parallel. Those PRs run only CI's Linux job and are merged once it is green, with a merge commit (the owner's preference, so each PR stays one unit in the history). When the PRD is done, one PR from the release branch to `main` runs the full CI (macOS build included) and is merged, also with a merge commit, only after the owner has checked it.
 
 ## Conventions
 

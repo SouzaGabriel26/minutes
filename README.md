@@ -193,6 +193,13 @@ quote against the transcript. Items whose quote is not found are sent back to Cl
 dropped if the second answer still cannot quote them, so the summary cannot list something nobody
 said. `summary.md` is rendered from the JSON.
 
+**Speaker names.** When `meta.json` lists the attendees, the summary gets them (and the names you
+already gave) before the notes, and says how sure it is of each name (`high`, `medium`, `low`).
+Code turns that into a score (`summary/names.py`): an attendee's name scores higher, a name nobody
+on the list has scores lower, and a meeting with one remote attendee and one remote voice needs no
+guess at all. Names scoring at least 0.75 are shown; the rest stay `Speaker N` for you to confirm.
+The result goes to `speakers.json`; `transcript.md` keeps its labels, and a name you give always wins.
+
 `claude -p` runs with the account you're already logged into in Claude Code, with no tools and
 outside the meeting folder. Only text goes to Claude, never audio. The job reads the meeting
 through the meeting-folder repository, writes `summary.json` and `summary.md` atomically, and
@@ -395,7 +402,8 @@ recordings/2026-11-05 14h00 Launch sync/
 ├── transcript.md   merged timeline: You, Them (Speaker 1), Them (Speaker 2)…
 ├── summary.md      Claude's summary (after Summarize)
 ├── summary.json    what summary.md is rendered from: each item with a transcript quote
-├── meta.json       title, start and end time, language
+├── speakers.json   the name over each Them label, with its score and whether it is shown
+├── meta.json       title, start and end time, language, attendees
 ├── process.log     output of transcription/summary runs
 └── audio/          Whisper JSON, capture.log, speakers/ (who spoke when; voice embeddings until the audio is deleted)
                     (+ 16 kHz WAVs until transcribed)

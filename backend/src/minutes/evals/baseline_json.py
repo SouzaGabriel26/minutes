@@ -8,8 +8,9 @@ for people reading the file; decoding recomputes them from the counts.
 Schema 2 scores action items only (schema 1 also scored a Decisions section the
 summary no longer has); a schema 1 file is reported as unreadable, so the first
 run after the change shows no deltas. A structured summary adds an optional
-`quotes` per fixture and `quote_match` in the aggregate; files without them still
-read, so Phase 2 runs compare with the Phase 1 baselines.
+`quotes` per fixture and `quote_match` in the aggregate, and from Phase 3 `names`
+in both; files without them still read, so later runs compare with the Phase 1
+baselines.
 """
 
 import json
@@ -17,7 +18,17 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from minutes.evals.summary import KindResult, QuoteResult, Run, Score, aggregate, aggregate_quotes
+from minutes.evals.names import NameScore
+from minutes.evals.summary import (
+    FixtureResult,
+    KindResult,
+    QuoteResult,
+    Run,
+    Score,
+    aggregate,
+    aggregate_names,
+    aggregate_quotes,
+)
 from minutes.formats.timestamps import format_iso
 
 SCHEMA_VERSION = 2
@@ -49,16 +60,40 @@ class QuotesJson(_Model):
     dropped: Count
 
 
+class NameScoreJson(_Model):
+    accuracy: float | None
+    precision: float | None
+    labels: Count
+    shown: Count
+    right: Count
+
+
+class NamedLabelJson(_Model):
+    label: str
+    person: str | None
+    name: str | None
+    score: float | None
+    shown: bool
+    right: bool
+
+
+class NamesJson(NameScoreJson):
+    labels_named: list[NamedLabelJson]
+
+
 class FixtureJson(_Model):
     id: str
     action_items: KindJson
     # Only for a structured summary (Phase 2); older files have none.
     quotes: QuotesJson | None = None
+    # Speaker names (Phase 3); older files have none.
+    names: NamesJson | None = None
 
 
 class AggregateJson(_Model):
     action_items: ScoreJson
     quote_match: ScoreJson | None = None
+    names: NameScoreJson | None = None
 
 
 class BaselineJson(_Model):
@@ -98,6 +133,7 @@ def _kind(result: KindResult) -> KindJson:
 def encode_run(run: Run) -> str:
     results = list(run.fixtures)
     quotes = aggregate_quotes(results)
+    names = aggregate_names(results)
     model = BaselineJson(
         schema_version=SCHEMA_VERSION,
         created_at=format_iso(run.created_at),
@@ -106,13 +142,51 @@ def encode_run(run: Run) -> str:
         aggregate=AggregateJson(
             action_items=ScoreJson(**_score_fields(aggregate(results))),
             quote_match=None if quotes is None else ScoreJson(**_score_fields(quotes)),
+            names=None if names is None else NameScoreJson(**_name_fields(names)),
         ),
         fixtures=[
-            FixtureJson(id=r.id, action_items=_kind(r.action_items), quotes=_quotes(r.quotes))
+            FixtureJson(
+                id=r.id,
+                action_items=_kind(r.action_items),
+                quotes=_quotes(r.quotes),
+                names=_names(r),
+            )
             for r in results
         ],
     )
     return model.model_dump_json(indent=2) + "\n"
+
+
+def _name_fields(score: NameScore) -> dict[str, object]:
+    def rounded(value: float | None) -> float | None:
+        return None if value is None else round(value, 3)
+
+    return {
+        "accuracy": rounded(score.accuracy),
+        "precision": rounded(score.precision),
+        "labels": score.labels,
+        "shown": score.shown,
+        "right": score.right,
+    }
+
+
+def _names(result: FixtureResult) -> NamesJson | None:
+    if result.names is None:
+        return None
+    return NamesJson(
+        **_name_fields(result.names),
+        labels_named=[
+            NamedLabelJson(
+                label=n.label,
+                person=n.person,
+                name=n.name,
+                score=n.score,
+                shown=n.shown,
+                right=n.right,
+            )
+            for n in result.named
+        ],
+    )
 
 
 def _quotes(result: QuoteResult | None) -> QuotesJson | None:

@@ -2,6 +2,7 @@
 on hand-made meetings and a fake LLM (never the real `claude`)."""
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -99,6 +100,13 @@ def make_meeting(root: Path, files: dict[str, str]) -> Path:
 def test_input_is_notes_then_transcript_like_the_script() -> None:
     assert summary_input("T", "N\n") == "N\n\nT"
     assert summary_input("T", None) == "\nT"
+
+
+def test_input_starts_with_the_meeting_context_when_known() -> None:
+    text = summary_input("T", "N\n", ["Ana", "Bruno"], {"Them (Speaker 2)": "Caio"})
+    assert text == (
+        "# Meeting context\n\nAttendees: Ana, Bruno\nNamed by me: Them (Speaker 2) = Caio\n\nN\n\nT"
+    )
 
 
 def test_sends_the_prompt_as_system_and_the_meeting_as_the_message() -> None:
@@ -199,6 +207,33 @@ def test_summarizes_and_saves_with_status_lines(tmp_path: Path) -> None:
     assert json.loads((folder / "summary.json").read_text(encoding="utf-8"))["schema_version"] == 1
     # The files the app wrote reach the LLM as they are.
     assert llm.requests[0].prompt == f"{NOTES}\n{TRANSCRIPT}"
+
+
+def test_writes_speaker_names_with_the_attendees_and_the_user_s_names(tmp_path: Path) -> None:
+    folder = make_meeting(tmp_path, {"transcript.md": TRANSCRIPT, "notes.md": NOTES})
+    meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+    meta["attendees"] = ["Ana", "Bruno Costa", "Caio"]
+    (folder / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    named = {
+        "label": "Them (Speaker 1)",
+        "name": "Bruno",
+        "role": None,
+        "evidence": {"at": "00:00:05", "quote": "I'll finish the tests"},
+        "confidence": "medium",
+    }
+    llm = FakeLLM(answer(speakers=[named]))
+    repo = LocalFolderRepository(tmp_path)
+    summarize_meeting(repo, folder.name, LLMSummarizer(llm, "p"), lambda _: None)
+    assert llm.requests[0].prompt.startswith("# Meeting context\n\nAttendees: Ana, Bruno Costa")
+    (bruno,) = repo.load_speaker_names(folder.name)
+    assert (bruno.name, bruno.source, bruno.shown) == ("Bruno Costa", "inferred", True)
+
+    # The user renames the label: the next summary keeps it and tells the LLM.
+    repo.save_speaker_names(folder.name, (replace(bruno, name="Bruno C.", source="user"),))
+    summarize_meeting(repo, folder.name, LLMSummarizer(llm, "p"), lambda _: None)
+    assert "Named by me: Them (Speaker 1) = Bruno C." in llm.requests[-1].prompt
+    (kept,) = repo.load_speaker_names(folder.name)
+    assert (kept.name, kept.source) == ("Bruno C.", "user")
 
 
 def test_no_transcript_fails_before_calling_the_llm(tmp_path: Path) -> None:

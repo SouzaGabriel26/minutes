@@ -69,10 +69,10 @@ Done when the latest reviewer reports **NO BLOCKING FINDINGS** and `./check.sh` 
 
 ## 6. Merge
 
-Rebase-merge, so the atomic commits land on `main` as they are:
+Merge with a merge commit (the owner's preference): the atomic commits land as they are, and the merge commit keeps the PR together in the history:
 
 ```bash
-gh pr merge <n> --rebase --delete-branch
+gh pr merge <n> --merge --delete-branch
 git switch main && git pull --ff-only
 ```
 
