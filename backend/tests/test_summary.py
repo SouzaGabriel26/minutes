@@ -28,6 +28,7 @@ def answer(**changes: object) -> str:
     data: dict[str, object] = {
         "title": "Sync",
         "language": "en",
+        "speakers": [{"label": "Them (Speaker 1)", "name": None, "role": None, "evidence": None}],
         "tldr": "Ships Friday.",
         "highlights": [
             {

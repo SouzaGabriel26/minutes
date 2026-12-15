@@ -1,6 +1,13 @@
 """summary.md rendered from the structured summary."""
 
-from minutes.domain.summary import ActionItem, Evidence, Highlight, StructuredSummary, Topic
+from minutes.domain.summary import (
+    ActionItem,
+    Evidence,
+    Highlight,
+    SpeakerIdentity,
+    StructuredSummary,
+    Topic,
+)
 from minutes.summary.render import render_markdown
 
 E = Evidence(1_000, "quote")
@@ -53,3 +60,23 @@ def test_line_breaks_cannot_break_headings_or_bullets() -> None:
     assert md.startswith("# Sync # not a title\n")
     assert "- one - two\n" in md
     assert md.endswith("- [ ] Ana — test it\n")
+
+
+def test_owners_become_names_or_keep_their_label_with_a_role() -> None:
+    speakers = (
+        SpeakerIdentity("Them (Speaker 1)", "Marcus", "backend", E),
+        SpeakerIdentity("Them (Speaker 2)", None, "design", None),
+        SpeakerIdentity("Them (Speaker 3)", None, None, None),
+    )
+    items = tuple(
+        ActionItem(owner, "Task", None, E)
+        for owner in ("Them (Speaker 1)", "Them (Speaker 2)", "Them (Speaker 3)", "Me", "Ana")
+    )
+    md = render_markdown(StructuredSummary("R", "en", "x", (), (), items, speakers))
+    assert md.endswith(
+        "- [ ] Marcus — Task\n"
+        "- [ ] Them (Speaker 2, design) — Task\n"
+        "- [ ] Them (Speaker 3) — Task\n"
+        "- [ ] Me — Task\n"
+        "- [ ] Ana — Task\n"
+    )

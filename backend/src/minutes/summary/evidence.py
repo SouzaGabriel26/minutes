@@ -34,6 +34,9 @@ def quote_found(evidence: Evidence, turns: Sequence[Turn]) -> bool:
 
 def cited(summary: StructuredSummary) -> Iterator[tuple[str, Evidence]]:
     """Every piece of evidence in the summary, with a label that names its item."""
+    for p in summary.speakers:
+        if p.evidence is not None:
+            yield f"speaker {p.label} = {p.name!r}", p.evidence
     for h in summary.highlights:
         if h.evidence is not None:
             yield f"highlight {h.heading!r}", h.evidence
@@ -58,8 +61,9 @@ def drop_unsupported(
 ) -> tuple[StructuredSummary, list[str]]:
     """The summary without the items whose quote is not found, and the problems.
 
-    Topics and action items are dropped. A highlight answers one of the user's notes,
-    so it stays, without its evidence."""
+    Topics and action items are dropped, and so is a speaker's name whose line does
+    not show it (the role stays). A highlight answers one of the user's notes, so it
+    stays, without its evidence."""
     problems = evidence_problems(summary, turns)
     if not problems:
         return summary, []
@@ -69,6 +73,10 @@ def drop_unsupported(
 
     kept = replace(
         summary,
+        speakers=tuple(
+            p if p.evidence is None or ok(p.evidence) else replace(p, name=None, evidence=None)
+            for p in summary.speakers
+        ),
         highlights=tuple(
             h if h.evidence is None or ok(h.evidence) else replace(h, evidence=None)
             for h in summary.highlights
