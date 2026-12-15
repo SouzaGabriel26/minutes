@@ -14,7 +14,7 @@ baseline before it counts as a change (`tolerance`).
 import shutil
 import time
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from minutes.domain.evaluation import Metrics, Summary
@@ -22,7 +22,8 @@ from minutes.domain.script import MeetingScript
 from minutes.domain.transcript import Turn
 from minutes.evals.attribution import ERROR_CAUSES, Attribution, attribute
 from minutes.evals.wer import WordErrors, word_errors
-from minutes.formats.meta_json import decode_meta
+from minutes.fixtures.render import attendees_of
+from minutes.formats.meta_json import decode_meta, encode_meta
 from minutes.formats.script_json import decode_script
 from minutes.formats.transcript_md import decode_transcript
 from minutes.ports.transcriber import Transcriber
@@ -170,6 +171,11 @@ def run_fixture(
     if any(t.start_ms is None for t in script.turns):
         raise FixtureError(f"{source}: script.json has no turn times; it is not a rendering")
     meeting = decode_meta((work / "meta.json").read_text(encoding="utf-8"))
+    if not meeting.attendees:
+        # Rendered before meta.json had attendees: give the copy the script's, so
+        # every rendering is scored the same way without rendering it again.
+        meeting = replace(meeting, attendees=attendees_of(script))
+        (work / "meta.json").write_text(encode_meta(meeting), encoding="utf-8")
     started = clock()
     transcriber.transcribe(work, meeting.language)
     seconds = clock() - started

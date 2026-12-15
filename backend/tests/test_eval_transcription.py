@@ -18,7 +18,8 @@ from minutes.evals.transcription import (
     summarize,
     tolerance,
 )
-from minutes.formats.meta_json import encode_meta
+from minutes.fixtures.render import attendees_of
+from minutes.formats.meta_json import decode_meta, encode_meta
 from minutes.formats.script_json import encode_script
 from minutes.formats.transcript_md import encode_transcript
 
@@ -80,6 +81,10 @@ def test_perfect_transcript(tmp_path: Path, script: MeetingScript) -> None:
     assert m["seconds"] == 6.5
     assert m["realtime_factor"] == pytest.approx(6.5 / 13)
     assert not (source / "transcript.md").exists()  # the rendering is never touched
+    # A rendering without attendees gets the script's in its work copy.
+    work = decode_meta((tmp_path / "work" / "meta.json").read_text(encoding="utf-8"))
+    assert work.attendees == attendees_of(script)
+    assert decode_meta((source / "meta.json").read_text(encoding="utf-8")).attendees == ()
 
 
 def test_errors_are_counted_per_channel(script: MeetingScript) -> None:
