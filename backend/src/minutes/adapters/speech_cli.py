@@ -41,8 +41,11 @@ MAX_SPEAKERS = "--max-speakers"
 
 
 def hub_reachable(timeout_s: float = REACH_TIMEOUT_S) -> bool:
-    """Whether a connection to the Hub (or the HF_ENDPOINT mirror speech uses) opens."""
-    url = urlparse(os.environ.get("HF_ENDPOINT", "").strip() or HUB)
+    """Whether a connection to the Hub (or the HF_ENDPOINT mirror, or the HTTPS proxy,
+    that speech uses) opens."""
+    # Behind a proxy, speech connects to the proxy, not to the Hub: check that instead.
+    proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
+    url = urlparse(proxy.strip() if proxy else os.environ.get("HF_ENDPOINT", "").strip() or HUB)
     host = url.hostname or "huggingface.co"
     port = url.port or (80 if url.scheme == "http" else 443)
     try:

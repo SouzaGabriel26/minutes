@@ -86,6 +86,15 @@ def transcribe_meeting(
     # now, as merge.py reads whatever is there.
     turns = merge_transcript(chunks, repo.load_voice_turns(meeting_id) or [])
     repo.save_transcript(meeting_id, turns)
+    # A new transcript can number the voices differently, so names given to the old
+    # labels would land on other people: they are dropped, and the next summary
+    # names the new labels.
+    try:
+        if repo.load_speaker_names(meeting_id):
+            repo.save_speaker_names(meeting_id, ())
+            log("Speaker names cleared: the voices may be numbered differently now")
+    except (ValueError, OSError) as e:
+        log(f"cannot clear speakers.json: {e}")
     log(f"{len(turns)} turns written to transcript.md")
 
     # Audio is only needed to transcribe. Once there's a transcript, delete it

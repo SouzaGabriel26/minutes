@@ -27,11 +27,14 @@ struct Meeting: Identifiable, Hashable {
     }
 
     /// speakers.json: the names laid over transcript labels (docs/contracts.md).
-    var speakerNames: [SpeakerName] {
+    /// Read once per refresh, not on every view update.
+    let speakerNames: [SpeakerName]
+
+    static func readSpeakerNames(in folder: URL) -> [SpeakerName] {
         guard let data = try? Data(contentsOf: folder.appendingPathComponent("speakers.json")),
               let file = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let list = file["speakers"] as? [[String: Any]] else { return [] }
-        return list.compactMap(SpeakerName.init)
+        return list.compactMap { SpeakerName($0) }
     }
 }
 
@@ -134,7 +137,8 @@ final class MeetingStore: ObservableObject {
                 hasSummary: fm.fileExists(atPath: folder.appendingPathComponent("summary.md").path),
                 hasAudio: ((try? fm.contentsOfDirectory(atPath: folder.appendingPathComponent("audio").path)) ?? [])
                     .contains { $0.hasSuffix(".wav") || $0.hasSuffix(".caf") },
-                attendees: meta["attendees"] as? [String] ?? [])
+                attendees: meta["attendees"] as? [String] ?? [],
+                speakerNames: Meeting.readSpeakerNames(in: folder))
         }
         .sorted { ($0.startedAt ?? .distantPast) > ($1.startedAt ?? .distantPast) }
     }
@@ -245,7 +249,14 @@ final class MeetingStore: ObservableObject {
     /// and the next summary is told. An empty name forgets the user's choice.
     func nameSpeaker(_ meeting: Meeting, label: String, name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
-        var names = meeting.speakerNames.filter { $0.label != label || trimmed.isEmpty && $0.source != "user" }
+        // Read from disk: `meeting` may be from before the last refresh.
+        var names = Meeting.readSpeakerNames(in: meeting.folder).compactMap { entry -> SpeakerName? in
+            guard entry.label == label else { return entry }
+            // Forgetting drops the user's name and hides the others, kept as suggestions.
+            if !trimmed.isEmpty || entry.source == "user" { return nil }
+            return SpeakerName(label: entry.label, name: entry.name, source: entry.source,
+                               score: entry.score, shown: false)
+        }
         if !trimmed.isEmpty {
             names.append(SpeakerName(label: label, name: trimmed, source: "user", score: 1, shown: true))
         }

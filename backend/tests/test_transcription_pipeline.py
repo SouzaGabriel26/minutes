@@ -9,6 +9,7 @@ import pytest
 
 from minutes.adapters.local_folder import LocalFolderRepository
 from minutes.domain.audio import Channel
+from minutes.domain.speakers import SpeakerName
 from minutes.domain.transcript import ChunkTranscript, Segment
 from minutes.domain.voices import LocalTurn
 from minutes.formats.transcript_md import decode_transcript
@@ -194,3 +195,12 @@ def test_remote_attendees_come_from_meta_json(tmp_path: Path) -> None:
     meta["attendees"] = ["Ana"]
     (folder / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
     assert remote_attendees(repo, folder.name) == 1
+
+
+def test_a_new_transcript_clears_the_speaker_names(tmp_path: Path) -> None:
+    folder = meeting(tmp_path)
+    repo = LocalFolderRepository(folder.parent)
+    repo.save_speaker_names(folder.name, (SpeakerName("Them", "Bruno", "user", 1.0, True),))
+    lines = run(folder, keep_audio=True)
+    assert repo.load_speaker_names(folder.name) == ()
+    assert any("Speaker names cleared" in line for line in lines)

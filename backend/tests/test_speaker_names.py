@@ -82,3 +82,8 @@ def test_speakers_json_round_trips() -> None:
 def test_speakers_json_rejects_malformed(text: str) -> None:
     with pytest.raises(ValueError):
         decode_speaker_names(text)
+
+
+def test_a_plain_them_is_not_named_for_several_remote_attendees() -> None:
+    names = name_speakers(["Them"], [who("Them", "Marcus")], ["Ana", "Marcus Webb", "Elena"])
+    assert [(n.name, n.shown) for n in names] == [("Marcus Webb", False)]
