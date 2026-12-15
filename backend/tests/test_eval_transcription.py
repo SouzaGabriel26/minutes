@@ -136,6 +136,11 @@ def test_summaries_add_aggregates_and_spread(script: MeetingScript) -> None:
     words = good.both.reference
     assert out["all"].runs[1]["wer"] == pytest.approx(worse.both.errors / (2 * words))
     assert out["all"].runs[1]["seconds"] == 6.0
+    # Every wrong turn has one cause, as a share of all turns, in fixtures and aggregates.
+    causes = ("missing_turn", "wrong_side", "shared_line", "split_voice", "merged_voices")
+    for metrics in (worse.metrics(), out["all"].runs[1], out["all"].runs[0]):
+        wrong = 1 - metrics["speaker_accuracy"]
+        assert sum(metrics[c] for c in causes) == pytest.approx(wrong)
 
 
 def test_tolerance_is_the_spread_with_a_floor() -> None:

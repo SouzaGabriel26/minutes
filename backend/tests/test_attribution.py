@@ -126,3 +126,68 @@ def test_a_lost_turn_is_not_attributed() -> None:
     assert heard_as(SCRIPT.turns[2], transcript) is None
     result = attribute(SCRIPT, transcript)
     assert (result.correct, result.correct_side) == (3, 3)
+
+
+def causes(transcript: list[Turn]) -> dict[str, int]:
+    return {k: v for k, v in attribute(SCRIPT, transcript).errors.items() if v}
+
+
+def test_a_correct_transcript_has_no_error_causes() -> None:
+    transcript = [
+        Turn(1_000, YOU, "Shall we start with the budget?"),
+        Turn(4_000, ONE, "Yes, the budget is ready."),
+        Turn(7_000, TWO, "I have a question about travel costs."),
+        Turn(10_000, ONE, "Travel is in the second sheet."),
+    ]
+    assert causes(transcript) == {}
+
+
+def test_a_voice_split_into_an_extra_label() -> None:
+    three = Speaker.them(3)
+    transcript = [
+        Turn(1_000, YOU, "Shall we start with the budget?"),
+        Turn(4_000, ONE, "Yes, the budget is ready."),
+        Turn(7_000, TWO, "I have a question about travel costs."),
+        Turn(10_000, three, "Travel is in the second sheet."),  # Bob again, a new label
+    ]
+    assert causes(transcript) == {"split_voice": 1}
+
+
+def test_two_people_merged_under_one_label() -> None:
+    transcript = [
+        Turn(1_000, YOU, "Shall we start with the budget?"),
+        Turn(4_000, ONE, "Yes, the budget is ready."),
+        Turn(7_000, TWO, "I have a question about travel costs."),
+        Turn(10_000, TWO, "Travel is in the second sheet."),  # Bob under Cy's label
+    ]
+    assert causes(transcript) == {"merged_voices": 1}
+
+
+def test_one_line_holding_two_people() -> None:
+    transcript = [
+        Turn(1_000, YOU, "Shall we start with the budget?"),
+        # Bob and Cy joined into one line: only one of them can be right.
+        Turn(4_000, ONE, "Yes, the budget is ready. I have a question about travel costs."),
+        Turn(10_000, ONE, "Travel is in the second sheet."),
+    ]
+    assert causes(transcript) == {"shared_line": 1}
+
+
+def test_missing_and_wrong_side_turns() -> None:
+    transcript = [
+        Turn(1_000, YOU, "Shall we start with the budget?"),
+        Turn(4_000, YOU, "Yes, the budget is ready."),  # echo kept on the mic
+        Turn(10_000, ONE, "Travel is in the second sheet."),
+    ]
+    # Cy's turn is nowhere.
+    assert causes(transcript) == {"wrong_side": 1, "missing_turn": 1}
+
+
+def test_every_wrong_turn_has_exactly_one_cause() -> None:
+    transcript = [
+        Turn(1_000, TWO, "Shall we start with the budget?"),
+        Turn(4_000, ONE, "Yes, the budget is ready. I have a question about travel costs."),
+        Turn(10_000, Speaker.them(3), "Travel is in the second sheet."),
+    ]
+    result = attribute(SCRIPT, transcript)
+    assert sum(result.errors.values()) == result.turns - result.correct

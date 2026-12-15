@@ -12,11 +12,23 @@ separation in order of appearance, so `Them (Speaker 1)` means nothing until it
 is mapped to a participant: each participant gets the label that covers most of
 their words, one label per participant (the mapping that agrees with the most
 words overall). A participant left without a label has every turn wrong.
+
+Each wrong turn also gets one cause, checked in this order, so the next change
+knows what to attack:
+
+- `missing_turn`: no transcript line holds its words;
+- `wrong_side`: it came out on the other side (You vs Them), mostly echo;
+- `shared_line`: its line also holds the words of another person's turn, so one
+  label cannot be right for both (Whisper joined them, or they talked over each other);
+- `split_voice`: its label is one no participant was mapped to, an extra label
+  voice separation made by splitting a voice;
+- `merged_voices`: its label belongs to another participant, whose voice
+  separation put both people under one label.
 """
 
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import permutations
 
 from minutes.domain.script import MeetingScript, ScriptTurn
@@ -32,12 +44,17 @@ EARLY_MS = 1_000
 MAX_LABELS = 8
 
 
+# The causes of a wrong turn, in the order they are checked.
+ERROR_CAUSES = ("missing_turn", "wrong_side", "shared_line", "split_voice", "merged_voices")
+
+
 @dataclass(frozen=True, slots=True)
 class Attribution:
     turns: int
     correct: int  # right side and, for the remote side, the participant's label
     correct_side: int  # You vs Them only
     mapping: dict[str, Speaker]  # remote participant id -> label
+    errors: dict[str, int] = field(default_factory=dict)  # cause -> wrong turns
 
     @property
     def accuracy(self) -> float:
@@ -52,40 +69,68 @@ def heard_as(turn: ScriptTurn, transcript: Sequence[Turn]) -> Speaker | None:
     """The label of the transcript line holding `turn`'s words, or None when no
     line around it shares a word with it: a turn that was never transcribed has
     no speaker, so it counts as wrong."""
+    line = heard_in(turn, transcript)
+    return None if line is None else transcript[line].speaker
+
+
+def heard_in(turn: ScriptTurn, transcript: Sequence[Turn]) -> int | None:
+    """The index of the transcript line holding `turn`'s words, or None."""
     assert turn.start_ms is not None and turn.end_ms is not None, "rendered turns only"
-    running = [line for line in transcript if line.start_ms <= turn.start_ms]
+    running = [i for i, line in enumerate(transcript) if line.start_ms <= turn.start_ms]
     starting = [
-        line for line in transcript if turn.start_ms - EARLY_MS <= line.start_ms < turn.end_ms
+        i
+        for i, line in enumerate(transcript)
+        if turn.start_ms - EARLY_MS <= line.start_ms < turn.end_ms
     ]
     # The latest running line per side: in crosstalk both sides can be mid-line.
-    latest = {line.speaker.side: line for line in running}
+    latest = {transcript[i].speaker.side: i for i in running}
     candidates = [*latest.values(), *starting]
     if not candidates:
         return None
     said = Counter(words(turn.text))
 
-    def shared(line: Turn) -> int:
-        return sum((said & Counter(words(line.text))).values())
+    def shared(i: int) -> int:
+        return sum((said & Counter(words(transcript[i].text))).values())
 
     # Ties go to the line nearest the turn's start.
-    best = max(candidates, key=lambda line: (shared(line), -abs(line.start_ms - turn.start_ms)))
-    return best.speaker if shared(best) else None
+    best = max(candidates, key=lambda i: (shared(i), -abs(transcript[i].start_ms - turn.start_ms)))
+    return best if shared(best) else None
 
 
 def attribute(script: MeetingScript, transcript: Sequence[Turn]) -> Attribution:
-    heard = [(t, heard_as(t, transcript)) for t in script.turns]
+    lines = [heard_in(t, transcript) for t in script.turns]
+    heard = [
+        (t, None if i is None else transcript[i].speaker)
+        for t, i in zip(script.turns, lines, strict=True)
+    ]
     remote = [p.id for p in script.participants if p.id != script.you]
     mapping = _map_remote(remote, heard, script.you)
+    # Who said the words each line holds.
+    speakers_of: dict[int, set[str]] = {}
+    for turn, i in zip(script.turns, lines, strict=True):
+        if i is not None:
+            speakers_of.setdefault(i, set()).add(turn.speaker)
+    owners = {label: p for p, label in mapping.items()}
     correct = correct_side = 0
-    for turn, label in heard:
-        if label is None:
+    errors = dict.fromkeys(ERROR_CAUSES, 0)
+    for (turn, label), i in zip(heard, lines, strict=True):
+        if label is None or i is None:
+            errors["missing_turn"] += 1
             continue
         is_you = turn.speaker == script.you
-        if (label.side == "you") == is_you:
-            correct_side += 1
-            if is_you or mapping.get(turn.speaker) == label:
-                correct += 1
-    return Attribution(len(script.turns), correct, correct_side, mapping)
+        if (label.side == "you") != is_you:
+            errors["wrong_side"] += 1
+            continue
+        correct_side += 1
+        if is_you or mapping.get(turn.speaker) == label:
+            correct += 1
+        elif len(speakers_of[i]) > 1:
+            errors["shared_line"] += 1
+        elif label not in owners:
+            errors["split_voice"] += 1
+        else:
+            errors["merged_voices"] += 1
+    return Attribution(len(script.turns), correct, correct_side, mapping, errors)
 
 
 def _map_remote(
