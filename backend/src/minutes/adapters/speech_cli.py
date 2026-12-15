@@ -83,9 +83,12 @@ class SpeechCLI:
             try:
                 args = [*DIARIZE, MAX_SPEAKERS, str(max_speakers), str(wav)]
                 return decode_diarization(self._output(args))
-            except ValueError:
-                # An older speech rejects the flag (its usage text, not the flag, ends
-                # the output). If the same file runs without it, stop passing it.
+            except ValueError as error:
+                # An older speech rejects the flag and ends its output with its usage
+                # text. Any other failure (a crash, odd output) is this file's alone,
+                # and must not cost the flag for the files after it.
+                if "Usage" not in str(error) and MAX_SPEAKERS not in str(error):
+                    raise
                 turns = decode_diarization(self._output([*DIARIZE, str(wav)]))
                 self._max_speakers_flag = False
                 return turns

@@ -12,6 +12,7 @@ cancel safety.
    has a line, so a run cancelled at any point can be run again.
 """
 
+import os
 from dataclasses import dataclass
 from functools import partial
 
@@ -71,7 +72,14 @@ def transcribe_meeting(
     # Tell the voices on the other side apart, so "Them" becomes Speaker 1, 2...
     # After Whisper, so files without speech are skipped.
     try:
-        separate_voices(repo, meeting_id, engines.voices, log, remote_attendees(repo, meeting_id))
+        separate_voices(
+            repo,
+            meeting_id,
+            engines.voices,
+            log,
+            remote_attendees(repo, meeting_id),
+            hints=os.environ.get("MINUTES_VOICE_HINTS", "all"),
+        )
     except Exception as e:  # optional, like `diarize.py || echo ...` in transcribe.sh
         log(f"{type(e).__name__}: {e}")
         log('Voice separation failed; the other side stays "Them"')
