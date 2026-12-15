@@ -1,6 +1,6 @@
 """`MeetingRepository` over today's on-disk layout, one folder per meeting:
 
-    <root>/<id>/meta.json, notes.md, transcript.md, summary.md (+ summary.json)
+    <root>/<id>/meta.json, notes.md, transcript.md, summary.md (+ summary.json), speakers.json
     <root>/<id>/audio/<me|them>.<offset-ms>.wav (+ .json from Whisper, or .wav.broken)
     <root>/<id>/audio/original/<me|them>.<offset-ms>.wav (recordings echo removal replaced)
     <root>/<id>/audio/speakers/turns.json, them.<offset-ms>.json (voice separation's cache)
@@ -16,6 +16,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from minutes.domain.audio import AudioChunk
+from minutes.domain.speakers import SpeakerName
 from minutes.domain.summary import Summary
 from minutes.domain.transcript import ChunkTranscript, Turn, VoiceTurn
 from minutes.domain.voices import ChunkVoices
@@ -23,6 +24,7 @@ from minutes.formats.audio_names import chunk_sort_key, chunk_stem, parse_chunk_
 from minutes.formats.meta_json import decode_meta
 from minutes.formats.notes_md import decode_notes
 from minutes.formats.speaker_cache_json import decode_speaker_cache, encode_speaker_cache
+from minutes.formats.speakers_json import decode_speaker_names, encode_speaker_names
 from minutes.formats.summary_json import encode_summary
 from minutes.formats.transcript_md import decode_transcript, encode_transcript
 from minutes.formats.turns_json import decode_turns, encode_turns
@@ -36,6 +38,8 @@ SUMMARY = "summary.md"
 # What summary.md was rendered from (Phase 2). Written, not read: the app and
 # `load` read summary.md alone.
 SUMMARY_JSON = "summary.json"
+# Names laid over the transcript's labels, by `minutes summarize` and the app.
+SPEAKER_NAMES = "speakers.json"
 AUDIO = "audio"
 ORIGINALS = "original"  # under audio/; the *.wav globs and `_scan_audio` skip folders
 SPEAKERS = Path(AUDIO, "speakers")  # outside the audio/*.json and *.wav globs
@@ -130,6 +134,13 @@ class LocalFolderRepository:
     def load_voice_turns(self, meeting_id: MeetingId) -> list[VoiceTurn] | None:
         text = _read_optional(self._folder(meeting_id) / TURNS)
         return None if text is None else decode_turns(text)
+
+    def load_speaker_names(self, meeting_id: MeetingId) -> tuple[SpeakerName, ...]:
+        text = _read_optional(self._folder(meeting_id) / SPEAKER_NAMES)
+        return () if text is None else decode_speaker_names(text)
+
+    def save_speaker_names(self, meeting_id: MeetingId, names: tuple[SpeakerName, ...]) -> None:
+        write_atomically(self._folder(meeting_id) / SPEAKER_NAMES, encode_speaker_names(names))
 
     def load_speaker_cache(self, meeting_id: MeetingId, chunk: AudioChunk) -> ChunkVoices | None:
         text = _read_optional(self._speaker_cache(meeting_id, chunk))

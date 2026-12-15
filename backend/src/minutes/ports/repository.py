@@ -13,6 +13,7 @@ from typing import Protocol
 
 from minutes.domain.audio import AudioChunk
 from minutes.domain.meeting import Meeting
+from minutes.domain.speakers import SpeakerName
 from minutes.domain.summary import Summary
 from minutes.domain.transcript import ChunkTranscript, Note, Turn, VoiceTurn
 from minutes.domain.voices import ChunkVoices
@@ -159,3 +160,9 @@ class MeetingRepository(Protocol):
         ...
 
     def save_summary(self, meeting_id: MeetingId, summary: Summary) -> None: ...
+
+    def load_speaker_names(self, meeting_id: MeetingId) -> tuple[SpeakerName, ...]:
+        """speakers.json; empty when there is none yet."""
+        ...
+
+    def save_speaker_names(self, meeting_id: MeetingId, names: tuple[SpeakerName, ...]) -> None: ...
