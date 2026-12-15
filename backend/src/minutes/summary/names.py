@@ -57,7 +57,12 @@ def name_speakers(
                 score += ON_THE_LIST
                 name = match  # "Marcus" said in the call is "Marcus Webb" on the list
         score = round(min(max(score, 0.0), 1.0), 2)
-        out[p.label] = SpeakerName(p.label, name, "inferred", score, score >= SHOW_NAME)
+        # A plain "Them" (voice separation did not run) holds every remote person:
+        # with several of them, one name would be shown for all.
+        several = p.label == "Them" and len(remote) > 1
+        out[p.label] = SpeakerName(
+            p.label, name, "inferred", score, score >= SHOW_NAME and not several
+        )
     return tuple(out[label] for label in labels if label in out)
 
 
