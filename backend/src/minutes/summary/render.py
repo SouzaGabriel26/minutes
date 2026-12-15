@@ -5,7 +5,7 @@ and the summary eval read it as before.
 Headings follow the meeting's language; an unknown language gets English ones.
 """
 
-from minutes.domain.summary import ActionItem, StructuredSummary
+from minutes.domain.summary import ActionItem, SpeakerIdentity, StructuredSummary
 
 # (TL;DR, highlights, other topics, action items) per ISO 639-1 code.
 HEADINGS: dict[str, tuple[str, str, str, str]] = {
@@ -28,7 +28,9 @@ def render_markdown(summary: StructuredSummary) -> str:
         bullets = "\n".join(f"- {_line(t.text)}" for t in summary.other_topics)
         parts.append(f"## {topics}\n{bullets}")
     if summary.action_items:
-        parts.append(f"## {actions}\n" + "\n".join(_action(a) for a in summary.action_items))
+        by_label = {p.label: p for p in summary.speakers}
+        bullets = "\n".join(_action(a, by_label) for a in summary.action_items)
+        parts.append(f"## {actions}\n{bullets}")
     return "\n\n".join(parts) + "\n"
 
 
@@ -36,6 +38,20 @@ def _line(text: str) -> str:
     return " ".join(text.split())
 
 
-def _action(a: ActionItem) -> str:
+def owner_text(owner: str, speakers: dict[str, SpeakerIdentity]) -> str:
+    """A transcript label becomes the name the summary found for it, or keeps the label
+    with the speaker's role ("Them (Speaker 2, design)"), so a reader can tell who it is."""
+    speaker = speakers.get(owner)
+    if speaker is None:
+        return owner
+    if speaker.name and speaker.name.strip():
+        return _line(speaker.name)
+    if speaker.role and speaker.role.strip():
+        role = _line(speaker.role)
+        return f"{owner[:-1]}, {role})" if owner.endswith(")") else f"{owner} ({role})"
+    return owner
+
+
+def _action(a: ActionItem, speakers: dict[str, SpeakerIdentity]) -> str:
     due = f" ({_line(a.due)})" if a.due and a.due.strip() else ""
-    return f"- [ ] {_line(a.owner)} — {_line(a.task)}{due}"
+    return f"- [ ] {owner_text(_line(a.owner), speakers)} — {_line(a.task)}{due}"
