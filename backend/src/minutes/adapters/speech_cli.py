@@ -37,7 +37,6 @@ TIMEOUT_S = 300
 HUB = "https://huggingface.co"  # where speech resolves its models; HF_ENDPOINT overrides it
 REACH_TIMEOUT_S = 3.0
 # Community-1's cap on the speakers of one file. Older speech builds lack the flag.
-MAX_SPEAKERS = "--max-speakers"
 
 
 def hub_reachable(timeout_s: float = REACH_TIMEOUT_S) -> bool:
@@ -73,25 +72,11 @@ class SpeechCLI:
         self._timeout_s = timeout_s
         self._reachable = reachable
         self._online: bool | None = None  # checked once, before the first run
-        self._max_speakers_flag = True  # until speech says it does not know it
 
     def available(self) -> bool:
         return Path(self._speech).is_absolute()
 
-    def diarize(self, wav: Path, max_speakers: int | None = None) -> list[LocalTurn]:
-        if max_speakers is not None and self._max_speakers_flag:
-            try:
-                args = [*DIARIZE, MAX_SPEAKERS, str(max_speakers), str(wav)]
-                return decode_diarization(self._output(args))
-            except ValueError as error:
-                # An older speech rejects the flag and ends its output with its usage
-                # text. Any other failure (a crash, odd output) is this file's alone,
-                # and must not cost the flag for the files after it.
-                if "Usage" not in str(error) and MAX_SPEAKERS not in str(error):
-                    raise
-                turns = decode_diarization(self._output([*DIARIZE, str(wav)]))
-                self._max_speakers_flag = False
-                return turns
+    def diarize(self, wav: Path) -> list[LocalTurn]:
         return decode_diarization(self._output([*DIARIZE, str(wav)]))
 
     def embed(self, wav: Path) -> list[float]:

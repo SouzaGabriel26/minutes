@@ -33,7 +33,6 @@ MIN_EMBED_SECONDS = 2.0  # less gives a noisy embedding: such a speaker joins th
 # What one unreadable or odd file can raise: a short or damaged WAV header, a
 # turn past the end of the file, unexpected JSON from the engine. That file loses
 # its labels; the others still get theirs.
-VOICE_HINTS = ("all", "diarize", "link", "none")
 FILE_ERRORS = (ValueError, KeyError, TypeError, EOFError, OSError, wave.Error)
 
 
@@ -43,18 +42,12 @@ def separate_voices(
     engine: VoiceEngine,
     log: Log = print_flushed,
     max_voices: int | None = None,
-    *,
-    hints: str = "all",
 ) -> list[VoiceTurn] | None:
     """Saves and returns the meeting's voice turns, or None when the engine is not
     installed (the other side stays a single "Them" and turns.json is left alone).
-    `max_voices` caps the remote voices when the attendees are known: speech gets
-    it as `--max-speakers` and `link_voices` as its cap. `hints` picks which of the
-    two get it (`all`, `diarize`, `link` or `none`), to measure each one alone."""
-    if hints not in VOICE_HINTS:
-        raise ValueError(f"voice hints must be one of {', '.join(VOICE_HINTS)}, not {hints!r}")
-    diarize_max = max_voices if hints in ("all", "diarize") else None
-    link_max = max_voices if hints in ("all", "link") else None
+    `max_voices` caps the remote voices when the attendees are known (`link_voices`).
+    `speech` is not told it: `--max-speakers` made Community-1 merge different people
+    inside a file, which no linking can undo (measured on the multi-person fixtures)."""
     if not engine.available():
         log('speech is not installed (run setup.sh): the other side stays a single "Them"')
         return None
@@ -80,7 +73,7 @@ def separate_voices(
                 log(f"STATUS Separating voices ({i}/{len(chunks)})")
                 try:
                     wav = repo.audio_path(meeting_id, chunk)
-                    local = tuple(engine.diarize(wav, diarize_max))
+                    local = tuple(engine.diarize(wav))
                     result = _embed(engine, wav, local, work, log)
                 except VoiceEngineUnavailableError as error:
                     # The files already done keep their labels; the rest stay "Them".
@@ -106,7 +99,7 @@ def separate_voices(
                     )
                 )
 
-        voice = link_voices(items, link_max)
+        voice = link_voices(items, max_voices)
         output = [VoiceTurn(s, e, voice[i]) for s, e, i in sorted(turns)]
         repo.save_voice_turns(meeting_id, output)
         voices = {v for v in voice if v is not None}
