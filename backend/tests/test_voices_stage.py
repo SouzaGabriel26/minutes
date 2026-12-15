@@ -7,6 +7,8 @@ from array import array
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from minutes.adapters.local_folder import LocalFolderRepository
 from minutes.adapters.speech_cli import SpeechCLI
 from minutes.domain.transcript import VoiceTurn
@@ -246,3 +248,33 @@ def test_the_attendee_cap_reaches_speech_and_older_builds_run_without_it(
     assert turns
     flagged = [c for c in older.calls if "--max-speakers" in c]
     assert len(flagged) == 1  # tried once, then never again
+
+
+def test_the_network_check_goes_to_the_proxy_when_there_is_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import socket as socket_module
+
+    from minutes.adapters import speech_cli
+
+    tried: list[tuple[str, int]] = []
+
+    class Conn:
+        def __enter__(self) -> "Conn":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+    def connect(address: tuple[str, int], timeout: float) -> Conn:
+        tried.append(address)
+        return Conn()
+
+    monkeypatch.setattr(socket_module, "create_connection", connect)
+    monkeypatch.delenv("HF_ENDPOINT", raising=False)
+    monkeypatch.delenv("https_proxy", raising=False)
+    monkeypatch.delenv("HTTPS_PROXY", raising=False)
+    assert speech_cli.hub_reachable()
+    monkeypatch.setenv("HTTPS_PROXY", "http://proxy.local:3128")
+    assert speech_cli.hub_reachable()
+    assert tried == [("huggingface.co", 443), ("proxy.local", 3128)]
