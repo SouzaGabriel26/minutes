@@ -53,6 +53,18 @@ class ActionItem:
 
 
 @dataclass(frozen=True, slots=True)
+class SpeakerIdentity:
+    """Who a transcript label is, as far as the transcript shows: a name (someone
+    addresses them, they introduce themselves) or at least a role ("design",
+    "support"). `evidence` is the line that shows the name, None when there is none."""
+
+    label: str
+    name: str | None
+    role: str | None
+    evidence: Evidence | None
+
+
+@dataclass(frozen=True, slots=True)
 class StructuredSummary:
     """The summary as data. `language` is the meeting's (ISO 639-1, e.g. "en", "pt"),
     which picks the section headings of the Markdown."""
@@ -63,6 +75,7 @@ class StructuredSummary:
     highlights: tuple[Highlight, ...]
     other_topics: tuple[Topic, ...]
     action_items: tuple[ActionItem, ...]
+    speakers: tuple[SpeakerIdentity, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

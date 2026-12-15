@@ -14,7 +14,14 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from minutes.domain.summary import ActionItem, Evidence, Highlight, StructuredSummary, Topic
+from minutes.domain.summary import (
+    ActionItem,
+    Evidence,
+    Highlight,
+    SpeakerIdentity,
+    StructuredSummary,
+    Topic,
+)
 from minutes.formats.timestamps import format_hms, parse_hms
 
 SCHEMA_VERSION = 1
@@ -40,6 +47,30 @@ class EvidenceJson(_Model):
             description="Words copied exactly from that one transcript line, a few words to "
             "one sentence, that show the item is really said."
         ),
+    ]
+
+
+class SpeakerJson(_Model):
+    label: Annotated[
+        Text, Field(description='A speaker label of the transcript, e.g. "Them (Speaker 2)".')
+    ]
+    name: Annotated[
+        str | None,
+        Field(
+            description="The person's name, only if the transcript shows it: someone addresses "
+            "them by name right before they answer, they introduce themselves, or a task is "
+            "handed to them by name. Null otherwise."
+        ),
+    ]
+    role: Annotated[
+        str | None,
+        Field(
+            description='What they do, if the transcript shows it ("design", "support"), or null.'
+        ),
+    ]
+    evidence: Annotated[
+        EvidenceJson | None,
+        Field(description="The line that shows the name; null when name is null."),
     ]
 
 
@@ -88,6 +119,10 @@ class SummaryDraft(_Model):
             description='ISO 639-1 code of the language most of the meeting is in, e.g. "en".',
         ),
     ]
+    speakers: Annotated[
+        list[SpeakerJson],
+        Field(description='Who each "Them" label is, worked out before the items below.'),
+    ]
     tldr: Annotated[Text, Field(description="2-4 sentences.")]
     highlights: Annotated[list[HighlightJson], Field(description="One per note, in order.")]
     other_topics: list[TopicJson]
@@ -123,6 +158,10 @@ def encode_summary(s: StructuredSummary) -> str:
         "schema_version": SCHEMA_VERSION,
         "title": s.title,
         "language": s.language,
+        "speakers": [
+            {"label": p.label, "name": p.name, "role": p.role, "evidence": evidence(p.evidence)}
+            for p in s.speakers
+        ],
         "tldr": s.tldr,
         "highlights": [
             {"note": h.note, "heading": h.heading, "text": h.text, "evidence": evidence(h.evidence)}
@@ -154,6 +193,12 @@ def _domain(d: SummaryDraft) -> StructuredSummary:
             other_topics=tuple(Topic(t.text, _evidence(t.evidence)) for t in d.other_topics),
             action_items=tuple(
                 ActionItem(a.owner, a.task, a.due, _evidence(a.evidence)) for a in d.action_items
+            ),
+            speakers=tuple(
+                SpeakerIdentity(
+                    p.label, p.name, p.role, None if p.evidence is None else _evidence(p.evidence)
+                )
+                for p in d.speakers
             ),
         )
     except ValueError as e:  # a blank quote that min_length let through

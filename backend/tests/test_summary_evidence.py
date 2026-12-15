@@ -1,7 +1,14 @@
 """The quote check: every summary item must quote a transcript line near its time."""
 
 from minutes.domain.speaker import Speaker
-from minutes.domain.summary import ActionItem, Evidence, Highlight, StructuredSummary, Topic
+from minutes.domain.summary import (
+    ActionItem,
+    Evidence,
+    Highlight,
+    SpeakerIdentity,
+    StructuredSummary,
+    Topic,
+)
 from minutes.domain.transcript import Turn
 from minutes.summary.evidence import (
     QUOTE_WINDOW_MS,
@@ -97,3 +104,27 @@ def test_a_valid_summary_is_returned_unchanged() -> None:
         SUMMARY.action_items[:1],
     )
     assert drop_unsupported(valid, TURNS) == (valid, [])
+
+
+def test_a_speaker_name_whose_line_does_not_show_it_is_dropped_but_the_role_stays() -> None:
+    summary = StructuredSummary(
+        "Sync",
+        "en",
+        "x",
+        (),
+        (),
+        (),
+        speakers=(
+            SpeakerIdentity("Them (Speaker 1)", "Bruno", "QA", Evidence(5_000, "Sim, eu termino")),
+            SpeakerIdentity("Them (Speaker 2)", "Carla", "HR", Evidence(600_000, "Carla, hiring?")),
+        ),
+    )
+    kept, problems = drop_unsupported(summary, TURNS)
+    assert problems == [
+        "speaker Them (Speaker 2) = 'Carla': quote 'Carla, hiring?' is not in a transcript "
+        "line near 00:10:00"
+    ]
+    assert kept.speakers == (
+        summary.speakers[0],
+        SpeakerIdentity("Them (Speaker 2)", None, "HR", None),
+    )

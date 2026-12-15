@@ -4,7 +4,14 @@ import json
 
 import pytest
 
-from minutes.domain.summary import ActionItem, Evidence, Highlight, StructuredSummary, Topic
+from minutes.domain.summary import (
+    ActionItem,
+    Evidence,
+    Highlight,
+    SpeakerIdentity,
+    StructuredSummary,
+    Topic,
+)
 from minutes.formats.summary_json import (
     decode_draft,
     decode_summary,
@@ -25,6 +32,10 @@ SUMMARY = StructuredSummary(
         ActionItem(
             "Them (Speaker 1)", "Finish the tests", "Thursday", Evidence(5000, "I'll finish")
         ),
+    ),
+    speakers=(
+        SpeakerIdentity("Them (Speaker 1)", "Ana", "design", Evidence(4000, "Ana, your update?")),
+        SpeakerIdentity("Them (Speaker 2)", None, None, None),
     ),
 )
 
@@ -78,6 +89,7 @@ def test_schema_names_every_section() -> None:
     assert set(schema["required"]) == {
         "title",
         "language",
+        "speakers",
         "tldr",
         "highlights",
         "other_topics",
