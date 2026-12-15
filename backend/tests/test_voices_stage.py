@@ -7,6 +7,8 @@ from array import array
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from minutes.adapters.local_folder import LocalFolderRepository
 from minutes.adapters.speech_cli import SpeechCLI
 from minutes.domain.transcript import VoiceTurn
@@ -98,7 +100,7 @@ class FakeSpeech:
 
 
 def speech(run: FakeSpeech) -> SpeechCLI:
-    return SpeechCLI("/bin/speech", run)
+    return SpeechCLI("/bin/speech", run, reachable=lambda: True)
 
 
 def test_satisfies_the_protocol() -> None:
@@ -151,7 +153,10 @@ def test_a_hung_speech_stops_the_stage(tmp_path: Path) -> None:
 
     lines: list[str] = []
     turns = separate_voices(
-        LocalFolderRepository(tmp_path), "m", SpeechCLI("/s", hang), lines.append
+        LocalFolderRepository(tmp_path),
+        "m",
+        SpeechCLI("/s", hang, reachable=lambda: True),
+        lines.append,
     )
     assert turns == []
     assert "Voice separation stopped: speech can't run (no answer after 300 s)" in lines
@@ -191,3 +196,68 @@ def test_a_failed_embedding_keeps_the_file_s_turns(tmp_path: Path) -> None:
         lambda _: None,
     )
     assert turns and any(t.start_ms < 300_000 for t in turns)
+
+
+def test_without_the_network_the_stage_stops_before_running_speech(tmp_path: Path) -> None:
+    make_meeting(tmp_path)
+    fake = FakeSpeech()
+    checks: list[bool] = []
+
+    def offline() -> bool:
+        checks.append(False)
+        return False
+
+    lines: list[str] = []
+    engine = SpeechCLI("/bin/speech", fake, reachable=offline)
+    turns = separate_voices(LocalFolderRepository(tmp_path), "m", engine, lines.append)
+    assert turns == [] and fake.calls == [] and checks == [False]
+    assert "Voice separation stopped: speech can't run (no network: speech needs it to start)" in (
+        lines
+    )
+
+
+def test_cached_files_keep_their_voices_offline(tmp_path: Path) -> None:
+    make_meeting(tmp_path)
+    repo = LocalFolderRepository(tmp_path)
+    first = separate_voices(repo, "m", speech(FakeSpeech()), lambda _: None)
+    offline = SpeechCLI("/bin/speech", FakeSpeech(), reachable=lambda: False)
+    assert separate_voices(repo, "m", offline, lambda _: None) == first
+
+
+def test_speech_is_not_told_the_attendee_count(tmp_path: Path) -> None:
+    make_meeting(tmp_path)
+    fake = FakeSpeech()
+    separate_voices(LocalFolderRepository(tmp_path), "m", speech(fake), lambda _: None, 2)
+    diarized = [c for c in fake.calls if c[4] == "diarize"]
+    assert diarized
+    assert not any("--max-speakers" in c for c in diarized)
+
+
+def test_the_network_check_goes_to_the_proxy_when_there_is_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import socket as socket_module
+
+    from minutes.adapters import speech_cli
+
+    tried: list[tuple[str, int]] = []
+
+    class Conn:
+        def __enter__(self) -> "Conn":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+    def connect(address: tuple[str, int], timeout: float) -> Conn:
+        tried.append(address)
+        return Conn()
+
+    monkeypatch.setattr(socket_module, "create_connection", connect)
+    monkeypatch.delenv("HF_ENDPOINT", raising=False)
+    monkeypatch.delenv("https_proxy", raising=False)
+    monkeypatch.delenv("HTTPS_PROXY", raising=False)
+    assert speech_cli.hub_reachable()
+    monkeypatch.setenv("HTTPS_PROXY", "http://proxy.local:3128")
+    assert speech_cli.hub_reachable()
+    assert tried == [("huggingface.co", 443), ("proxy.local", 3128)]

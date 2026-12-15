@@ -176,6 +176,9 @@ def test_write_meeting_looks_like_a_recording(script: MeetingScript, tmp_path: P
     assert meeting.title == script.title and meeting.language == "pt"
     assert meeting.started_at.date() == script.date
     assert meeting.ended_at is not None
+    you = next(p.name for p in script.participants if p.id == script.you)
+    assert meeting.attendees[0] == you
+    assert sorted(meeting.attendees) == sorted(p.name for p in script.participants)
 
     title, notes = decode_notes((folder / "notes.md").read_text(encoding="utf-8"))
     t3 = rendered.script.turns[2]

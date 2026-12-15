@@ -10,7 +10,12 @@ struct Meeting: Identifiable, Hashable {
     let hasTranscript: Bool
     let hasSummary: Bool
     let hasAudio: Bool
+    /// meta.json's `attendees`: the person recording first, then everyone else.
+    let attendees: [String]
     var id: String { folder.path }
+
+    /// Everyone but the person recording.
+    var others: [String] { Array(attendees.dropFirst()) }
 
     var duration: TimeInterval? {
         guard let startedAt, let endedAt else { return nil }
@@ -19,6 +24,47 @@ struct Meeting: Identifiable, Hashable {
 
     func text(_ file: String) -> String? {
         try? String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
+    }
+
+    /// speakers.json: the names laid over transcript labels (docs/contracts.md).
+    /// Read once per refresh, not on every view update.
+    let speakerNames: [SpeakerName]
+
+    static func readSpeakerNames(in folder: URL) -> [SpeakerName] {
+        guard let data = try? Data(contentsOf: folder.appendingPathComponent("speakers.json")),
+              let file = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let list = file["speakers"] as? [[String: Any]] else { return [] }
+        return list.compactMap { SpeakerName($0) }
+    }
+}
+
+/// One entry of speakers.json. `shown` names replace the label in the app; the
+/// others are only suggestions for the user to confirm.
+struct SpeakerName: Hashable {
+    let label: String
+    let name: String
+    let source: String  // "attendee", "inferred" or "user"
+    let score: Double
+    let shown: Bool
+
+    init(label: String, name: String, source: String, score: Double, shown: Bool) {
+        self.label = label
+        self.name = name
+        self.source = source
+        self.score = score
+        self.shown = shown
+    }
+
+    init?(_ json: [String: Any]) {
+        guard let label = json["label"] as? String, let name = json["name"] as? String,
+              let source = json["source"] as? String else { return nil }
+        self.init(label: label, name: name, source: source,
+                  score: (json["score"] as? NSNumber)?.doubleValue ?? 0,
+                  shown: json["shown"] as? Bool ?? false)
+    }
+
+    var json: [String: Any] {
+        ["label": label, "name": name, "source": source, "score": score, "shown": shown]
     }
 }
 
@@ -30,6 +76,10 @@ final class Preferences: ObservableObject {
     /// Audio is only needed to transcribe; by default it's deleted afterwards.
     @Published var keepAudio = UserDefaults.standard.bool(forKey: "keepAudio") {
         didSet { UserDefaults.standard.set(keepAudio, forKey: "keepAudio") }
+    }
+    /// How the person recording is listed first in each meeting's attendees.
+    @Published var yourName = UserDefaults.standard.string(forKey: "yourName") ?? "" {
+        didSet { UserDefaults.standard.set(yourName, forKey: "yourName") }
     }
     /// Keep the window above other apps.
     @Published var pinned = UserDefaults.standard.bool(forKey: "pinned") {
@@ -86,7 +136,9 @@ final class MeetingStore: ObservableObject {
                 hasTranscript: fm.fileExists(atPath: folder.appendingPathComponent("transcript.md").path),
                 hasSummary: fm.fileExists(atPath: folder.appendingPathComponent("summary.md").path),
                 hasAudio: ((try? fm.contentsOfDirectory(atPath: folder.appendingPathComponent("audio").path)) ?? [])
-                    .contains { $0.hasSuffix(".wav") || $0.hasSuffix(".caf") })
+                    .contains { $0.hasSuffix(".wav") || $0.hasSuffix(".caf") },
+                attendees: meta["attendees"] as? [String] ?? [],
+                speakerNames: Meeting.readSpeakerNames(in: folder))
         }
         .sorted { ($0.startedAt ?? .distantPast) > ($1.startedAt ?? .distantPast) }
     }
@@ -170,6 +222,47 @@ final class MeetingStore: ObservableObject {
         let cached = (try? FileManager.default.contentsOfDirectory(at: speakers, includingPropertiesForKeys: nil)) ?? []
         for file in cached where file.lastPathComponent.hasPrefix("them.") {
             try? FileManager.default.removeItem(at: file)
+        }
+        refresh()
+    }
+
+    /// Writes who took part into meta.json, the person recording first, keeping
+    /// every other key. An empty list removes the key.
+    func setAttendees(_ meeting: Meeting, others: [String]) {
+        let url = meeting.folder.appendingPathComponent("meta.json")
+        guard let data = try? Data(contentsOf: url),
+              var meta = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
+        let names = others.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        if names.isEmpty {
+            meta["attendees"] = nil
+        } else {
+            let you = Preferences.shared.yourName.trimmingCharacters(in: .whitespaces)
+            meta["attendees"] = [you.isEmpty ? "Me" : you] + names
+        }
+        if let out = try? JSONSerialization.data(withJSONObject: meta, options: [.prettyPrinted]) {
+            try? out.write(to: url, options: .atomic)  // a torn meta.json would hide the meeting
+        }
+        refresh()
+    }
+
+    /// The user says who a transcript label is. It wins over any inferred name,
+    /// and the next summary is told. An empty name forgets the user's choice.
+    func nameSpeaker(_ meeting: Meeting, label: String, name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        // Read from disk: `meeting` may be from before the last refresh.
+        var names = Meeting.readSpeakerNames(in: meeting.folder).compactMap { entry -> SpeakerName? in
+            guard entry.label == label else { return entry }
+            // Forgetting drops the user's name and hides the others, kept as suggestions.
+            if !trimmed.isEmpty || entry.source == "user" { return nil }
+            return SpeakerName(label: entry.label, name: entry.name, source: entry.source,
+                               score: entry.score, shown: false)
+        }
+        if !trimmed.isEmpty {
+            names.append(SpeakerName(label: label, name: trimmed, source: "user", score: 1, shown: true))
+        }
+        let file: [String: Any] = ["schema_version": 1, "speakers": names.map(\.json)]
+        if let data = try? JSONSerialization.data(withJSONObject: file, options: [.prettyPrinted, .sortedKeys]) {
+            try? data.write(to: meeting.folder.appendingPathComponent("speakers.json"), options: .atomic)
         }
         refresh()
     }

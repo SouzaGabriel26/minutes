@@ -18,7 +18,8 @@ from minutes.evals.transcription import (
     summarize,
     tolerance,
 )
-from minutes.formats.meta_json import encode_meta
+from minutes.fixtures.render import attendees_of
+from minutes.formats.meta_json import decode_meta, encode_meta
 from minutes.formats.script_json import encode_script
 from minutes.formats.transcript_md import encode_transcript
 
@@ -80,6 +81,10 @@ def test_perfect_transcript(tmp_path: Path, script: MeetingScript) -> None:
     assert m["seconds"] == 6.5
     assert m["realtime_factor"] == pytest.approx(6.5 / 13)
     assert not (source / "transcript.md").exists()  # the rendering is never touched
+    # A rendering without attendees gets the script's in its work copy.
+    work = decode_meta((tmp_path / "work" / "meta.json").read_text(encoding="utf-8"))
+    assert work.attendees == attendees_of(script)
+    assert decode_meta((source / "meta.json").read_text(encoding="utf-8")).attendees == ()
 
 
 def test_errors_are_counted_per_channel(script: MeetingScript) -> None:
@@ -136,6 +141,11 @@ def test_summaries_add_aggregates_and_spread(script: MeetingScript) -> None:
     words = good.both.reference
     assert out["all"].runs[1]["wer"] == pytest.approx(worse.both.errors / (2 * words))
     assert out["all"].runs[1]["seconds"] == 6.0
+    # Every wrong turn has one cause, as a share of all turns, in fixtures and aggregates.
+    causes = ("missing_turn", "wrong_side", "shared_line", "split_voice", "merged_voices")
+    for metrics in (worse.metrics(), out["all"].runs[1], out["all"].runs[0]):
+        wrong = 1 - metrics["speaker_accuracy"]
+        assert sum(metrics[c] for c in causes) == pytest.approx(wrong)
 
 
 def test_tolerance_is_the_spread_with_a_floor() -> None:

@@ -14,15 +14,16 @@ baseline before it counts as a change (`tolerance`).
 import shutil
 import time
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from minutes.domain.evaluation import Metrics, Summary
 from minutes.domain.script import MeetingScript
 from minutes.domain.transcript import Turn
-from minutes.evals.attribution import Attribution, attribute
+from minutes.evals.attribution import ERROR_CAUSES, Attribution, attribute
 from minutes.evals.wer import WordErrors, word_errors
-from minutes.formats.meta_json import decode_meta
+from minutes.fixtures.render import attendees_of
+from minutes.formats.meta_json import decode_meta, encode_meta
 from minutes.formats.script_json import decode_script
 from minutes.formats.transcript_md import decode_transcript
 from minutes.ports.transcriber import Transcriber
@@ -34,6 +35,12 @@ HIGHER_IS_BETTER = {
     "wer_them": False,
     "speaker_accuracy": True,
     "side_accuracy": True,
+    # Wrong turns by cause, as shares of all turns (`attribution.ERROR_CAUSES`).
+    "missing_turn": False,
+    "wrong_side": False,
+    "shared_line": False,
+    "split_voice": False,
+    "merged_voices": False,
     "seconds": False,
     "realtime_factor": False,
 }
@@ -47,6 +54,7 @@ MIN_TOLERANCE = {
     "wer_them": 0.005,
     "speaker_accuracy": 0.02,
     "side_accuracy": 0.02,
+    **dict.fromkeys(ERROR_CAUSES, 0.02),
 }
 MIN_TIME_TOLERANCE = 0.25  # of the reference value, for seconds and realtime_factor
 # And never below these, so a fixture that takes a second does not flag jitter.
@@ -76,9 +84,14 @@ class FixtureScore:
             "wer_them": self.them.wer,
             "speaker_accuracy": self.attribution.accuracy,
             "side_accuracy": self.attribution.side_accuracy,
+            **_cause_rates(self.attribution.errors, self.attribution.turns),
             "seconds": self.seconds,
             "realtime_factor": self.seconds / self.audio_seconds if self.audio_seconds else 0.0,
         }
+
+
+def _cause_rates(errors: dict[str, int], turns: int) -> Metrics:
+    return {cause: errors.get(cause, 0) / turns if turns else 0.0 for cause in ERROR_CAUSES}
 
 
 def score(
@@ -107,6 +120,7 @@ def aggregate(scores: Iterable[FixtureScore]) -> Metrics:
     turns = sum(s.attribution.turns for s in scores)
     correct = sum(s.attribution.correct for s in scores)
     correct_side = sum(s.attribution.correct_side for s in scores)
+    errors = {c: sum(s.attribution.errors.get(c, 0) for s in scores) for c in ERROR_CAUSES}
     seconds = sum(s.seconds for s in scores)
     audio = sum(s.audio_seconds for s in scores)
     return {
@@ -115,6 +129,7 @@ def aggregate(scores: Iterable[FixtureScore]) -> Metrics:
         "wer_them": them.wer,
         "speaker_accuracy": correct / turns if turns else 1.0,
         "side_accuracy": correct_side / turns if turns else 1.0,
+        **_cause_rates(errors, turns),
         "seconds": seconds,
         "realtime_factor": seconds / audio if audio else 0.0,
     }
@@ -156,6 +171,11 @@ def run_fixture(
     if any(t.start_ms is None for t in script.turns):
         raise FixtureError(f"{source}: script.json has no turn times; it is not a rendering")
     meeting = decode_meta((work / "meta.json").read_text(encoding="utf-8"))
+    if not meeting.attendees:
+        # Rendered before meta.json had attendees: give the copy the script's, so
+        # every rendering is scored the same way without rendering it again.
+        meeting = replace(meeting, attendees=attendees_of(script))
+        (work / "meta.json").write_text(encode_meta(meeting), encoding="utf-8")
     started = clock()
     transcriber.transcribe(work, meeting.language)
     seconds = clock() - started

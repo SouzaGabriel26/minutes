@@ -37,6 +37,17 @@ class Engines:
     voices: VoiceEngine
 
 
+def remote_attendees(repo: MeetingRepository, meeting_id: MeetingId) -> int | None:
+    """How many people can be on the other side: every attendee but the person
+    recording. None when meta.json lists no attendees, or when the meeting cannot
+    be read (an odd summary must not cost the voices)."""
+    try:
+        attendees = repo.load(meeting_id).meeting.attendees
+    except (ValueError, OSError):
+        return None
+    return max(len(attendees) - 1, 1) if attendees else None
+
+
 def transcribe_meeting(
     repo: MeetingRepository,
     meeting_id: MeetingId,
@@ -60,7 +71,13 @@ def transcribe_meeting(
     # Tell the voices on the other side apart, so "Them" becomes Speaker 1, 2...
     # After Whisper, so files without speech are skipped.
     try:
-        separate_voices(repo, meeting_id, engines.voices, log)
+        separate_voices(
+            repo,
+            meeting_id,
+            engines.voices,
+            log,
+            remote_attendees(repo, meeting_id),
+        )
     except Exception as e:  # optional, like `diarize.py || echo ...` in transcribe.sh
         log(f"{type(e).__name__}: {e}")
         log('Voice separation failed; the other side stays "Them"')
@@ -75,6 +92,15 @@ def transcribe_meeting(
     # now, as merge.py reads whatever is there.
     turns = merge_transcript(chunks, repo.load_voice_turns(meeting_id) or [])
     repo.save_transcript(meeting_id, turns)
+    # A new transcript can number the voices differently, so names given to the old
+    # labels would land on other people: they are dropped, and the next summary
+    # names the new labels.
+    try:
+        if repo.load_speaker_names(meeting_id):
+            repo.save_speaker_names(meeting_id, ())
+            log("Speaker names cleared: the voices may be numbered differently now")
+    except (ValueError, OSError) as e:
+        log(f"cannot clear speakers.json: {e}")
     log(f"{len(turns)} turns written to transcript.md")
 
     # Audio is only needed to transcribe. Once there's a transcript, delete it

@@ -1,7 +1,14 @@
 """Text report of a summary eval run, with the change since the previous run."""
 
 from minutes.evals.baseline_json import AGGREGATE, Scores
-from minutes.evals.summary import FixtureResult, Score, aggregate, aggregate_quotes
+from minutes.evals.names import NameScore
+from minutes.evals.summary import (
+    FixtureResult,
+    Score,
+    aggregate,
+    aggregate_names,
+    aggregate_quotes,
+)
 
 
 def _metric(new: float | None, old: float | None, has_old: bool) -> str:
@@ -34,6 +41,24 @@ def _quote_line(score: Score, dropped: int | None) -> str:
     return f"{'':<16} by quote      P {precision:<14} R {recall:<14} {found}"
 
 
+def _names_line(score: NameScore) -> str:
+    accuracy = "  -  " if score.accuracy is None else f"{score.accuracy:.2f}"
+    precision = "  -  " if score.precision is None else f"{score.precision:.2f}"
+    return (
+        f"{'':<16} speaker names accuracy {accuracy} precision {precision}  "
+        f"{score.right}/{score.labels} labels named right, {score.shown} shown"
+    )
+
+
+def _name_details(result: FixtureResult, prefix: str) -> list[str]:
+    return [
+        f"  {prefix}{n.label}: {n.name or 'unnamed'} (score {n.score}, "
+        f"{'shown' if n.shown else 'hidden'}), is {n.person or 'unknown'}"
+        for n in result.named
+        if n.name is not None and not n.right
+    ]
+
+
 def _quote_details(result: FixtureResult, prefix: str) -> list[str]:
     if result.quotes is None:
         return []
@@ -48,6 +73,9 @@ def fixture_lines(result: FixtureResult, previous: Scores | None) -> list[str]:
     lines += [f"  missed action item: {m}" for m in result.action_items.missed]
     lines += [f"  extra action item: {e}" for e in result.action_items.extra]
     lines += _quote_details(result, "")
+    if result.names is not None:
+        lines.append(_names_line(result.names))
+        lines += _name_details(result, "wrong name ")
     return lines
 
 
@@ -66,8 +94,12 @@ def report_lines(results: list[FixtureResult], previous: Scores | None) -> list[
     if quotes is not None:
         dropped = sum(r.quotes.dropped for r in results if r.quotes is not None)
         lines.append(_quote_line(quotes, dropped))
+    names = aggregate_names(results)
+    if names is not None:
+        lines.append(_names_line(names))
     for r in results:
         lines += [f"  {r.id} missed action item: {m}" for m in r.action_items.missed]
         lines += [f"  {r.id} extra action item: {e}" for e in r.action_items.extra]
         lines += _quote_details(r, f"{r.id} ")
+        lines += _name_details(r, f"{r.id} wrong name ")
     return lines

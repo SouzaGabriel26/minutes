@@ -79,7 +79,9 @@ only compete for it. While a meeting is recording, queued transcriptions wait un
 6. **Voice separation** (`voices/`): the system audio mixes everyone on the other side. For each
    5-minute file that has speech, [`speech`](https://soniqo.audio) (pyannote Community-1 on Core ML)
    finds who speaks when, and turns each voice into a voice embedding. Embeddings are compared across
-   files, so the same person keeps the same number for the whole meeting. One file at a time keeps
+   files, so the same person keeps the same number for the whole meeting. When `meta.json` lists the
+   attendees, the other side cannot have more voices than attendees minus you: the closest voices are
+   merged until it fits, since the usual fault is one person split in two. One file at a time keeps
    memory near 550 MB, however long the meeting. Results go to `audio/speakers/` and are reused if the
    job is cancelled and started again. Without `speech` installed, this step is skipped.
 7. The merge (`transcription/merge.py`) puts both channels on one timeline. It drops Whisper repetition loops and "You" lines
@@ -90,8 +92,14 @@ only compete for it. While a meeting is recording, queued transcriptions wait un
 
 It runs at low priority. A real 30-minute call took about 6 minutes on an M2, about 2 of them to
 separate the voices. No audio leaves your Mac, but `speech` needs the network each time it starts,
-even with its models downloaded. Offline it gives up after about 2 minutes, and the transcript keeps a
-single "Them".
+even with its models downloaded: it checks each model against the Hugging Face Hub and retries for
+about 2 minutes before giving up. So the job first checks, in at most 3 seconds, that the Hub answers;
+offline it skips voice separation at once (files separated on an earlier run keep their voices), and
+the rest of the transcript keeps a single "Them". The attendee count caps only the linking of voices
+across files: passing it to `speech` as `--max-speakers` made it merge different people inside a file
+(speaker accuracy 71% against 86% with the linking cap alone, on the multi-person fixtures). The
+transcription eval warns next to a run whose voice separation stopped or skipped files,
+since their lines score as a single "Them".
 
 Voice separation tested at 9–12% diarization error on a 5-minute synthetic four-person meeting in
 Portuguese (clean and call-quality audio) and 16% on a 30-minute one, and found both people on the
@@ -117,6 +125,10 @@ uv run --directory backend minutes eval transcription
    words, and each remote participant is matched to one `Them (Speaker N)` label. **Side
    accuracy** only asks whether the turn landed on You or Them. A turn missing from the
    transcript counts as wrong.
+   Each wrong turn also gets one cause, printed as a share of all turns: `missing_turn` (no line
+   holds its words), `wrong_side` (You vs Them), `shared_line` (its line also holds another
+   person's words), `split_voice` (an extra label no participant was mapped to) and
+   `merged_voices` (the label of another participant).
 4. Aggregates add up the counts of their fixtures. The spread between runs is the noise: a later
    run is flagged, and exits 1, only when a number gets worse by more than that spread (at least
    0.5 points of WER, 2 points of accuracy, and 25% of the time but no less than 2 s or 0.02
@@ -186,6 +198,16 @@ copied from it. An action item's owner is written as that name, or as the label 
 quote against the transcript. Items whose quote is not found are sent back to Claude once, and
 dropped if the second answer still cannot quote them, so the summary cannot list something nobody
 said. `summary.md` is rendered from the JSON.
+
+**Speaker names.** When `meta.json` lists the attendees, the summary gets them (and the names you
+already gave) before the notes, and says how sure it is of each name (`high`, `medium`, `low`).
+Code turns that into a score (`summary/names.py`): an attendee's name scores higher, a name nobody
+on the list has scores lower, and a meeting with one remote attendee and one remote voice needs no
+guess at all. Names scoring at least 0.75 are shown; the rest stay `Speaker N` for you to confirm.
+The result goes to `speakers.json`; `transcript.md` keeps its labels, and a name you give always wins.
+In the app, **Add who took part** under the meeting's title fills the attendee list, the transcript
+shows names in place of `Them (Speaker N)`, a slim bar lists the voices still without a name, and
+clicking a voice's label lets you pick an attendee, accept the summary's guess or type a name.
 
 `claude -p` runs with the account you're already logged into in Claude Code, with no tools and
 outside the meeting folder. Only text goes to Claude, never audio. The job reads the meeting
@@ -389,7 +411,8 @@ recordings/2026-11-05 14h00 Launch sync/
 ├── transcript.md   merged timeline: You, Them (Speaker 1), Them (Speaker 2)…
 ├── summary.md      Claude's summary (after Summarize)
 ├── summary.json    what summary.md is rendered from: each item with a transcript quote
-├── meta.json       title, start and end time, language
+├── speakers.json   the name over each Them label, with its score and whether it is shown
+├── meta.json       title, start and end time, language, attendees
 ├── process.log     output of transcription/summary runs
 └── audio/          Whisper JSON, capture.log, speakers/ (who spoke when; voice embeddings until the audio is deleted)
                     (+ 16 kHz WAVs until transcribed)

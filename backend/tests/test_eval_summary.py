@@ -24,7 +24,9 @@ class FakeSummarizer:
         self.fail = fail
         self.inputs: list[tuple[str, str | None]] = []
 
-    def summarize(self, transcript_md: str, notes_md: str | None) -> Summary:
+    def summarize(
+        self, transcript_md: str, notes_md: str | None, attendees=(), named=None
+    ) -> Summary:
         self.inputs.append((transcript_md, notes_md))
         if self.fail:
             raise SummaryError("claude CLI not found")
@@ -121,7 +123,9 @@ class StructuredSummarizer:
     def __init__(self, owner: str = "Bruno") -> None:
         self.owner = owner
 
-    def summarize(self, transcript_md: str, notes_md: str | None) -> Summary:
+    def summarize(
+        self, transcript_md: str, notes_md: str | None, attendees=(), named=None
+    ) -> Summary:
         item = ActionItem(
             self.owner, "testes de pagamento", None, Evidence(0, "termino os testes de pagamento")
         )
@@ -285,3 +289,26 @@ def test_cli_scores_the_backend_summarizer(monkeypatch: pytest.MonkeyPatch) -> N
     result = CliRunner().invoke(app, ["eval", "summary"])
     assert result.exit_code == 0, result.output
     assert type(seen["summarizer"]).__name__ == "LLMSummarizer"
+
+
+def test_speaker_names_are_scored_with_the_attendees(script: MeetingScript) -> None:
+    seen: list[tuple[str, ...]] = []
+
+    class Recording(StructuredSummarizer):
+        def summarize(
+            self, transcript_md: str, notes_md: str | None, attendees=(), named=None
+        ) -> Summary:
+            seen.append(tuple(attendees))
+            return super().summarize(transcript_md, notes_md)
+
+    result = evaluate(script, Recording(), FakeJudge(JUDGMENT))
+    you = next(p.name for p in script.participants if p.id == script.you)
+    assert seen[0][0] == you and len(seen[0]) == len(script.participants)
+    # One remote attendee and one remote label: named without the LLM, and right.
+    assert result.names is not None
+    assert (result.names.labels, result.names.shown, result.names.right) == (1, 1, 1)
+    run = Run(datetime(2026, 12, 15, tzinfo=UTC), "ideal", "judge-model", (result,))
+    data = json.loads(encode_run(run))
+    assert data["aggregate"]["names"]["accuracy"] == 1.0
+    assert data["fixtures"][0]["names"]["labels_named"][0]["right"] is True
+    assert any("speaker names accuracy 1.00" in ln for ln in report_lines([result], None))
