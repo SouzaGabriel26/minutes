@@ -92,8 +92,12 @@ only compete for it. While a meeting is recording, queued transcriptions wait un
 
 It runs at low priority. A real 30-minute call took about 6 minutes on an M2, about 2 of them to
 separate the voices. No audio leaves your Mac, but `speech` needs the network each time it starts,
-even with its models downloaded. Offline it gives up after about 2 minutes, and the transcript keeps a
-single "Them".
+even with its models downloaded: it checks each model against the Hugging Face Hub and retries for
+about 2 minutes before giving up. So the job first checks, in at most 3 seconds, that the Hub answers;
+offline it skips voice separation at once (files separated on an earlier run keep their voices), and
+the rest of the transcript keeps a single "Them". When the attendees are known, `speech` is also told
+at most how many people can be in each file (`--max-speakers`; an older `speech` without the flag runs
+without it).
 
 Voice separation tested at 9–12% diarization error on a 5-minute synthetic four-person meeting in
 Portuguese (clean and call-quality audio) and 16% on a 30-minute one, and found both people on the
