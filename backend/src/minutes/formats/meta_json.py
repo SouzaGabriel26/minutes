@@ -1,4 +1,5 @@
-"""meta.json: `{"title", "startedAt", "language", "endedAt"?}` written by the Swift app.
+"""meta.json: `{"title", "startedAt", "language", "endedAt"?, "attendees"?}` written by the
+Swift app. `attendees` lists who took part, the person recording first.
 
 JSON-compatible, not byte-compatible: Swift's `JSONSerialization` writes
 `"key" : value`, escapes `/` as `\\/` and orders keys arbitrarily, so we only
@@ -32,20 +33,24 @@ class MetaFile(BaseModel):
     started_at: Annotated[AwareDatetime, Field(alias="startedAt")]
     language: Language
     ended_at: Annotated[AwareDatetime | None, Field(alias="endedAt")] = None
+    attendees: list[Annotated[str, Field(min_length=1)]] = []
 
 
 def decode_meta(text: str) -> Meeting:
     meta = MetaFile.model_validate_json(text)
-    return Meeting(meta.title, meta.started_at, meta.language, meta.ended_at)
+    return Meeting(meta.title, meta.started_at, meta.language, meta.ended_at, tuple(meta.attendees))
 
 
 def encode_meta(meeting: Meeting) -> str:
-    """Same keys and date shape as Swift; `endedAt` is omitted when unknown."""
-    data: dict[str, str] = {
+    """Same keys and date shape as Swift; `endedAt` and `attendees` are omitted when
+    unknown."""
+    data: dict[str, str | list[str]] = {
         "title": meeting.title,
         "startedAt": format_iso(meeting.started_at),
         "language": meeting.language,
     }
     if meeting.ended_at is not None:
         data["endedAt"] = format_iso(meeting.ended_at)
+    if meeting.attendees:
+        data["attendees"] = list(meeting.attendees)
     return json.dumps(data, ensure_ascii=False, indent=2)

@@ -19,3 +19,6 @@ class Meeting:
     language: Language
     # Missing in meetings recorded before the field existed or cut short by a crash.
     ended_at: datetime | None = None
+    # Who took part, the person recording first, as the user typed them (or, later,
+    # a calendar). Empty when unknown, which is every meeting recorded before the field.
+    attendees: tuple[str, ...] = ()

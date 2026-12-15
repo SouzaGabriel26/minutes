@@ -174,7 +174,11 @@ def render(
     return RenderedMeeting(
         script=replace(script, turns=turns),
         meeting=Meeting(
-            script.title, started, script.language, started + timedelta(milliseconds=end_ms)
+            script.title,
+            started,
+            script.language,
+            started + timedelta(milliseconds=end_ms),
+            _attendees(script),
         ),
         notes=tuple(Note(ended_at[n.after_turn], n.text) for n in script.notes),
         voices=voices,
@@ -224,6 +228,13 @@ def write_meeting(rendered: RenderedMeeting, folder: Path, chunk_ms: int = CHUNK
     if folder.exists():
         shutil.rmtree(folder)
     tmp.rename(folder)
+
+
+def _attendees(script: MeetingScript) -> tuple[str, ...]:
+    """Every participant's name, the person on the microphone first, as the user
+    (or a calendar invite) would list them."""
+    you = [p.name for p in script.participants if p.id == script.you]
+    return (*you, *(p.name for p in script.participants if p.id != script.you))
 
 
 def _base(voice_name: str) -> str:

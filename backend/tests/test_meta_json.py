@@ -55,6 +55,19 @@ def test_meta_keeps_unicode_title() -> None:
     assert "Reunião" in encode_meta(meeting)
 
 
+def test_meta_with_attendees() -> None:
+    meeting = Meeting("Sync", START, "en", attendees=("Ana Lima", "Bruno"))
+    text = encode_meta(meeting)
+    assert json.loads(text)["attendees"] == ["Ana Lima", "Bruno"]
+    assert decode_meta(text) == meeting
+
+
+def test_meta_without_attendees_omits_the_key() -> None:
+    meeting = decode_meta(META_OPEN)
+    assert meeting.attendees == ()
+    assert "attendees" not in encode_meta(meeting)
+
+
 @pytest.mark.parametrize(
     "text",
     [
@@ -64,6 +77,8 @@ def test_meta_keeps_unicode_title() -> None:
         '{"title": "x", "startedAt": "2026-11-05T17:00:00Z", "language": "fr"}',
         '{"title": "x", "startedAt": "2026-11-05T17:00:00", "language": "en"}',
         '{"title": "x", "startedAt": 1762362000, "language": "en"}',
+        '{"title": "x", "startedAt": "2026-11-05T17:00:00Z", "language": "en", "attendees": "Ana"}',
+        '{"title": "x", "startedAt": "2026-11-05T17:00:00Z", "language": "en", "attendees": [""]}',
     ],
 )
 def test_meta_rejects_malformed(text: str) -> None:
