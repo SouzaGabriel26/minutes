@@ -17,8 +17,9 @@ class VoiceEngine(Protocol):
         """False when the engine is not installed: voice separation is skipped."""
         ...
 
-    def diarize(self, wav: Path) -> list[LocalTurn]:
-        """Who spoke when in one WAV file. Raises `VoiceEngineUnavailableError`, or
+    def diarize(self, wav: Path, max_speakers: int | None = None) -> list[LocalTurn]:
+        """Who spoke when in one WAV file, with at most `max_speakers` people when the
+        meeting's attendees are known. Raises `VoiceEngineUnavailableError`, or
         `ValueError` when only this file failed."""
         ...
 

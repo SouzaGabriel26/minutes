@@ -71,7 +71,7 @@ def separate_voices(
                 log(f"STATUS Separating voices ({i}/{len(chunks)})")
                 try:
                     wav = repo.audio_path(meeting_id, chunk)
-                    local = tuple(engine.diarize(wav))
+                    local = tuple(engine.diarize(wav, max_voices))
                     result = _embed(engine, wav, local, work, log)
                 except VoiceEngineUnavailableError as error:
                     # The files already done keep their labels; the rest stay "Them".

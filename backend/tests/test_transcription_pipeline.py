@@ -60,7 +60,7 @@ class Voices:
     def available(self) -> bool:
         return self.installed
 
-    def diarize(self, wav: Path) -> list[LocalTurn]:
+    def diarize(self, wav: Path, max_speakers: int | None = None) -> list[LocalTurn]:
         if self.fail:
             raise self.fail
         return [LocalTurn(0.0, 1.5, 0)]
