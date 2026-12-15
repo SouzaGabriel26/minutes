@@ -57,9 +57,10 @@ class SpeakerJson(_Model):
     name: Annotated[
         str | None,
         Field(
-            description="The person's name, only if the transcript shows it: someone addresses "
-            "them by name right before they answer, they introduce themselves, or a task is "
-            "handed to them by name. Null otherwise."
+            description="The person's name, only if the transcript or my notes show it: "
+            "someone addresses them by name right before they answer, they introduce "
+            "themselves, a task is handed to them by name, or one of my notes names who took "
+            "on something this label said. Null otherwise."
         ),
     ]
     role: Annotated[
@@ -70,7 +71,9 @@ class SpeakerJson(_Model):
     ]
     evidence: Annotated[
         EvidenceJson | None,
-        Field(description="The line that shows the name; null when name is null."),
+        Field(
+            description="The transcript line or note that shows the name; null when name is null."
+        ),
     ]
 
 

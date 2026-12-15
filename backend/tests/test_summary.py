@@ -269,3 +269,22 @@ def test_cli_rejects_a_folder_without_meta_json(tmp_path: Path, fake_claude: Fak
     result = CliRunner().invoke(app, ["summarize", str(tmp_path / "nope")])
     assert result.exit_code == 1
     assert "not a meeting folder" in result.output
+
+
+def test_a_speaker_named_in_the_notes_keeps_the_name() -> None:
+    speakers = [
+        {
+            "label": "Them (Speaker 1)",
+            "name": "Ana",
+            "role": None,
+            "evidence": {"at": "00:00:03", "quote": "Ana ships"},
+        }
+    ]
+    notes = "# Notes — Sync\n\n- [00:00:03] Ana ships Friday\n"
+    llm = FakeLLM(answer(speakers=speakers))
+    summary = LLMSummarizer(llm, "p").summarize(TRANSCRIPT, notes)
+    assert len(llm.requests) == 1
+    assert summary.markdown.endswith("- [ ] Ana — Finish the tests (Thursday)\n")
+    # Without the note, the name has nothing to stand on.
+    unnamed = LLMSummarizer(FakeLLM(answer(speakers=speakers)), "p").summarize(TRANSCRIPT, NOTES)
+    assert unnamed.markdown.endswith("- [ ] Them (Speaker 1) — Finish the tests (Thursday)\n")
