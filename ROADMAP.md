@@ -66,7 +66,7 @@ PRD: [#23](https://github.com/SouzaGabriel26/minutes/issues/23)
 
 ### Phase 3 — Speaker identification (diarization)
 
-Know who said what. Mostly built (`voices/`, `transcription/merge.py`); names and better accuracy are left (speaker accuracy is 74% on the fixtures).
+Know who said what, by name. Voice separation is built (`voices/`, `transcription/merge.py`); left are fewer split voices (speaker accuracy is 74% on the fixtures), names with a confidence threshold, the app's attendee list and naming of unknown voices, and voice separation without the network. The summary's misses on real transcripts are all owners under another person's voice label.
 
 PRD: [#24](https://github.com/SouzaGabriel26/minutes/issues/24)
 

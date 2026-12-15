@@ -117,6 +117,10 @@ uv run --directory backend minutes eval transcription
    words, and each remote participant is matched to one `Them (Speaker N)` label. **Side
    accuracy** only asks whether the turn landed on You or Them. A turn missing from the
    transcript counts as wrong.
+   Each wrong turn also gets one cause, printed as a share of all turns: `missing_turn` (no line
+   holds its words), `wrong_side` (You vs Them), `shared_line` (its line also holds another
+   person's words), `split_voice` (an extra label no participant was mapped to) and
+   `merged_voices` (the label of another participant).
 4. Aggregates add up the counts of their fixtures. The spread between runs is the noise: a later
    run is flagged, and exits 1, only when a number gets worse by more than that spread (at least
    0.5 points of WER, 2 points of accuracy, and 25% of the time but no less than 2 s or 0.02
