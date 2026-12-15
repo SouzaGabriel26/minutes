@@ -1,16 +1,31 @@
 {
   "schema_version": 2,
-  "created_at": "2026-12-14T18:52:36Z",
+  "created_at": "2026-12-15T14:30:37Z",
   "transcripts": "fixtures/rendered/eval/headset",
   "judge_model": "claude-opus-5-5",
   "aggregate": {
     "action_items": {
-      "precision": 0.893,
-      "recall": 0.893,
+      "precision": 0.929,
+      "recall": 0.929,
       "gold": 28,
       "items": 28,
-      "matched_items": 25,
-      "found": 25
+      "matched_items": 26,
+      "found": 26
+    },
+    "quote_match": {
+      "precision": 0.929,
+      "recall": 0.929,
+      "gold": 28,
+      "items": 28,
+      "matched_items": 26,
+      "found": 26
+    },
+    "names": {
+      "accuracy": 0.929,
+      "precision": 1.0,
+      "labels": 14,
+      "shown": 13,
+      "right": 13
     }
   },
   "fixtures": [
@@ -27,24 +42,116 @@
           "Lucas Pereira: Fazer o teste de carga e subir o aumento do pool de conexões"
         ],
         "extra": [
-          "Speaker 1 (identidade incerta na transcrição) — fazer o teste de carga e subir o aumento do pool de conexões (hoje à tarde, 20/11)"
+          "Otávio Santos — Fazer o teste de carga e subir o aumento do pool de conexões (hoje à tarde)"
+        ]
+      },
+      "quotes": {
+        "match": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold": 4,
+          "items": 4,
+          "matched_items": 4,
+          "found": 4,
+          "missed": [],
+          "extra": []
+        },
+        "owner_misses": [
+          "Lucas Pereira: Fazer o teste de carga e subir o aumento do pool de conexões"
+        ],
+        "dropped": 0
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 3,
+        "shown": 3,
+        "right": 3,
+        "labels_named": [
+          {
+            "label": "Them (Speaker 1)",
+            "person": "Otávio Santos",
+            "name": "Otávio Santos",
+            "score": 0.75,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 2)",
+            "person": "Patrícia Gomes",
+            "name": "Patrícia Gomes",
+            "score": 0.75,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 3)",
+            "person": "Lucas Pereira",
+            "name": "Lucas Pereira",
+            "score": 0.75,
+            "shown": true,
+            "right": true
+          }
         ]
       }
     },
     {
       "id": "daily-en",
       "action_items": {
-        "precision": 0.75,
-        "recall": 0.75,
+        "precision": 1.0,
+        "recall": 1.0,
         "gold": 4,
         "items": 4,
-        "matched_items": 3,
-        "found": 3,
-        "missed": [
-          "Marcus Webb: Change the CI config so integration tests run one job at a time"
-        ],
-        "extra": [
-          "Speaker 3 — Change the CI config so integration tests run one job at a time (right after stand-up)"
+        "matched_items": 4,
+        "found": 4,
+        "missed": [],
+        "extra": []
+      },
+      "quotes": {
+        "match": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold": 4,
+          "items": 4,
+          "matched_items": 4,
+          "found": 4,
+          "missed": [],
+          "extra": []
+        },
+        "owner_misses": [],
+        "dropped": 0
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 3,
+        "shown": 3,
+        "right": 3,
+        "labels_named": [
+          {
+            "label": "Them (Speaker 1)",
+            "person": "Elena Rossi",
+            "name": "Elena Rossi",
+            "score": 0.75,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 2)",
+            "person": "Priya Nair",
+            "name": "Priya Nair",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 3)",
+            "person": "Marcus Webb",
+            "name": "Marcus Webb",
+            "score": 0.75,
+            "shown": true,
+            "right": true
+          }
         ]
       }
     },
@@ -61,7 +168,64 @@
           "Wei Zhang: Write a draft technical design for workspace permissions"
         ],
         "extra": [
-          "[ ] Owner unclear (said in the same turn as the designs; the transcript may have merged two speakers) — Draft the technical design for workspace permissions (by Dec 1)"
+          "Them (Speaker 2, design) — Write a draft technical design for workspace permissions (December 1)"
+        ]
+      },
+      "quotes": {
+        "match": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold": 7,
+          "items": 7,
+          "matched_items": 7,
+          "found": 7,
+          "missed": [],
+          "extra": []
+        },
+        "owner_misses": [
+          "Wei Zhang: Write a draft technical design for workspace permissions"
+        ],
+        "dropped": 0
+      },
+      "names": {
+        "accuracy": 0.75,
+        "precision": 1.0,
+        "labels": 4,
+        "shown": 3,
+        "right": 3,
+        "labels_named": [
+          {
+            "label": "Them (Speaker 1)",
+            "person": "Maya Chen",
+            "name": "Maya Chen",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 2)",
+            "person": "Jordan Blake",
+            "name": null,
+            "score": null,
+            "shown": false,
+            "right": false
+          },
+          {
+            "label": "Them (Speaker 3)",
+            "person": "Wei Zhang",
+            "name": "Wei Zhang",
+            "score": 0.75,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 4)",
+            "person": "Luis Ortega",
+            "name": "Luis Ortega",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          }
         ]
       }
     },
@@ -76,6 +240,45 @@
         "found": 3,
         "missed": [],
         "extra": []
+      },
+      "quotes": {
+        "match": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold": 3,
+          "items": 3,
+          "matched_items": 3,
+          "found": 3,
+          "missed": [],
+          "extra": []
+        },
+        "owner_misses": [],
+        "dropped": 0
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 2,
+        "shown": 2,
+        "right": 2,
+        "labels_named": [
+          {
+            "label": "Them (Speaker 1)",
+            "person": "Diego Almeida",
+            "name": "Diego Almeida",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 2)",
+            "person": "Thiago Fernandes",
+            "name": "Thiago Fernandes",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          }
+        ]
       }
     },
     {
@@ -89,6 +292,41 @@
         "found": 6,
         "missed": [],
         "extra": []
+      },
+      "quotes": {
+        "match": {
+          "precision": 0.833,
+          "recall": 0.833,
+          "gold": 6,
+          "items": 6,
+          "matched_items": 5,
+          "found": 5,
+          "missed": [
+            "Nina Patel: Put delivery slots live"
+          ],
+          "extra": [
+            "Me — Launch delivery slots (December 14th)"
+          ]
+        },
+        "owner_misses": [],
+        "dropped": 0
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 1,
+        "shown": 1,
+        "right": 1,
+        "labels_named": [
+          {
+            "label": "Them",
+            "person": "Hannah Brooks",
+            "name": "Hannah Brooks",
+            "score": 1.0,
+            "shown": true,
+            "right": true
+          }
+        ]
       }
     },
     {
@@ -102,6 +340,41 @@
         "found": 4,
         "missed": [],
         "extra": []
+      },
+      "quotes": {
+        "match": {
+          "precision": 0.75,
+          "recall": 0.75,
+          "gold": 4,
+          "items": 4,
+          "matched_items": 3,
+          "found": 3,
+          "missed": [
+            "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
+          ],
+          "extra": [
+            "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
+          ]
+        },
+        "owner_misses": [],
+        "dropped": 0
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 1,
+        "shown": 1,
+        "right": 1,
+        "labels_named": [
+          {
+            "label": "Them",
+            "person": "Juliana Martins",
+            "name": "Juliana Martins",
+            "score": 1.0,
+            "shown": true,
+            "right": true
+          }
+        ]
       }
     }
   ]
