@@ -30,6 +30,41 @@ def test_distant_voices_stay_apart() -> None:
     assert link_voices(items) == [0, 1]  # cosine about 0.67, under SAME_VOICE
 
 
+def test_known_attendees_cap_the_voices_below_same_voice() -> None:
+    # Two distant voices in different files: apart by default, one voice when
+    # only one person can be on the other side.
+    items = [LocalSpeaker("a", unit(1, 0), 10), LocalSpeaker("b", unit(1, 1.1), 10)]
+    assert link_voices(items, max_voices=1) == [0, 0]
+    assert link_voices(items, max_voices=2) == [0, 1]
+
+
+def test_the_cap_merges_the_closest_voices_first() -> None:
+    items = [
+        LocalSpeaker("a", unit(1, 0, 0), 10),
+        LocalSpeaker("b", unit(0, 1, 0), 10),
+        LocalSpeaker("c", unit(1, 0.5, 1), 10),  # nearer to "a" (0.67) than to "b" (0.33)
+    ]
+    assert link_voices(items) == [0, 1, 2]
+    assert link_voices(items, max_voices=2) == [0, 1, 0]
+
+
+def test_the_cap_merges_one_file_s_speakers_only_as_a_last_resort() -> None:
+    # The diarizer split one person inside file "a"; only one remote attendee.
+    items = [
+        LocalSpeaker("a", unit(1, 0), 10),
+        LocalSpeaker("a", unit(1, 0.5), 10),
+        LocalSpeaker("b", unit(1, 0.4), 10),
+    ]
+    assert link_voices(items, max_voices=1) == [0, 0, 0]
+    # With room for two, the same-file rule still holds.
+    assert link_voices(items, max_voices=2) == [0, 1, 1]
+
+
+def test_fewer_voices_than_attendees_are_left_alone() -> None:
+    items = [LocalSpeaker("a", unit(1, 0), 10), LocalSpeaker("b", unit(0, 1), 10)]
+    assert link_voices(items, max_voices=4) == [0, 1]
+
+
 def test_a_speaker_without_embedding_takes_the_only_free_voice_or_none() -> None:
     items = [
         LocalSpeaker("a", unit(1, 0), 10),

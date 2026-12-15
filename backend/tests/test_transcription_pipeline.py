@@ -14,7 +14,7 @@ from minutes.domain.voices import LocalTurn
 from minutes.formats.transcript_md import decode_transcript
 from minutes.ports.chunk_transcriber import ChunkAudio, Log, TranscribedChunk
 from minutes.ports.voice_engine import VoiceEngineUnavailableError
-from minutes.transcription.pipeline import Engines, transcribe_meeting
+from minutes.transcription.pipeline import Engines, remote_attendees, transcribe_meeting
 
 RATE = 16_000
 
@@ -181,3 +181,16 @@ def test_legacy_caf_recordings_are_converted_first(tmp_path: Path) -> None:
     assert converter.converted == ["me.0.caf"]
     assert not (folder / "audio" / "me.0.caf").exists()
     assert (folder / "audio" / "me.0.wav").exists()
+
+
+def test_remote_attendees_come_from_meta_json(tmp_path: Path) -> None:
+    folder = meeting(tmp_path)
+    repo = LocalFolderRepository(folder.parent)
+    assert remote_attendees(repo, folder.name) is None
+    meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+    meta["attendees"] = ["Ana", "Bruno", "Caio"]
+    (folder / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    assert remote_attendees(repo, folder.name) == 2
+    meta["attendees"] = ["Ana"]
+    (folder / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    assert remote_attendees(repo, folder.name) == 1
