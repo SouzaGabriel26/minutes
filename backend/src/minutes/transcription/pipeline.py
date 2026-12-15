@@ -12,7 +12,6 @@ cancel safety.
    has a line, so a run cancelled at any point can be run again.
 """
 
-import os
 from dataclasses import dataclass
 from functools import partial
 
@@ -78,7 +77,6 @@ def transcribe_meeting(
             engines.voices,
             log,
             remote_attendees(repo, meeting_id),
-            hints=os.environ.get("MINUTES_VOICE_HINTS", "all"),
         )
     except Exception as e:  # optional, like `diarize.py || echo ...` in transcribe.sh
         log(f"{type(e).__name__}: {e}")

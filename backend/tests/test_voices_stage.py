@@ -224,30 +224,13 @@ def test_cached_files_keep_their_voices_offline(tmp_path: Path) -> None:
     assert separate_voices(repo, "m", offline, lambda _: None) == first
 
 
-def test_the_attendee_cap_reaches_speech_and_older_builds_run_without_it(
-    tmp_path: Path,
-) -> None:
+def test_speech_is_not_told_the_attendee_count(tmp_path: Path) -> None:
     make_meeting(tmp_path)
     fake = FakeSpeech()
     separate_voices(LocalFolderRepository(tmp_path), "m", speech(fake), lambda _: None, 2)
     diarized = [c for c in fake.calls if c[4] == "diarize"]
-    assert all(c[-3:-1] == ["--max-speakers", "2"] for c in diarized)
-
-    class Older(FakeSpeech):
-        def __call__(self, cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
-            if "--max-speakers" in cmd:
-                self.calls.append(cmd)
-                usage = "Error: Unknown option '--max-speakers'\\nUsage: speech diarize <audio>"
-                return subprocess.CompletedProcess(cmd, 64, "", usage)
-            return super().__call__(cmd, **kwargs)
-
-    folder = tmp_path / "older"
-    make_meeting(folder)
-    older = Older()
-    turns = separate_voices(LocalFolderRepository(folder), "m", speech(older), lambda _: None, 2)
-    assert turns
-    flagged = [c for c in older.calls if "--max-speakers" in c]
-    assert len(flagged) == 1  # tried once, then never again
+    assert diarized
+    assert not any("--max-speakers" in c for c in diarized)
 
 
 def test_the_network_check_goes_to_the_proxy_when_there_is_one(
@@ -278,46 +261,3 @@ def test_the_network_check_goes_to_the_proxy_when_there_is_one(
     monkeypatch.setenv("HTTPS_PROXY", "http://proxy.local:3128")
     assert speech_cli.hub_reachable()
     assert tried == [("huggingface.co", 443), ("proxy.local", 3128)]
-
-
-def test_a_failing_file_does_not_cost_the_flag_for_the_next_ones(tmp_path: Path) -> None:
-    class Flaky(FakeSpeech):
-        failed = False
-
-        def __call__(self, cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
-            if "diarize" in cmd and not self.failed:
-                self.failed = True
-                self.calls.append(cmd)
-                return subprocess.CompletedProcess(cmd, 1, "", "Error: model crashed")
-            return super().__call__(cmd, **kwargs)
-
-    make_meeting(tmp_path)
-    flaky = Flaky()
-    separate_voices(LocalFolderRepository(tmp_path), "m", speech(flaky), lambda _: None, 2)
-    diarized = [c for c in flaky.calls if c[4] == "diarize"]
-    assert len(diarized) > 1
-    assert all("--max-speakers" in c for c in diarized)
-
-
-@pytest.mark.parametrize(
-    ("hints", "flagged"), [("all", True), ("diarize", True), ("link", False), ("none", False)]
-)
-def test_voice_hints_pick_who_gets_the_attendee_count(
-    tmp_path: Path, hints: str, flagged: bool
-) -> None:
-    make_meeting(tmp_path)
-    fake = FakeSpeech()
-    separate_voices(
-        LocalFolderRepository(tmp_path), "m", speech(fake), lambda _: None, 2, hints=hints
-    )
-    diarized = [c for c in fake.calls if c[4] == "diarize"]
-    assert diarized
-    assert all(("--max-speakers" in c) == flagged for c in diarized)
-
-
-def test_unknown_voice_hints_are_refused(tmp_path: Path) -> None:
-    make_meeting(tmp_path)
-    with pytest.raises(ValueError, match="voice hints"):
-        separate_voices(
-            LocalFolderRepository(tmp_path), "m", speech(FakeSpeech()), lambda _: None, 2, hints="x"
-        )
