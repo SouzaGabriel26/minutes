@@ -201,6 +201,11 @@ def test_sigterm_at_any_step_leaves_a_folder_a_second_run_completes(
     if hang:
         assert code == 143  # stopped mid-step, not finished
     assert_consistent(folder)
+    if not list(folder.glob("audio/*.wav")):
+        # The signal landed after the recordings were deleted: the transcript is
+        # final and a second run has no audio to work on (it says so and exits 1).
+        assert (folder / "transcript.md").exists()
+        return
 
     done = transcribe(folder, env)
     assert done.returncode == 0, done.stdout + done.stderr
