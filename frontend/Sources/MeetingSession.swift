@@ -166,9 +166,16 @@ final class MeetingSession: ObservableObject {
             "language": language.rawValue,
         ]
         if let endedAt { meta["endedAt"] = endedAt.ISO8601Format() }
+        // Stop rewrites the file: keep attendees typed while recording.
+        let url = folder.appendingPathComponent("meta.json")
+        if let old = try? Data(contentsOf: url),
+           let previous = try? JSONSerialization.jsonObject(with: old) as? [String: Any],
+           let attendees = previous["attendees"] as? [String] {
+            meta["attendees"] = attendees
+        }
         if let data = try? JSONSerialization.data(withJSONObject: meta, options: [.prettyPrinted]) {
             // Atomic: Stop rewrites the file, and a torn meta.json would hide the meeting.
-            try? data.write(to: folder.appendingPathComponent("meta.json"), options: .atomic)
+            try? data.write(to: url, options: .atomic)
         }
     }
 
