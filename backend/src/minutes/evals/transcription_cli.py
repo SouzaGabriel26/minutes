@@ -19,6 +19,7 @@ import typer
 
 from minutes.adapters.whisper_cpp import WhisperCpp
 from minutes.domain.evaluation import EvalReport
+from minutes.evals.attribution import ERROR_CAUSES
 from minutes.evals.ported_pipeline import PortedPipeline
 from minutes.evals.transcription import (
     Change,
@@ -200,6 +201,7 @@ def print_report(
                 cell += f" ({_signed(metric, c.delta)}{mark})"
             cells.append(f"{cell:>28}")
         typer.echo(f"{key:28}" + "".join(cells))
+    _print_causes(report)
     worse = [c for c in changes.values() if c.verdict == "worse"]
     different = reference is not None and not _same_machine(
         reference.environment, report.environment
@@ -214,6 +216,19 @@ def print_report(
                 f"{_fmt(c.metric, c.current)} (tolerance {_fmt(c.metric, c.tolerance)})"
             )
     return bool(worse)
+
+
+def _print_causes(report: EvalReport) -> None:
+    """Wrong turns by cause, as shares of all turns: what a speaker change should
+    attack. Baselines saved before the breakdown existed have no such metrics."""
+    keys = [k for k, s in report.results.items() if all(c in s.mean for c in ERROR_CAUSES)]
+    if not keys:
+        return
+    typer.echo("\nWrong turns by cause (share of all turns)")
+    typer.echo(f"{'':28}" + "".join(f"{c:>15}" for c in ERROR_CAUSES))
+    for key in keys:
+        mean = report.results[key].mean
+        typer.echo(f"{key:28}" + "".join(f"{mean[c]:>15.1%}" for c in ERROR_CAUSES))
 
 
 # Compared only on the same hardware and model; an OS update does not count.
