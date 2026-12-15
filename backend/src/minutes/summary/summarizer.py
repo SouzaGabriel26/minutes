@@ -12,8 +12,8 @@ import logging
 from collections.abc import Callable
 
 from minutes.domain.summary import StructuredSummary, Summary
-from minutes.domain.transcript import Turn
-from minutes.formats.notes_md import encode_notes
+from minutes.domain.transcript import Note, Turn
+from minutes.formats.notes_md import decode_notes, encode_notes
 from minutes.formats.summary_json import decode_draft, summary_json_schema
 from minutes.formats.transcript_md import decode_transcript, encode_transcript
 from minutes.ports.llm import LLMError, LLMProvider, LLMRequest
@@ -59,6 +59,7 @@ class LLMSummarizer:
             _, _, turns = decode_transcript(transcript_md)
         except ValueError as e:
             raise SummaryError(f"cannot read the transcript: {e}") from e
+        notes = _notes(notes_md)
         meeting = summary_input(transcript_md, notes_md)
         schema = summary_json_schema()
         prompt = meeting
@@ -82,7 +83,7 @@ class LLMSummarizer:
             except ValueError as e:
                 problems = [f"the answer does not follow the JSON Schema: {e}"]
             else:
-                problems = evidence_problems(draft, turns)
+                problems = evidence_problems(draft, turns, notes)
                 _log_quotes(draft, problems, attempt)
                 # A correction that made things worse does not replace the first answer.
                 if best is None or len(problems) <= best_problems:
@@ -92,11 +93,22 @@ class LLMSummarizer:
             prompt = correction_input(meeting, answer, problems)
         if best is None:
             raise SummaryError(f"no valid summary after {self._max_attempts} attempts")
-        return _finish(best, turns)
+        return _finish(best, turns, notes)
 
 
-def _finish(draft: StructuredSummary, turns: list[Turn]) -> Summary:
-    kept, dropped = drop_unsupported(draft, turns)
+def _notes(notes_md: str | None) -> list[Note]:
+    """The notes a speaker's name may be quoted from. Unreadable notes only cost that."""
+    if not notes_md:
+        return []
+    try:
+        return decode_notes(notes_md)[1]
+    except ValueError as e:
+        log.warning("summary cannot read the notes, names are checked on the transcript: %s", e)
+        return []
+
+
+def _finish(draft: StructuredSummary, turns: list[Turn], notes: list[Note]) -> Summary:
+    kept, dropped = drop_unsupported(draft, turns, notes)
     for problem in dropped:
         log.warning("summary dropped unsupported item: %s", problem)
     return Summary(render_markdown(kept), kept, tuple(dropped))

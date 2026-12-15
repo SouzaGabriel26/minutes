@@ -9,7 +9,7 @@ from minutes.domain.summary import (
     StructuredSummary,
     Topic,
 )
-from minutes.domain.transcript import Turn
+from minutes.domain.transcript import Note, Turn
 from minutes.summary.evidence import (
     QUOTE_WINDOW_MS,
     drop_unsupported,
@@ -122,9 +122,31 @@ def test_a_speaker_name_whose_line_does_not_show_it_is_dropped_but_the_role_stay
     kept, problems = drop_unsupported(summary, TURNS)
     assert problems == [
         "speaker Them (Speaker 2) = 'Carla': quote 'Carla, hiring?' is not in a transcript "
-        "line near 00:10:00"
+        "line or note near 00:10:00"
     ]
     assert kept.speakers == (
         summary.speakers[0],
         SpeakerIdentity("Them (Speaker 2)", None, "HR", None),
     )
+
+
+def test_a_note_can_name_a_speaker_but_not_support_an_item() -> None:
+    notes = [Note(590_000, "Carla takes the hiring plan")]
+    summary = StructuredSummary(
+        "Sync",
+        "en",
+        "x",
+        (),
+        (Topic("Hiring plan.", Evidence(590_000, "takes the hiring plan")),),
+        (),
+        speakers=(
+            SpeakerIdentity("Them (Speaker 2)", "Carla", None, Evidence(590_000, "Carla takes")),
+        ),
+    )
+    kept, problems = drop_unsupported(summary, TURNS, notes)
+    assert kept.speakers == summary.speakers
+    assert kept.other_topics == ()
+    assert problems == [
+        "topic 'Hiring plan.': quote 'takes the hiring plan' is not in a transcript line "
+        "near 00:09:50"
+    ]
