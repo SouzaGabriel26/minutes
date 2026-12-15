@@ -10,6 +10,15 @@ final class DetailState: ObservableObject {
     @Published var tab: Tab
     @Published var search = ""
     @Published var confirmingDelete = false
+    /// The attendee editor: your name and everyone else, comma-separated.
+    @Published var editingPeople = false
+    @Published var yourName = ""
+    @Published var others = ""
+    /// The label being named by hand ("Other…"), and the name typed so far.
+    @Published var naming: String?
+    @Published var customName = ""
+    /// The "voices without a name" bar was dismissed for this meeting.
+    @Published var hideUnnamed = false
 
     init(tab: Tab) {
         self.tab = tab
@@ -47,6 +56,14 @@ struct MeetingDetailView: View {
         }
         // The window title shows in the Dock menu and Mission Control.
         .navigationTitle(preferences.discreet ? "Minutes" : meeting.title)
+        .alert("Who is \(state.naming.map(Self.shortLabel) ?? "this")?", isPresented: namingCustom) {
+            TextField("Name", text: $state.customName)
+            Button("Save") {
+                if let label = state.naming { store.nameSpeaker(meeting, label: label, name: state.customName) }
+                state.naming = nil
+            }
+            Button("Cancel", role: .cancel) { state.naming = nil }
+        }
         .confirmationDialog("Move “\(meeting.title)” to the Trash?", isPresented: $state.confirmingDelete) {
             Button("Move to Trash", role: .destructive) {
                 store.delete(meeting)
@@ -70,6 +87,7 @@ struct MeetingDetailView: View {
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
+                    peopleButton
                 }
                 Spacer()
                 actions
@@ -92,6 +110,112 @@ struct MeetingDetailView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
+    }
+
+    // MARK: - People
+
+    /// Who took part, as typed by the user: the summary and voice separation use it.
+    private var peopleButton: some View {
+        Button {
+            state.yourName = preferences.yourName
+            state.others = meeting.others.joined(separator: ", ")
+            state.editingPeople = true
+        } label: {
+            Label(meeting.others.isEmpty ? "Add who took part" : meeting.others.joined(separator: ", "),
+                  systemImage: "person.2")
+                .font(.callout)
+                .foregroundStyle(meeting.others.isEmpty ? Color.accentColor : Color.secondary)
+                .lineLimit(1)
+        }
+        .buttonStyle(.plain)
+        .help("Names help tell the voices apart and name them in the transcript and summary")
+        .popover(isPresented: $state.editingPeople, arrowEdge: .bottom) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Who took part").font(.headline)
+                TextField("Your name", text: $state.yourName)
+                TextField("Everyone else, separated by commas", text: $state.others)
+                    .frame(minWidth: 320)
+                Text("Used the next time you transcribe or summarize.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                HStack {
+                    Spacer()
+                    Button("Cancel") { state.editingPeople = false }
+                    Button("Save") {
+                        preferences.yourName = state.yourName.trimmingCharacters(in: .whitespaces)
+                        store.setAttendees(meeting, others: state.others.components(separatedBy: ","))
+                        state.editingPeople = false
+                    }
+                    .keyboardShortcut(.defaultAction)
+                }
+            }
+            .padding(16)
+        }
+    }
+
+    /// Label → the name the app shows for it.
+    private var shownNames: [String: String] {
+        var names: [String: String] = [:]
+        for entry in meeting.speakerNames where entry.shown { names[entry.label] = entry.name }
+        return names
+    }
+
+    /// Label → a name the summary guessed but is not sure of, offered first.
+    private var suggestions: [String: String] {
+        var names: [String: String] = [:]
+        for entry in meeting.speakerNames where !entry.shown { names[entry.label] = entry.name }
+        return names
+    }
+
+    private var namingCustom: Binding<Bool> {
+        Binding(get: { state.naming != nil }, set: { if !$0 { state.naming = nil } })
+    }
+
+    private func nameSpeaker(_ label: String, _ name: String) {
+        store.nameSpeaker(meeting, label: label, name: name)
+    }
+
+    private func askName(_ label: String) {
+        state.customName = suggestions[label] ?? shownNames[label] ?? ""
+        state.naming = label
+    }
+
+    /// "Speaker 2" for "Them (Speaker 2)".
+    static func shortLabel(_ label: String) -> String {
+        Theme.speakerNumber(label).map { "Speaker \($0)" } ?? label
+    }
+
+    /// A slim bar over the transcript for the remote voices left without a name.
+    @ViewBuilder
+    private func unnamedBar(_ transcript: String) -> some View {
+        let labels = TranscriptView.remoteLabels(transcript).filter { shownNames[$0] == nil }
+        if !labels.isEmpty && !state.hideUnnamed {
+            HStack(spacing: 10) {
+                Image(systemName: "person.crop.circle.badge.questionmark").foregroundStyle(.secondary)
+                Text(labels.count == 1 ? "One voice has no name yet:" : "\(labels.count) voices have no name yet:")
+                    .foregroundStyle(.secondary)
+                ForEach(labels, id: \.self) { label in
+                    SpeakerMenu(label: label, current: nil, suggestion: suggestions[label],
+                                attendees: meeting.others,
+                                onName: { nameSpeaker($0, $1) }, onOther: { askName($0) }) {
+                        Text(Self.shortLabel(label)).foregroundStyle(Theme.color(forSpeaker: label))
+                    }
+                }
+                Spacer()
+                Button {
+                    state.hideUnnamed = true
+                } label: {
+                    Image(systemName: "xmark").foregroundStyle(.tertiary)
+                }
+                .buttonStyle(.plain)
+                .help("Hide")
+            }
+            .font(.callout)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+            .padding(.bottom, 14)
+        }
     }
 
     /// "Thursday, 6 November 2026 at 09:30 · 47 min · Português"
@@ -197,7 +321,12 @@ struct MeetingDetailView: View {
             }
         case .transcript:
             if let transcript = meeting.text("transcript.md") {
-                TranscriptView(markdown: transcript, search: $state.search)
+                VStack(alignment: .leading, spacing: 0) {
+                    unnamedBar(transcript)
+                    TranscriptView(markdown: transcript, search: $state.search, names: shownNames,
+                                   suggestions: suggestions, attendees: meeting.others,
+                                   onName: { nameSpeaker($0, $1) }, onOther: { askName($0) })
+                }
             } else if let job {
                 working(job)
             } else if isRecording {
@@ -303,6 +432,12 @@ struct JobProgress: View {
 struct TranscriptView: View {
     let markdown: String
     @Binding var search: String
+    /// Label → the name shown instead of it (speakers.json).
+    var names: [String: String] = [:]
+    var suggestions: [String: String] = [:]
+    var attendees: [String] = []
+    var onName: (String, String) -> Void = { _, _ in }
+    var onOther: (String) -> Void = { _ in }
 
     struct Turn: Identifiable {
         let id: Int
@@ -366,7 +501,16 @@ struct TranscriptView: View {
                 .background(color.gradient, in: Circle())
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
-                    Text(turn.speaker).font(.callout.bold()).foregroundStyle(color)
+                    if turn.speaker.hasPrefix("Them") {
+                        // Click a remote voice to say who it is.
+                        SpeakerMenu(label: turn.speaker, current: names[turn.speaker],
+                                    suggestion: suggestions[turn.speaker], attendees: attendees,
+                                    onName: onName, onOther: onOther) {
+                            Text(names[turn.speaker] ?? turn.speaker).font(.callout.bold()).foregroundStyle(color)
+                        }
+                    } else {
+                        Text(turn.speaker).font(.callout.bold()).foregroundStyle(color)
+                    }
                     Text(turn.time).font(.caption.monospacedDigit()).foregroundStyle(.tertiary)
                 }
                 Text(turn.text)
@@ -375,6 +519,15 @@ struct TranscriptView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+    }
+
+    /// The "Them" labels, in order of first appearance.
+    static func remoteLabels(_ markdown: String) -> [String] {
+        var seen: [String] = []
+        for turn in parse(markdown) where turn.speaker.hasPrefix("Them") && !seen.contains(turn.speaker) {
+            seen.append(turn.speaker)
+        }
+        return seen
     }
 
     /// Lines look like: **[00:01:44] You:** text, or **[00:01:50] Them (Speaker 2):** text
@@ -387,5 +540,40 @@ struct TranscriptView: View {
             turns.append(Turn(id: turns.count, time: time, speaker: speaker, text: String(line[end.upperBound...])))
         }
         return turns
+    }
+}
+
+/// A menu over a remote voice's label: the summary's guess, the attendees, a
+/// typed name, or forgetting the name given.
+struct SpeakerMenu<Title: View>: View {
+    let label: String
+    let current: String?
+    let suggestion: String?
+    let attendees: [String]
+    let onName: (String, String) -> Void
+    let onOther: (String) -> Void
+    @ViewBuilder var title: () -> Title
+
+    var body: some View {
+        Menu {
+            if let suggestion, suggestion != current {
+                Button("\(suggestion) (suggested)") { onName(label, suggestion) }
+                Divider()
+            }
+            ForEach(attendees.filter { $0 != current && $0 != suggestion }, id: \.self) { person in
+                Button(person) { onName(label, person) }
+            }
+            Button("Other…") { onOther(label) }
+            if current != nil {
+                Divider()
+                Button("Forget This Name") { onName(label, "") }
+            }
+        } label: {
+            title()
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Who is this?")
     }
 }
