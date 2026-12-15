@@ -199,6 +199,9 @@ Code turns that into a score (`summary/names.py`): an attendee's name scores hig
 on the list has scores lower, and a meeting with one remote attendee and one remote voice needs no
 guess at all. Names scoring at least 0.75 are shown; the rest stay `Speaker N` for you to confirm.
 The result goes to `speakers.json`; `transcript.md` keeps its labels, and a name you give always wins.
+In the app, **Add who took part** under the meeting's title fills the attendee list, the transcript
+shows names in place of `Them (Speaker N)`, a slim bar lists the voices still without a name, and
+clicking a voice's label lets you pick an attendee, accept the summary's guess or type a name.
 
 `claude -p` runs with the account you're already logged into in Claude Code, with no tools and
 outside the meeting folder. Only text goes to Claude, never audio. The job reads the meeting
