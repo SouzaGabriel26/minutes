@@ -269,6 +269,19 @@ uv run --directory backend minutes eval transcription
 uv run --directory backend minutes eval summary --transcripts fixtures/rendered/eval/headset
 ```
 
+Phase 2, step A (the structured summary with quotes, 2026-12-15, one run each, `--no-save`):
+
+| | Judge, ideal | Judge, real (headset) | By quote, ideal | By quote, real |
+|---|---|---|---|---|
+| Action items (precision = recall) | 1.00 (28 / 28) | 0.89 (25 / 28) | 0.96 (27 / 28) | 0.89 (25 / 28) |
+
+Every quote was found on the first attempt, and the quote check dropped nothing. The judge's
+numbers equal the free-form baselines. The three misses on real transcripts are again tasks found
+with the wrong owner: each was said by a person whose voice landed under another person's label
+(crosstalk-pt, group-en, interview-pt), which is voice separation's work (Phase 3). The quote
+match is lower than the judge where the summary quoted a different line of the same exchange than
+the ground truth.
+
 #### One fixture end to end (`minutes run`)
 
 ```bash
