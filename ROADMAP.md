@@ -20,7 +20,7 @@ Minutes is a local-first meeting assistant (inspired by Granola). It records mee
 
 **Guiding principle:** depth over breadth. Each feature must be measurable (evals, metrics) and documented with its trade-offs. A strong README with architecture, eval numbers, and trade-offs is worth more than 10 extra features.
 
-## 2. Current state (as of 2026-12-14, end of Phase 1)
+## 2. Current state (as of 2026-12-16, Phase 4 in `release/prd-4`)
 
 The architecture doc is the "How it works" and "Project layout" sections of [README.md](README.md), and its "Development" section is how to set up, run a fixture and build the app. Agent rules start at [CLAUDE.md](CLAUDE.md), an index of the docs to read per task. Earlier product ideas, some of them already built, are in [docs/ideas.md](docs/ideas.md).
 
@@ -34,7 +34,8 @@ The architecture doc is the "How it works" and "Project layout" sections of [REA
   4. Merge (`transcription/merge.py`): `transcript.md` on one timeline.
 - **Summary:** `minutes summarize` sends `notes.md` + `transcript.md` to one `claude -p` call through the `LLMProvider` port, with `scripts/summary-prompt.md` as the system prompt, and the `summary.json` schema, and logs model, tokens, cost, latency and how many quotes were found. It returns JSON whose items each quote a transcript line, checked in code (one correction call, then unsupported items are dropped); `summary.md` is rendered from it.
 - **Storage:** one folder per meeting in `recordings/<date> <title>/`, holding `meta.json`, `notes.md`, `transcript.md`, `summary.md`, `summary.json`, `process.log` and `audio/`, read and written through the `MeetingRepository` port. The audio is deleted after transcription unless "Keep audio" is on. There is no database.
-- **Testable without real meetings:** ten synthetic fixtures (`fixtures/meetings/*/script.json`, with ground-truth action items) rendered with macOS `say`; four of them (#94: a noisy call line with packet loss, heavy overlap, a meeting of three audio files, ambiguous names) are not in the baselines yet, which are still the first six; `minutes run <fixture>` runs one end to end; `minutes eval transcription` and `minutes eval summary` score every fixture against the committed baselines in `evals/baselines/` (WER 6.8%, speaker accuracy 86%, action items 1.00 / 1.00 on ideal transcripts and 0.93 / 0.93 on real headset transcripts, speaker names 0.93 accuracy and 1.00 precision; tables in the README).
+- **Testable without real meetings:** ten synthetic fixtures (`fixtures/meetings/*/script.json`, with ground-truth action items) rendered with macOS `say`; four of them (#94: a noisy call line with packet loss, heavy overlap, a meeting of three audio files, ambiguous names) are not in the baselines yet, which are still the first six; `minutes run <fixture>` runs one end to end; `minutes eval` runs `minutes eval transcription` and `minutes eval summary`, gates them on `evals/thresholds.toml` against the committed baselines in `evals/baselines/`, and writes a report (WER 6.8%, speaker accuracy 86%, action items 1.00 / 1.00 on ideal transcripts and 0.93 / 0.93 on real headset transcripts, speaker names 0.93 accuracy and 1.00 precision; tables in the README).
+- **Evals in CI (Phase 4):** release pull requests into `main` are gated by `.github/workflows/evals.yml` on Linux: a recorded Mac run (`minutes eval --record`, `evals/results/latest.json`) must match the transcription-critical code by fingerprint, and the summary eval runs with an API key when summary-critical code changed. `--without` turns a pipeline or summary step off (ablation), `minutes eval history` shows the recorded runs over time, and the report ends with how well the speaker-name scores predict a right name.
 - **Known pain points:**
   - Voice separation still puts some turns under the wrong remote label: speaker accuracy is 86% (74% before Phase 3), lowest in crosstalk-pt (73%). No voice is split in two when the attendees are known; what is left is mostly a line holding two people's words (`shared_line`, 8% of turns) and a voice merged into another person's label (`merged_voices`, 5%).
   - Overlapping speech costs the most WER (crosstalk-pt about 14%), and echo doubles the mic's WER without headphones.
@@ -81,7 +82,7 @@ Measure quality and block regressions.
 
 PRD: [#25](https://github.com/SouzaGabriel26/minutes/issues/25)
 
-Status: in progress in `release/prd-4` (#87 to #96). `minutes eval` runs and gates both evals with a report (#88, #89), the fixtures include four harder cases (#94), the transcription eval can turn a step off (#93), and release pull requests are gated in CI by a recorded Mac run for transcription and a Linux run of the summary eval (#90).
+Status: built in `release/prd-4` (#87 to #95): `minutes eval` runs and gates both evals with a report (#88, #89), four harder fixtures (#94), ablation of the transcription and summary steps (#93), release pull requests gated in CI by a recorded Mac run for transcription and a Linux run of the summary eval (#90), the history of recorded runs (#92), and the calibration of speaker-name scores (#95). Left for the release pull request (#96): baselines over all ten fixtures, the ablation and name-confidence measurements on a Mac, and the first recorded run.
 
 ### Phase 5 — RAG: ask your meetings
 
