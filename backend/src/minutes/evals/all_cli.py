@@ -8,9 +8,17 @@ and its floor (`gate.py`), writes a Markdown report and a results file
 (`eval_report.py`), prints the report, and exits 1 when a gated metric fails or
 a step fails. It never writes a baseline: re-baselining is deliberate, with the
 parts' `--save` (`minutes eval transcription`, `minutes eval summary`).
+
+The transcription eval needs a Mac, so CI gates it on a recorded run (#90):
+`--record` writes the result with the fingerprint of the code it measured
+(`recorded.py`, `critical.py`) and keeps the transcripts it made in
+`evals/transcripts/`, and `--no-transcription` (what CI runs) summarizes those
+committed transcripts instead of transcribing.
 """
 
+import json
 import logging
+import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
@@ -18,7 +26,12 @@ from typing import Annotated
 import typer
 
 from minutes.adapters.claude_cli import ClaudeCLI
-from minutes.evals import transcription_cli
+from minutes.evals import (
+    ci_cli,  # noqa: F401  registers `affected` and `check-recorded`
+    critical,
+    recorded,
+    transcription_cli,
+)
 from minutes.evals.baseline_json import decode_aggregate, decode_quote_repeats
 from minutes.evals.cli import app, read_transcripts, run_summaries, summarizer
 from minutes.evals.eval_report import EvalRun, encode_results, markdown
@@ -46,6 +59,10 @@ SCRIPTS = REPO / "fixtures" / "meetings"
 REPORT_DIR = REPO / "evals" / "runs" / "eval"
 REPORT_NAME = "report.md"
 RESULTS_NAME = "results.json"
+RECORDED = recorded.RECORDED
+RECORDED_TRANSCRIPTS = recorded.RECORDED_TRANSCRIPTS
+# What a recorded transcript folder keeps: what the summary eval reads.
+_TRANSCRIPT_FILES = ("transcript.md", "notes.md")
 
 
 @app.callback(invoke_without_command=True)
@@ -79,6 +96,20 @@ def eval_all(
     judge_model: Annotated[
         str | None, typer.Option(help="Model for the judge's claude -p.")
     ] = None,
+    transcription: Annotated[
+        bool,
+        typer.Option(
+            help="Transcribe the rendered fixtures (a Mac). --no-transcription summarizes the "
+            "committed transcripts in evals/transcripts/ instead: what CI runs.",
+        ),
+    ] = True,
+    record: Annotated[
+        bool,
+        typer.Option(
+            help="Write evals/results/latest.json and evals/transcripts/ for CI to check; "
+            "commit them. Needs the transcription-critical files committed.",
+        ),
+    ] = False,
 ) -> None:
     """Run the transcription and summary evals, gate them on evals/thresholds.toml and
     write a report. Exits 1 below the thresholds.
@@ -94,9 +125,15 @@ def eval_all(
     except (OSError, ValueError) as e:
         typer.echo(f"{thresholds}: {e}", err=True)
         raise typer.Exit(1) from e
+    if record and not transcription:
+        raise typer.BadParameter("--record records a transcription run; drop --no-transcription")
+    if record:
+        # Checked first: an hour of transcription must not end in a result that
+        # cannot be recorded.
+        _require_committed()
     steps = (summarizer(), LLMJudge(ClaudeCLI(model=judge_model))) if summary else None
     run = run_all(
-        transcription_cli._transcriber([]),
+        transcription_cli._transcriber([]) if transcription else None,
         steps,
         gates,
         rendered,
@@ -105,13 +142,16 @@ def eval_all(
         BASELINES,
         SCRIPTS,
         repeats=repeats,
+        transcripts=None if transcription else RECORDED_TRANSCRIPTS,
     )
+    if record:
+        _record(run, report_dir, rendered / transcription_cli.WORK_SUBDIR, gates.summary_sources)
     if not run.passed:
         raise typer.Exit(1)
 
 
 def run_all(
-    transcriber: Transcriber,
+    transcriber: Transcriber | None,
     summary: tuple[Summarizer, Judge] | None,
     gates: Thresholds,
     rendered: Path,
@@ -121,23 +161,34 @@ def run_all(
     scripts: Path,
     *,
     repeats: int = 1,
+    transcripts: Path | None = None,
 ) -> EvalRun:
     """Runs both evals, writes the report and the results file to `report_dir`,
     prints the report and returns the run. Exits 1 (typer.Exit) when the
-    transcription eval cannot run at all."""
+    transcription eval cannot run at all.
+
+    With no `transcriber`, nothing is transcribed and the summary reads its
+    non-ideal sources from `transcripts/<source>/` (the recorded ones)."""
     created_at = datetime.now(UTC).replace(microsecond=0)
     work = rendered / transcription_cli.WORK_SUBDIR
-    fixtures = transcription_cli.rendered_fixtures(rendered, None, list(Variant))
-    report = transcription_cli.run_eval(
-        transcriber, transcription_cli.TRANSCRIBER_NAME, fixtures, work, runs
-    )
-    (work / transcription_cli.LAST_RUN_NAME).write_text(encode_report(report), encoding="utf-8")
-    reference = transcription_cli.load_report(baselines / "transcription.json")
-    same = reference is not None and transcription_cli.same_machine(
-        reference.environment, report.environment
-    )
-    measured = transcription_measurements(report, reference, same)
-    ran = {TRANSCRIPTION}
+    report = None
+    measured: dict[str, Measurement] = {}
+    ran: set[str] = set()
+    if transcriber is not None:
+        fixtures = transcription_cli.rendered_fixtures(rendered, None, list(Variant))
+        report = transcription_cli.run_eval(
+            transcriber, transcription_cli.TRANSCRIBER_NAME, fixtures, work, runs
+        )
+        last = work / transcription_cli.LAST_RUN_NAME
+        last.write_text(encode_report(report), encoding="utf-8")
+        reference = transcription_cli.load_report(baselines / "transcription.json")
+        same = reference is not None and transcription_cli.same_machine(
+            reference.environment, report.environment
+        )
+        measured = transcription_measurements(report, reference, same)
+        ran.add(TRANSCRIPTION)
+    source_dir = work if transcriber is not None else (transcripts or work)
+    source_label = "fixtures/rendered/eval" if transcriber is not None else "evals/transcripts"
 
     summaries: dict[str, Run] = {}
     errors: list[str] = []
@@ -147,8 +198,8 @@ def run_all(
             typer.echo(f"STATUS Summarizing on {source} transcripts")
             if source == IDEAL:
                 read: Transcript = ideal_files
-            elif (work / source).is_dir():
-                read = read_transcripts(work / source)
+            elif (source_dir / source).is_dir():
+                read = read_transcripts(source_dir / source)
             else:
                 errors.append(f"summary on {source}: no such variant was transcribed")
                 continue
@@ -161,7 +212,7 @@ def run_all(
             models = {r.summary_model for r in results if r.summary_model}
             summaries[source] = Run(
                 created_at=created_at,
-                transcripts=IDEAL if source == IDEAL else f"fixtures/rendered/eval/{source}",
+                transcripts=IDEAL if source == IDEAL else f"{source_label}/{source}",
                 judge_model=", ".join(sorted(judges)) or None,
                 fixtures=tuple(results),
                 summary_model=", ".join(sorted(models)) or None,
@@ -214,3 +265,60 @@ def _summary_baseline(path: Path) -> SummaryScores | None:
 
 def _from_repo(path: Path) -> Path:
     return path if path.is_absolute() else REPO / path
+
+
+def _display(path: Path) -> str:
+    """Repo-relative when inside the repo, so a results file names no home folder."""
+    try:
+        return str(path.resolve().relative_to(REPO.resolve()))
+    except ValueError:
+        return path.name
+
+
+def _require_committed() -> None:
+    try:
+        dirty = critical.uncommitted(REPO, critical.TRANSCRIPTION)
+    except critical.GitError as e:
+        typer.echo(f"cannot check git: {e}", err=True)
+        raise typer.Exit(1) from e
+    if dirty:
+        typer.echo(
+            "--record measures committed code only; commit or stash these first:\n  "
+            + "\n  ".join(dirty),
+            err=True,
+        )
+        raise typer.Exit(1)
+
+
+def _record(run: EvalRun, report_dir: Path, work: Path, sources: tuple[str, ...]) -> None:
+    """Writes the recorded result and copies the transcripts this run made."""
+    try:
+        fingerprint = critical.fingerprint(REPO, critical.TRANSCRIPTION)
+        commit = critical.head(REPO)
+    except (critical.GitError, OSError) as e:
+        typer.echo(f"cannot record: {e}", err=True)
+        raise typer.Exit(1) from e
+    results = json.loads((report_dir / RESULTS_NAME).read_text(encoding="utf-8"))
+    for source in sources:
+        if source == IDEAL or not (work / source).is_dir():
+            continue
+        target = RECORDED_TRANSCRIPTS / source
+        if target.exists():
+            shutil.rmtree(target)  # a fixture removed since must not linger
+        for case in sorted(p for p in (work / source).iterdir() if p.is_dir()):
+            for name in _TRANSCRIPT_FILES:
+                if (case / name).exists():
+                    (target / case.name).mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(case / name, target / case.name / name)
+    RECORDED.parent.mkdir(parents=True, exist_ok=True)
+    text = recorded.encode_recorded(
+        run.created_at, commit, {critical.TRANSCRIPTION: fingerprint}, run.passed, results
+    )
+    tmp = RECORDED.with_suffix(".json.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(RECORDED)
+    verdict = "passed" if run.passed else "did NOT pass (CI will block the release)"
+    typer.echo(
+        f"recorded {_display(RECORDED)} and {_display(RECORDED_TRANSCRIPTS)}/: the run {verdict}. "
+        "Commit both."
+    )

@@ -1,0 +1,73 @@
+"""`minutes eval affected` and `minutes eval check-recorded`: what CI runs to gate
+a pull request without a Mac (#90). Registered on the `minutes eval` app.
+
+- `affected --base <ref>` prints, per eval, whether the files changed since
+  `<ref>` can move its numbers (`critical.py`), as `name=true|false` lines that
+  GitHub Actions reads from `$GITHUB_OUTPUT`.
+- `check-recorded` exits 1 unless `evals/results/latest.json` is a passing run
+  of the transcription-critical files as they are now, and says how to record one.
+"""
+
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from minutes.evals import critical
+from minutes.evals.cli import app
+from minutes.evals.recorded import RECORDED, RecordedJson, decode_recorded, problems
+from minutes.fixtures.cli import REPO
+
+RECORD_COMMAND = "uv run --directory backend minutes eval --record"
+
+
+@app.command()
+def affected(
+    base: Annotated[str, typer.Option(help="Git ref to compare HEAD with, e.g. origin/main.")],
+) -> None:
+    """Print which evals the changes since BASE can move (name=true|false)."""
+    try:
+        changed = critical.changed_since(REPO, base)
+    except critical.GitError as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(1) from e
+    for name, hit in critical.affected(changed).items():
+        typer.echo(f"{name}={'true' if hit else 'false'}")
+
+
+@app.command(name="check-recorded")
+def check_recorded(
+    recorded: Annotated[
+        Path | None,
+        typer.Option(help="Recorded result.", show_default="evals/results/latest.json"),
+    ] = None,
+) -> None:
+    """Exit 1 unless the recorded transcription run passed on the code as it is now."""
+    recorded = recorded or RECORDED
+    try:
+        fingerprint = critical.fingerprint(REPO, critical.TRANSCRIPTION)
+    except (critical.GitError, OSError) as e:
+        typer.echo(f"cannot fingerprint the code: {e}", err=True)
+        raise typer.Exit(1) from e
+    found = problems(_load(recorded), critical.TRANSCRIPTION, fingerprint)
+    if found:
+        typer.echo("The transcription eval has no passing recorded run for this code:", err=True)
+        for problem in found:
+            typer.echo(f"  - {problem}", err=True)
+        typer.echo(
+            f"On a Mac, on this branch with its changes committed, run\n  {RECORD_COMMAND}\n"
+            "and commit evals/results/latest.json and evals/transcripts/.",
+            err=True,
+        )
+        raise typer.Exit(1)
+    typer.echo(f"The recorded transcription run matches this code ({fingerprint[:12]}) and passed.")
+
+
+def _load(path: Path) -> RecordedJson | None:
+    if not path.exists():
+        return None
+    try:
+        return decode_recorded(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        typer.echo(f"cannot read {path}: {e}", err=True)
+        return None

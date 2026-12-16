@@ -1,4 +1,5 @@
 import json
+import shutil
 from dataclasses import replace
 from pathlib import Path
 
@@ -200,3 +201,105 @@ def test_a_quoted_item_under_another_owner_is_a_gate_miss(
         "  - missed: Bruno Lima: Terminar os testes de pagamento "
         "(quoted, but under another owner)" in report
     )
+
+
+# --- Recorded runs for CI (#90) ----------------------------------------------------
+
+FINGERPRINT = "f" * 64
+
+
+@pytest.fixture
+def recording(repo: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The recorded result and transcripts under tmp_path, and git answering for a
+    committed checkout."""
+    from minutes.evals import ci_cli, critical
+
+    monkeypatch.setattr(all_cli, "RECORDED", repo / "results" / "latest.json")
+    monkeypatch.setattr(all_cli, "RECORDED_TRANSCRIPTS", repo / "transcripts")
+    monkeypatch.setattr(ci_cli, "RECORDED", repo / "results" / "latest.json")
+    monkeypatch.setattr(critical, "uncommitted", lambda _repo, _name: [])
+    monkeypatch.setattr(critical, "fingerprint", lambda _repo, _name: FINGERPRINT)
+    monkeypatch.setattr(critical, "head", lambda _repo: "abc123")
+    return repo
+
+
+def test_record_writes_the_result_and_the_transcripts(recording: Path) -> None:
+    result = invoke(recording, "--record")
+    assert result.exit_code == 0, result.output
+    assert "Commit both." in result.output
+    recorded = json.loads((recording / "results" / "latest.json").read_text(encoding="utf-8"))
+    assert recorded["fingerprints"] == {"transcription": FINGERPRINT}
+    assert recorded["commit"] == "abc123"
+    assert recorded["passed"] is True
+    assert recorded["results"]["passed"] is True
+    # Only the sources the summary reads, and only what it reads.
+    copied = sorted(
+        str(p.relative_to(recording / "transcripts")) for p in recording.rglob("transcripts/**/*")
+    )
+    assert "headset/sample-pt/transcript.md" in copied
+    assert not any(c.startswith("speakers") or c.endswith(".wav") for c in copied)
+
+    check = runner.invoke(app, ["eval", "check-recorded"])
+    assert check.exit_code == 0, check.output
+    assert "matches this code" in check.output
+
+
+def test_record_refuses_uncommitted_critical_files(
+    recording: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from minutes.evals import critical
+
+    monkeypatch.setattr(critical, "uncommitted", lambda _repo, _name: ["voices/stage.py"])
+    result = invoke(recording, "--record")
+    assert result.exit_code == 1
+    assert "commit or stash these first" in result.output
+    assert not (recording / "rendered" / "eval").exists()  # refused before transcribing
+
+
+def test_record_needs_the_transcription(recording: Path) -> None:
+    assert invoke(recording, "--record", "--no-transcription").exit_code == 2
+
+
+def test_without_transcription_the_summary_reads_the_recorded_transcripts(
+    recording: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert invoke(recording, "--record").exit_code == 0
+    shutil.rmtree(recording / "rendered")  # CI has no rendered audio
+
+    def no_transcriber(_: object) -> None:
+        raise AssertionError("CI must not transcribe")
+
+    monkeypatch.setattr(transcription_eval, "_transcriber", no_transcriber)
+    result = invoke(recording, "--no-transcription")
+    assert result.exit_code == 0, result.output
+    report = (recording / "out" / "report.md").read_text(encoding="utf-8")
+    assert "| `transcription.all.wer` |  |  |  |  | ≤ 15.0% | skipped |" in report
+    results = json.loads((recording / "out" / "results.json").read_text(encoding="utf-8"))
+    assert results["transcription"] is None
+    assert results["summary"]["headset"]["transcripts"] == "evals/transcripts/headset"
+
+
+def test_check_recorded_fails_on_other_code_or_a_failed_run(
+    recording: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from minutes.evals import critical
+
+    missing = runner.invoke(app, ["eval", "check-recorded"])
+    assert missing.exit_code == 1
+    assert "no recorded result" in missing.output
+    assert "minutes eval --record" in missing.output
+
+    assert invoke(recording, "--record").exit_code == 0
+    monkeypatch.setattr(critical, "fingerprint", lambda _repo, _name: "0" * 64)
+    other = runner.invoke(app, ["eval", "check-recorded"])
+    assert other.exit_code == 1
+    assert "measured other code" in other.output
+
+    path = recording / "results" / "latest.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["passed"] = False
+    path.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(critical, "fingerprint", lambda _repo, _name: FINGERPRINT)
+    failed_run = runner.invoke(app, ["eval", "check-recorded"])
+    assert failed_run.exit_code == 1
+    assert "did not pass" in failed_run.output
