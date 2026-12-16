@@ -155,6 +155,7 @@ class SummaryScores:
     judge: Score
     names: NameScore | None
     quote_repeats: tuple[Score, ...]
+    fixtures: frozenset[str]  # the ids the aggregates add up
 
     def metrics(self) -> dict[str, float | None]:
         out: dict[str, float | None] = {
@@ -179,7 +180,10 @@ def summary_measurements(
     """Every summary metric of one transcript source, by threshold id. The quote
     match is the mean over its repeats, with `summary_gate`'s tolerance (the
     baseline's spread, never below one item); the judge and the names come from
-    one run, so their tolerance is the toml's."""
+    one run, so their tolerance is the toml's. A baseline over other fixtures (a
+    fixture added since) is not compared: only the floors apply until it is saved again."""
+    if baseline is not None and baseline.fixtures != current.fixtures:
+        baseline = None
     old = baseline.metrics() if baseline is not None else {}
     out = {}
     for metric, value in current.metrics().items():

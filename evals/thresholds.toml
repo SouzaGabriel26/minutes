@@ -73,9 +73,10 @@ gate = false
 # The gate is the match by quote and owner (quote_*), the mean over `--repeats`
 # runs with summary_gate.py's tolerance: the baseline's own spread, never below one
 # item. A baseline saved before that gate has no repeats, so until it is saved
-# again only the floor applies. The judge and the names come from one run, so
-# their tolerance is set here: about one action item of the 28 in today's dataset
-# (0.04), one speaker label of 14 (0.08).
+# again only the floor applies, as for any baseline over other fixtures. The judge
+# and the names come from one run, so their tolerance is set here: about one
+# action item of the 56 in the ten fixtures (0.02), and one speaker label of the
+# 14 in the first six (0.08) until a baseline counts the labels of all ten.
 
 [[metric]]
 id = "summary.ideal.quote_recall"
@@ -88,12 +89,12 @@ min = 0.90
 [[metric]]
 id = "summary.ideal.judge_recall"
 gate = false
-tolerance = 0.04
+tolerance = 0.02
 
 [[metric]]
 id = "summary.ideal.judge_precision"
 gate = false
-tolerance = 0.04
+tolerance = 0.02
 
 [[metric]]
 id = "summary.headset.quote_recall"
@@ -116,9 +117,9 @@ tolerance = 0.08
 [[metric]]
 id = "summary.headset.judge_recall"
 gate = false
-tolerance = 0.04
+tolerance = 0.02
 
 [[metric]]
 id = "summary.headset.judge_precision"
 gate = false
-tolerance = 0.04
+tolerance = 0.02

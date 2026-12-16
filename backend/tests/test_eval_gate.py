@@ -108,21 +108,30 @@ def test_time_is_not_compared_across_machines() -> None:
     assert measured["transcription.all.wer"].baseline is not None
 
 
+A = frozenset({"a"})
+
+
+def test_a_summary_baseline_over_other_fixtures_is_not_compared() -> None:
+    now = SummaryScores(Score(4, 4, 3, 3), None, (), frozenset({"a", "new"}))
+    measured = summary_measurements("ideal", now, SummaryScores(Score(4, 4, 4, 4), None, (), A))
+    assert measured["summary.ideal.judge_recall"].baseline is None
+
+
 def test_summary_measurements_cover_quotes_and_names_when_structured() -> None:
-    now = SummaryScores(Score(4, 4, 3, 3), NameScore(2, 2, 1), (Score(4, 4, 4, 4),) * 2)
-    before = SummaryScores(Score(4, 4, 4, 4), None, ())
+    now = SummaryScores(Score(4, 4, 3, 3), NameScore(2, 2, 1), (Score(4, 4, 4, 4),) * 2, A)
+    before = SummaryScores(Score(4, 4, 4, 4), None, (), A)
     measured = summary_measurements("headset", now, before)
     assert measured["summary.headset.judge_recall"] == Measurement(0.75, 1.0, 0.0, True)
     # A baseline saved before the quote gate has no repeats: no quote baseline.
     assert measured["summary.headset.quote_recall"] == Measurement(1.0, None, 0.0, True)
     assert measured["summary.headset.names_accuracy"].current == 0.5
-    free_form = summary_measurements("ideal", SummaryScores(Score(1, 1, 1, 1), None, ()), None)
+    free_form = summary_measurements("ideal", SummaryScores(Score(1, 1, 1, 1), None, (), A), None)
     assert set(free_form) == {"summary.ideal.judge_precision", "summary.ideal.judge_recall"}
 
 
 def test_the_quote_match_is_the_mean_of_its_repeats_with_the_gates_tolerance() -> None:
-    now = SummaryScores(Score(4, 4, 4, 4), None, (Score(4, 4, 2, 2), Score(4, 4, 4, 4)))
-    before = SummaryScores(Score(4, 4, 4, 4), None, (Score(4, 4, 4, 4), Score(4, 4, 3, 3)))
+    now = SummaryScores(Score(4, 4, 4, 4), None, (Score(4, 4, 2, 2), Score(4, 4, 4, 4)), A)
+    before = SummaryScores(Score(4, 4, 4, 4), None, (Score(4, 4, 4, 4), Score(4, 4, 3, 3)), A)
     recall = summary_measurements("ideal", now, before)["summary.ideal.quote_recall"]
     assert (recall.current, recall.baseline) == (0.75, 0.875)
     # The baseline's spread (0.25) beats one item (0.25 of 4): the drop of 0.125 passes.
@@ -135,7 +144,8 @@ def test_the_committed_summary_baselines_read_as_gate_scores() -> None:
 
     for name in ("summary.json", "summary.headset.json"):
         text = (REPO / "evals" / "baselines" / name).read_text(encoding="utf-8")
-        judge, _ = decode_aggregate(text)
+        judge, _, fixtures = decode_aggregate(text)
         assert judge.gold > 0
+        assert "daily-en" in fixtures
     with pytest.raises(ValueError, match="schema_version"):
         decode_aggregate('{"schema_version": 1}')

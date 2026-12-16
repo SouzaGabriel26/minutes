@@ -167,7 +167,12 @@ def run_all(
                 summary_model=", ".join(sorted(models)) or None,
                 quote_repeats=done.quote_repeats,
             )
-            now = SummaryScores(aggregate(results), aggregate_names(results), done.quote_repeats)
+            now = SummaryScores(
+                aggregate(results),
+                aggregate_names(results),
+                done.quote_repeats,
+                frozenset(r.id for r in results),
+            )
             name = "summary.json" if source == IDEAL else f"summary.{source}.json"
             measured |= summary_measurements(source, now, _summary_baseline(baselines / name))
             ran.add(f"{SUMMARY}.{source}")
@@ -200,8 +205,8 @@ def _summary_baseline(path: Path) -> SummaryScores | None:
         return None
     try:
         text = path.read_text(encoding="utf-8")
-        judge, names = decode_aggregate(text)
-        return SummaryScores(judge, names, decode_quote_repeats(text))
+        judge, names, fixtures = decode_aggregate(text)
+        return SummaryScores(judge, names, decode_quote_repeats(text), fixtures)
     except (OSError, ValueError) as e:
         typer.echo(f"ignoring {path}: {e}", err=True)
         return None
