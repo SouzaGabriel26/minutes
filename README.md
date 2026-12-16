@@ -270,7 +270,13 @@ change since the baseline file. The summaries of the first repeat go to the giti
 ```bash
 uv run --directory backend minutes eval summary --repeats 5 --save   # a new baseline, on purpose
 uv run --directory backend minutes eval summary --repeats 2          # the gate
+uv run --directory backend minutes eval summary --repeats 2 --without correction   # ablation
 ```
+
+**Ablation:** `--without correction` (one call, no second call to fix quotes that failed the
+check) or `--without notes` (the transcript alone, no `notes.md`) turns a summary step off to see
+what it is worth. The run is compared with the baseline as usual, but a drop is the result, not a
+failure, and `--save` refuses it.
 
 Known limits: the summary and the judge are both LLM calls, so two runs differ a little; the
 gate measures that noise with the repeats, the judge's line does not. Action items written outside their
