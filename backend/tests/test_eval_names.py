@@ -1,5 +1,6 @@
 """Who each transcript label really is, and how the names given to labels score."""
 
+from dataclasses import replace
 from datetime import date
 
 from minutes.domain.script import MeetingKind, MeetingScript, Participant, ScriptTurn
@@ -62,3 +63,21 @@ def test_unnamed_labels_count_against_accuracy_only() -> None:
     score, _ = score_names(SCRIPT, TRANSCRIPT, [])
     assert (score.labels, score.shown, score.right) == (2, 0, 0)
     assert score.accuracy == 0 and score.precision is None
+
+
+def test_a_first_name_two_people_share_is_not_right() -> None:
+    twins = replace(
+        SCRIPT,
+        participants=(
+            Participant("ana", "Ana Lima", "r"),
+            Participant("bob", "Bob Stone", "r"),
+            Participant("cy", "Bob Park", "r"),
+        ),
+    )
+    names = [
+        SpeakerName("Them (Speaker 1)", "Bob", "inferred", 0.9, True),  # which Bob?
+        SpeakerName("Them (Speaker 2)", "Bob Park", "inferred", 0.9, True),
+    ]
+    score, named = score_names(twins, TRANSCRIPT, names)
+    assert [n.right for n in named] == [False, True]
+    assert (score.shown, score.right) == (2, 1)
