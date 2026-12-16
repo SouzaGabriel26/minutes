@@ -40,7 +40,7 @@ The architecture doc is the "How it works" and "Project layout" sections of [REA
   - Overlapping speech costs the most WER (crosstalk-pt about 14%), and echo doubles the mic's WER without headphones.
   - `speech` needs the network at start-up. Since #71 the job notices in up to 3 s and skips voice separation, so offline the transcript keeps a single "Them" (files cached earlier keep their voices) instead of waiting minutes.
   - Phase 3 (done): attendees in `meta.json` cap the remote voices (#68; `speech --max-speakers` was tried in #71 and dropped, as it merged people), the summary names labels with a score and `speakers.json` shows the sure ones (#69), and the app edits attendees and names voices (#70). Without attendees, voice separation behaves as in Phase 2.
-  - The summary is one structured call whose items quote the transcript (Phase 2 step A). It scores 1.00 / 1.00 on ideal transcripts and 0.93 / 0.93 on real ones, where both misses are a task given to the wrong person because its line sat under another person's voice label (crosstalk-pt, group-en).
+  - The summary is one structured call whose items quote the transcript (Phase 2 step A). It finds every action item on ideal transcripts (recall 1.00, precision 0.97 to 1.00 between runs) and scores 0.93 / 0.93 on real ones, where both misses are a task given to the wrong person because its line sat under another person's voice label (crosstalk-pt, group-en).
   - `say` voices are cleaner than people on a call, and six fixtures are a small sample, so real meetings will score worse than the baseline.
 
 **Agent instruction:** before changing anything, check this section against the code and update it. Don't rewrite working behavior; reorganize it.
@@ -65,7 +65,7 @@ Better output quality, reached by adding steps one at a time and keeping only wh
 
 PRD: [#23](https://github.com/SouzaGabriel26/minutes/issues/23)
 
-Status: done (#53 to #56). Step A is kept: one structured call, every item quoting a transcript line checked in code, `summary.json` with speaker names. Steps B and C, the clean-up step and the router got no issue, since no gap left was the summary's own. Step A alone tied both baselines (1.00 on ideal transcripts, 0.89 on real headset ones); with Phase 3's voice separation and names, the same summary scores 0.93 / 0.93 on real transcripts, above the 0.89 target.
+Status: done (#53 to #56). Step A is kept: one structured call, every item quoting a transcript line checked in code, `summary.json` with speaker names. Steps B and C, the clean-up step and the router got no issue, since no gap left was the summary's own. Step A alone tied both baselines (1.00 on ideal transcripts, 0.89 on real headset ones); with Phase 3's voice separation and names, the same summary scores 0.93 / 0.93 on real transcripts, above the 0.89 target, and still finds every item on ideal ones (2026-12-16: recall 1.00, precision 0.97, one extra bullet in group-en).
 
 ### Phase 3 — Speaker identification (diarization)
 
