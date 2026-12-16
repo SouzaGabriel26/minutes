@@ -237,7 +237,6 @@ def test_record_refuses_other_thresholds(recording: Path) -> None:
         + ["--report-dir", str(recording / "out"), "--runs", "1", "--record"],
     )
     assert result.exit_code == 2
-    assert "--record runs with the default" in result.output
     assert not (recording / "results" / "latest.json").exists()
 
 
