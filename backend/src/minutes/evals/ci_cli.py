@@ -21,7 +21,11 @@ from minutes.evals.cli import app
 from minutes.evals.recorded import RECORDED, RecordedJson, decode_recorded, problems
 from minutes.fixtures.cli import REPO
 
-RECORD_COMMAND = "uv run --directory backend minutes eval --record --repeats 2"
+# The models the summary baselines were saved with (README, "The gate in CI").
+RECORD_COMMAND = (
+    "ANTHROPIC_MODEL=claude-opus-5-5 uv run --directory backend minutes eval --record "
+    "--repeats 2 --judge-model claude-opus-5-5"
+)
 
 
 class Recorded(StrEnum):

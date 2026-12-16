@@ -27,8 +27,6 @@ def repo(tmp_path: Path) -> Path:
 
 
 def test_each_eval_is_affected_only_by_its_own_paths() -> None:
-    assert critical.affected([MERGE]) == {TRANSCRIPTION: True, SUMMARY: False}
-    assert critical.affected([PROMPT]) == {TRANSCRIPTION: False, SUMMARY: True}
     assert critical.affected(["fixtures/meetings/daily-en/script.json"]) == {
         TRANSCRIPTION: True,
         SUMMARY: True,
@@ -43,6 +41,12 @@ def test_each_eval_is_affected_only_by_its_own_paths() -> None:
         SUMMARY: False,
     }
     assert not any(critical.affected(["evals/transcripts/headset/daily-en/transcript.md"]).values())
+
+
+def test_a_transcription_change_moves_the_summary_too() -> None:
+    # The summary is gated on the headset transcripts the transcription makes.
+    assert critical.affected([MERGE]) == {TRANSCRIPTION: True, SUMMARY: True}
+    assert critical.affected([PROMPT]) == {TRANSCRIPTION: False, SUMMARY: True}
 
 
 def test_every_critical_path_exists_in_this_repository() -> None:

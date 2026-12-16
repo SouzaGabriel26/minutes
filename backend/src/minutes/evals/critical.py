@@ -1,11 +1,11 @@
 """What each eval's numbers depend on, and the fingerprint of it (#90).
 
-The transcription eval needs a Mac with Metal (on a GitHub runner Whisper was
-more than 20x slower, #87), so CI cannot run it. Instead `minutes eval --record`
-runs it on a Mac and commits its result with the fingerprint of the
-transcription-critical files it measured, and CI checks that the fingerprint
-still matches the code. The summary eval runs in CI itself, on Linux, but only
-when a summary-critical file changed, since each run costs API tokens.
+CI runs neither eval: the transcription needs a Mac with Metal (on a GitHub
+runner Whisper was more than 20x slower, #87), and the summary's `claude -p` runs
+on the owner's subscription, with no API key in CI. `minutes eval --record` runs
+both on a Mac and commits the result with, per eval, the fingerprint of the
+critical files it measured, and CI checks that each fingerprint still matches the
+code and its verdict passed.
 
 Paths are relative to the repository root; one ending in "/" is a folder. The
 lists err on the side of too much: a file listed here that did not matter costs
@@ -123,9 +123,13 @@ def matches(path: str, patterns: Iterable[str]) -> bool:
 
 
 def affected(changed: Iterable[str]) -> dict[str, bool]:
-    """Which evals a set of changed paths can move."""
+    """Which evals a set of changed paths can move. The summary eval reads the
+    transcripts the transcription makes (the `headset` source), so whatever moves
+    the transcription moves the summary too: its recorded verdict must be checked."""
     paths = list(changed)
-    return {name: any(matches(p, patterns) for p in paths) for name, patterns in CRITICAL.items()}
+    hit = {name: any(matches(p, patterns) for p in paths) for name, patterns in CRITICAL.items()}
+    hit[SUMMARY] = hit[SUMMARY] or hit[TRANSCRIPTION]
+    return hit
 
 
 def tracked(repo: Path, patterns: Sequence[str]) -> list[str]:

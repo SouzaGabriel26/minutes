@@ -537,7 +537,7 @@ GitHub runner is more than 20x slower than on a Mac, and the summary's `claude -
 Claude subscription, with no API key and no secret in the repository. So both evals run on a Mac
 with `minutes eval --record`, and CI only checks the committed result, in seconds and for free.
 For each eval whose critical files the pull request changed (`minutes eval affected`, with the
-critical paths of each eval in `backend/src/minutes/evals/critical.py`), `minutes eval
+critical paths of each eval in `backend/src/minutes/evals/critical.py`; a transcription change counts for the summary too, which reads its transcripts), `minutes eval
 check-recorded --eval transcription|summary` passes only if `evals/results/latest.json` holds a
 passing run of that eval on those files as they are now (it compares a fingerprint of their
 content). To make one, on a Mac with the changes committed:
