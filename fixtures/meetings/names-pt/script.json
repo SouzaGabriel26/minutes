@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "id": "names-pt",
+  "kind": "group",
+  "language": "pt",
+  "title": "Kickoff do novo site da editora",
+  "date": "2026-11-27",
+  "topic": "Escopo e calendário do redesign do site, com lançamento antes da feira do livro",
+  "you": "camila",
+  "participants": [
+    {
+      "id": "camila",
+      "name": "Camila Duarte",
+      "role": "Gerente de projeto"
+    },
+    {
+      "id": "rafa",
+      "name": "Rafael Souza",
+      "role": "Designer"
+    },
+    {
+      "id": "lima",
+      "name": "Rafael Lima",
+      "role": "Desenvolvedor"
+    },
+    {
+      "id": "bia",
+      "name": "Beatriz Nogueira",
+      "role": "Editora-chefe"
+    },
+    {
+      "id": "henrique",
+      "name": "Henrique Alves",
+      "role": "Analista de marketing"
+    }
+  ],
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "camila",
+      "text": "Bom dia, pessoal. Obrigada por virem. Antes de começar, o Henrique, do marketing, entrou hoje no projeto. Seja bem-vindo."
+    },
+    {
+      "id": "t2",
+      "speaker": "henrique",
+      "text": "Obrigado, Camila. Bom estar aqui. Eu vou cuidar da divulgação do site novo."
+    },
+    {
+      "id": "t3",
+      "speaker": "camila",
+      "text": "Ótimo. Então, a ideia hoje é alinhar o escopo do redesign do site da editora e o calendário. Bia, quer começar pelo que a editorial precisa?"
+    },
+    {
+      "id": "t4",
+      "speaker": "bia",
+      "text": "Quero. O nosso maior problema é que o leitor não acha os lançamentos. A página inicial ainda mostra livro de dois anos atrás."
+    },
+    {
+      "id": "t5",
+      "speaker": "camila",
+      "text": "E a busca também, né?"
+    },
+    {
+      "id": "t6",
+      "speaker": "bia",
+      "text": "A busca é péssima. Se você digita o nome do autor com o acento errado, não aparece nada."
+    },
+    {
+      "id": "t7",
+      "speaker": "camila",
+      "text": "Rafa, você chegou a olhar a navegação?"
+    },
+    {
+      "id": "t8",
+      "speaker": "rafa",
+      "text": "Olhei. Eu fiz um rascunho com os lançamentos no topo e as coleções logo abaixo. Dá pra mostrar na semana que vem."
+    },
+    {
+      "id": "t9",
+      "speaker": "lima",
+      "text": "E a busca eu resolvo trocando o motor. O atual não ignora acento, esse é o problema."
+    },
+    {
+      "id": "t10",
+      "speaker": "bia",
+      "text": "Se resolver o acento, já melhora muito."
+    },
+    {
+      "id": "t11",
+      "speaker": "camila",
+      "text": "Lima, o servidor atual aguenta um motor de busca novo?"
+    },
+    {
+      "id": "t12",
+      "speaker": "rafa",
+      "text": "Acho que aguenta, ele quase não tem acesso de madrugada."
+    },
+    {
+      "id": "t13",
+      "speaker": "lima",
+      "text": "Aguentar aguenta, mas eu prefiro um serviço gerenciado. Assim ninguém precisa cuidar disso de noite."
+    },
+    {
+      "id": "t14",
+      "speaker": "camila",
+      "text": "E quanto custa um serviço desses?"
+    },
+    {
+      "id": "t15",
+      "speaker": "lima",
+      "text": "Uns trezentos reais por mês, pelo volume que a gente tem."
+    },
+    {
+      "id": "t16",
+      "speaker": "bia",
+      "text": "Isso precisa passar pela Carla, do financeiro. Ela aprova qualquer gasto mensal novo."
+    },
+    {
+      "id": "t17",
+      "speaker": "camila",
+      "text": "Certo. Eu levo o orçamento pra Carla na segunda."
+    },
+    {
+      "id": "t18",
+      "speaker": "henrique",
+      "text": "E a divulgação? Eu queria lançar o site junto com a feira do livro, em março."
+    },
+    {
+      "id": "t19",
+      "speaker": "bia",
+      "text": "Março é apertado, mas faz sentido. A feira é a nossa maior vitrine."
+    },
+    {
+      "id": "t20",
+      "speaker": "rafa",
+      "text": "Março dá, se o layout fechar em dezembro."
+    },
+    {
+      "id": "t21",
+      "speaker": "lima",
+      "text": "Pra mim também dá, se o layout fechar até o Natal."
+    },
+    {
+      "id": "t22",
+      "speaker": "camila",
+      "text": "Então fica decidido: o site novo vai ao ar antes da feira do livro, na primeira semana de março."
+    },
+    {
+      "id": "t23",
+      "speaker": "henrique",
+      "text": "Perfeito. Eu monto o plano de divulgação e apresento até sexta que vem."
+    },
+    {
+      "id": "t24",
+      "speaker": "camila",
+      "text": "Rafa, o rascunho da navegação pode ser na quinta?"
+    },
+    {
+      "id": "t25",
+      "speaker": "rafa",
+      "text": "Pode. Eu mando o rascunho da navegação na quinta de manhã."
+    },
+    {
+      "id": "t26",
+      "speaker": "bia",
+      "text": "Manda pra mim também, que eu quero ver como ficam as coleções."
+    },
+    {
+      "id": "t27",
+      "speaker": "rafa",
+      "text": "Mando, claro."
+    },
+    {
+      "id": "t28",
+      "speaker": "camila",
+      "text": "Ah, e o Otávio, da gráfica, pediu pra gente manter a loja de livros físicos no site."
+    },
+    {
+      "id": "t29",
+      "speaker": "bia",
+      "text": "A loja fica. Metade das vendas ainda é livro físico."
+    },
+    {
+      "id": "t30",
+      "speaker": "lima",
+      "text": "A loja eu não mexo agora. Ela é de outro fornecedor e funciona bem."
+    },
+    {
+      "id": "t31",
+      "speaker": "camila",
+      "text": "Então combinado: a loja atual fica como está, e o redesign não mexe nela."
+    },
+    {
+      "id": "t32",
+      "speaker": "henrique",
+      "text": "E o blog? Ninguém atualiza aquilo desde o ano passado."
+    },
+    {
+      "id": "t33",
+      "speaker": "bia",
+      "text": "Talvez a gente transforme o blog numa newsletter. Não sei, tenho que pensar."
+    },
+    {
+      "id": "t34",
+      "speaker": "henrique",
+      "text": "Eu gosto da ideia, mas vamos ver isso depois."
+    },
+    {
+      "id": "t35",
+      "speaker": "camila",
+      "text": "Fica pra depois. Lima, a busca nova dá pra testar antes de dezembro acabar?"
+    },
+    {
+      "id": "t36",
+      "speaker": "bia",
+      "text": "Se der, eu quero testar com os nomes dos nossos autores."
+    },
+    {
+      "id": "t37",
+      "speaker": "lima",
+      "text": "Dá. Eu deixo a busca nova num ambiente de teste até o dia dezoito de dezembro."
+    },
+    {
+      "id": "t38",
+      "speaker": "bia",
+      "text": "Então eu separo uma lista com cem nomes de autores difíceis pra vocês testarem."
+    },
+    {
+      "id": "t39",
+      "speaker": "lima",
+      "text": "Ótimo, isso ajuda muito."
+    },
+    {
+      "id": "t40",
+      "speaker": "camila",
+      "text": "Mais alguma coisa? Rafa? Lima?"
+    },
+    {
+      "id": "t41",
+      "speaker": "rafa",
+      "text": "Só uma. A Júlia, que fez o site antigo, deixou os arquivos das fontes? Eu não achei."
+    },
+    {
+      "id": "t42",
+      "speaker": "bia",
+      "text": "Deixou. Eu te mando o link da pasta hoje."
+    },
+    {
+      "id": "t43",
+      "speaker": "camila",
+      "text": "Então é isso. A próxima reunião é sexta que vem, no mesmo horário. Obrigada, gente."
+    },
+    {
+      "id": "t44",
+      "speaker": "henrique",
+      "text": "Obrigado. Até sexta."
+    }
+  ],
+  "notes": [
+    {
+      "after_turn": "t9",
+      "text": "busca não ignora acento -> trocar o motor"
+    },
+    {
+      "after_turn": "t16",
+      "text": "serviço gerenciado ~R$300/mês, aprovar com a Carla"
+    },
+    {
+      "after_turn": "t22",
+      "text": "lançamento: 1ª semana de março, antes da feira"
+    },
+    {
+      "after_turn": "t31",
+      "text": "loja física fica como está"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "O site novo vai ao ar antes da feira do livro, na primeira semana de março.",
+      "turn": "t22",
+      "quote": "o site novo vai ao ar antes da feira do livro, na primeira semana de março"
+    },
+    {
+      "text": "A loja atual de livros físicos fica como está; o redesign não mexe nela.",
+      "turn": "t31",
+      "quote": "a loja atual fica como está, e o redesign não mexe nela"
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "camila",
+      "task": "Levar o orçamento do serviço de busca para a Carla, do financeiro",
+      "due": "2026-11-30",
+      "turn": "t17",
+      "quote": "Eu levo o orçamento pra Carla na segunda"
+    },
+    {
+      "owner": "henrique",
+      "task": "Montar e apresentar o plano de divulgação do site novo",
+      "due": "2026-12-04",
+      "turn": "t23",
+      "quote": "Eu monto o plano de divulgação e apresento até sexta que vem"
+    },
+    {
+      "owner": "rafa",
+      "task": "Enviar o rascunho da navegação",
+      "due": "2026-12-03",
+      "turn": "t25",
+      "quote": "Eu mando o rascunho da navegação na quinta de manhã"
+    },
+    {
+      "owner": "lima",
+      "task": "Deixar a busca nova num ambiente de teste",
+      "due": "2026-12-18",
+      "turn": "t37",
+      "quote": "Eu deixo a busca nova num ambiente de teste até o dia dezoito de dezembro"
+    },
+    {
+      "owner": "bia",
+      "task": "Separar uma lista com cem nomes de autores difíceis para testar a busca",
+      "due": null,
+      "turn": "t38",
+      "quote": "eu separo uma lista com cem nomes de autores difíceis"
+    },
+    {
+      "owner": "bia",
+      "task": "Mandar ao Rafa o link da pasta com os arquivos das fontes",
+      "due": "2026-11-27",
+      "turn": "t42",
+      "quote": "Eu te mando o link da pasta hoje"
+    }
+  ]
+}

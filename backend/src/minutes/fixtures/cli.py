@@ -13,7 +13,7 @@ import typer
 
 from minutes.adapters.claude_cli import ClaudeCLI
 from minutes.adapters.macos_say import MacOSSay
-from minutes.fixtures.cases import CASES, case_by_id
+from minutes.fixtures.cases import CASES, case_by_id, conditions_for
 from minutes.fixtures.generator import GenerationFailed, ScriptGenerator, case_problems
 from minutes.fixtures.ground_truth import problems
 from minutes.fixtures.render import RenderError, Variant, render, write_meeting
@@ -153,7 +153,7 @@ def run_render(
             typer.echo(f"STATUS Rendering {script.id} ({variant})")
             folder = out / variant / script.id
             try:
-                rendered = render(script, installed, variant)
+                rendered = render(script, installed, variant, conditions=conditions_for(script.id))
             except (RenderError, SpeechError) as e:
                 typer.echo(f"{script.id}: {e}", err=True)
                 failed += 1
