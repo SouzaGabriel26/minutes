@@ -157,6 +157,12 @@ def changed_since(repo: Path, base: str) -> list[str]:
     return [p for p in _git(repo, "diff", "--name-only", f"{base}...HEAD").splitlines() if p]
 
 
+def file_versions(repo: Path, path: str, limit: int) -> list[tuple[str, str]]:
+    """(commit, content) of the last `limit` commits that changed `path`, oldest first."""
+    commits = _git(repo, "log", f"-n{limit}", "--format=%H", "--", path).split()
+    return [(c, _git(repo, "show", f"{c}:{path}")) for c in reversed(commits)]
+
+
 def head(repo: Path) -> str:
     return _git(repo, "rev-parse", "HEAD").strip()
 
