@@ -532,32 +532,31 @@ reported, not gated. It never writes a baseline: re-baseline with the parts' `--
 
 **The gate in CI** (`.github/workflows/evals.yml`) runs on pull requests from `release/*` into
 `main`, on a pull request with the `eval` label (from its next push: adding the label starts no
-run), and by hand (Actions > Evals > Run workflow, on any branch). Whisper on a GitHub runner is more
-than 20x slower than on a Mac, so CI never transcribes; both jobs run on Linux in minutes, and only
-when the pull request changed a file the eval depends on (`minutes eval affected`, with the
-critical paths of each eval in `backend/src/minutes/evals/critical.py`):
+run), and by hand (Actions > Evals > Run workflow, on any branch). CI runs no eval: Whisper on a
+GitHub runner is more than 20x slower than on a Mac, and the summary's `claude -p` runs on your
+Claude subscription, with no API key and no secret in the repository. So both evals run on a Mac
+with `minutes eval --record`, and CI only checks the committed result, in seconds and for free.
+For each eval whose critical files the pull request changed (`minutes eval affected`, with the
+critical paths of each eval in `backend/src/minutes/evals/critical.py`; a transcription change counts for the summary too, which reads its transcripts), `minutes eval
+check-recorded --eval transcription|summary` passes only if `evals/results/latest.json` holds a
+passing run of that eval on those files as they are now (it compares a fingerprint of their
+content). To make one, on a Mac with the changes committed:
 
-- **Transcription** passes only if `evals/results/latest.json` is a passing run of the
-  transcription-critical files as they are now (`minutes eval check-recorded` compares a
-  fingerprint of their content). To make one, on a Mac with those changes committed:
+```bash
+export ANTHROPIC_MODEL=claude-opus-5-5   # the model the summary baselines were saved with
+uv run --directory backend minutes eval --record --repeats 2 --judge-model claude-opus-5-5
+git add evals/results/latest.json evals/transcripts && git commit -m "chore: record the eval run"
+```
 
-  ```bash
-  ANTHROPIC_MODEL=claude-opus-5-5 uv run --directory backend minutes eval --record --repeats 2 \
-    --judge-model claude-opus-5-5
-  git add evals/results/latest.json evals/transcripts && git commit -m "chore: record the eval run"
-  ```
-
-  The recorded verdict covers the transcription rows only (CI checks the summary itself), and
-  `--record` runs with the default `--rendered`, `--thresholds` and `--report-dir`, the ones the
-  fingerprint covers. `ANTHROPIC_MODEL` pins the summary model to the one CI uses, as any
-  `--save` of a summary baseline must. `--record` also keeps the headset transcripts it made in `evals/transcripts/`, for CI's summary
-  eval. The git history of `latest.json` is the eval history: `minutes eval history` shows the
-  gated metrics of the last recorded runs, one column per run.
-- **Summary** runs `minutes eval --no-transcription --repeats 2`: the summary eval on ideal
-  transcripts and on the recorded ones, with `claude -p` and the repository's `ANTHROPIC_API_KEY`
-  secret, with the baselines' models pinned in the workflow. The job summary shows the report and
-  the run's API cost. On a release pull request it runs again on every push while summary-critical
-  files differ from `main`, so push a Mac run's commits together.
+`--record` runs both evals in full (about an hour for the transcription, plus 2 summaries per
+fixture and source), records a verdict per eval, and refuses a run it could not vouch for: critical
+files not committed or changed during the run, renderings that are not the committed fixtures, or
+a non-default `--rendered`, `--thresholds` or `--report-dir`. Save summary baselines with the same
+`ANTHROPIC_MODEL`, since the gate reads another model as a quality change. It also keeps the
+headset transcripts it made in `evals/transcripts/`: `minutes eval --no-transcription` summarizes
+those instead of transcribing, a quicker local loop while working on the summary (it cannot be
+recorded). The git history of `latest.json` is the eval history: `minutes eval history` shows the
+gated metrics of the last recorded runs, one column per run.
 
 Details and known limits are under [Measuring transcription quality](#measuring-transcription-quality-minutes-eval-transcription)
 and [Measuring summary quality](#measuring-summary-quality-minutes-eval-summary).
@@ -647,7 +646,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/` | Python 3.12 backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation (every call logged with its purpose, model, tokens, cost and latency), `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
 | `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt: one structured call (`summarizer.py`, schema in `formats/summary_json.py`), the quote check (`evidence.py`) and the Markdown rendering (`render.py`) |
-| `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: every eval below, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json` and `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
+| `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: every eval below, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
 | `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`) and the clustering of voices across files (`linking.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |

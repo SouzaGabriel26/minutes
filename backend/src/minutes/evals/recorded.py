@@ -1,10 +1,11 @@
-"""The transcription eval's result recorded on a Mac, for CI to check (#90).
+"""The evals' result recorded on a Mac, for CI to check (#90).
 
 `minutes eval --record` writes `evals/results/latest.json`: the run's results
-file (`eval_report.py`) with the fingerprint of the transcription-critical files
-it measured (`critical.py`). Committed, it is what lets a release pull request
-that changed transcription code pass CI, which cannot run Whisper fast enough;
-its git history is the eval history (#92).
+file (`eval_report.py`) with, per eval, the fingerprint of the critical files it
+measured (`critical.py`) and its verdict. Committed, it is what lets a release
+pull request that changed eval-critical code pass CI, which runs neither Whisper
+(too slow without a Mac) nor `claude -p` (no API key): its git history is the
+eval history (#92).
 """
 
 from datetime import datetime
@@ -14,9 +15,9 @@ from pydantic import BaseModel, ConfigDict, JsonValue
 from minutes.fixtures.cli import REPO
 from minutes.formats.timestamps import format_iso
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2  # 2: a verdict per eval
 # Committed by `minutes eval --record`: the result CI checks, and the transcripts
-# its summary eval reads.
+# `minutes eval --no-transcription` reads.
 RECORDED = REPO / "evals" / "results" / "latest.json"
 RECORDED_TRANSCRIPTS = REPO / "evals" / "transcripts"
 
@@ -27,8 +28,8 @@ class RecordedJson(BaseModel):
     schema_version: int
     recorded_at: str
     commit: str  # HEAD when it ran; informational, the fingerprint is what is checked
-    fingerprints: dict[str, str]  # eval ("transcription") -> `critical.fingerprint`
-    passed: bool
+    fingerprints: dict[str, str]  # eval ("transcription", "summary") -> `critical.fingerprint`
+    passed: dict[str, bool]  # eval -> whether its gated metrics passed
     results: JsonValue  # `eval_report.encode_results`, as a JSON object
 
 
@@ -36,7 +37,7 @@ def encode_recorded(
     recorded_at: datetime,
     commit: str,
     fingerprints: dict[str, str],
-    passed: bool,
+    passed: dict[str, bool],
     results: JsonValue,
 ) -> str:
     model = RecordedJson(
@@ -68,6 +69,8 @@ def problems(recorded: RecordedJson | None, name: str, fingerprint: str) -> list
             f"the recorded {name} result measured other code "
             f"(recorded {recorded.fingerprints.get(name, 'none')[:12]}, now {fingerprint[:12]})"
         )
-    if not recorded.passed:
-        found.append(f"the recorded run ({recorded.recorded_at}) did not pass its thresholds")
+    if not recorded.passed.get(name, False):
+        found.append(
+            f"the recorded {name} eval ({recorded.recorded_at}) did not pass its thresholds"
+        )
     return found

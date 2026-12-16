@@ -261,13 +261,13 @@ def test_a_summary_failure_does_not_fail_the_recorded_transcription() -> None:
 
 
 def test_record_writes_the_result_and_the_transcripts(recording: Path) -> None:
-    result = invoke(recording, "--record")
+    result = invoke(recording, "--record", "--repeats", "2")
     assert result.exit_code == 0, result.output
     assert "Commit both." in result.output
     recorded = json.loads((recording / "results" / "latest.json").read_text(encoding="utf-8"))
-    assert recorded["fingerprints"] == {"transcription": FINGERPRINT}
+    assert recorded["fingerprints"] == {"transcription": FINGERPRINT, "summary": FINGERPRINT}
     assert recorded["commit"] == "abc123"
-    assert recorded["passed"] is True
+    assert recorded["passed"] == {"transcription": True, "summary": True}
     assert recorded["results"]["passed"] is True
     # Only the sources the summary reads, and only what it reads.
     copied = sorted(
@@ -276,9 +276,10 @@ def test_record_writes_the_result_and_the_transcripts(recording: Path) -> None:
     assert "headset/sample-pt/transcript.md" in copied
     assert not any(c.startswith("speakers") or c.endswith(".wav") for c in copied)
 
-    check = runner.invoke(app, ["eval", "check-recorded"])
-    assert check.exit_code == 0, check.output
-    assert "matches this code" in check.output
+    for name in ("transcription", "summary"):
+        check = runner.invoke(app, ["eval", "check-recorded", "--eval", name])
+        assert check.exit_code == 0, check.output
+        assert f"recorded {name} run matches this code" in check.output
 
 
 def test_record_refuses_uncommitted_critical_files(
@@ -287,24 +288,40 @@ def test_record_refuses_uncommitted_critical_files(
     from minutes.evals import critical
 
     monkeypatch.setattr(critical, "uncommitted", lambda _repo, _name: ["voices/stage.py"])
-    result = invoke(recording, "--record")
+    result = invoke(recording, "--record", "--repeats", "2")
     assert result.exit_code == 1
     assert "commit or stash these first" in result.output
     assert not (recording / "rendered" / "eval").exists()  # refused before transcribing
 
 
-def test_record_needs_the_transcription(recording: Path) -> None:
-    assert invoke(recording, "--record", "--no-transcription").exit_code == 2
+def test_record_needs_a_full_run_with_repeats(recording: Path) -> None:
+    assert invoke(recording, "--record", "--repeats", "2", "--no-transcription").exit_code == 2
+    assert invoke(recording, "--record", "--repeats", "2", "--no-summary").exit_code == 2
+    assert invoke(recording, "--record").exit_code == 2  # one repeat
+    assert not (recording / "results" / "latest.json").exists()
+
+
+def test_record_refuses_code_that_changed_during_the_run(
+    recording: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from minutes.evals import critical
+
+    calls = iter([FINGERPRINT, FINGERPRINT, "0" * 64, FINGERPRINT])
+    monkeypatch.setattr(critical, "fingerprint", lambda _repo, _name: next(calls))
+    result = invoke(recording, "--record", "--repeats", "2")
+    assert result.exit_code == 1
+    assert "changed while the eval ran" in result.output
+    assert not (recording / "results" / "latest.json").exists()
 
 
 def test_without_transcription_the_summary_reads_the_recorded_transcripts(
     recording: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    assert invoke(recording, "--record").exit_code == 0
-    shutil.rmtree(recording / "rendered")  # CI has no rendered audio
+    assert invoke(recording, "--record", "--repeats", "2").exit_code == 0
+    shutil.rmtree(recording / "rendered")  # no rendered audio needed
 
     def no_transcriber(_: object) -> None:
-        raise AssertionError("CI must not transcribe")
+        raise AssertionError("--no-transcription must not transcribe")
 
     monkeypatch.setattr(transcription_eval, "_transcriber", no_transcriber)
     result = invoke(recording, "--no-transcription")
@@ -321,25 +338,29 @@ def test_check_recorded_fails_on_other_code_or_a_failed_run(
 ) -> None:
     from minutes.evals import critical
 
-    missing = runner.invoke(app, ["eval", "check-recorded"])
+    missing = runner.invoke(app, ["eval", "check-recorded", "--eval", "transcription"])
     assert missing.exit_code == 1
     assert "no recorded result" in missing.output
     assert "minutes eval --record" in missing.output
 
-    assert invoke(recording, "--record").exit_code == 0
+    assert invoke(recording, "--record", "--repeats", "2").exit_code == 0
     monkeypatch.setattr(critical, "fingerprint", lambda _repo, _name: "0" * 64)
-    other = runner.invoke(app, ["eval", "check-recorded"])
+    other = runner.invoke(app, ["eval", "check-recorded", "--eval", "summary"])
     assert other.exit_code == 1
     assert "measured other code" in other.output
 
     path = recording / "results" / "latest.json"
     data = json.loads(path.read_text(encoding="utf-8"))
-    data["passed"] = False
+    data["passed"]["summary"] = False
     path.write_text(json.dumps(data), encoding="utf-8")
     monkeypatch.setattr(critical, "fingerprint", lambda _repo, _name: FINGERPRINT)
-    failed_run = runner.invoke(app, ["eval", "check-recorded"])
+    failed_run = runner.invoke(app, ["eval", "check-recorded", "--eval", "summary"])
     assert failed_run.exit_code == 1
+    assert "recorded summary eval" in failed_run.output
     assert "did not pass" in failed_run.output
+    # Each eval has its own verdict: the transcription still passed.
+    ok = runner.invoke(app, ["eval", "check-recorded", "--eval", "transcription"])
+    assert ok.exit_code == 0, ok.output
 
 
 def test_the_report_ends_with_the_name_confidence_when_names_were_scored(repo: Path) -> None:
@@ -367,6 +388,6 @@ def test_record_needs_every_committed_fixture_rendered_as_it_is(
         "speakers/other-pt: not rendered",
         f"speakers/{script.id}: not rendered",
     ]
-    result = invoke(recording, "--record")
+    result = invoke(recording, "--record", "--repeats", "2")
     assert result.exit_code == 1
     assert "render them first" in result.output

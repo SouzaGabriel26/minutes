@@ -29,7 +29,8 @@ def table(runs: Sequence[RecordedRun]) -> list[str]:
     for column in columns:
         ids += [i for i in column if i not in ids]
     header = ["metric"] + [
-        f"{r.recorded.recorded_at[:10]} `{r.commit[:7]}` {'pass' if r.recorded.passed else 'FAIL'}"
+        f"{r.recorded.recorded_at[:10]} `{r.commit[:7]}` "
+        + ("pass" if all(r.recorded.passed.values()) else "FAIL")
         for r in runs
     ]
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]

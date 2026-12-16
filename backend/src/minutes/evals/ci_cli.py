@@ -5,10 +5,12 @@ Registered on the `minutes eval` app.
 - `affected --base <ref>` prints, per eval, whether the files changed since
   `<ref>` can move its numbers (`critical.py`), as `name=true|false` lines that
   GitHub Actions reads from `$GITHUB_OUTPUT`.
-- `check-recorded` exits 1 unless `evals/results/latest.json` is a passing run
-  of the transcription-critical files as they are now, and says how to record one.
+- `check-recorded --eval <name>` exits 1 unless `evals/results/latest.json` holds
+  a passing run of that eval on its critical files as they are now, and says how
+  to record one. CI runs no eval itself: it checks the recorded run.
 """
 
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
@@ -19,7 +21,18 @@ from minutes.evals.cli import app
 from minutes.evals.recorded import RECORDED, RecordedJson, decode_recorded, problems
 from minutes.fixtures.cli import REPO
 
-RECORD_COMMAND = "uv run --directory backend minutes eval --record"
+# The models the summary baselines were saved with (README, "The gate in CI").
+RECORD_COMMAND = (
+    "ANTHROPIC_MODEL=claude-opus-5-5 uv run --directory backend minutes eval --record "
+    "--repeats 2 --judge-model claude-opus-5-5"
+)
+
+
+class Recorded(StrEnum):
+    """An eval `--record` vouches for."""
+
+    TRANSCRIPTION = critical.TRANSCRIPTION
+    SUMMARY = critical.SUMMARY
 
 
 @app.command()
@@ -38,21 +51,25 @@ def affected(
 
 @app.command(name="check-recorded")
 def check_recorded(
+    eval_name: Annotated[
+        Recorded, typer.Option("--eval", help="The eval whose recorded run to check.")
+    ],
     recorded: Annotated[
         Path | None,
         typer.Option(help="Recorded result.", show_default="evals/results/latest.json"),
     ] = None,
 ) -> None:
-    """Exit 1 unless the recorded transcription run passed on the code as it is now."""
+    """Exit 1 unless the recorded run of the eval passed on the code as it is now."""
     recorded = recorded or RECORDED
+    name = eval_name.value
     try:
-        fingerprint = critical.fingerprint(REPO, critical.TRANSCRIPTION)
+        fingerprint = critical.fingerprint(REPO, name)
     except (critical.GitError, OSError) as e:
         typer.echo(f"cannot fingerprint the code: {e}", err=True)
         raise typer.Exit(1) from e
-    found = problems(_load(recorded), critical.TRANSCRIPTION, fingerprint)
+    found = problems(_load(recorded), name, fingerprint)
     if found:
-        typer.echo("The transcription eval has no passing recorded run for this code:", err=True)
+        typer.echo(f"The {name} eval has no passing recorded run for this code:", err=True)
         for problem in found:
             typer.echo(f"  - {problem}", err=True)
         typer.echo(
@@ -61,7 +78,7 @@ def check_recorded(
             err=True,
         )
         raise typer.Exit(1)
-    typer.echo(f"The recorded transcription run matches this code ({fingerprint[:12]}) and passed.")
+    typer.echo(f"The recorded {name} run matches this code ({fingerprint[:12]}) and passed.")
 
 
 def _load(path: Path) -> RecordedJson | None:
