@@ -4,12 +4,18 @@
 Together they cover 1:1, daily standup, interview, a group of 4+ and crosstalk,
 in both Portuguese and English. `group-en` is long enough (about six minutes of
 speech) to span more than one audio chunk once rendered (#12).
+
+The last four are harder on purpose (#94), so the evals do not sit at their
+ceiling: a call with a bad line (`Conditions.line`), heavy overlap between remote
+voices, a meeting long enough for three audio chunks, and names that are
+ambiguous, nicknames or said only once (for the speaker-name eval).
 """
 
 from dataclasses import dataclass
 from datetime import date
 
 from minutes.domain.script import MeetingKind, ScriptLanguage
+from minutes.fixtures.render import CallLine, Conditions
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,6 +30,7 @@ class Case:
     min_action_items: int
     min_overlaps: int  # turns with overlaps_previous
     brief: str  # the scenario, in English; the LLM writes in `language`
+    conditions: Conditions = Conditions()  # how hard the rendering is
 
 
 CASES: tuple[Case, ...] = (
@@ -129,6 +136,86 @@ CASES: tuple[Case, ...] = (
             "a delivery-slots feature and its price, and set dates for the next deliveries."
         ),
     ),
+    Case(
+        id="noisy-call-en",
+        kind=MeetingKind.GROUP,
+        language="en",
+        on=date(2026, 11, 24),
+        participants=4,
+        turns=(30, 48),
+        min_decisions=2,
+        min_action_items=4,
+        min_overlaps=3,
+        brief=(
+            "Escalation call between you (an account engineer at a software vendor), your "
+            "support lead, and two people at a customer, a logistics company, who dial in "
+            "from a noisy warehouse office on a bad connection. Their nightly data import "
+            "keeps failing; people ask each other to repeat things, numbers are read out "
+            "and confirmed, and the call ends with a workaround, a fix date and a follow-up "
+            "call."
+        ),
+        # The other side's audio: a phone bridge from a noisy room, losing packets.
+        conditions=Conditions(line=CallLine(noise_rms=700, narrowband=True, loss=0.02)),
+    ),
+    Case(
+        id="overlap-en",
+        kind=MeetingKind.CROSSTALK,
+        language="en",
+        on=date(2026, 11, 25),
+        participants=5,
+        turns=(40, 60),
+        min_decisions=2,
+        min_action_items=4,
+        min_overlaps=18,
+        brief=(
+            "Launch go/no-go call for a new mobile app release, the day before launch. You "
+            "chair it; a QA lead, a marketing manager, a backend engineer and a support "
+            "manager talk over each other about a crash found that morning, the press "
+            "embargo and support staffing. Interruptions often come from two remote people "
+            "at once, and short back-channel replies (yeah, right, wait) overlap longer "
+            "turns."
+        ),
+        # Interruptions reach twice as far back, so two voices share long stretches.
+        conditions=Conditions(overlap_ms=3_000),
+    ),
+    Case(
+        id="long-pt",
+        kind=MeetingKind.GROUP,
+        language="pt",
+        on=date(2026, 11, 26),
+        participants=5,
+        turns=(100, 140),
+        min_decisions=5,
+        min_action_items=7,
+        min_overlaps=4,
+        brief=(
+            "Monthly operations review of a regional chain of veterinary clinics. You are "
+            "the operations director; the finance manager, the head veterinarian, the "
+            "people manager and the IT coordinator each present their area. Long enough "
+            "for three audio chunks (over ten minutes of speech): many topics, some "
+            "decided, some floated and left open, and owners and dates for the follow-ups "
+            "spread across the whole meeting, the last ones near the end."
+        ),
+    ),
+    Case(
+        id="names-pt",
+        kind=MeetingKind.GROUP,
+        language="pt",
+        on=date(2026, 11, 27),
+        participants=5,
+        turns=(36, 56),
+        min_decisions=2,
+        min_action_items=4,
+        min_overlaps=0,
+        brief=(
+            "Kickoff of a website redesign at a small publishing house. You are the project "
+            "manager. Two of the others share a first name and are told apart only by a "
+            "nickname for one and the surname for the other; another is called only by a "
+            "nickname that is not her first name; the last one is named once, at the start, "
+            "and never again. People who are not in the meeting are also mentioned by name, "
+            "and some people are addressed by name right before someone else answers."
+        ),
+    ),
 )
 
 
@@ -137,3 +224,12 @@ def case_by_id(case_id: str) -> Case:
         if case.id == case_id:
             return case
     raise KeyError(f"unknown case {case_id!r}; known: {', '.join(c.id for c in CASES)}")
+
+
+def conditions_for(case_id: str) -> Conditions:
+    """A case's rendering conditions; a hand-written fixture outside the catalogue
+    renders clean."""
+    try:
+        return case_by_id(case_id).conditions
+    except KeyError:
+        return Conditions()

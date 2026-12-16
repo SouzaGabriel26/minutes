@@ -468,9 +468,13 @@ eval. The backend alone (`ruff`, `pytest`) also runs on Linux with [`uv`](https:
 on the first `uv run`. Every backend command runs as `uv run --directory backend minutes …`;
 `--help` lists them.
 
-**Try the pipeline without recording anyone.** `fixtures/meetings/` holds six synthetic meetings
+**Try the pipeline without recording anyone.** `fixtures/meetings/` holds ten synthetic meetings
 (Portuguese and English, two to five people), each a `script.json` with its ground-truth action
-items. One command speaks a fixture with macOS `say`, transcribes it, summarizes it and scores
+items. Four of them are harder on purpose (`backend/src/minutes/fixtures/cases.py`): `noisy-call-en` renders the other
+side through a bad call line (far-end noise, a telephone band with 8-bit mu-law, 2% of 20 ms
+packets lost), `overlap-en` has remote voices talking over each other for up to 3 s, `long-pt` is
+long enough for three audio files, and `names-pt` has two people with the same first name, a
+nickname, a name said only once and absent people named. One command speaks a fixture with macOS `say`, transcribes it, summarizes it and scores
 both against the committed baselines:
 
 ```bash
