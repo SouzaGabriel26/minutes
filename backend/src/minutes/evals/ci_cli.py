@@ -1,5 +1,6 @@
-"""`minutes eval affected` and `minutes eval check-recorded`: what CI runs to gate
-a pull request without a Mac (#90). Registered on the `minutes eval` app.
+"""`minutes eval affected`, `check-recorded` and `history`: what CI runs to gate a
+pull request without a Mac (#90), and the recorded runs over time (#92).
+Registered on the `minutes eval` app.
 
 - `affected --base <ref>` prints, per eval, whether the files changed since
   `<ref>` can move its numbers (`critical.py`), as `name=true|false` lines that
@@ -13,7 +14,7 @@ from typing import Annotated
 
 import typer
 
-from minutes.evals import critical
+from minutes.evals import critical, history
 from minutes.evals.cli import app
 from minutes.evals.recorded import RECORDED, RecordedJson, decode_recorded, problems
 from minutes.fixtures.cli import REPO
@@ -71,3 +72,22 @@ def _load(path: Path) -> RecordedJson | None:
     except (OSError, ValueError) as e:
         typer.echo(f"cannot read {path}: {e}", err=True)
         return None
+
+
+@app.command(name="history")
+def history_cmd(
+    last: Annotated[int, typer.Option(min=1, help="How many recorded runs to show.")] = 6,
+) -> None:
+    """Show the gated metrics of the last recorded runs (the git history of
+    evals/results/latest.json), one column per run."""
+    path = str(RECORDED.relative_to(REPO))
+    try:
+        versions = critical.file_versions(REPO, path, last)
+    except critical.GitError as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(1) from e
+    runs, skipped = history.decode_versions(versions)
+    for line in history.table(runs):
+        typer.echo(line)
+    for reason in skipped:
+        typer.echo(f"skipped {reason}", err=True)
