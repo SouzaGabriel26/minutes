@@ -85,6 +85,14 @@ def test_changed_since_a_base(repo: Path) -> None:
         critical.changed_since(repo, "no-such-ref")
 
 
+def test_changed_since_names_both_sides_of_a_rename(repo: Path) -> None:
+    git(repo, "checkout", "-q", "-b", "feature")
+    git(repo, "mv", MERGE, "elsewhere.py")  # out of a critical folder
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "move")
+    assert sorted(critical.changed_since(repo, "main")) == [MERGE, "elsewhere.py"]
+    assert critical.affected(critical.changed_since(repo, "main"))[TRANSCRIPTION]
+
+
 def test_uncommitted_names_both_sides_of_a_rename(repo: Path) -> None:
     git(repo, "mv", MERGE, "backend/src/minutes/transcription/merged.py")
     assert critical.uncommitted(repo, TRANSCRIPTION) == [

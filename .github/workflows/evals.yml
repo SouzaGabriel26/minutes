@@ -15,7 +15,10 @@ name: Evals
 #   summary-critical files differ from main: push the Mac run's commits together.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    # No `labeled`: a label event would join the concurrency group below, cancel a
+    # running gate and replace its results with skipped jobs, which count as passing.
+    # After adding the `eval` label, push or run the workflow by hand on the branch.
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       summary:
@@ -33,16 +36,10 @@ permissions:
 jobs:
   affected:
     name: Which evals the changes can move
-    # Adding any other label must not start a paid run again.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (
-        (github.event.action != 'labeled' || github.event.label.name == 'eval') &&
-        (
-          (github.base_ref == 'main' && startsWith(github.head_ref, 'release/')) ||
-          contains(github.event.pull_request.labels.*.name, 'eval')
-        )
-      )
+      (github.base_ref == 'main' && startsWith(github.head_ref, 'release/')) ||
+      contains(github.event.pull_request.labels.*.name, 'eval')
     runs-on: ubuntu-latest
     outputs:
       transcription: ${{ steps.affected.outputs.transcription }}
@@ -77,7 +74,8 @@ jobs:
     needs: affected
     if: needs.affected.outputs.summary == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 40 summary calls and 20 judge calls in a row; not measured yet.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
