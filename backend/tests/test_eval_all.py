@@ -1,0 +1,202 @@
+import json
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from minutes.cli import app
+from minutes.domain.script import MeetingScript
+from minutes.domain.summary import Summary
+from minutes.evals import all_cli
+from minutes.evals import transcription_cli as transcription_eval
+from minutes.evals.judge import Judgment
+from test_eval_summary import (
+    JUDGMENT,
+    FakeJudge,
+    FakeSummarizer,
+    StructuredSummarizer,
+    write_script,
+)
+from test_eval_transcription import PERFECT, FakeTranscriber, rendered
+
+runner = CliRunner()
+
+THRESHOLDS = """
+[summary]
+sources = ["ideal", "headset"]
+
+[[metric]]
+id = "transcription.all.wer"
+max = 0.15
+
+[[metric]]
+id = "transcription.all.speaker_accuracy"
+min = 0.75
+
+[[metric]]
+id = "summary.headset.quote_recall"
+min = 0.80
+
+[[metric]]
+id = "summary.ideal.judge_precision"
+gate = false
+"""
+
+
+@pytest.fixture
+def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, script: MeetingScript) -> Path:
+    """One rendered fixture in both variants, its script, thresholds, fake engines,
+    and every output under tmp_path."""
+    for variant in ("headset", "speakers"):
+        rendered(tmp_path / "rendered" / variant / script.id, script)
+    write_script(tmp_path / "scripts", script)
+    (tmp_path / "thresholds.toml").write_text(THRESHOLDS, encoding="utf-8")
+    (tmp_path / "baselines").mkdir()
+    monkeypatch.setattr(transcription_eval, "_transcriber", lambda _: FakeTranscriber(PERFECT))
+    monkeypatch.setattr(all_cli, "summarizer", lambda: StructuredSummarizer())
+    monkeypatch.setattr(all_cli, "LLMJudge", lambda _: FakeJudge(JUDGMENT))
+    monkeypatch.setattr(all_cli, "BASELINES", tmp_path / "baselines")
+    monkeypatch.setattr(all_cli, "SCRIPTS", tmp_path / "scripts")
+    return tmp_path
+
+
+def invoke(repo: Path, *args: str):
+    return runner.invoke(
+        app,
+        [
+            "eval",
+            "--rendered",
+            str(repo / "rendered"),
+            "--thresholds",
+            str(repo / "thresholds.toml"),
+            "--report-dir",
+            str(repo / "out"),
+            "--runs",
+            "1",
+            *args,
+        ],
+    )
+
+
+def test_a_clean_run_passes_and_writes_both_files(repo: Path) -> None:
+    result = invoke(repo)
+    assert result.exit_code == 0, result.output
+    report = (repo / "out" / "report.md").read_text(encoding="utf-8")
+    assert report in result.output
+    assert "**PASS**: 3 of 3 gated metrics within their thresholds" in report
+    assert "| `transcription.all.wer` | – | 0.0% |  |  | ≤ 15.0% | pass |" in report
+    assert "| `summary.ideal.judge_precision` | – | 50.0% |  |  |  | report only |" in report
+    # The judge's extra item is a failure of that case, listed under its source.
+    assert "### Summary on ideal transcripts" in report
+    assert "  - judge extra: Ana — contratar designer" in report
+
+    results = json.loads((repo / "out" / "results.json").read_text(encoding="utf-8"))
+    assert results["passed"] is True
+    assert [m["id"] for m in results["metrics"]][0] == "transcription.all.wer"
+    assert set(results["summary"]) == {"ideal", "headset"}
+    assert results["summary"]["headset"]["transcripts"] == "fixtures/rendered/eval/headset"
+    assert "all" in results["transcription"]["results"]
+    assert (repo / "out" / "summaries" / "headset" / "sample-pt.md").exists()
+
+
+def test_a_regression_against_the_baseline_exits_1(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert invoke(repo, "--no-summary").exit_code == 0
+    last = repo / "rendered" / "eval" / transcription_eval.LAST_RUN_NAME
+    (repo / "baselines" / "transcription.json").write_text(last.read_text(), encoding="utf-8")
+    # A lost line: worse than the baseline beyond its tolerance.
+    monkeypatch.setattr(transcription_eval, "_transcriber", lambda _: FakeTranscriber(PERFECT[:2]))
+    result = invoke(repo, "--no-summary")
+    assert result.exit_code == 1, result.output
+    report = (repo / "out" / "report.md").read_text(encoding="utf-8")
+    assert "**FAIL**" in report
+    assert "- `transcription.all.wer`: " in report
+    assert "worse than the baseline by" in report
+    # The case behind it, with its baseline and the tolerance.
+    assert "- **headset/sample-pt**" in report
+    assert "  - worse: wer 0.0% → " in report
+    # Skipped summary rows neither pass nor fail.
+    assert "| `summary.headset.quote_recall` |  |  |  |  | ≥ 80.0% | skipped |" in report
+
+
+class NoItems(StructuredSummarizer):
+    """A structured summary that lost its action item."""
+
+    def summarize(
+        self, transcript_md: str, notes_md: str | None, attendees=(), named=None
+    ) -> Summary:
+        summary = super().summarize(transcript_md, notes_md, attendees, named)
+        assert summary.structured is not None
+        return replace(summary, structured=replace(summary.structured, action_items=()))
+
+
+def test_a_summary_below_its_floor_fails(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(all_cli, "LLMJudge", lambda _: FakeJudge(Judgment(())))
+    monkeypatch.setattr(all_cli, "summarizer", lambda: NoItems())
+    result = invoke(repo)
+    assert result.exit_code == 1
+    assert "`summary.headset.quote_recall`: below the floor 80.0%" in result.output
+
+
+def test_a_failed_summary_step_fails_the_run(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(all_cli, "summarizer", lambda: FakeSummarizer(fail=True))
+    result = invoke(repo)
+    assert result.exit_code == 1
+    report = (repo / "out" / "report.md").read_text(encoding="utf-8")
+    assert "summary on ideal: sample-pt: claude CLI not found" in report
+    # Nothing was summarized, so the summary rows are skipped; the error fails the run.
+    assert json.loads((repo / "out" / "results.json").read_text())["passed"] is False
+
+
+def test_unreadable_thresholds_stop_before_running(repo: Path) -> None:
+    (repo / "thresholds.toml").write_text("[[metric]]\nid = 'x'\n", encoding="utf-8")
+    result = invoke(repo)
+    assert result.exit_code == 1
+    assert "invalid thresholds" in result.output
+    assert not (repo / "out").exists()
+
+
+def test_the_parts_still_run_alone(repo: Path) -> None:
+    result = runner.invoke(
+        app, ["eval", "transcription", "--rendered", str(repo / "rendered"), "--runs", "1"]
+    )
+    assert result.exit_code == 0, result.output
+    assert not (repo / "out").exists()
+
+
+def test_a_baseline_from_another_machine_does_not_gate_time(repo: Path) -> None:
+    assert invoke(repo, "--no-summary").exit_code == 0
+    last = repo / "rendered" / "eval" / transcription_eval.LAST_RUN_NAME
+    data = json.loads(last.read_text())
+    data["environment"]["chip"] = "another chip"
+    (repo / "baselines" / "transcription.json").write_text(json.dumps(data), encoding="utf-8")
+    (repo / "thresholds.toml").write_text(
+        THRESHOLDS + '\n[[metric]]\nid = "transcription.all.seconds"\n', encoding="utf-8"
+    )
+    result = invoke(repo, "--no-summary")
+    assert result.exit_code == 0, result.output
+    assert "| `transcription.all.seconds` | – |" in result.output
+
+
+def test_repeats_feed_the_quote_gate(repo: Path) -> None:
+    result = invoke(repo, "--repeats", "2")
+    assert result.exit_code == 0, result.output
+    results = json.loads((repo / "out" / "results.json").read_text(encoding="utf-8"))
+    assert len(results["summary"]["headset"]["quote_repeats"]) == 2
+    recall = next(m for m in results["metrics"] if m["id"] == "summary.headset.quote_recall")
+    assert recall["current"] == 1.0
+
+
+def test_a_quoted_item_under_another_owner_is_a_gate_miss(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(all_cli, "summarizer", lambda: StructuredSummarizer("Ana Souza"))
+    result = invoke(repo)
+    assert result.exit_code == 1
+    report = (repo / "out" / "report.md").read_text(encoding="utf-8")
+    assert (
+        "  - missed: Bruno Lima: Terminar os testes de pagamento "
+        "(quoted, but under another owner)" in report
+    )

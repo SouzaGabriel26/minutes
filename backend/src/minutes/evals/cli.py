@@ -48,7 +48,10 @@ BASELINES = REPO / "evals" / "baselines"
 SUMMARIES_DIR = REPO / "evals" / "runs" / "summary"
 
 
-app = typer.Typer(help="Score the pipeline against the fixtures.", no_args_is_help=True)
+app = typer.Typer(
+    help="Score the pipeline against the fixtures: every eval, gated on evals/thresholds.toml, "
+    "or one part with a subcommand."
+)
 app.command()(transcription)
 
 
