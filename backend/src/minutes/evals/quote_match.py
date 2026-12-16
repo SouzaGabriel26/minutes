@@ -60,14 +60,17 @@ class GoldItem:
     quote: str
     person: str  # the owner's name in the script
     is_user: bool  # the owner is the user ("You" in the script)
+    # Everyone in the meeting: a first name two of them share names neither.
+    people: tuple[str, ...] = ()
 
 
 def owner_is(owner: str, gold: GoldItem) -> bool:
     """Whether `owner`, as summary.md shows it, names the gold item's person: the
-    same full name or a first name (`attendee_named`), or "Me" for the user."""
+    same full name, or a first name no one else in the meeting has
+    (`attendee_named`), or "Me" for the user."""
     if gold.is_user and normalize(owner) in USER_OWNERS:
         return True
-    return attendee_named(owner, [gold.person]) == gold.person
+    return attendee_named(owner, gold.people or (gold.person,)) == gold.person
 
 
 def match_by_quote_and_owner(
