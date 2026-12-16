@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -8,13 +9,19 @@ from typer.testing import CliRunner
 
 from minutes.cli import app
 from minutes.domain.script import MeetingScript
-from minutes.domain.summary import ActionItem, Evidence, StructuredSummary, Summary
+from minutes.domain.summary import (
+    ActionItem,
+    Evidence,
+    SpeakerIdentity,
+    StructuredSummary,
+    Summary,
+)
 from minutes.evals import cli as eval_cli
 from minutes.evals.baseline_json import AGGREGATE, decode_scores, encode_run
 from minutes.evals.cli import run_summary_eval
 from minutes.evals.judge import Judgment, SummaryItem
 from minutes.evals.report import report_lines
-from minutes.evals.summary import Run, Score, aggregate, evaluate, score_kind
+from minutes.evals.summary import Run, Score, aggregate, evaluate, evaluate_quotes, score_kind
 from minutes.formats.script_json import encode_script
 from minutes.ports.summarizer import SummaryError
 
@@ -142,6 +149,57 @@ def test_a_structured_summary_is_also_matched_by_quote(script: MeetingScript) ->
     assert evaluate(script, FakeSummarizer(), FakeJudge(JUDGMENT)).quotes is None
 
 
+def test_the_gate_match_needs_the_owner_as_summary_md_shows_it(script: MeetingScript) -> None:
+    def owned(summarizer: StructuredSummarizer) -> Score:
+        result = evaluate(script, summarizer, FakeJudge(JUDGMENT))
+        assert result.quotes is not None
+        return result.quotes.owned.score
+
+    assert owned(StructuredSummarizer("Bruno")) == Score(1, 1, 1, 1)
+    assert owned(StructuredSummarizer("bruno lima")) == Score(1, 1, 1, 1)
+    assert owned(StructuredSummarizer("Ana")) == Score(1, 1, 0, 0)
+    # An unnamed label is not an owner the reader can act on.
+    assert owned(StructuredSummarizer("Them (Speaker 1)")) == Score(1, 1, 0, 0)
+    # A label the summary named is read as its name.
+    assert owned(NamedLabelSummarizer("Bruno")) == Score(1, 1, 1, 1)
+    assert owned(NamedLabelSummarizer("Caio")) == Score(1, 1, 0, 0)
+
+
+class NamedLabelSummarizer(StructuredSummarizer):
+    """Bruno's task given to "Them (Speaker 1)", a label the summary names `name`."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__("Them (Speaker 1)")
+        self.name = name
+
+    def summarize(
+        self, transcript_md: str, notes_md: str | None, attendees=(), named=None
+    ) -> Summary:
+        summary = super().summarize(transcript_md, notes_md)
+        assert summary.structured is not None
+        speaker = SpeakerIdentity("Them (Speaker 1)", self.name, None, None, "high")
+        structured = replace(summary.structured, speakers=(speaker,))
+        return replace(summary, structured=structured)
+
+
+def test_the_user_owns_tasks_as_me(script: MeetingScript) -> None:
+    user_task = replace(
+        script.action_items[0], owner=script.you, quote="eu termino os testes de pagamento"
+    )
+    mine = replace(script, action_items=(user_task,))
+    for owner, found in (("Me", 1), ("Ana Souza", 1), ("Bruno", 0)):
+        result = evaluate(mine, StructuredSummarizer(owner), FakeJudge(Judgment(())))
+        assert result.quotes is not None
+        assert result.quotes.owned.score.found == found, owner
+
+
+def test_a_repeat_is_scored_in_code_without_the_judge(script: MeetingScript) -> None:
+    quotes = evaluate_quotes(script, StructuredSummarizer())
+    assert quotes is not None
+    assert quotes.owned.score == Score(1, 1, 1, 1)
+    assert evaluate_quotes(script, FakeSummarizer()) is None
+
+
 def test_a_task_found_by_quote_but_not_by_the_judge_is_an_owner_miss(
     script: MeetingScript,
 ) -> None:
@@ -168,8 +226,9 @@ def test_report_shows_the_quote_match_under_the_judge(script: MeetingScript) -> 
     lines = report_lines([result], None)
     assert sum(" by quote  " in ln for ln in lines) == 2  # the fixture and the aggregate
     assert any("1/1 found, 1 failed the quote check" in ln for ln in lines)
+    assert sum(" + owner  " in ln for ln in lines) == 2
     assert (
-        "  sample-pt found by quote, rejected by judge: Bruno Lima: Terminar os testes de pagamento"
+        "  sample-pt found by quote, wrong owner: Bruno Lima: Terminar os testes de pagamento"
         in lines
     )
 
@@ -312,3 +371,93 @@ def test_speaker_names_are_scored_with_the_attendees(script: MeetingScript) -> N
     assert data["aggregate"]["names"]["accuracy"] == 1.0
     assert data["fixtures"][0]["names"]["labels_named"][0]["right"] is True
     assert any("speaker names accuracy 1.00" in ln for ln in report_lines([result], None))
+
+
+class CountingJudge(FakeJudge):
+    def __init__(self, judgment: Judgment) -> None:
+        super().__init__(judgment)
+        self.calls = 0
+
+    def judge(self, script: MeetingScript, summary: str) -> Judgment:
+        self.calls += 1
+        return super().judge(script, summary)
+
+
+class Calls(StructuredSummarizer):
+    def __init__(self, owner: str = "Bruno") -> None:
+        super().__init__(owner)
+        self.calls = 0
+
+    def summarize(
+        self, transcript_md: str, notes_md: str | None, attendees=(), named=None
+    ) -> Summary:
+        self.calls += 1
+        return replace(super().summarize(transcript_md, notes_md), model="summary-model")
+
+
+def gate_run(
+    tmp_path: Path, summarizer: StructuredSummarizer, *, save: bool, repeats: int = 2
+) -> None:
+    run_summary_eval(
+        summarizer,
+        FakeJudge(JUDGMENT),
+        None,
+        tmp_path / "scripts",
+        None,
+        tmp_path / "summary.json",
+        save=save,
+        summaries_dir=None,
+        repeats=repeats,
+    )
+
+
+def test_repeats_summarize_k_times_and_judge_once(tmp_path: Path, script: MeetingScript) -> None:
+    write_script(tmp_path / "scripts", script)
+    summarizer, judge = Calls(), CountingJudge(JUDGMENT)
+    run_summary_eval(
+        summarizer,
+        judge,
+        None,
+        tmp_path / "scripts",
+        None,
+        tmp_path / "summary.json",
+        save=True,
+        summaries_dir=None,
+        repeats=3,
+    )
+    assert (summarizer.calls, judge.calls) == (3, 1)
+    data = json.loads((tmp_path / "summary.json").read_text())
+    assert data["summary_model"] == "summary-model"
+    assert data["judge_model"] == "judge-model"
+    assert [r["recall"] for r in data["quote_repeats"]] == [1.0, 1.0, 1.0]
+    assert data["aggregate"]["quote_owned"]["found"] == 1
+    assert data["fixtures"][0]["quotes"]["owned"]["matched_items"] == 1
+
+
+def test_unchanged_code_passes_the_gate_and_a_broken_summary_fails_it(
+    tmp_path: Path, script: MeetingScript, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Two fixtures, so one item (the smallest tolerance) is not the whole dataset.
+    write_script(tmp_path / "scripts", script)
+    write_script(tmp_path / "scripts", replace(script, id="sample-2-pt"))
+    gate_run(tmp_path, Calls(), save=True)
+    gate_run(tmp_path, Calls(), save=False)  # no Exit: the same numbers pass
+    assert "quote_recall     1.00 (baseline 1.00" in capsys.readouterr().out
+    with pytest.raises(typer.Exit):
+        gate_run(tmp_path, Calls("Ana"), save=False)  # every task to the wrong person
+    assert "* quote_recall     0.00" in capsys.readouterr().out
+    # Without --save a failing run leaves the baseline alone.
+    assert json.loads((tmp_path / "summary.json").read_text())["quote_repeats"][0]["found"] == 2
+
+
+def test_a_baseline_without_repeats_is_not_gated(
+    tmp_path: Path, script: MeetingScript, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write_script(tmp_path / "scripts", script)
+    gate_run(tmp_path, Calls(), save=True)
+    path = tmp_path / "summary.json"
+    data = json.loads(path.read_text())
+    del data["quote_repeats"]
+    path.write_text(json.dumps(data))
+    gate_run(tmp_path, Calls("Ana"), save=False)
+    assert "no runs by quote and owner to gate on" in capsys.readouterr().out
