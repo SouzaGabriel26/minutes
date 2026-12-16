@@ -123,6 +123,12 @@ def transcription(
         tmp.write_text(encode_report(report), encoding="utf-8")
         tmp.replace(BASELINE)  # atomic: an interrupted save never truncates the baseline
         typer.echo(f"wrote {BASELINE}")
+    if ablated:
+        typer.echo(
+            f"note: the transcripts in {work} are now the ablated ones; run without "
+            "--without before `minutes eval summary --transcripts` reads them",
+            err=True,
+        )
     if worse and not ablated:
         # A regression gate. Without a step the run is expected to differ: the
         # table is the result, not a failure.
