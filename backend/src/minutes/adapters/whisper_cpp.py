@@ -26,6 +26,7 @@ from minutes.ports.chunk_transcriber import ChunkAudio, Log, TranscribedChunk
 from minutes.ports.transcriber import TranscriptionError
 from minutes.transcription.clips import (
     Clip,
+    fixed_clips,
     group_into_clips,
     language_sample,
     parse_detected_language,
@@ -64,6 +65,7 @@ class WhisperCpp:
         vad_cli: str | None = None,
         run: Runner = subprocess.run,  # injected so tests never start Whisper
         timeout_s: float = DEFAULT_TIMEOUT_S,
+        vad: bool = True,  # False: fixed windows instead, only to measure what VAD is worth
     ) -> None:
         self._model = model or default_model()
         self._vad_model = vad_model
@@ -71,6 +73,7 @@ class WhisperCpp:
         self._vad = vad_cli or find_executable("whisper-vad-speech-segments")
         self._run = run
         self._timeout_s = timeout_s
+        self._use_vad = vad
 
     def transcribe(
         self, audio: Sequence[ChunkAudio], language: str, log: Log
@@ -135,6 +138,8 @@ class WhisperCpp:
         # has no audio, and the VAD tool exits with an error on it.
         if not duration_ms:
             return []
+        if not self._use_vad:
+            return fixed_clips(duration_ms)
         command = [*NICE, self._vad, "-vm", str(self._vad_model), "-f", str(wav)]
         output = self._checked(command, wav.name).stdout
         return group_into_clips(parse_speech_regions(output), duration_ms)

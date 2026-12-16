@@ -34,7 +34,7 @@ class Engines:
     converter: AudioConverter
     canceller: EchoCanceller | None  # None: speexdsp missing, the mic is kept as recorded
     recognizer: ChunkTranscriber
-    voices: VoiceEngine
+    voices: VoiceEngine | None  # None: voice separation off (an ablation), one "Them"
 
 
 def remote_attendees(repo: MeetingRepository, meeting_id: MeetingId) -> int | None:
@@ -70,17 +70,10 @@ def transcribe_meeting(
 
     # Tell the voices on the other side apart, so "Them" becomes Speaker 1, 2...
     # After Whisper, so files without speech are skipped.
-    try:
-        separate_voices(
-            repo,
-            meeting_id,
-            engines.voices,
-            log,
-            remote_attendees(repo, meeting_id),
-        )
-    except Exception as e:  # optional, like `diarize.py || echo ...` in transcribe.sh
-        log(f"{type(e).__name__}: {e}")
-        log('Voice separation failed; the other side stays "Them"')
+    if engines.voices is None:
+        log('Voice separation off; the other side stays "Them"')
+    else:
+        _separate(repo, meeting_id, engines.voices, log)
 
     log("STATUS Merging transcript")
     chunks = []
@@ -89,8 +82,9 @@ def transcribe_meeting(
         if transcript is not None:
             chunks.append((chunk, transcript))
     # turns.json may be from an earlier run when voice separation is unavailable
-    # now, as merge.py reads whatever is there.
-    turns = merge_transcript(chunks, repo.load_voice_turns(meeting_id) or [])
+    # now, as merge.py reads whatever is there. Turned off, it is not read at all.
+    voice_turns = repo.load_voice_turns(meeting_id) if engines.voices is not None else None
+    turns = merge_transcript(chunks, voice_turns or [])
     repo.save_transcript(meeting_id, turns)
     # A new transcript can number the voices differently, so names given to the old
     # labels would land on other people: they are dropped, and the next summary
@@ -110,3 +104,13 @@ def transcribe_meeting(
         repo.delete_audio(meeting_id)
     log("STATUS Done")
     return turns
+
+
+def _separate(
+    repo: MeetingRepository, meeting_id: MeetingId, voices: VoiceEngine, log: Log
+) -> None:
+    try:
+        separate_voices(repo, meeting_id, voices, log, remote_attendees(repo, meeting_id))
+    except Exception as e:  # optional, like `diarize.py || echo ...` in transcribe.sh
+        log(f"{type(e).__name__}: {e}")
+        log('Voice separation failed; the other side stays "Them"')

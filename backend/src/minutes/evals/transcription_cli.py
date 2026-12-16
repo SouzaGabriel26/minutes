@@ -12,11 +12,13 @@ import os
 import platform
 import subprocess
 from datetime import date
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
+from minutes.adapters.speexdsp import load_speexdsp
 from minutes.adapters.whisper_cpp import WhisperCpp
 from minutes.domain.evaluation import EvalReport
 from minutes.evals.attribution import ERROR_CAUSES
@@ -50,6 +52,14 @@ SHOWN = ("wer", "speaker_accuracy", "realtime_factor")
 TRANSCRIBER_NAME = "minutes transcribe"
 
 
+class Stage(StrEnum):
+    """A step `--without` turns off, to measure what it is worth (ablation)."""
+
+    ECHO = "echo"  # speexdsp echo removal on the mic: it matters on the speakers variant
+    VAD = "vad"  # Silero VAD: Whisper hears fixed 28 s windows of the whole file instead
+    VOICES = "voices"  # voice separation: the other side stays a single "Them"
+
+
 def transcription(
     cases: Annotated[
         list[str] | None, typer.Argument(help="Case ids. Default: every rendered case.")
@@ -75,24 +85,35 @@ def transcription(
     save: Annotated[
         bool, typer.Option(help="Write this run as evals/baselines/transcription.json.")
     ] = False,
+    without: Annotated[
+        list[Stage] | None,
+        typer.Option(
+            "--without",
+            help="Turn a step off to measure what it is worth (repeatable). Reported, not gated.",
+        ),
+    ] = None,
 ) -> None:
     """Transcribe every rendered fixture with `minutes transcribe`'s pipeline and score it."""
     if save and (cases or variants):
         # The baseline is the whole dataset; a subset would drop the other fixtures.
         raise typer.BadParameter("--save needs every case and variant; drop the filters")
+    ablated = sorted(set(without or []))
+    if save and ablated:
+        raise typer.BadParameter("--save records the full pipeline; drop --without")
     # Relative paths are read from the repository root, since `uv run --directory
     # backend` runs the command from backend/.
     rendered, against = _from_repo(rendered), _from_repo(against)
     reference = load_report(against)  # before the run: --against may be the last-run file
     work = rendered / WORK_SUBDIR
     report = run_eval(
-        _transcriber(),
-        TRANSCRIBER_NAME,
+        _transcriber(ablated),
+        TRANSCRIBER_NAME + (f" without {', '.join(ablated)}" if ablated else ""),
         rendered_fixtures(rendered, cases, variants or list(Variant)),
         work,
         runs,
     )
-    last = work / LAST_RUN_NAME
+    # An ablation keeps its own file, so it never replaces the full pipeline's last run.
+    last = work / (f"transcription-without-{'-'.join(ablated)}.json" if ablated else LAST_RUN_NAME)
     last.parent.mkdir(parents=True, exist_ok=True)
     last.write_text(encode_report(report), encoding="utf-8")
     worse = print_report(report, reference, against)
@@ -102,8 +123,10 @@ def transcription(
         tmp.write_text(encode_report(report), encoding="utf-8")
         tmp.replace(BASELINE)  # atomic: an interrupted save never truncates the baseline
         typer.echo(f"wrote {BASELINE}")
-    if worse:
-        raise typer.Exit(1)  # a regression gate for the port tasks
+    if worse and not ablated:
+        # A regression gate. Without a step the run is expected to differ: the
+        # table is the result, not a failure.
+        raise typer.Exit(1)
 
 
 def run_eval(
@@ -144,8 +167,13 @@ def _voice_trouble(line: str) -> None:
         typer.echo(f"  warning: {line}", err=True)
 
 
-def _transcriber() -> Transcriber:
-    return PortedPipeline(WhisperCpp(), log=_voice_trouble)
+def _transcriber(without: list[Stage]) -> Transcriber:
+    return PortedPipeline(
+        WhisperCpp(vad=Stage.VAD not in without),
+        canceller=(lambda: None) if Stage.ECHO in without else load_speexdsp,
+        log=_voice_trouble,
+        separate_voices=Stage.VOICES not in without,
+    )
 
 
 def rendered_fixtures(
