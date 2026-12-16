@@ -1,0 +1,173 @@
+"""What each eval's numbers depend on, and the fingerprint of it (#90).
+
+The transcription eval needs a Mac with Metal (on a GitHub runner Whisper was
+more than 20x slower, #87), so CI cannot run it. Instead `minutes eval --record`
+runs it on a Mac and commits its result with the fingerprint of the
+transcription-critical files it measured, and CI checks that the fingerprint
+still matches the code. The summary eval runs in CI itself, on Linux, but only
+when a summary-critical file changed, since each run costs API tokens.
+
+Paths are relative to the repository root; one ending in "/" is a folder. The
+lists err on the side of too much: a file listed here that did not matter costs
+one more run, a file missing here lets a regression through.
+"""
+
+import hashlib
+import subprocess
+from collections.abc import Iterable, Sequence
+from pathlib import Path
+
+TRANSCRIPTION = "transcription"
+SUMMARY = "summary"
+
+_SRC = "backend/src/minutes/"
+# The gate itself: a change here can turn a recorded pass into a fail.
+_GATE = tuple(
+    f"{_SRC}evals/{name}.py" for name in ("all_cli", "gate", "thresholds", "eval_report")
+) + ("evals/thresholds.toml",)
+_SHARED = (f"{_SRC}domain/", f"{_SRC}text.py", "fixtures/meetings/", *_GATE)
+
+CRITICAL: dict[str, tuple[str, ...]] = {
+    TRANSCRIPTION: (
+        *_SHARED,
+        f"{_SRC}audio_prep/",
+        f"{_SRC}transcription/",
+        f"{_SRC}voices/",
+        f"{_SRC}fixtures/",  # how the fixtures are rendered
+        *(
+            f"{_SRC}adapters/{name}.py"
+            for name in ("whisper_cpp", "speech_cli", "speexdsp", "ffmpeg", "macos_say")
+        ),
+        *(
+            f"{_SRC}ports/{name}.py"
+            for name in (
+                "audio_converter",
+                "chunk_transcriber",
+                "echo_canceller",
+                "repository",
+                "speech",
+                "transcriber",
+                "voice_engine",
+            )
+        ),
+        f"{_SRC}adapters/local_folder.py",
+        *(
+            f"{_SRC}formats/{name}.py"
+            for name in (
+                "audio_names",
+                "eval_json",
+                "meta_json",
+                "script_json",
+                "speaker_cache_json",
+                "speech_json",
+                "timestamps",
+                "transcript_md",
+                "turns_json",
+                "whisper_json",
+            )
+        ),
+        *(
+            f"{_SRC}evals/{name}.py"
+            for name in ("transcription", "transcription_cli", "attribution", "wer")
+        ),
+        f"{_SRC}evals/ported_pipeline.py",
+        "evals/baselines/transcription.json",
+        "setup.sh",  # the Whisper and VAD models
+    ),
+    SUMMARY: (
+        *_SHARED,
+        f"{_SRC}summary/",
+        "scripts/summary-prompt.md",
+        f"{_SRC}adapters/claude_cli.py",
+        f"{_SRC}ports/llm.py",
+        f"{_SRC}ports/summarizer.py",
+        *(
+            f"{_SRC}formats/{name}.py"
+            for name in (
+                "summary_json",
+                "transcript_md",
+                "notes_md",
+                "speakers_json",
+                "script_json",
+                "timestamps",
+            )
+        ),
+        *(
+            f"{_SRC}evals/{name}.py"
+            for name in (
+                "cli",
+                "summary",
+                "summary_gate",
+                "judge",
+                "names",
+                "quote_match",
+                "ideal_transcript",
+                "baseline_json",
+            )
+        ),
+        "evals/baselines/summary.json",
+        "evals/baselines/summary.headset.json",
+        "evals/transcripts/",  # the recorded transcripts the summary reads in CI
+    ),
+}
+
+
+class GitError(Exception):
+    pass
+
+
+def matches(path: str, patterns: Iterable[str]) -> bool:
+    return any(path.startswith(p) if p.endswith("/") else path == p for p in patterns)
+
+
+def affected(changed: Iterable[str]) -> dict[str, bool]:
+    """Which evals a set of changed paths can move."""
+    paths = list(changed)
+    return {name: any(matches(p, patterns) for p in paths) for name, patterns in CRITICAL.items()}
+
+
+def tracked(repo: Path, patterns: Sequence[str]) -> list[str]:
+    """The tracked files under `patterns`, sorted."""
+    files = _git(repo, "ls-files", "-z", "--", *patterns).split("\0")
+    return sorted(f for f in files if f and matches(f, patterns))
+
+
+def fingerprint(repo: Path, name: str) -> str:
+    """sha256 over the path and the content of every tracked file the eval depends
+    on, as they are on disk. The same files give the same hash on a Mac and on a
+    Linux runner: no timestamps, no git metadata."""
+    digest = hashlib.sha256()
+    for path in tracked(repo, CRITICAL[name]):
+        content = (repo / path).read_bytes()
+        digest.update(path.encode() + b"\0" + hashlib.sha256(content).digest())
+    return digest.hexdigest()
+
+
+def uncommitted(repo: Path, name: str) -> list[str]:
+    """Critical files with changes git has not committed, untracked ones included:
+    a fingerprint of them would describe code no commit holds."""
+    lines = _git(
+        repo, "status", "--porcelain", "-z", "--untracked-files=all", "--", *CRITICAL[name]
+    )
+    return sorted({entry[3:] for entry in lines.split("\0") if len(entry) > 3})
+
+
+def changed_since(repo: Path, base: str) -> list[str]:
+    """Paths changed between `base` and HEAD (both sides of a rename)."""
+    return [p for p in _git(repo, "diff", "--name-only", f"{base}...HEAD").splitlines() if p]
+
+
+def head(repo: Path) -> str:
+    return _git(repo, "rev-parse", "HEAD").strip()
+
+
+def _git(repo: Path, *args: str) -> str:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(repo), *args], capture_output=True, text=True, timeout=60
+        )
+    except (OSError, subprocess.SubprocessError) as e:
+        raise GitError(f"git {args[0]}: {e}") from e
+    if result.returncode != 0:
+        raise GitError(f"git {args[0]}: {result.stderr.strip()}")
+    return result.stdout
