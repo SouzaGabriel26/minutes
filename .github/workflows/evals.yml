@@ -1,0 +1,76 @@
+name: Evals
+
+# The real pipeline on a GitHub-hosted Mac, run only on demand: by hand, or on a
+# pull request carrying the `eval` label. Standard runners are free for public
+# repositories, but a run takes long, so it never runs on every push.
+# This first version is the spike of #87: transcription only, no Claude call.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize]
+
+concurrency:
+  group: evals-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  transcription:
+    name: Transcription eval (macOS)
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'eval')
+    # Apple Silicon (M1, 3 CPUs, 7 GB), with no Metal: Whisper runs on the CPU.
+    runs-on: macos-15
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - name: Toolchain versions
+        run: sw_vers && sysctl -n machdep.cpu.brand_string && sysctl -n hw.ncpu
+      # The Whisper and VAD models (~550 MB) only change when setup.sh does.
+      - uses: actions/cache@v4
+        with:
+          path: ~/Library/Application Support/Minutes/models
+          key: whisper-models-${{ hashFiles('setup.sh') }}
+      - name: Install tools and models (setup.sh)
+        run: |
+          start=$SECONDS
+          ./setup.sh
+          echo "setup.sh took $((SECONDS - start)) s" | tee -a "$RUNNER_TEMP/times.txt"
+      - name: Installed voices
+        run: say -v '?' | tee "$RUNNER_TEMP/voices.txt"
+      - name: Render the headset fixtures
+        run: |
+          start=$SECONDS
+          uv run --directory backend minutes fixtures render --variant headset 2>&1 | tee "$RUNNER_TEMP/render.log"
+          echo "render took $((SECONDS - start)) s" | tee -a "$RUNNER_TEMP/times.txt"
+      # Fails when a metric is worse than the Mac baseline beyond tolerance. In the
+      # spike that is a finding (CPU versus Metal), not a reason to stop the job.
+      - name: Transcription eval (headset, 1 run)
+        id: eval
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          start=$SECONDS
+          uv run --directory backend minutes eval transcription --variant headset --runs 1 2>&1 | tee "$RUNNER_TEMP/eval.log"
+          echo "eval took $((SECONDS - start)) s" | tee -a "$RUNNER_TEMP/times.txt"
+      - name: Report
+        if: always()
+        run: |
+          {
+            echo "## Transcription eval on macos-15 (spike, #87)"
+            echo; echo "Eval step: ${{ steps.eval.outcome }}"
+            echo; echo '### Times'; echo '```'; cat "$RUNNER_TEMP/times.txt" 2>/dev/null; echo '```'
+            echo '### Eval output'; echo '```'; cat "$RUNNER_TEMP/eval.log" 2>/dev/null; echo '```'
+            echo '### Render output'; echo '```'; cat "$RUNNER_TEMP/render.log" 2>/dev/null; echo '```'
+            echo '### Installed voices'; echo '```'; cat "$RUNNER_TEMP/voices.txt" 2>/dev/null; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: transcription-eval
+          path: |
+            fixtures/rendered/eval/transcription-last.json
+            fixtures/rendered/eval/headset/*/transcript.md
+          if-no-files-found: ignore
