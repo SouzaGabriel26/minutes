@@ -11,7 +11,8 @@ name: Evals
 # - Summary: `minutes eval --no-transcription` on ideal transcripts and on the ones
 #   the recorded run committed, with `claude -p` and the ANTHROPIC_API_KEY secret.
 #   It runs only when a summary-critical file changed (or when asked), since every
-#   run spends API tokens.
+#   run spends API tokens. On a release pull request that means every push while
+#   summary-critical files differ from main: push the Mac run's commits together.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
@@ -32,10 +33,16 @@ permissions:
 jobs:
   affected:
     name: Which evals the changes can move
+    # Adding any other label must not start a paid run again.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.base_ref == 'main' && startsWith(github.head_ref, 'release/')) ||
-      contains(github.event.pull_request.labels.*.name, 'eval')
+      (
+        (github.event.action != 'labeled' || github.event.label.name == 'eval') &&
+        (
+          (github.base_ref == 'main' && startsWith(github.head_ref, 'release/')) ||
+          contains(github.event.pull_request.labels.*.name, 'eval')
+        )
+      )
     runs-on: ubuntu-latest
     outputs:
       transcription: ${{ steps.affected.outputs.transcription }}
@@ -49,7 +56,9 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
           FORCE_SUMMARY: ${{ inputs.summary || false }}
+        # pipefail: a git error must fail the step, not skip both gates (a skipped job passes).
         run: |
+          set -o pipefail
           uv run --directory backend minutes eval affected --base "$BASE" | tee -a "$GITHUB_OUTPUT"
           if [ "$FORCE_SUMMARY" = "true" ]; then echo "summary=true" >> "$GITHUB_OUTPUT"; fi
 
@@ -80,15 +89,22 @@ jobs:
             echo "::error::No ANTHROPIC_API_KEY secret (Settings > Secrets and variables > Actions). Pull requests from forks get none."
             exit 1
           fi
+      # Pinned, like the models below: the CLI that runs with the API key does not
+      # change between the baseline and a check without a commit saying so.
       - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code && claude --version
+        run: npm install -g @anthropic-ai/claude-code@2.1.348 && claude --version
       - name: Summary eval
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # The models of the committed baselines (evals/baselines/summary*.json): with
+          # an API key Claude Code's default could be another one, which the gate would
+          # read as a quality change. Change both together, with a new baseline.
+          ANTHROPIC_MODEL: claude-opus-5-5
+          JUDGE_MODEL: claude-opus-5-5
         # Two repeats: the quote gate compares their mean, at twice the cost of one.
         run: |
           set -o pipefail
-          uv run --directory backend minutes eval --no-transcription --repeats 2 2>&1 | tee "$RUNNER_TEMP/eval.log"
+          uv run --directory backend minutes eval --no-transcription --repeats 2 --judge-model "$JUDGE_MODEL" 2>&1 | tee "$RUNNER_TEMP/eval.log"
       - name: Report and cost
         if: always()
         run: |
