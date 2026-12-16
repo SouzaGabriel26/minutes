@@ -133,6 +133,10 @@ uv run --directory backend minutes eval transcription
    run is flagged, and exits 1, only when a number gets worse by more than that spread (at least
    0.5 points of WER, 2 points of accuracy, and 25% of the time but no less than 2 s or 0.02
    time/audio). `--save` writes the baseline.
+5. **Ablation:** `--without echo`, `--without vad` (Whisper hears fixed 28 s windows of the whole
+   file) or `--without voices` (one "Them") turns a step off, to see what it is worth. The table
+   compares the run with the baseline as usual, but a worse number is the result, not a failure;
+   the run goes to `fixtures/rendered/eval/transcription-without-<steps>.json`.
 
 Baseline (`evals/baselines/transcription.json`, 2026-12-15, `minutes transcribe` with the
 fixtures' attendees, Apple M2,
