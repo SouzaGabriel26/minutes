@@ -30,16 +30,20 @@ class PortedPipeline:
         converter: AudioConverter | None = None,  # default: `FFmpeg()`
         canceller: Callable[[], EchoCanceller | None] = load_speexdsp,
         log: Callable[[str], None] = lambda _: None,
+        *,
+        separate_voices: bool = True,  # False: one "Them", to measure what voices are worth
     ) -> None:
         self._recognizer = recognizer
         self._voices = voices or SpeechCLI()
         self._converter = converter or FFmpeg()
         self._canceller = canceller
         self._log = log
+        self._separate_voices = separate_voices
 
     def transcribe(self, folder: Path, language: str) -> None:
         folder = folder.resolve()
-        engines = Engines(self._converter, self._canceller(), self._recognizer, self._voices)
+        voices = self._voices if self._separate_voices else None
+        engines = Engines(self._converter, self._canceller(), self._recognizer, voices)
         try:
             transcribe_meeting(
                 LocalFolderRepository(folder.parent),
