@@ -3,8 +3,8 @@ with its baseline and its absolute floor, and given a status.
 
 A metric fails when it is past its floor, or worse than the baseline by more
 than the tolerance. The tolerance is the largest of the baseline's measured
-run-to-run spread (the transcription eval's `tolerance`), the metric's floor in
-the toml, and zero. Pure: the measurements are made by the evals.
+run-to-run spread (the transcription eval's `tolerance`), the metric's
+`tolerance` in the toml, and zero. Pure: the measurements are made by the evals.
 """
 
 import statistics

@@ -531,7 +531,8 @@ reported, not gated. It never writes a baseline: re-baseline with the parts' `--
 `--no-summary` skips the summary eval (no `claude -p` calls).
 
 **The gate in CI** (`.github/workflows/evals.yml`) runs on pull requests from `release/*` into
-`main`, on a pull request with the `eval` label, and by hand. Whisper on a GitHub runner is more
+`main`, on a pull request with the `eval` label (from its next push: adding the label starts no
+run), and by hand (Actions > Evals > Run workflow, on any branch). Whisper on a GitHub runner is more
 than 20x slower than on a Mac, so CI never transcribes; both jobs run on Linux in minutes, and only
 when the pull request changed a file the eval depends on (`minutes eval affected`, with the
 critical paths of each eval in `backend/src/minutes/evals/critical.py`):
@@ -541,11 +542,15 @@ critical paths of each eval in `backend/src/minutes/evals/critical.py`):
   fingerprint of their content). To make one, on a Mac with those changes committed:
 
   ```bash
-  uv run --directory backend minutes eval --record --repeats 2
+  ANTHROPIC_MODEL=claude-opus-5-5 uv run --directory backend minutes eval --record --repeats 2 \
+    --judge-model claude-opus-5-5
   git add evals/results/latest.json evals/transcripts && git commit -m "chore: record the eval run"
   ```
 
-  `--record` also keeps the headset transcripts it made in `evals/transcripts/`, for CI's summary
+  The recorded verdict covers the transcription rows only (CI checks the summary itself), and
+  `--record` runs with the default `--rendered`, `--thresholds` and `--report-dir`, the ones the
+  fingerprint covers. `ANTHROPIC_MODEL` pins the summary model to the one CI uses, as any
+  `--save` of a summary baseline must. `--record` also keeps the headset transcripts it made in `evals/transcripts/`, for CI's summary
   eval. The git history of `latest.json` is the eval history: `minutes eval history` shows the
   gated metrics of the last recorded runs, one column per run.
 - **Summary** runs `minutes eval --no-transcription --repeats 2`: the summary eval on ideal
