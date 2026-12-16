@@ -246,7 +246,7 @@ uv run --directory backend minutes eval summary
 5. For a structured summary, code also matches each action item to the ground truth **by quote**
    (a match needs 4 words in a row in common, or the whole of a shorter quote), once with owners
    ignored and once **with the owner** (`+ owner`): the owner as summary.md shows it (a label
-   the summary named reads as that name) must name the item's person by full or first name, or
+   the summary named reads as that name) must name the item's person by full name or by a first name no one else in the meeting has, or
    be "Me" for the user. Both print under the judge's line, with the number of items that failed
    the quote check. A ground-truth item found by quote but never with its owner is listed as
    "found by quote, wrong owner", usually a task given to the wrong or an unnamed person.
@@ -542,7 +542,7 @@ critical paths of each eval in `backend/src/minutes/evals/critical.py`):
 
   ```bash
   uv run --directory backend minutes eval --record --repeats 2
-  git add evals/results/latest.json evals/transcripts && git commit -m "chore(evals): record the eval run"
+  git add evals/results/latest.json evals/transcripts && git commit -m "chore: record the eval run"
   ```
 
   `--record` also keeps the headset transcripts it made in `evals/transcripts/`, for CI's summary
@@ -550,7 +550,9 @@ critical paths of each eval in `backend/src/minutes/evals/critical.py`):
   gated metrics of the last recorded runs, one column per run.
 - **Summary** runs `minutes eval --no-transcription --repeats 2`: the summary eval on ideal
   transcripts and on the recorded ones, with `claude -p` and the repository's `ANTHROPIC_API_KEY`
-  secret. The job summary shows the report and the run's API cost.
+  secret, with the baselines' models pinned in the workflow. The job summary shows the report and
+  the run's API cost. On a release pull request it runs again on every push while summary-critical
+  files differ from `main`, so push a Mac run's commits together.
 
 Details and known limits are under [Measuring transcription quality](#measuring-transcription-quality-minutes-eval-transcription)
 and [Measuring summary quality](#measuring-summary-quality-minutes-eval-summary).
