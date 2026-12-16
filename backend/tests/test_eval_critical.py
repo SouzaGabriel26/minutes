@@ -83,3 +83,11 @@ def test_changed_since_a_base(repo: Path) -> None:
     assert critical.changed_since(repo, "main") == [PROMPT]
     with pytest.raises(critical.GitError):
         critical.changed_since(repo, "no-such-ref")
+
+
+def test_uncommitted_names_both_sides_of_a_rename(repo: Path) -> None:
+    git(repo, "mv", MERGE, "backend/src/minutes/transcription/merged.py")
+    assert critical.uncommitted(repo, TRANSCRIPTION) == [
+        "backend/src/minutes/transcription/merge.py",
+        "backend/src/minutes/transcription/merged.py",
+    ]
