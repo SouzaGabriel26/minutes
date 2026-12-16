@@ -1,18 +1,14 @@
 name: Evals
 
-# The quality gate (#90), only where it is worth its cost: on pull requests from a
-# release branch into main, on a pull request with the `eval` label, or by hand.
-# Feature pull requests into a release branch keep only CI's fast Linux checks.
+# The quality gate (#90), only where it is worth it: on pull requests from a release
+# branch into main, on a pull request with the `eval` label, or by hand. Feature pull
+# requests into a release branch keep only CI's fast Linux checks.
 #
-# Both jobs run on Linux in minutes:
-# - Transcription: Whisper on a GitHub runner is more than 20x slower than on a Mac
-#   (#87), so the eval runs on a Mac (`minutes eval --record`) and CI checks that the
-#   committed result passed on the code as it is now.
-# - Summary: `minutes eval --no-transcription` on ideal transcripts and on the ones
-#   the recorded run committed, with `claude -p` and the ANTHROPIC_API_KEY secret.
-#   It runs only when a summary-critical file changed (or when asked), since every
-#   run spends API tokens. On a release pull request that means every push while
-#   summary-critical files differ from main: push the Mac run's commits together.
+# CI runs no eval. Whisper on a GitHub runner is more than 20x slower than on a Mac
+# (#87), and the summary's `claude -p` runs on the owner's Claude subscription, with
+# no API key to put here. So both evals run on a Mac (`minutes eval --record`), and
+# CI checks, for each eval whose critical files changed, that the committed result
+# passed on the code as it is now. Nothing here spends money or needs a secret.
 on:
   pull_request:
     # No `labeled`: a label event would join the concurrency group below, cancel a
@@ -20,11 +16,6 @@ on:
     # After adding the `eval` label, push or run the workflow by hand on the branch.
     types: [opened, synchronize, reopened]
   workflow_dispatch:
-    inputs:
-      summary:
-        description: Run the summary eval even if no summary-critical file changed (spends API tokens)
-        type: boolean
-        default: false
 
 concurrency:
   group: evals-${{ github.event.pull_request.number || github.ref }}
@@ -52,12 +43,10 @@ jobs:
       - id: affected
         env:
           BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
-          FORCE_SUMMARY: ${{ inputs.summary || false }}
         # pipefail: a git error must fail the step, not skip both gates (a skipped job passes).
         run: |
           set -o pipefail
           uv run --directory backend minutes eval affected --base "$BASE" | tee -a "$GITHUB_OUTPUT"
-          if [ "$FORCE_SUMMARY" = "true" ]; then echo "summary=true" >> "$GITHUB_OUTPUT"; fi
 
   transcription:
     name: Transcription (recorded Mac run)
@@ -67,57 +56,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
-      - run: uv run --directory backend minutes eval check-recorded
+      - run: uv run --directory backend minutes eval check-recorded --eval transcription
 
   summary:
-    name: Summary (claude -p on Linux)
+    name: Summary (recorded Mac run)
     needs: affected
     if: needs.affected.outputs.summary == 'true'
     runs-on: ubuntu-latest
-    # 40 summary calls and 20 judge calls in a row; not measured yet.
-    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
-      - name: API key
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::error::No ANTHROPIC_API_KEY secret (Settings > Secrets and variables > Actions). Pull requests from forks get none."
-            exit 1
-          fi
-      # Pinned, like the models below: the CLI that runs with the API key does not
-      # change between the baseline and a check without a commit saying so.
-      - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code@2.1.348 && claude --version
-      - name: Summary eval
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          # The models of the committed baselines (evals/baselines/summary*.json): with
-          # an API key Claude Code's default could be another one, which the gate would
-          # read as a quality change. Change both together, with a new baseline.
-          ANTHROPIC_MODEL: claude-opus-5-5
-          JUDGE_MODEL: claude-opus-5-5
-        # Two repeats: the quote gate compares their mean, at twice the cost of one.
-        run: |
-          set -o pipefail
-          uv run --directory backend minutes eval --no-transcription --repeats 2 --judge-model "$JUDGE_MODEL" 2>&1 | tee "$RUNNER_TEMP/eval.log"
-      - name: Report and cost
-        if: always()
-        run: |
-          # Every LLM call logs its cost (adapters/claude_cli.py).
-          cost=$(grep -o 'cost_usd=[0-9.]*' "$RUNNER_TEMP/eval.log" 2>/dev/null | cut -d= -f2 | awk '{s += $1} END {printf "%.2f", s}')
-          calls=$(grep -c 'llm call' "$RUNNER_TEMP/eval.log" 2>/dev/null || true)
-          {
-            cat evals/runs/eval/report.md 2>/dev/null || echo "No report: the eval stopped before writing one."
-            echo
-            echo "API spend: ${calls:-0} calls, US\$ ${cost:-0.00}"
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "API spend: ${calls:-0} calls, US\$ ${cost:-0.00}"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: summary-eval
-          path: evals/runs/eval/
-          if-no-files-found: ignore
+      - run: uv run --directory backend minutes eval check-recorded --eval summary
