@@ -310,3 +310,26 @@ def test_the_report_ends_with_the_name_confidence_when_names_were_scored(repo: P
     report = (repo / "out" / "report.md").read_text(encoding="utf-8")
     assert "## Speaker-name confidence" in report
     assert "scored names, Brier score" in report
+
+
+def test_record_needs_every_committed_fixture_rendered_as_it_is(
+    recording: Path, script: MeetingScript
+) -> None:
+    from minutes.evals.all_cli import rendering_problems
+
+    scripts, rendered_dir = recording / "scripts", recording / "rendered"
+    assert rendering_problems(scripts, rendered_dir) == []
+    write_script(scripts, replace(script, id="other-pt"))
+    shutil.rmtree(rendered_dir / "speakers" / script.id)
+    changed = replace(script, title="Another title")
+    shutil.rmtree(rendered_dir / "headset" / script.id)
+    rendered(rendered_dir / "headset" / script.id, changed)
+    assert rendering_problems(scripts, rendered_dir) == [
+        "headset/other-pt: not rendered",
+        f"headset/{script.id}: rendered from an older script.json",
+        "speakers/other-pt: not rendered",
+        f"speakers/{script.id}: not rendered",
+    ]
+    result = invoke(recording, "--record")
+    assert result.exit_code == 1
+    assert "render them first" in result.output

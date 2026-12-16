@@ -19,6 +19,7 @@ committed transcripts instead of transcribing.
 import json
 import logging
 import shutil
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
@@ -26,6 +27,7 @@ from typing import Annotated
 import typer
 
 from minutes.adapters.claude_cli import ClaudeCLI
+from minutes.domain.script import MeetingScript
 from minutes.evals import (
     ci_cli,  # noqa: F401  registers `affected` and `check-recorded`
     critical,
@@ -49,6 +51,7 @@ from minutes.evals.thresholds import IDEAL, SUMMARY, TRANSCRIPTION, Thresholds, 
 from minutes.fixtures.cli import DEFAULT_RENDER_DIR, REPO
 from minutes.fixtures.render import Variant
 from minutes.formats.eval_json import encode_report
+from minutes.formats.script_json import decode_script
 from minutes.ports.summarizer import Summarizer
 from minutes.ports.transcriber import Transcriber
 
@@ -131,6 +134,7 @@ def eval_all(
         # Checked first: an hour of transcription must not end in a result that
         # cannot be recorded.
         _require_committed()
+        _require_rendered_as_committed(rendered)
     steps = (summarizer(), LLMJudge(ClaudeCLI(model=judge_model))) if summary else None
     run = run_all(
         transcription_cli._transcriber([]) if transcription else None,
@@ -290,6 +294,49 @@ def _require_committed() -> None:
         raise typer.Exit(1)
 
 
+def rendering_problems(scripts: Path, rendered: Path) -> list[str]:
+    """Why the renderings are not the committed scripts: every case of `scripts`,
+    in every variant, rendered from the same script (turn times aside, which
+    rendering adds), and nothing else. A recorded run vouches for the committed
+    fixtures, so it must have measured exactly them."""
+    problems = []
+    wanted = {p.parent.name: p for p in scripts.glob("*/script.json")}
+    for variant in Variant:
+        found = {
+            p.parent.name
+            for p in (rendered / variant).glob("*/script.json")
+            if not p.parent.name.startswith(".")
+        }
+        problems += [f"{variant}/{c}: not rendered" for c in sorted(set(wanted) - found)]
+        problems += [f"{variant}/{c}: no such fixture" for c in sorted(found - set(wanted))]
+        for case in sorted(set(wanted) & found):
+            try:
+                committed = decode_script(wanted[case].read_text(encoding="utf-8"))
+                made = decode_script((rendered / variant / case / "script.json").read_text("utf-8"))
+            except (OSError, ValueError) as e:
+                problems.append(f"{variant}/{case}: {e}")
+                continue
+            if _untimed(made) != _untimed(committed):
+                problems.append(f"{variant}/{case}: rendered from an older script.json")
+    return problems
+
+
+def _untimed(script: MeetingScript) -> MeetingScript:
+    turns = tuple(replace(t, start_ms=None, end_ms=None) for t in script.turns)
+    return replace(script, turns=turns)
+
+
+def _require_rendered_as_committed(rendered: Path) -> None:
+    problems = rendering_problems(SCRIPTS, rendered)
+    if problems:
+        typer.echo(
+            "--record measures every committed fixture as it is; render them first "
+            "(`minutes fixtures render`):\n  " + "\n  ".join(problems),
+            err=True,
+        )
+        raise typer.Exit(1)
+
+
 def _record(run: EvalRun, report_dir: Path, work: Path, sources: tuple[str, ...]) -> None:
     """Writes the recorded result and copies the transcripts this run made."""
     try:
@@ -298,14 +345,17 @@ def _record(run: EvalRun, report_dir: Path, work: Path, sources: tuple[str, ...]
     except (critical.GitError, OSError) as e:
         typer.echo(f"cannot record: {e}", err=True)
         raise typer.Exit(1) from e
-    results = json.loads((report_dir / RESULTS_NAME).read_text(encoding="utf-8"))
+    # The results file is committed to a public repository: no home folder in it.
+    text = (report_dir / RESULTS_NAME).read_text(encoding="utf-8")
+    results = json.loads(text.replace(f"{REPO.resolve()}/", "").replace(f"{REPO}/", ""))
+    cases = {p.parent.name for p in SCRIPTS.glob("*/script.json")}
     for source in sources:
         if source == IDEAL or not (work / source).is_dir():
             continue
         target = RECORDED_TRANSCRIPTS / source
         if target.exists():
             shutil.rmtree(target)  # a fixture removed since must not linger
-        for case in sorted(p for p in (work / source).iterdir() if p.is_dir()):
+        for case in sorted(p for p in (work / source).iterdir() if p.name in cases):
             for name in _TRANSCRIPT_FILES:
                 if (case / name).exists():
                     (target / case.name).mkdir(parents=True, exist_ok=True)
