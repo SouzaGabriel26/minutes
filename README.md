@@ -134,23 +134,24 @@ uv run --directory backend minutes eval transcription
    0.5 points of WER, 2 points of accuracy, and 25% of the time but no less than 2 s or 0.02
    time/audio). `--save` writes the baseline.
 
-Baseline (`evals/baselines/transcription.json`, 2026-12-14, `minutes transcribe`, Apple M2,
+Baseline (`evals/baselines/transcription.json`, 2026-12-15, `minutes transcribe` with the
+fixtures' attendees, Apple M2,
 `ggml-large-v3-turbo-q5_0`, 6 fixtures × 2 variants × 3 runs):
 
 | | WER | WER You | WER Them | Speaker | Side | Time / audio |
 |---|---|---|---|---|---|---|
-| headset | 5.9% | 5.6% | 6.1% | 74% | 99% | 0.30 |
-| speakers | 7.7% | 10.7% | 6.1% | 74% | 98% | 0.31 |
-| all | 6.8% | 8.1% | 6.1% | 74% | 99% | 0.31 |
+| headset | 5.9% | 5.6% | 6.1% | 86% | 99% | 0.30 |
+| speakers | 7.7% | 10.7% | 6.1% | 86% | 98% | 0.31 |
+| all | 6.8% | 8.1% | 6.1% | 86% | 99% | 0.30 |
 
 | Fixture | WER headset | WER speakers | Speaker headset | Speaker speakers |
 |---|---|---|---|---|
-| crosstalk-pt | 13.6% | 14.0% | 64% | 64% |
-| daily-en | 1.1% | 1.1% | 81% | 81% |
-| group-en | 3.6% | 8.1% | 77% | 77% |
-| interview-pt | 5.5% | 5.3% | 74% | 74% |
-| one-on-one-en | 6.3% | 6.3% | 83% | 83% |
-| one-on-one-pt | 5.4% | 9.0% | 69% | 66% |
+| crosstalk-pt | 13.6% | 14.0% | 73% | 73% |
+| daily-en | 1.1% | 1.1% | 92% | 92% |
+| group-en | 3.6% | 8.1% | 82% | 82% |
+| interview-pt | 5.5% | 5.3% | 87% | 87% |
+| one-on-one-en | 6.3% | 6.3% | 94% | 94% |
+| one-on-one-pt | 5.4% | 9.0% | 100% | 97% |
 
 - The three runs gave identical transcripts: only the time moved (by up to 15 s between runs on
   one fixture), so quality changes are measured against the minimum tolerances.
@@ -159,9 +160,10 @@ Baseline (`evals/baselines/transcription.json`, 2026-12-14, `minutes transcribe`
   Whisper splits one voice's turn around another's, the moved words count as errors.
 - Echo hurts the mic, not the other side: with speakers, `You` goes from 5.6% to 10.7% WER,
   mostly in group-en (3% to 21%) and one-on-one-pt (6% to 13%), while `Them` stays at 6.1%.
-- Turns almost always land on the right side (99%), but only 74% on the right remote voice. Even
-  the one-on-ones, with a single remote voice, stay at 66–83%, which points at voice separation
-  splitting one voice into two labels.
+- Turns almost always land on the right side (99%), and 86% on the right remote voice (74%
+  before Phase 3 capped the voices at the attendees). No voice is split in two any more. What is
+  left is mostly a line that holds two people's words (`shared_line`, 8% of turns, 20% of
+  crosstalk-pt's) and a voice merged into another person's label (`merged_voices`, 5%).
 
 Known limits: `say` voices are cleaner and more regular than people on a call, so real meetings
 will score worse. Six fixtures are a small sample. Side accuracy is not purely echo: a lost turn,
@@ -273,18 +275,21 @@ truth left out (Luis doing the export after the Northwind fix, and the go-live d
 one-on-one-en), so they were added to the dataset. With a perfect score on ideal transcripts,
 this eval now mainly guards against regressions; the harder test is real transcripts.
 
-Baseline on real transcripts (`evals/baselines/summary.headset.json`, 2026-12-14, judge
-`claude-opus-5-5`, the headset transcripts of the transcription baseline above):
+Baseline on real transcripts (`evals/baselines/summary.headset.json`, 2026-12-15, judge
+`claude-opus-5-5`, the headset transcripts of the transcription baseline above, Phase 3):
 
 | | Precision | Recall | Found | Summary bullets |
 |---|---|---|---|---|
-| Action items | 0.89 | 0.89 | 25 / 28 | 28 (3 extra) |
+| Action items | 0.93 | 0.93 | 26 / 28 | 28 (2 extra) |
+| Action items, by quote | 0.93 | 0.93 | 26 / 28 | |
+| Speaker names | accuracy 0.93 | precision 1.00 | 13 / 14 labels | 13 shown |
 
-All three misses are the same fault: the summary found the task but not its owner, because voice
-separation left the speaker under a `Them (Speaker N)` label the summary could not name
-(crosstalk-pt, daily-en), or the summary could not tell who said it (group-en). Each one counts as a
-missed item and an extra bullet. The tasks themselves were all found, so on these fixtures the
-gap comes from speaker attribution, not from word errors.
+Before Phase 3 this was 0.89 (25 / 28, 2026-12-14). Both misses left are the same fault: the
+summary found the task but gave it to the wrong person, because voice separation put the line
+under another person's label (crosstalk-pt, where two voices share the line) or under a label it
+could not name (group-en). Each one counts as a missed item and an extra bullet. Every task was
+found by quote, so on these fixtures the gap comes from speaker attribution, not from word errors
+or from the summary.
 
 ```bash
 uv run --directory backend minutes eval transcription
@@ -303,6 +308,9 @@ with the wrong owner: each was said by a person whose voice landed under another
 (crosstalk-pt, group-en, interview-pt), which is voice separation's work (Phase 3). The quote
 match is lower than the judge where the summary quoted a different line of the same exchange than
 the ground truth.
+
+Phase 2 closed here (#23): step A is kept, steps B and C were not needed, and the real-transcript
+number passed its 0.89 baseline once Phase 3 fixed most of the voice labels (0.93 above).
 
 #### One fixture end to end (`minutes run`)
 
@@ -466,15 +474,16 @@ uv run --directory backend minutes eval summary --no-save --transcripts fixtures
 uv run --directory backend pytest -m e2e                         # opt-in end-to-end tests (minutes)
 ```
 
-Today's numbers, which Phase 2 has to beat:
+Today's baselines:
 
 | Baseline | Number |
 |---|---|
 | Transcription WER (all fixtures, both variants) | 6.8% (headset 5.9%, speakers 7.7%) |
-| Speaker accuracy / side accuracy | 74% / 99% |
-| Transcription time / audio length (Apple M2) | 0.31 |
+| Speaker accuracy / side accuracy | 86% / 99% |
+| Transcription time / audio length (Apple M2) | 0.30 |
 | Summary action items, on ideal transcripts | precision 1.00, recall 1.00 (28 / 28) |
-| Summary action items, on real headset transcripts | precision 0.89, recall 0.89 (25 / 28) |
+| Summary action items, on real headset transcripts | precision 0.93, recall 0.93 (26 / 28) |
+| Speaker names, on real headset transcripts | accuracy 0.93, precision 1.00 (13 / 14 labels) |
 
 Details and known limits are under [Measuring transcription quality](#measuring-transcription-quality-minutes-eval-transcription)
 and [Measuring summary quality](#measuring-summary-quality-minutes-eval-summary).
