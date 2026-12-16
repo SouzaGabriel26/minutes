@@ -4,7 +4,8 @@ The report opens with the verdict and one table (metric, baseline, now, change,
 status), in the order of `evals/thresholds.toml`, then what went wrong per case:
 transcription metrics worse than their baseline and wrong turns by cause, and
 for each summary source the action items missed or extra by quote and owner (the
-gate) and by the judge, and the wrong speaker names.
+gate) and by the judge, and the wrong speaker names; last, how well the
+speaker-name scores predict a right name (`calibration.py`).
 
 The results file holds the gate's rows and both evals' full runs, in the
 baselines' own formats (`formats/eval_json.py`, `evals/baseline_json.py`), so a
@@ -20,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, JsonValue
 from minutes.domain.evaluation import EvalReport
 from minutes.evals.attribution import ERROR_CAUSES
 from minutes.evals.baseline_json import encode_run
+from minutes.evals.calibration import calibrate, calibration_lines
 from minutes.evals.gate import TIME_METRICS, Measurement, Row, failed
 from minutes.evals.summary import Run
 from minutes.evals.thresholds import TRANSCRIPTION
@@ -76,7 +78,18 @@ def markdown(run: EvalRun) -> str:
     lines += ["", "## Failures per case"]
     cases = _transcription_cases(run) + _summary_cases(run)
     lines += cases or ["", "None."]
+    lines += _name_confidence(run)
     return "\n".join(lines) + "\n"
+
+
+def _name_confidence(run: EvalRun) -> list[str]:
+    """How well the name scores predict a right name, per source with names (#95)."""
+    out: list[str] = []
+    for source, summary_run in run.summaries.items():
+        named = [n for f in summary_run.fixtures for n in f.named]
+        if any(n.score is not None for n in named):
+            out += ["", f"### On {source} transcripts", "", *calibration_lines(calibrate(named))]
+    return ["", "## Speaker-name confidence", *out] if out else []
 
 
 _STATUS = {"pass": "pass", "better": "better", "fail": "**FAIL**", "report": "report only"}

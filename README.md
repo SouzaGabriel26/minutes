@@ -273,6 +273,12 @@ uv run --directory backend minutes eval summary --repeats 2          # the gate
 uv run --directory backend minutes eval summary --repeats 2 --without correction   # ablation
 ```
 
+**Name confidence:** `minutes eval`'s report ends with how well the speaker-name scores predict a
+right name, per transcript source: the Brier score (0 is perfect, 0.25 a coin flip), names and
+right names per score range, and the name accuracy and precision if names were shown from each of
+several thresholds, the current `SHOW_NAME` marked. It is what the threshold and the score's
+weights (`summary/names.py`) are chosen from.
+
 **Ablation:** `--without correction` (one call, no second call to fix quotes that failed the
 check) or `--without notes` (the transcript alone, no `notes.md`) turns a summary step off to see
 what it is worth. The run is compared with the baseline as usual, but a drop is the result, not a

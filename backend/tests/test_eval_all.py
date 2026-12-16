@@ -303,3 +303,10 @@ def test_check_recorded_fails_on_other_code_or_a_failed_run(
     failed_run = runner.invoke(app, ["eval", "check-recorded"])
     assert failed_run.exit_code == 1
     assert "did not pass" in failed_run.output
+
+
+def test_the_report_ends_with_the_name_confidence_when_names_were_scored(repo: Path) -> None:
+    assert invoke(repo).exit_code == 0
+    report = (repo / "out" / "report.md").read_text(encoding="utf-8")
+    assert "## Speaker-name confidence" in report
+    assert "scored names, Brier score" in report
