@@ -119,6 +119,7 @@ def test_sends_the_prompt_as_system_and_the_meeting_as_the_message() -> None:
     assert request.prompt == f"{NOTES}\n{TRANSCRIPT}"
     assert len(llm.requests) == 1
     assert summary.markdown == MARKDOWN
+    assert summary.model == "m"
     assert summary.structured is not None
     assert summary.structured.action_items[0].owner == "Them (Speaker 1)"
 

@@ -1,5 +1,5 @@
 """`minutes eval summary`: `minutes summarize`'s summary scored against the fixtures'
-ground truth."""
+ground truth, and gated on the match by quote and owner (`summary_gate`)."""
 
 import logging
 from collections.abc import Callable
@@ -11,11 +11,25 @@ import typer
 
 from minutes.adapters.claude_cli import ClaudeCLI
 from minutes.domain.script import MeetingScript
-from minutes.evals.baseline_json import Scores, decode_scores, encode_run
+from minutes.evals.baseline_json import (
+    Scores,
+    decode_quote_repeats,
+    decode_scores,
+    encode_run,
+)
 from minutes.evals.ideal_transcript import ideal_files
 from minutes.evals.judge import Judge, JudgeError, LLMJudge
 from minutes.evals.report import report_lines
-from minutes.evals.summary import FixtureResult, Run, evaluate
+from minutes.evals.summary import (
+    FixtureResult,
+    QuoteResult,
+    Run,
+    Score,
+    aggregate_quote_results,
+    evaluate,
+    evaluate_quotes,
+)
+from minutes.evals.summary_gate import gate, gate_lines
 from minutes.evals.transcription_cli import transcription
 from minutes.formats.script_json import decode_script
 from minutes.ports.llm import LLMError
@@ -63,14 +77,28 @@ def summary(
         ),
     ] = None,
     save: Annotated[
-        bool, typer.Option(help="Write the baseline file after a complete run.")
-    ] = True,
+        bool,
+        typer.Option(
+            help="Write this run as the baseline after a complete run, even when it is worse: "
+            "re-baselining after a deliberate change is what --save is for."
+        ),
+    ] = False,
     judge_model: Annotated[
         str | None, typer.Option(help="Model for the judge's claude -p.")
     ] = None,
+    repeats: Annotated[
+        int,
+        typer.Option(
+            min=1,
+            help="Times every fixture is summarized. The gate compares the mean; the judge "
+            "scores the first run only. Save a baseline with several (e.g. 5), so its spread "
+            "is measured.",
+        ),
+    ] = 1,
 ) -> None:
-    """Summarize every fixture with `minutes summarize`'s summarizer and score its action items
-    against the ground truth with an LLM judge (claude -p).
+    """Summarize every fixture with `minutes summarize`'s summarizer, match its action items
+    to the ground truth by quote and owner (the gate) and with an LLM judge (claude -p,
+    reported). Exits 1 when the match drops below the baseline beyond its tolerance.
 
     Relative paths are read from the repository root, since `uv run --directory
     backend` runs the command from backend/."""
@@ -90,6 +118,7 @@ def summary(
         _from_repo(out),
         save=save,
         summaries_dir=SUMMARIES_DIR,
+        repeats=repeats,
     )
 
 
@@ -103,6 +132,7 @@ def run_summary_eval(
     *,
     save: bool,
     summaries_dir: Path | None,
+    repeats: int = 1,
 ) -> None:
     paths = (
         [scripts / c / "script.json" for c in cases]
@@ -118,16 +148,20 @@ def run_summary_eval(
         for old in summaries_dir.glob("*.md"):
             old.unlink()
 
-    results: list[FixtureResult] = []
+    scripts_read: list[MeetingScript] = []
     failed = 0
     for path in paths:
         try:
-            script = decode_script(path.read_text(encoding="utf-8"))
+            scripts_read.append(decode_script(path.read_text(encoding="utf-8")))
         except (OSError, ValueError) as e:
             typer.echo(f"{path}: {e}", err=True)
             failed += 1
-            continue
-        typer.echo(f"STATUS Evaluating {script.id}")
+
+    results: list[FixtureResult] = []
+    for script in scripts_read:
+        typer.echo(
+            f"STATUS Evaluating {script.id}" + (f" (run 1/{repeats})" if repeats > 1 else "")
+        )
         try:
             result = evaluate(script, summarizer, judge, source)
         except (OSError, SummaryError, JudgeError, LLMError) as e:
@@ -139,26 +173,78 @@ def run_summary_eval(
             summaries_dir.mkdir(parents=True, exist_ok=True)
             (summaries_dir / f"{script.id}.md").write_text(result.summary, encoding="utf-8")
 
+    # The gate's metric, once per run: the first from the judged run, the others
+    # from summaries scored in code only (no judge call).
+    per_repeat: list[list[QuoteResult | None]] = [[r.quotes for r in results]]
+    for i in range(2, repeats + 1):
+        quotes: list[QuoteResult | None] = []
+        for script in scripts_read:
+            typer.echo(f"STATUS Evaluating {script.id} (run {i}/{repeats})")
+            try:
+                quotes.append(evaluate_quotes(script, summarizer, source))
+            except (OSError, SummaryError, LLMError) as e:
+                typer.echo(f"{script.id} (run {i}): {e}", err=True)
+                failed += 1
+        per_repeat.append(quotes)
+    current = _repeat_scores(per_repeat)
+
     previous = _previous(out)
+    reference = _previous_repeats(out)
     typer.echo("")
     for line in report_lines(results, previous):
         typer.echo(line)
 
     if failed:
-        typer.echo(f"\n{failed} fixture(s) failed; {out} left unchanged", err=True)
+        typer.echo(f"\n{failed} fixture run(s) failed; {out} left unchanged", err=True)
         raise typer.Exit(1)
-    if not save:
-        return
+
+    checks = []
     if cases:
-        # A baseline covers the whole dataset; a subset would hide the other fixtures.
-        typer.echo(f"\nran a subset of the fixtures; {out} left unchanged")
-        return
-    models = {r.judge_model for r in results if r.judge_model}
+        # The baseline covers the whole dataset; a subset is not comparable with it.
+        typer.echo("\nran a subset of the fixtures: not gated")
+    elif not current:
+        typer.echo("\nthe summaries are not structured (no quotes): not gated")
+    elif not reference:
+        typer.echo(f"\n{out} has no runs by quote and owner to gate on: save one with --save")
+    else:
+        checks = gate(current, reference)
+        typer.echo("")
+        for line in gate_lines(checks, len(current), len(reference)):
+            typer.echo(line)
+
+    if save:
+        if cases:
+            typer.echo(f"\nran a subset of the fixtures; {out} left unchanged")
+        else:
+            _write(out, results, current, transcripts)
+    if any(c.failed for c in checks):
+        raise typer.Exit(1)
+
+
+def _repeat_scores(per_repeat: list[list[QuoteResult | None]]) -> tuple[Score, ...]:
+    """The aggregate match by quote and owner of each run, or none when any summary
+    was free-form (the gate then has nothing to compare)."""
+    scores = [aggregate_quote_results(quotes, owned=True) for quotes in per_repeat]
+    if any(s is None for s in scores):
+        return ()
+    return tuple(s for s in scores if s is not None)
+
+
+def _write(
+    out: Path,
+    results: list[FixtureResult],
+    quote_repeats: tuple[Score, ...],
+    transcripts: Path | None,
+) -> None:
+    judges = {r.judge_model for r in results if r.judge_model}
+    summarizers = {r.summary_model for r in results if r.summary_model}
     run = Run(
         created_at=datetime.now(UTC).replace(microsecond=0),
         transcripts="ideal" if transcripts is None else _display(transcripts),
-        judge_model=", ".join(sorted(models)) or None,
+        judge_model=", ".join(sorted(judges)) or None,
         fixtures=tuple(results),
+        summary_model=", ".join(sorted(summarizers)) or None,
+        quote_repeats=quote_repeats,
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".json.tmp")
@@ -194,6 +280,15 @@ def _previous(out: Path) -> Scores | None:
     except (OSError, ValueError) as e:
         typer.echo(f"cannot read the previous run in {out}: {e}", err=True)
         return None
+
+
+def _previous_repeats(out: Path) -> tuple[Score, ...]:
+    if not out.exists():
+        return ()
+    try:
+        return decode_quote_repeats(out.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ()  # `_previous` already said why
 
 
 def _from_repo(path: Path) -> Path:
