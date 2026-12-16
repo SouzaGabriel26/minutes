@@ -491,6 +491,7 @@ gates on.
 
 ```bash
 uv run --directory backend minutes fixtures render              # once: all fixtures, both variants
+uv run --directory backend minutes eval --repeats 2             # all of the below, gated on evals/thresholds.toml
 uv run --directory backend minutes eval transcription           # WER and speaker accuracy, 3 runs each
 uv run --directory backend minutes eval summary --repeats 2     # action items, gated by quote and owner
 uv run --directory backend minutes eval summary --repeats 2 --transcripts fixtures/rendered/eval/headset  # on the real transcripts
@@ -507,6 +508,15 @@ Today's baselines:
 | Summary action items, on ideal transcripts | precision 1.00, recall 1.00 (28 / 28) |
 | Summary action items, on real headset transcripts | precision 0.93, recall 0.93 (26 / 28) |
 | Speaker names, on real headset transcripts | accuracy 0.93, precision 1.00 (13 / 14 labels) |
+
+`minutes eval` runs the transcription eval, then the summary eval on ideal transcripts and on the
+headset transcripts it just made, and checks every metric in `evals/thresholds.toml` against its
+baseline (within the measured tolerance) and an absolute floor. It writes
+`evals/runs/eval/report.md` (a table of metric, baseline, now, change and status, then the failures
+per case) and `results.json`, prints the report, and exits 1 when a gated metric fails or a step
+fails. The summary is gated on the match by quote and owner; the LLM judge and the time are
+reported, not gated. It never writes a baseline: re-baseline with the parts' `--save`.
+`--no-summary` skips the summary eval (no `claude -p` calls).
 
 Details and known limits are under [Measuring transcription quality](#measuring-transcription-quality-minutes-eval-transcription)
 and [Measuring summary quality](#measuring-summary-quality-minutes-eval-summary).
@@ -596,7 +606,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/` | Python 3.12 backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation (every call logged with its purpose, model, tokens, cost and latency), `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
 | `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt: one structured call (`summarizer.py`, schema in `formats/summary_json.py`), the quote check (`evidence.py`) and the Markdown rendering (`render.py`) |
-| `backend/src/minutes/evals/`, `evals/baselines/` | `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
+| `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: every eval below, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
 | `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`) and the clustering of voices across files (`linking.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |
