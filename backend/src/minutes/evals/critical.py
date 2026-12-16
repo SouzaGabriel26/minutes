@@ -110,7 +110,6 @@ CRITICAL: dict[str, tuple[str, ...]] = {
         "evals/baselines/summary.json",
         "evals/baselines/summary.headset.json",
         f"{_SRC}fixtures/",  # attendees and ideal transcripts come from the fixtures
-        "evals/transcripts/",  # the recorded transcripts the summary reads in CI
     ),
 }
 

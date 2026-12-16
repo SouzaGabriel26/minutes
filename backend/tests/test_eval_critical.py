@@ -37,20 +37,19 @@ def test_each_eval_is_affected_only_by_its_own_paths() -> None:
         TRANSCRIPTION: False,
         SUMMARY: False,
     }
-    # The recorded result itself moves nothing; its transcripts feed the summary.
+    # The recorded result and its transcripts move nothing: a run writes them.
     assert critical.affected(["evals/results/latest.json"]) == {
         TRANSCRIPTION: False,
         SUMMARY: False,
     }
-    assert critical.affected(["evals/transcripts/headset/daily-en/transcript.md"])[SUMMARY]
+    assert not any(critical.affected(["evals/transcripts/headset/daily-en/transcript.md"]).values())
 
 
 def test_every_critical_path_exists_in_this_repository() -> None:
     root = Path(__file__).resolve().parents[2]
-    created_by_record = {"evals/transcripts/"}
     for patterns in critical.CRITICAL.values():
         for p in patterns:
-            assert p in created_by_record or (root / p).exists(), p
+            assert (root / p).exists(), p
 
 
 def test_the_fingerprint_follows_critical_content_only(repo: Path) -> None:

@@ -17,7 +17,9 @@ def recorded(day: int, wer: float, passed: bool = True) -> str:
         ]
     }
     when = datetime(2026, 12, day, 10, tzinfo=UTC)
-    return encode_recorded(when, "c", {"transcription": "f" * 64}, passed, results)
+    return encode_recorded(
+        when, "c", {"transcription": "f" * 64}, {"transcription": passed}, results
+    )
 
 
 def commit(repo: Path, text: str) -> None:
@@ -53,7 +55,7 @@ def test_no_runs_says_how_to_record_one() -> None:
 
 
 def test_a_results_file_without_metrics_gives_an_empty_column() -> None:
-    text = encode_recorded(datetime(2026, 12, 1, tzinfo=UTC), "c", {}, True, {"other": 1})
+    text = encode_recorded(datetime(2026, 12, 1, tzinfo=UTC), "c", {}, {}, {"other": 1})
     runs, _ = history.decode_versions([("a" * 40, text)])
     assert history.table(runs)[2:] == []
     assert json.loads(text)["results"] == {"other": 1}
