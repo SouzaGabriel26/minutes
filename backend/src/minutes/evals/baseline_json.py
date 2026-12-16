@@ -240,3 +240,12 @@ def _decode(text: str) -> BaselineJson:
     if version != SCHEMA_VERSION:
         raise ValueError(f"unsupported schema_version {version}")
     return BaselineJson.model_validate_json(text)
+
+
+def decode_aggregate(text: str) -> tuple[Score, NameScore | None]:
+    """The aggregate's judged action items and speaker names (`minutes eval`'s
+    baseline; the quote match is read per repeat, `decode_quote_repeats`).
+    Raises ValueError on a malformed file."""
+    a = _decode(text).aggregate
+    names = None if a.names is None else NameScore(a.names.labels, a.names.shown, a.names.right)
+    return _score(a.action_items), names
