@@ -107,6 +107,7 @@ CRITICAL: dict[str, tuple[str, ...]] = {
         ),
         "evals/baselines/summary.json",
         "evals/baselines/summary.headset.json",
+        f"{_SRC}fixtures/",  # attendees and ideal transcripts come from the fixtures
         "evals/transcripts/",  # the recorded transcripts the summary reads in CI
     ),
 }
@@ -146,10 +147,18 @@ def fingerprint(repo: Path, name: str) -> str:
 def uncommitted(repo: Path, name: str) -> list[str]:
     """Critical files with changes git has not committed, untracked ones included:
     a fingerprint of them would describe code no commit holds."""
-    lines = _git(
+    output = _git(
         repo, "status", "--porcelain", "-z", "--untracked-files=all", "--", *CRITICAL[name]
     )
-    return sorted({entry[3:] for entry in lines.split("\0") if len(entry) > 3})
+    paths: set[str] = set()
+    entries = iter(output.split("\0"))
+    for entry in entries:
+        if len(entry) < 4:
+            continue
+        paths.add(entry[3:])
+        if entry[0] in "RC" or entry[1] in "RC":
+            paths.add(next(entries, ""))  # a rename or copy is followed by its source path
+    return sorted(p for p in paths if p)
 
 
 def changed_since(repo: Path, base: str) -> list[str]:

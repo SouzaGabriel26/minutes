@@ -168,7 +168,13 @@ def _code_scores(
     people = {p.id: p.name for p in script.participants}
     ids = action_item_ids(script)
     gold = [
-        GoldItem(gid, a.quote, people.get(a.owner, a.owner), a.owner == script.you)
+        GoldItem(
+            gid,
+            a.quote,
+            people.get(a.owner, a.owner),
+            a.owner == script.you,
+            tuple(people.values()),
+        )
         for gid, a in zip(ids, script.action_items, strict=True)
     ]
     texts = _gold_texts(script)
