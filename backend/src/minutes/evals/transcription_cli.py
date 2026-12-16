@@ -220,7 +220,7 @@ def print_report(
     if reference is not None:
         changes = {(c.key, c.metric): c for c in compare(report.results, reference.results)}
         typer.echo(f"\nCompared with {against.name} ({reference.date}); * = beyond tolerance")
-        if not _same_machine(reference.environment, report.environment):
+        if not same_machine(reference.environment, report.environment):
             # Time depends on the machine and the model; rates mostly on the model.
             typer.echo(
                 f"warning: measured on {_describe(reference.environment)}, "
@@ -241,7 +241,7 @@ def print_report(
         typer.echo(f"{key:28}" + "".join(cells))
     _print_causes(report)
     worse = [c for c in changes.values() if c.verdict == "worse"]
-    different = reference is not None and not _same_machine(
+    different = reference is not None and not same_machine(
         reference.environment, report.environment
     )
     if different or not gate_time:
@@ -274,7 +274,7 @@ TIME_METRICS = ("seconds", "realtime_factor")
 _MACHINE_KEYS = ("machine", "chip", "whisper_model")
 
 
-def _same_machine(a: dict[str, str], b: dict[str, str]) -> bool:
+def same_machine(a: dict[str, str], b: dict[str, str]) -> bool:
     return all(a.get(k) == b.get(k) for k in _MACHINE_KEYS)
 
 

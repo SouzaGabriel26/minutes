@@ -97,8 +97,8 @@ def test_save_refuses_a_subset(repo: Path) -> None:
 
 def test_an_os_update_is_still_the_same_machine() -> None:
     mac = {"machine": "arm64", "os": "macOS 27.0", "whisper_model": "m.bin", "chip": "M2"}
-    assert eval_cli._same_machine(mac, {**mac, "os": "macOS 27.1"})
-    assert not eval_cli._same_machine(mac, {**mac, "chip": "M4"})
+    assert eval_cli.same_machine(mac, {**mac, "os": "macOS 27.1"})
+    assert not eval_cli.same_machine(mac, {**mac, "chip": "M4"})
 
 
 def test_without_turns_steps_off_and_reports_without_failing(
