@@ -41,6 +41,7 @@ from minutes.evals.gate import (
     Measurement,
     SummaryScores,
     check_all,
+    failed,
     summary_measurements,
     transcription_measurements,
 )
@@ -130,6 +131,16 @@ def eval_all(
         raise typer.Exit(1) from e
     if record and not transcription:
         raise typer.BadParameter("--record records a transcription run; drop --no-transcription")
+    if record and (
+        # The module's values at call time, not the options' defaults.
+        rendered != _from_repo(DEFAULT_RENDER_DIR)
+        or thresholds != _from_repo(THRESHOLDS)
+        or report_dir != _from_repo(REPORT_DIR)
+    ):
+        # The fingerprint covers the committed thresholds and fixtures, not other ones.
+        raise typer.BadParameter(
+            "--record runs with the default --rendered, --thresholds and --report-dir"
+        )
     if record:
         # Checked first: an hour of transcription must not end in a result that
         # cannot be recorded.
@@ -337,6 +348,14 @@ def _require_rendered_as_committed(rendered: Path) -> None:
         raise typer.Exit(1)
 
 
+def transcription_passed(run: EvalRun) -> bool:
+    """What a recorded run vouches for: its transcription rows. CI checks the summary
+    again on its own, so a summary failure on the Mac must not block the transcription."""
+    return run.transcription is not None and not any(
+        r.threshold.eval == TRANSCRIPTION for r in failed(run.rows)
+    )
+
+
 def _record(run: EvalRun, report_dir: Path, work: Path, sources: tuple[str, ...]) -> None:
     """Writes the recorded result and copies the transcripts this run made."""
     try:
@@ -362,12 +381,16 @@ def _record(run: EvalRun, report_dir: Path, work: Path, sources: tuple[str, ...]
                     shutil.copy2(case / name, target / case.name / name)
     RECORDED.parent.mkdir(parents=True, exist_ok=True)
     text = recorded.encode_recorded(
-        run.created_at, commit, {critical.TRANSCRIPTION: fingerprint}, run.passed, results
+        run.created_at,
+        commit,
+        {critical.TRANSCRIPTION: fingerprint},
+        transcription_passed(run),
+        results,
     )
     tmp = RECORDED.with_suffix(".json.tmp")
     tmp.write_text(text, encoding="utf-8")
     tmp.replace(RECORDED)
-    verdict = "passed" if run.passed else "did NOT pass (CI will block the release)"
+    verdict = "passed" if transcription_passed(run) else "did NOT pass (CI will block the release)"
     typer.echo(
         f"recorded {_display(RECORDED)} and {_display(RECORDED_TRANSCRIPTS)}/: the run {verdict}. "
         "Commit both."

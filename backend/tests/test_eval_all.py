@@ -1,6 +1,7 @@
 import json
 import shutil
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -220,7 +221,44 @@ def recording(repo: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(critical, "uncommitted", lambda _repo, _name: [])
     monkeypatch.setattr(critical, "fingerprint", lambda _repo, _name: FINGERPRINT)
     monkeypatch.setattr(critical, "head", lambda _repo: "abc123")
+    # The defaults `--record` insists on, here the test's own folders.
+    monkeypatch.setattr(all_cli, "DEFAULT_RENDER_DIR", repo / "rendered")
+    monkeypatch.setattr(all_cli, "THRESHOLDS", repo / "thresholds.toml")
+    monkeypatch.setattr(all_cli, "REPORT_DIR", repo / "out")
     return repo
+
+
+def test_record_refuses_other_thresholds(recording: Path) -> None:
+    loose = recording / "loose.toml"
+    loose.write_text((recording / "thresholds.toml").read_text(encoding="utf-8"), encoding="utf-8")
+    result = runner.invoke(
+        app,
+        ["eval", "--rendered", str(recording / "rendered"), "--thresholds", str(loose)]
+        + ["--report-dir", str(recording / "out"), "--runs", "1", "--record"],
+    )
+    assert result.exit_code == 2
+    assert "--record runs with the default" in result.output
+    assert not (recording / "results" / "latest.json").exists()
+
+
+def test_a_summary_failure_does_not_fail_the_recorded_transcription() -> None:
+    from minutes.evals.eval_report import EvalRun
+    from minutes.evals.gate import Row
+    from minutes.evals.thresholds import Threshold
+
+    def row(id: str, status: str) -> Row:
+        return Row(Threshold(id), None, 0.0, status, "")  # type: ignore[arg-type]
+
+    def run(*rows: Row, errors: tuple[str, ...] = (), transcribed: bool = True) -> EvalRun:
+        report = object() if transcribed else None
+        return EvalRun(datetime.now(UTC), rows, report, {}, {}, errors)  # type: ignore[arg-type]
+
+    ok = row("transcription.all.wer", "pass")
+    assert all_cli.transcription_passed(
+        run(ok, row("summary.headset.quote_recall", "fail"), errors=("summary on ideal: x",))
+    )
+    assert not all_cli.transcription_passed(run(ok, row("transcription.all.speaker", "fail")))
+    assert not all_cli.transcription_passed(run(ok, transcribed=False))
 
 
 def test_record_writes_the_result_and_the_transcripts(recording: Path) -> None:
