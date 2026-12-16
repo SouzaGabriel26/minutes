@@ -461,3 +461,70 @@ def test_a_baseline_without_repeats_is_not_gated(
     path.write_text(json.dumps(data))
     gate_run(tmp_path, Calls("Ana"), save=False)
     assert "no runs by quote and owner to gate on" in capsys.readouterr().out
+
+
+class NotesSeen(Calls):
+    def __init__(self) -> None:
+        super().__init__()
+        self.notes: list[str | None] = []
+
+    def summarize(
+        self, transcript_md: str, notes_md: str | None, attendees=(), named=None
+    ) -> Summary:
+        self.notes.append(notes_md)
+        return super().summarize(transcript_md, notes_md, attendees, named)
+
+
+def test_an_ablation_reports_a_drop_without_failing(
+    tmp_path: Path, script: MeetingScript, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write_script(tmp_path / "scripts", script)
+    write_script(tmp_path / "scripts", replace(script, id="sample-2-pt"))
+    gate_run(tmp_path, Calls(), save=True)
+    seen = NotesSeen()
+    run_summary_eval(
+        Calls("Ana"),  # worse: every task to the wrong person
+        FakeJudge(JUDGMENT),
+        None,
+        tmp_path / "scripts",
+        None,
+        tmp_path / "summary.json",
+        save=False,
+        summaries_dir=None,
+        ablated=True,
+    )
+    out = capsys.readouterr().out
+    assert "* quote_recall     0.00" in out
+    assert "reported, not gated" in out
+    run_summary_eval(
+        seen,
+        FakeJudge(JUDGMENT),
+        None,
+        tmp_path / "scripts",
+        None,
+        tmp_path / "summary.json",
+        save=False,
+        summaries_dir=None,
+        without_notes=True,
+        ablated=True,
+    )
+    assert seen.notes and all(n is None for n in seen.notes)
+
+
+def test_cli_without_correction_makes_one_attempt(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, object] = {}
+
+    def fake_run(*args: object, **kwargs: object) -> None:
+        seen["summarizer"], seen["kwargs"] = args[0], kwargs
+
+    monkeypatch.setattr(eval_cli, "run_summary_eval", fake_run)
+    result = CliRunner().invoke(
+        app, ["eval", "summary", "--without", "correction", "--without", "notes"]
+    )
+    assert result.exit_code == 0, result.output
+    assert seen["summarizer"]._max_attempts == 1
+    assert seen["kwargs"]["without_notes"] is True
+    assert seen["kwargs"]["ablated"] is True
+    assert (
+        CliRunner().invoke(app, ["eval", "summary", "--without", "notes", "--save"]).exit_code == 2
+    )

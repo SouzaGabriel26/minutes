@@ -4,6 +4,7 @@ ground truth, and gated on the match by quote and owner (`summary_gate`)."""
 import logging
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
@@ -36,7 +37,7 @@ from minutes.formats.script_json import decode_script
 from minutes.ports.llm import LLMError
 from minutes.ports.summarizer import Summarizer, SummaryError
 from minutes.summary.cli import DEFAULT_PROMPT
-from minutes.summary.summarizer import LLMSummarizer
+from minutes.summary.summarizer import MAX_ATTEMPTS, LLMSummarizer
 
 # backend/src/minutes/evals/cli.py -> the repository root (the package only runs
 # from the checkout, like `minutes fixtures`).
@@ -46,6 +47,13 @@ BASELINES = REPO / "evals" / "baselines"
 # The summaries of the last run, to read when a number looks wrong. Gitignored:
 # they change on every run and the baseline already has what was missed or extra.
 SUMMARIES_DIR = REPO / "evals" / "runs" / "summary"
+
+
+class SummaryStep(StrEnum):
+    """A summary step `--without` turns off, to measure what it is worth (ablation)."""
+
+    CORRECTION = "correction"  # the second call that fixes quotes that failed the check
+    NOTES = "notes"  # the user's notes, sent before the transcript
 
 
 app = typer.Typer(
@@ -99,6 +107,13 @@ def summary(
             "is measured.",
         ),
     ] = 1,
+    without: Annotated[
+        list[SummaryStep] | None,
+        typer.Option(
+            "--without",
+            help="Turn a step off to measure what it is worth (repeatable). Reported, not gated.",
+        ),
+    ] = None,
 ) -> None:
     """Summarize every fixture with `minutes summarize`'s summarizer, match its action items
     to the ground truth by quote and owner (the gate) and with an LLM judge (claude -p,
@@ -107,6 +122,9 @@ def summary(
     Relative paths are read from the repository root, since `uv run --directory
     backend` runs the command from backend/."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    ablated = set(without or [])
+    if save and ablated:
+        raise typer.BadParameter("--save records the full summary; drop --without")
     transcripts = transcripts and _from_repo(transcripts)
     if out is None:
         # One file per transcript source, so a run on real transcripts never
@@ -114,7 +132,7 @@ def summary(
         name = "summary.json" if transcripts is None else f"summary.{transcripts.name}.json"
         out = BASELINES / name
     run_summary_eval(
-        summarizer(),
+        summarizer(1 if SummaryStep.CORRECTION in ablated else MAX_ATTEMPTS),
         LLMJudge(ClaudeCLI(model=judge_model)),
         cases,
         _from_repo(scripts),
@@ -123,6 +141,8 @@ def summary(
         save=save,
         summaries_dir=SUMMARIES_DIR,
         repeats=repeats,
+        without_notes=SummaryStep.NOTES in ablated,
+        ablated=bool(ablated),
     )
 
 
@@ -137,6 +157,8 @@ def run_summary_eval(
     save: bool,
     summaries_dir: Path | None,
     repeats: int = 1,
+    without_notes: bool = False,
+    ablated: bool = False,
 ) -> None:
     paths = (
         [scripts / c / "script.json" for c in cases]
@@ -147,6 +169,8 @@ def run_summary_eval(
         typer.echo(f"no scripts in {scripts}", err=True)
         raise typer.Exit(1)
     source = ideal_files if transcripts is None else read_transcripts(transcripts)
+    if without_notes:
+        source = _no_notes(source)
     summarized = run_summaries(summarizer, judge, paths, source, summaries_dir, repeats)
     for error in summarized.errors:
         typer.echo(error, err=True)
@@ -181,7 +205,10 @@ def run_summary_eval(
             typer.echo(f"\nran a subset of the fixtures; {out} left unchanged")
         else:
             _write(out, results, current, transcripts)
-    if any(c.failed for c in checks):
+    if ablated:
+        # Without a step the run is expected to differ: the table is the result.
+        typer.echo("\nablation (--without): reported, not gated")
+    elif any(c.failed for c in checks):
         raise typer.Exit(1)
 
 
@@ -277,8 +304,16 @@ def _write(
     typer.echo(f"\nwrote {out}")
 
 
-def summarizer() -> Summarizer:
-    return LLMSummarizer(ClaudeCLI(), DEFAULT_PROMPT.read_text(encoding="utf-8"))
+def summarizer(max_attempts: int = MAX_ATTEMPTS) -> Summarizer:
+    return LLMSummarizer(ClaudeCLI(), DEFAULT_PROMPT.read_text(encoding="utf-8"), max_attempts)
+
+
+def _no_notes(source: Transcript) -> Transcript:
+    def read(script: MeetingScript) -> tuple[str, str | None]:
+        transcript, _ = source(script)
+        return transcript, None
+
+    return read
 
 
 def read_transcripts(folder: Path) -> Transcript:
