@@ -25,7 +25,9 @@ _SRC = "backend/src/minutes/"
 _GATE = tuple(
     f"{_SRC}evals/{name}.py" for name in ("all_cli", "gate", "thresholds", "eval_report")
 ) + ("evals/thresholds.toml",)
-_SHARED = (f"{_SRC}domain/", f"{_SRC}text.py", "fixtures/meetings/", *_GATE)
+# The interpreter and the locked dependencies can move any result.
+_ENV = ("backend/pyproject.toml", "backend/uv.lock", "backend/.python-version")
+_SHARED = (f"{_SRC}domain/", f"{_SRC}text.py", "fixtures/meetings/", *_GATE, *_ENV)
 
 CRITICAL: dict[str, tuple[str, ...]] = {
     TRANSCRIPTION: (
@@ -163,7 +165,11 @@ def uncommitted(repo: Path, name: str) -> list[str]:
 
 def changed_since(repo: Path, base: str) -> list[str]:
     """Paths changed between `base` and HEAD (both sides of a rename)."""
-    return [p for p in _git(repo, "diff", "--name-only", f"{base}...HEAD").splitlines() if p]
+    return [
+        p
+        for p in _git(repo, "diff", "--name-only", "--no-renames", f"{base}...HEAD").splitlines()
+        if p
+    ]
 
 
 def file_versions(repo: Path, path: str, limit: int) -> list[tuple[str, str]]:
