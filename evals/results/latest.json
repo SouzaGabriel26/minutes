@@ -1,0 +1,2951 @@
+{
+  "schema_version": 2,
+  "recorded_at": "2026-12-18T01:39:45Z",
+  "commit": "22996785ab7afceb5b3a387569b50f9529d076d2",
+  "fingerprints": {
+    "transcription": "67d2a3d3af870a5eeb0fa609eaa5f88bc063338491d3a84c70dd745e5dddfd1b",
+    "summary": "be25f82456475a5d1fcbbb9d2458e0be553f68575d809fff1fb26ffc0ae35639"
+  },
+  "passed": {
+    "transcription": true,
+    "summary": false
+  },
+  "results": {
+    "schema_version": 1,
+    "created_at": "2026-12-18T01:39:45Z",
+    "passed": false,
+    "errors": [],
+    "metrics": [
+      {
+        "id": "transcription.all.wer",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.1067,
+        "baseline": 0.1067,
+        "delta": -0.0,
+        "tolerance": 0.005,
+        "min": null,
+        "max": 0.15
+      },
+      {
+        "id": "transcription.all.wer_you",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.0807,
+        "baseline": 0.0807,
+        "delta": 0.0,
+        "tolerance": 0.005,
+        "min": null,
+        "max": 0.2
+      },
+      {
+        "id": "transcription.all.wer_them",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.1182,
+        "baseline": 0.1182,
+        "delta": -0.0,
+        "tolerance": 0.005,
+        "min": null,
+        "max": 0.2
+      },
+      {
+        "id": "transcription.all.speaker_accuracy",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.8429,
+        "baseline": 0.8429,
+        "delta": -0.0,
+        "tolerance": 0.02,
+        "min": 0.75,
+        "max": null
+      },
+      {
+        "id": "transcription.all.side_accuracy",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.9633,
+        "baseline": 0.9633,
+        "delta": -0.0,
+        "tolerance": 0.02,
+        "min": 0.95,
+        "max": null
+      },
+      {
+        "id": "transcription.headset.wer",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.1023,
+        "baseline": 0.1023,
+        "delta": 0.0,
+        "tolerance": 0.005,
+        "min": null,
+        "max": 0.15
+      },
+      {
+        "id": "transcription.speakers.wer",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.1111,
+        "baseline": 0.1111,
+        "delta": -0.0,
+        "tolerance": 0.005,
+        "min": null,
+        "max": 0.15
+      },
+      {
+        "id": "transcription.headset.speaker_accuracy",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.8449,
+        "baseline": 0.8449,
+        "delta": -0.0,
+        "tolerance": 0.02,
+        "min": 0.75,
+        "max": null
+      },
+      {
+        "id": "transcription.speakers.speaker_accuracy",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.8408,
+        "baseline": 0.8408,
+        "delta": 0.0,
+        "tolerance": 0.02,
+        "min": 0.75,
+        "max": null
+      },
+      {
+        "id": "transcription.all.realtime_factor",
+        "gated": false,
+        "status": "report",
+        "note": "not gated",
+        "current": 0.2978,
+        "baseline": 0.4356,
+        "delta": -0.1378,
+        "tolerance": 0.121,
+        "min": null,
+        "max": null
+      },
+      {
+        "id": "summary.ideal.quote_recall",
+        "gated": true,
+        "status": "better",
+        "note": "",
+        "current": 0.9375,
+        "baseline": 0.9107,
+        "delta": 0.0268,
+        "tolerance": 0.0179,
+        "min": 0.9,
+        "max": null
+      },
+      {
+        "id": "summary.ideal.quote_precision",
+        "gated": true,
+        "status": "fail",
+        "note": "below the floor 90.0%",
+        "current": 0.875,
+        "baseline": 0.8473,
+        "delta": 0.0277,
+        "tolerance": 0.0283,
+        "min": 0.9,
+        "max": null
+      },
+      {
+        "id": "summary.ideal.judge_recall",
+        "gated": false,
+        "status": "report",
+        "note": "not gated",
+        "current": 1.0,
+        "baseline": 1.0,
+        "delta": 0.0,
+        "tolerance": 0.02,
+        "min": null,
+        "max": null
+      },
+      {
+        "id": "summary.ideal.judge_precision",
+        "gated": false,
+        "status": "report",
+        "note": "not gated",
+        "current": 0.9333,
+        "baseline": 0.9492,
+        "delta": -0.0158,
+        "tolerance": 0.02,
+        "min": null,
+        "max": null
+      },
+      {
+        "id": "summary.headset.quote_recall",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.8036,
+        "baseline": 0.8143,
+        "delta": -0.0107,
+        "tolerance": 0.0179,
+        "min": 0.8,
+        "max": null
+      },
+      {
+        "id": "summary.headset.quote_precision",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.8109,
+        "baseline": 0.7973,
+        "delta": 0.0136,
+        "tolerance": 0.0312,
+        "min": 0.8,
+        "max": null
+      },
+      {
+        "id": "summary.headset.names_accuracy",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.9655,
+        "baseline": 0.9655,
+        "delta": 0.0,
+        "tolerance": 0.08,
+        "min": 0.75,
+        "max": null
+      },
+      {
+        "id": "summary.headset.names_precision",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 1.0,
+        "baseline": 1.0,
+        "delta": 0.0,
+        "tolerance": 0.08,
+        "min": 0.85,
+        "max": null
+      },
+      {
+        "id": "summary.headset.judge_recall",
+        "gated": false,
+        "status": "report",
+        "note": "not gated",
+        "current": 0.8929,
+        "baseline": 0.8929,
+        "delta": 0.0,
+        "tolerance": 0.02,
+        "min": null,
+        "max": null
+      },
+      {
+        "id": "summary.headset.judge_precision",
+        "gated": false,
+        "status": "report",
+        "note": "not gated",
+        "current": 0.9091,
+        "baseline": 0.8772,
+        "delta": 0.0319,
+        "tolerance": 0.02,
+        "min": null,
+        "max": null
+      }
+    ],
+    "transcription": {
+      "schema_version": 1,
+      "date": "2026-12-17",
+      "transcriber": "minutes transcribe",
+      "environment": {
+        "machine": "arm64",
+        "os": "macOS 27.0.1",
+        "whisper_model": "ggml-large-v3-turbo-q5_0.bin",
+        "chip": "Apple M2"
+      },
+      "results": {
+        "headset/crosstalk-pt": {
+          "mean": {
+            "wer": 0.1358,
+            "wer_you": 0.0633,
+            "wer_them": 0.1667,
+            "speaker_accuracy": 0.7273,
+            "side_accuracy": 0.9773,
+            "missing_turn": 0.0227,
+            "wrong_side": 0.0,
+            "shared_line": 0.2045,
+            "split_voice": 0.0,
+            "merged_voices": 0.0455,
+            "seconds": 55.4456,
+            "realtime_factor": 0.2873
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.1358,
+              "wer_you": 0.0633,
+              "wer_them": 0.1667,
+              "speaker_accuracy": 0.7273,
+              "side_accuracy": 0.9773,
+              "missing_turn": 0.0227,
+              "wrong_side": 0.0,
+              "shared_line": 0.2045,
+              "split_voice": 0.0,
+              "merged_voices": 0.0455,
+              "seconds": 55.4456,
+              "realtime_factor": 0.2873
+            }
+          ]
+        },
+        "headset/daily-en": {
+          "mean": {
+            "wer": 0.0113,
+            "wer_you": 0.0,
+            "wer_them": 0.0142,
+            "speaker_accuracy": 0.9231,
+            "side_accuracy": 1.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0769,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 34.0032,
+            "realtime_factor": 0.2576
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.0113,
+              "wer_you": 0.0,
+              "wer_them": 0.0142,
+              "speaker_accuracy": 0.9231,
+              "side_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0769,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 34.0032,
+              "realtime_factor": 0.2576
+            }
+          ]
+        },
+        "headset/group-en": {
+          "mean": {
+            "wer": 0.036,
+            "wer_you": 0.0308,
+            "wer_them": 0.0377,
+            "speaker_accuracy": 0.8167,
+            "side_accuracy": 1.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.1167,
+            "split_voice": 0.0,
+            "merged_voices": 0.0667,
+            "seconds": 85.8862,
+            "realtime_factor": 0.2579
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.036,
+              "wer_you": 0.0308,
+              "wer_them": 0.0377,
+              "speaker_accuracy": 0.8167,
+              "side_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.1167,
+              "split_voice": 0.0,
+              "merged_voices": 0.0667,
+              "seconds": 85.8862,
+              "realtime_factor": 0.2579
+            }
+          ]
+        },
+        "headset/interview-pt": {
+          "mean": {
+            "wer": 0.055,
+            "wer_you": 0.0711,
+            "wer_them": 0.0468,
+            "speaker_accuracy": 0.8684,
+            "side_accuracy": 1.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.1316,
+            "seconds": 63.775,
+            "realtime_factor": 0.2582
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.055,
+              "wer_you": 0.0711,
+              "wer_them": 0.0468,
+              "speaker_accuracy": 0.8684,
+              "side_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.1316,
+              "seconds": 63.775,
+              "realtime_factor": 0.2582
+            }
+          ]
+        },
+        "headset/long-pt": {
+          "mean": {
+            "wer": 0.0807,
+            "wer_you": 0.0847,
+            "wer_them": 0.0794,
+            "speaker_accuracy": 0.9237,
+            "side_accuracy": 0.9915,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0085,
+            "shared_line": 0.0254,
+            "split_voice": 0.0,
+            "merged_voices": 0.0424,
+            "seconds": 181.2116,
+            "realtime_factor": 0.2489
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.0807,
+              "wer_you": 0.0847,
+              "wer_them": 0.0794,
+              "speaker_accuracy": 0.9237,
+              "side_accuracy": 0.9915,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0085,
+              "shared_line": 0.0254,
+              "split_voice": 0.0,
+              "merged_voices": 0.0424,
+              "seconds": 181.2116,
+              "realtime_factor": 0.2489
+            }
+          ]
+        },
+        "headset/names-pt": {
+          "mean": {
+            "wer": 0.0591,
+            "wer_you": 0.1193,
+            "wer_them": 0.0301,
+            "speaker_accuracy": 0.9318,
+            "side_accuracy": 0.9545,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0455,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0227,
+            "seconds": 70.449,
+            "realtime_factor": 0.3011
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.0591,
+              "wer_you": 0.1193,
+              "wer_them": 0.0301,
+              "speaker_accuracy": 0.9318,
+              "side_accuracy": 0.9545,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0455,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0227,
+              "seconds": 70.449,
+              "realtime_factor": 0.3011
+            }
+          ]
+        },
+        "headset/noisy-call-en": {
+          "mean": {
+            "wer": 0.1049,
+            "wer_you": 0.0339,
+            "wer_them": 0.1367,
+            "speaker_accuracy": 0.9,
+            "side_accuracy": 1.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.075,
+            "split_voice": 0.0,
+            "merged_voices": 0.025,
+            "seconds": 49.3062,
+            "realtime_factor": 0.2529
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.1049,
+              "wer_you": 0.0339,
+              "wer_them": 0.1367,
+              "speaker_accuracy": 0.9,
+              "side_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.075,
+              "split_voice": 0.0,
+              "merged_voices": 0.025,
+              "seconds": 49.3062,
+              "realtime_factor": 0.2529
+            }
+          ]
+        },
+        "headset/one-on-one-en": {
+          "mean": {
+            "wer": 0.0629,
+            "wer_you": 0.0753,
+            "wer_them": 0.0485,
+            "speaker_accuracy": 0.9444,
+            "side_accuracy": 0.9444,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0556,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 46.4645,
+            "realtime_factor": 0.2833
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.0629,
+              "wer_you": 0.0753,
+              "wer_them": 0.0485,
+              "speaker_accuracy": 0.9444,
+              "side_accuracy": 0.9444,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0556,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 46.4645,
+              "realtime_factor": 0.2833
+            }
+          ]
+        },
+        "headset/one-on-one-pt": {
+          "mean": {
+            "wer": 0.0537,
+            "wer_you": 0.0599,
+            "wer_them": 0.0466,
+            "speaker_accuracy": 1.0,
+            "side_accuracy": 1.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 66.0194,
+            "realtime_factor": 0.3627
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.0537,
+              "wer_you": 0.0599,
+              "wer_them": 0.0466,
+              "speaker_accuracy": 1.0,
+              "side_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 66.0194,
+              "realtime_factor": 0.3627
+            }
+          ]
+        },
+        "headset/overlap-en": {
+          "mean": {
+            "wer": 0.4838,
+            "wer_you": 0.0692,
+            "wer_them": 0.6203,
+            "speaker_accuracy": 0.4615,
+            "side_accuracy": 0.7885,
+            "missing_turn": 0.1538,
+            "wrong_side": 0.0577,
+            "shared_line": 0.3077,
+            "split_voice": 0.0,
+            "merged_voices": 0.0192,
+            "seconds": 36.3493,
+            "realtime_factor": 0.3217
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.4838,
+              "wer_you": 0.0692,
+              "wer_them": 0.6203,
+              "speaker_accuracy": 0.4615,
+              "side_accuracy": 0.7885,
+              "missing_turn": 0.1538,
+              "wrong_side": 0.0577,
+              "shared_line": 0.3077,
+              "split_voice": 0.0,
+              "merged_voices": 0.0192,
+              "seconds": 36.3493,
+              "realtime_factor": 0.3217
+            }
+          ]
+        },
+        "speakers/crosstalk-pt": {
+          "mean": {
+            "wer": 0.1396,
+            "wer_you": 0.0759,
+            "wer_them": 0.1667,
+            "speaker_accuracy": 0.7273,
+            "side_accuracy": 0.9773,
+            "missing_turn": 0.0227,
+            "wrong_side": 0.0,
+            "shared_line": 0.2045,
+            "split_voice": 0.0,
+            "merged_voices": 0.0455,
+            "seconds": 58.9446,
+            "realtime_factor": 0.3054
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.1396,
+              "wer_you": 0.0759,
+              "wer_them": 0.1667,
+              "speaker_accuracy": 0.7273,
+              "side_accuracy": 0.9773,
+              "missing_turn": 0.0227,
+              "wrong_side": 0.0,
+              "shared_line": 0.2045,
+              "split_voice": 0.0,
+              "merged_voices": 0.0455,
+              "seconds": 58.9446,
+              "realtime_factor": 0.3054
+            }
+          ]
+        },
+        "speakers/daily-en": {
+          "mean": {
+            "wer": 0.0113,
+            "wer_you": 0.0,
+            "wer_them": 0.0142,
+            "speaker_accuracy": 0.9231,
+            "side_accuracy": 1.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0769,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 37.876,
+            "realtime_factor": 0.2869
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.0113,
+              "wer_you": 0.0,
+              "wer_them": 0.0142,
+              "speaker_accuracy": 0.9231,
+              "side_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0769,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 37.876,
+              "realtime_factor": 0.2869
+            }
+          ]
+        },
+        "speakers/group-en": {
+          "mean": {
+            "wer": 0.0808,
+            "wer_you": 0.2115,
+            "wer_them": 0.0377,
+            "speaker_accuracy": 0.8167,
+            "side_accuracy": 1.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.1167,
+            "split_voice": 0.0,
+            "merged_voices": 0.0667,
+            "seconds": 100.6441,
+            "realtime_factor": 0.3022
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.0808,
+              "wer_you": 0.2115,
+              "wer_them": 0.0377,
+              "speaker_accuracy": 0.8167,
+              "side_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.1167,
+              "split_voice": 0.0,
+              "merged_voices": 0.0667,
+              "seconds": 100.6441,
+              "realtime_factor": 0.3022
+            }
+          ]
+        },
+        "speakers/interview-pt": {
+          "mean": {
+            "wer": 0.0533,
+            "wer_you": 0.066,
+            "wer_them": 0.0468,
+            "speaker_accuracy": 0.8684,
+            "side_accuracy": 1.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.1316,
+            "seconds": 75.3308,
+            "realtime_factor": 0.305
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.0533,
+              "wer_you": 0.066,
+              "wer_them": 0.0468,
+              "speaker_accuracy": 0.8684,
+              "side_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.1316,
+              "seconds": 75.3308,
+              "realtime_factor": 0.305
+            }
+          ]
+        },
+        "speakers/long-pt": {
+          "mean": {
+            "wer": 0.0824,
+            "wer_you": 0.0915,
+            "wer_them": 0.0794,
+            "speaker_accuracy": 0.9153,
+            "side_accuracy": 0.9831,
+            "missing_turn": 0.0085,
+            "wrong_side": 0.0085,
+            "shared_line": 0.0254,
+            "split_voice": 0.0,
+            "merged_voices": 0.0424,
+            "seconds": 220.9163,
+            "realtime_factor": 0.3035
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.0824,
+              "wer_you": 0.0915,
+              "wer_them": 0.0794,
+              "speaker_accuracy": 0.9153,
+              "side_accuracy": 0.9831,
+              "missing_turn": 0.0085,
+              "wrong_side": 0.0085,
+              "shared_line": 0.0254,
+              "split_voice": 0.0,
+              "merged_voices": 0.0424,
+              "seconds": 220.9163,
+              "realtime_factor": 0.3035
+            }
+          ]
+        },
+        "speakers/names-pt": {
+          "mean": {
+            "wer": 0.0628,
+            "wer_you": 0.1307,
+            "wer_them": 0.0301,
+            "speaker_accuracy": 0.9318,
+            "side_accuracy": 0.9545,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0455,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0227,
+            "seconds": 83.3168,
+            "realtime_factor": 0.3561
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.0628,
+              "wer_you": 0.1307,
+              "wer_them": 0.0301,
+              "speaker_accuracy": 0.9318,
+              "side_accuracy": 0.9545,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0455,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0227,
+              "seconds": 83.3168,
+              "realtime_factor": 0.3561
+            }
+          ]
+        },
+        "speakers/noisy-call-en": {
+          "mean": {
+            "wer": 0.1049,
+            "wer_you": 0.0339,
+            "wer_them": 0.1367,
+            "speaker_accuracy": 0.9,
+            "side_accuracy": 1.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.075,
+            "split_voice": 0.0,
+            "merged_voices": 0.025,
+            "seconds": 59.2056,
+            "realtime_factor": 0.3036
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.1049,
+              "wer_you": 0.0339,
+              "wer_them": 0.1367,
+              "speaker_accuracy": 0.9,
+              "side_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.075,
+              "split_voice": 0.0,
+              "merged_voices": 0.025,
+              "seconds": 59.2056,
+              "realtime_factor": 0.3036
+            }
+          ]
+        },
+        "speakers/one-on-one-en": {
+          "mean": {
+            "wer": 0.0629,
+            "wer_you": 0.0753,
+            "wer_them": 0.0485,
+            "speaker_accuracy": 0.9444,
+            "side_accuracy": 0.9444,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0556,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 56.2218,
+            "realtime_factor": 0.3428
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.0629,
+              "wer_you": 0.0753,
+              "wer_them": 0.0485,
+              "speaker_accuracy": 0.9444,
+              "side_accuracy": 0.9444,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0556,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 56.2218,
+              "realtime_factor": 0.3428
+            }
+          ]
+        },
+        "speakers/one-on-one-pt": {
+          "mean": {
+            "wer": 0.0902,
+            "wer_you": 0.129,
+            "wer_them": 0.0466,
+            "speaker_accuracy": 0.9688,
+            "side_accuracy": 0.9688,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0312,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 82.81,
+            "realtime_factor": 0.455
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.0902,
+              "wer_you": 0.129,
+              "wer_them": 0.0466,
+              "speaker_accuracy": 0.9688,
+              "side_accuracy": 0.9688,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0312,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 82.81,
+              "realtime_factor": 0.455
+            }
+          ]
+        },
+        "speakers/overlap-en": {
+          "mean": {
+            "wer": 0.4762,
+            "wer_you": 0.0385,
+            "wer_them": 0.6203,
+            "speaker_accuracy": 0.4615,
+            "side_accuracy": 0.7885,
+            "missing_turn": 0.1538,
+            "wrong_side": 0.0577,
+            "shared_line": 0.3077,
+            "split_voice": 0.0,
+            "merged_voices": 0.0192,
+            "seconds": 37.0815,
+            "realtime_factor": 0.3282
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.4762,
+              "wer_you": 0.0385,
+              "wer_them": 0.6203,
+              "speaker_accuracy": 0.4615,
+              "side_accuracy": 0.7885,
+              "missing_turn": 0.1538,
+              "wrong_side": 0.0577,
+              "shared_line": 0.3077,
+              "split_voice": 0.0,
+              "merged_voices": 0.0192,
+              "seconds": 37.0815,
+              "realtime_factor": 0.3282
+            }
+          ]
+        },
+        "all": {
+          "mean": {
+            "wer": 0.1067,
+            "wer_you": 0.0807,
+            "wer_them": 0.1182,
+            "speaker_accuracy": 0.8429,
+            "side_accuracy": 0.9633,
+            "missing_turn": 0.0194,
+            "wrong_side": 0.0173,
+            "shared_line": 0.0816,
+            "split_voice": 0.0,
+            "merged_voices": 0.0388,
+            "seconds": 1501.2577,
+            "realtime_factor": 0.2978
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.1067,
+              "wer_you": 0.0807,
+              "wer_them": 0.1182,
+              "speaker_accuracy": 0.8429,
+              "side_accuracy": 0.9633,
+              "missing_turn": 0.0194,
+              "wrong_side": 0.0173,
+              "shared_line": 0.0816,
+              "split_voice": 0.0,
+              "merged_voices": 0.0388,
+              "seconds": 1501.2577,
+              "realtime_factor": 0.2978
+            }
+          ]
+        },
+        "headset": {
+          "mean": {
+            "wer": 0.1023,
+            "wer_you": 0.0664,
+            "wer_them": 0.1182,
+            "speaker_accuracy": 0.8449,
+            "side_accuracy": 0.9653,
+            "missing_turn": 0.0184,
+            "wrong_side": 0.0163,
+            "shared_line": 0.0816,
+            "split_voice": 0.0,
+            "merged_voices": 0.0388,
+            "seconds": 688.91,
+            "realtime_factor": 0.2733
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.1023,
+              "wer_you": 0.0664,
+              "wer_them": 0.1182,
+              "speaker_accuracy": 0.8449,
+              "side_accuracy": 0.9653,
+              "missing_turn": 0.0184,
+              "wrong_side": 0.0163,
+              "shared_line": 0.0816,
+              "split_voice": 0.0,
+              "merged_voices": 0.0388,
+              "seconds": 688.91,
+              "realtime_factor": 0.2733
+            }
+          ]
+        },
+        "speakers": {
+          "mean": {
+            "wer": 0.1111,
+            "wer_you": 0.095,
+            "wer_them": 0.1182,
+            "speaker_accuracy": 0.8408,
+            "side_accuracy": 0.9612,
+            "missing_turn": 0.0204,
+            "wrong_side": 0.0184,
+            "shared_line": 0.0816,
+            "split_voice": 0.0,
+            "merged_voices": 0.0388,
+            "seconds": 812.3477,
+            "realtime_factor": 0.3222
+          },
+          "spread": {
+            "wer": 0.0,
+            "wer_you": 0.0,
+            "wer_them": 0.0,
+            "speaker_accuracy": 0.0,
+            "side_accuracy": 0.0,
+            "missing_turn": 0.0,
+            "wrong_side": 0.0,
+            "shared_line": 0.0,
+            "split_voice": 0.0,
+            "merged_voices": 0.0,
+            "seconds": 0.0,
+            "realtime_factor": 0.0
+          },
+          "runs": [
+            {
+              "wer": 0.1111,
+              "wer_you": 0.095,
+              "wer_them": 0.1182,
+              "speaker_accuracy": 0.8408,
+              "side_accuracy": 0.9612,
+              "missing_turn": 0.0204,
+              "wrong_side": 0.0184,
+              "shared_line": 0.0816,
+              "split_voice": 0.0,
+              "merged_voices": 0.0388,
+              "seconds": 812.3477,
+              "realtime_factor": 0.3222
+            }
+          ]
+        }
+      }
+    },
+    "summary": {
+      "ideal": {
+        "schema_version": 2,
+        "created_at": "2026-12-18T01:39:45Z",
+        "transcripts": "ideal",
+        "judge_model": "claude-opus-5-5",
+        "aggregate": {
+          "action_items": {
+            "precision": 0.933,
+            "recall": 1.0,
+            "gold": 56,
+            "items": 60,
+            "matched_items": 56,
+            "found": 56
+          },
+          "quote_match": {
+            "precision": 0.9,
+            "recall": 0.964,
+            "gold": 56,
+            "items": 60,
+            "matched_items": 54,
+            "found": 54
+          },
+          "quote_owned": {
+            "precision": 0.883,
+            "recall": 0.946,
+            "gold": 56,
+            "items": 60,
+            "matched_items": 53,
+            "found": 53
+          },
+          "names": {
+            "accuracy": 0.966,
+            "precision": 1.0,
+            "labels": 29,
+            "shown": 28,
+            "right": 28
+          }
+        },
+        "fixtures": [
+          {
+            "id": "crosstalk-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 4,
+              "items": 4,
+              "matched_items": 4,
+              "found": 4,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 3,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Otávio Santos",
+                  "name": "Otávio Santos",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Patrícia Gomes",
+                  "name": "Patrícia Gomes",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Lucas Pereira",
+                  "name": "Lucas Pereira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "daily-en",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 4,
+              "items": 4,
+              "matched_items": 4,
+              "found": 4,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 3,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Elena Rossi",
+                  "name": "Elena Rossi",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Priya Nair",
+                  "name": "Priya Nair",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Marcus Webb",
+                  "name": "Marcus Webb",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "group-en",
+            "action_items": {
+              "precision": 0.875,
+              "recall": 1.0,
+              "gold": 7,
+              "items": 8,
+              "matched_items": 7,
+              "found": 7,
+              "missed": [],
+              "extra": [
+                "Luis Ortega — Attend Priscila's billing knowledge transfer sessions (before December 11)"
+              ]
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.75,
+                "recall": 0.857,
+                "gold": 7,
+                "items": 8,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [
+                  "Wei Zhang: Write a draft technical design for workspace permissions"
+                ],
+                "extra": [
+                  "Luis Ortega — Attend Priscila's billing knowledge transfer sessions (before December 11)",
+                  "Wei Zhang — Write a draft technical design for workspace permissions (December 1)"
+                ]
+              },
+              "owner_misses": [
+                "Jordan Blake: Have the first team workspace designs ready"
+              ],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.625,
+                "recall": 0.714,
+                "gold": 7,
+                "items": 8,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [
+                  "Jordan Blake: Have the first team workspace designs ready",
+                  "Wei Zhang: Write a draft technical design for workspace permissions"
+                ],
+                "extra": [
+                  "Luis Ortega — Attend Priscila's billing knowledge transfer sessions (before December 11)",
+                  "Them (Speaker 2, design) — Have the first workspace designs ready (December 4)",
+                  "Wei Zhang — Write a draft technical design for workspace permissions (December 1)"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 0.75,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Maya Chen",
+                  "name": "Maya Chen",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Jordan Blake",
+                  "name": null,
+                  "score": null,
+                  "shown": false,
+                  "right": false
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Wei Zhang",
+                  "name": "Wei Zhang",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Luis Ortega",
+                  "name": "Luis Ortega",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "interview-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 3,
+              "items": 3,
+              "matched_items": 3,
+              "found": 3,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 3,
+                "items": 3,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 3,
+                "items": 3,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 2,
+              "shown": 2,
+              "right": 2,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Diego Almeida",
+                  "name": "Diego Almeida",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Thiago Fernandes",
+                  "name": "Thiago Fernandes",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "long-pt",
+            "action_items": {
+              "precision": 0.857,
+              "recall": 1.0,
+              "gold": 12,
+              "items": 14,
+              "matched_items": 12,
+              "found": 12,
+              "missed": [],
+              "extra": [
+                "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes da assinatura do contrato",
+                "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
+              ]
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.857,
+                "recall": 1.0,
+                "gold": 12,
+                "items": 14,
+                "matched_items": 12,
+                "found": 12,
+                "missed": [],
+                "extra": [
+                  "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes da assinatura do contrato",
+                  "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
+                ]
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.857,
+                "recall": 1.0,
+                "gold": 12,
+                "items": 14,
+                "matched_items": 12,
+                "found": 12,
+                "missed": [],
+                "extra": [
+                  "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes da assinatura do contrato",
+                  "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 4,
+              "right": 4,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Marcos Teixeira",
+                  "name": "Marcos Teixeira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Juliana Prado",
+                  "name": "Juliana Prado",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Fernanda Rocha",
+                  "name": "Fernanda Rocha",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Diego Matos",
+                  "name": "Diego Matos",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "names-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 6,
+              "items": 6,
+              "matched_items": 6,
+              "found": 6,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 4,
+              "right": 4,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Henrique Alves",
+                  "name": "Henrique Alves",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Beatriz Nogueira",
+                  "name": "Beatriz Nogueira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Rafael Souza",
+                  "name": "Rafael Souza",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Rafael Lima",
+                  "name": "Rafael Lima",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "noisy-call-en",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 5,
+              "items": 5,
+              "matched_items": 5,
+              "found": 5,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 5,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 5,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 3,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Gus Ferreira",
+                  "name": "Gus Ferreira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Lena Okafor",
+                  "name": "Lena Okafor",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Devin Clarke",
+                  "name": "Devin Clarke",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "one-on-one-en",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 6,
+              "items": 6,
+              "matched_items": 6,
+              "found": 6,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 1,
+              "shown": 1,
+              "right": 1,
+              "labels_named": [
+                {
+                  "label": "Them",
+                  "person": "Hannah Brooks",
+                  "name": "Hannah Brooks",
+                  "score": 1.0,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "one-on-one-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 4,
+              "items": 4,
+              "matched_items": 4,
+              "found": 4,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
+                ],
+                "extra": [
+                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                ]
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
+                ],
+                "extra": [
+                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 1,
+              "shown": 1,
+              "right": 1,
+              "labels_named": [
+                {
+                  "label": "Them",
+                  "person": "Juliana Martins",
+                  "name": "Juliana Martins",
+                  "score": 1.0,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "overlap-en",
+            "action_items": {
+              "precision": 0.833,
+              "recall": 1.0,
+              "gold": 5,
+              "items": 6,
+              "matched_items": 5,
+              "found": 5,
+              "missed": [],
+              "extra": [
+                "Tess Galloway — Have support tag every ticket about the scanner"
+              ]
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.833,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 6,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": [
+                  "Tess Galloway — Have support tag every ticket about the scanner"
+                ]
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.833,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 6,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": [
+                  "Tess Galloway — Have support tag every ticket about the scanner"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 4,
+              "right": 4,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Joanna Pike",
+                  "name": "Joanna Pike",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Marco Ellison",
+                  "name": "Marco Ellison",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Ravi Menon",
+                  "name": "Ravi Menon",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Tess Galloway",
+                  "name": "Tess Galloway",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          }
+        ],
+        "summary_model": "claude-opus-5-5",
+        "quote_repeats": [
+          {
+            "precision": 0.883,
+            "recall": 0.946,
+            "gold": 56,
+            "items": 60,
+            "matched_items": 53,
+            "found": 53
+          },
+          {
+            "precision": 0.867,
+            "recall": 0.929,
+            "gold": 56,
+            "items": 60,
+            "matched_items": 52,
+            "found": 52
+          }
+        ]
+      },
+      "headset": {
+        "schema_version": 2,
+        "created_at": "2026-12-18T01:39:45Z",
+        "transcripts": "fixtures/rendered/eval/headset",
+        "judge_model": "claude-opus-5-5",
+        "aggregate": {
+          "action_items": {
+            "precision": 0.909,
+            "recall": 0.893,
+            "gold": 56,
+            "items": 55,
+            "matched_items": 50,
+            "found": 50
+          },
+          "quote_match": {
+            "precision": 0.945,
+            "recall": 0.929,
+            "gold": 56,
+            "items": 55,
+            "matched_items": 52,
+            "found": 52
+          },
+          "quote_owned": {
+            "precision": 0.818,
+            "recall": 0.804,
+            "gold": 56,
+            "items": 55,
+            "matched_items": 45,
+            "found": 45
+          },
+          "names": {
+            "accuracy": 0.966,
+            "precision": 1.0,
+            "labels": 29,
+            "shown": 28,
+            "right": 28
+          }
+        },
+        "fixtures": [
+          {
+            "id": "crosstalk-pt",
+            "action_items": {
+              "precision": 0.75,
+              "recall": 0.75,
+              "gold": 4,
+              "items": 4,
+              "matched_items": 3,
+              "found": 3,
+              "missed": [
+                "Lucas Pereira: Fazer o teste de carga e subir o aumento do pool de conexões"
+              ],
+              "extra": [
+                "Otávio Santos — Fazer o teste de carga e subir o aumento do pool de conexões (hoje à tarde)"
+              ]
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [
+                "Lucas Pereira: Fazer o teste de carga e subir o aumento do pool de conexões"
+              ],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Lucas Pereira: Fazer o teste de carga e subir o aumento do pool de conexões"
+                ],
+                "extra": [
+                  "Otávio Santos — Fazer o teste de carga e subir o aumento do pool de conexões (hoje à tarde)"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 3,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Otávio Santos",
+                  "name": "Otávio Santos",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Patrícia Gomes",
+                  "name": "Patrícia Gomes",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Lucas Pereira",
+                  "name": "Lucas Pereira",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "daily-en",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 4,
+              "items": 4,
+              "matched_items": 4,
+              "found": 4,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 3,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Elena Rossi",
+                  "name": "Elena Rossi",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Priya Nair",
+                  "name": "Priya Nair",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Marcus Webb",
+                  "name": "Marcus Webb",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "group-en",
+            "action_items": {
+              "precision": 0.857,
+              "recall": 0.857,
+              "gold": 7,
+              "items": 7,
+              "matched_items": 6,
+              "found": 6,
+              "missed": [
+                "Wei Zhang: Write a draft technical design for workspace permissions"
+              ],
+              "extra": [
+                "Them (Speaker 2, design) — Write a draft technical design for workspace permissions (said on the same line as the designs; the voice split may have mixed up the speaker) (December 1)"
+              ]
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 7,
+                "items": 7,
+                "matched_items": 7,
+                "found": 7,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [
+                "Jordan Blake: Have the first team workspace designs ready",
+                "Wei Zhang: Write a draft technical design for workspace permissions"
+              ],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.714,
+                "recall": 0.714,
+                "gold": 7,
+                "items": 7,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [
+                  "Jordan Blake: Have the first team workspace designs ready",
+                  "Wei Zhang: Write a draft technical design for workspace permissions"
+                ],
+                "extra": [
+                  "Them (Speaker 2, design) — Have the first workspace designs ready (December 4)",
+                  "Them (Speaker 2, design) — Write a draft technical design for workspace permissions (said on the same line as the designs; the voice split may have mixed up the speaker) (December 1)"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 0.75,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Maya Chen",
+                  "name": "Maya Chen",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Jordan Blake",
+                  "name": null,
+                  "score": null,
+                  "shown": false,
+                  "right": false
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Wei Zhang",
+                  "name": "Wei Zhang",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Luis Ortega",
+                  "name": "Luis Ortega",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "interview-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 3,
+              "items": 3,
+              "matched_items": 3,
+              "found": 3,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 3,
+                "items": 3,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 3,
+                "items": 3,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 2,
+              "shown": 2,
+              "right": 2,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Diego Almeida",
+                  "name": "Diego Almeida",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Thiago Fernandes",
+                  "name": "Thiago Fernandes",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "long-pt",
+            "action_items": {
+              "precision": 0.769,
+              "recall": 0.833,
+              "gold": 12,
+              "items": 13,
+              "matched_items": 10,
+              "found": 10,
+              "missed": [
+                "Diego Matos: Marcar o treinamento da recepção no sistema de agendamento novo para a última semana de janeiro",
+                "Marcos Teixeira: Fechar o relatório do conselho com os números apresentados na reunião"
+              ],
+              "extra": [
+                "[ ] Diego Matos — Avisar os clientes sobre os horários de fim de ano por mensagem automática",
+                "[ ] Fernanda Rocha — Marcar o treinamento da recepção no novo sistema de agendamento (última semana de janeiro)",
+                "[ ] Fernanda Rocha — Fechar o relatório do Conselho com os números apresentados hoje (3 de dezembro)"
+              ]
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.923,
+                "recall": 1.0,
+                "gold": 12,
+                "items": 13,
+                "matched_items": 12,
+                "found": 12,
+                "missed": [],
+                "extra": [
+                  "Diego Matos — Avisar os clientes sobre os horários de fim de ano por mensagem automática"
+                ]
+              },
+              "owner_misses": [
+                "Diego Matos: Marcar o treinamento da recepção no sistema de agendamento novo para a última semana de janeiro",
+                "Marcos Teixeira: Fechar o relatório do conselho com os números apresentados na reunião"
+              ],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.769,
+                "recall": 0.833,
+                "gold": 12,
+                "items": 13,
+                "matched_items": 10,
+                "found": 10,
+                "missed": [
+                  "Diego Matos: Marcar o treinamento da recepção no sistema de agendamento novo para a última semana de janeiro",
+                  "Marcos Teixeira: Fechar o relatório do conselho com os números apresentados na reunião"
+                ],
+                "extra": [
+                  "Diego Matos — Avisar os clientes sobre os horários de fim de ano por mensagem automática",
+                  "Fernanda Rocha — Marcar o treinamento da recepção no novo sistema de agendamento (última semana de janeiro)",
+                  "Fernanda Rocha — Fechar o relatório do Conselho com os números apresentados hoje (3 de dezembro)"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 4,
+              "right": 4,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Marcos Teixeira",
+                  "name": "Marcos Teixeira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Juliana Prado",
+                  "name": "Juliana Prado",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Fernanda Rocha",
+                  "name": "Fernanda Rocha",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Diego Matos",
+                  "name": "Diego Matos",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "names-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 6,
+              "items": 6,
+              "matched_items": 6,
+              "found": 6,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 4,
+              "right": 4,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Henrique Alves",
+                  "name": "Henrique Alves",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Beatriz Nogueira",
+                  "name": "Beatriz Nogueira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Rafael Souza",
+                  "name": "Rafael Souza",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Rafael Lima",
+                  "name": "Rafael Lima",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "noisy-call-en",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 5,
+              "items": 5,
+              "matched_items": 5,
+              "found": 5,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 5,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 5,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 3,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Gus Ferreira",
+                  "name": "Gus Ferreira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Lena Okafor",
+                  "name": "Lena Okafor",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Devin Clarke",
+                  "name": "Devin Clarke",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "one-on-one-en",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 6,
+              "items": 6,
+              "matched_items": 6,
+              "found": 6,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.833,
+                "recall": 0.833,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [
+                  "Nina Patel: Put delivery slots live"
+                ],
+                "extra": [
+                  "Me — Have delivery slots live (December 14th)"
+                ]
+              },
+              "owner_misses": [
+                "Hannah Brooks: Sign the delivery slots quote",
+                "Hannah Brooks: Email Nina the list of delivery postcodes"
+              ],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Nina Patel: Put delivery slots live",
+                  "Hannah Brooks: Sign the delivery slots quote",
+                  "Hannah Brooks: Email Nina the list of delivery postcodes"
+                ],
+                "extra": [
+                  "Them (bakery owner (client)) — Sign the delivery slots quote (Wednesday)",
+                  "Me — Have delivery slots live (December 14th)",
+                  "Them (bakery owner (client)) — Email the delivery-area postcodes (tomorrow)"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 1,
+              "shown": 1,
+              "right": 1,
+              "labels_named": [
+                {
+                  "label": "Them",
+                  "person": "Hannah Brooks",
+                  "name": "Hannah Brooks",
+                  "score": 1.0,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "one-on-one-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 4,
+              "items": 4,
+              "matched_items": 4,
+              "found": 4,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
+                ],
+                "extra": [
+                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                ]
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
+                ],
+                "extra": [
+                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 1,
+              "shown": 1,
+              "right": 1,
+              "labels_named": [
+                {
+                  "label": "Them",
+                  "person": "Juliana Martins",
+                  "name": "Juliana Martins",
+                  "score": 1.0,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "overlap-en",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 0.6,
+              "gold": 5,
+              "items": 3,
+              "matched_items": 3,
+              "found": 3,
+              "missed": [
+                "Joanna Pike: Test the fix on old Android phones in the lab before it goes out",
+                "Tess Galloway: Set up a short training for the two engineers"
+              ],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 0.6,
+                "gold": 5,
+                "items": 3,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Joanna Pike: Test the fix on old Android phones in the lab before it goes out",
+                  "Tess Galloway: Set up a short training for the two engineers"
+                ],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 0.6,
+                "gold": 5,
+                "items": 3,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Joanna Pike: Test the fix on old Android phones in the lab before it goes out",
+                  "Tess Galloway: Set up a short training for the two engineers"
+                ],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 4,
+              "right": 4,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Joanna Pike",
+                  "name": "Joanna Pike",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Ravi Menon",
+                  "name": "Ravi Menon",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Tess Galloway",
+                  "name": "Tess Galloway",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Marco Ellison",
+                  "name": "Marco Ellison",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          }
+        ],
+        "summary_model": "claude-opus-5-5",
+        "quote_repeats": [
+          {
+            "precision": 0.818,
+            "recall": 0.804,
+            "gold": 56,
+            "items": 55,
+            "matched_items": 45,
+            "found": 45
+          },
+          {
+            "precision": 0.804,
+            "recall": 0.804,
+            "gold": 56,
+            "items": 56,
+            "matched_items": 45,
+            "found": 45
+          }
+        ]
+      }
+    }
+  }
+}
