@@ -138,15 +138,21 @@ uv run --directory backend minutes eval transcription
    compares the run with the baseline as usual, but a worse number is the result, not a failure;
    the run goes to `fixtures/rendered/eval/transcription-without-<steps>.json`.
 
-Baseline (`evals/baselines/transcription.json`, 2026-12-15, `minutes transcribe` with the
+Baseline (`evals/baselines/transcription.json`, 2026-12-17, `minutes transcribe` with the
 fixtures' attendees, Apple M2,
-`ggml-large-v3-turbo-q5_0`, 6 fixtures × 2 variants × 3 runs):
+`ggml-large-v3-turbo-q5_0`, 10 fixtures × 2 variants × 3 runs):
 
 | | WER | WER You | WER Them | Speaker | Side | Time / audio |
 |---|---|---|---|---|---|---|
-| headset | 5.9% | 5.6% | 6.1% | 86% | 99% | 0.30 |
-| speakers | 7.7% | 10.7% | 6.1% | 86% | 98% | 0.31 |
-| all | 6.8% | 8.1% | 6.1% | 86% | 99% | 0.30 |
+| headset | 10.2% | 6.6% | 11.8% | 84% | 97% | 0.44 |
+| speakers | 11.1% | 9.5% | 11.8% | 84% | 96% | 0.43 |
+| all | 10.7% | 8.1% | 11.8% | 84% | 96% | 0.44 |
+
+The six first fixtures alone scored 6.8% WER, 86% speaker and 99% side accuracy (2026-12-15);
+the four harder ones added in PRD 4 (#94) account for the difference, overlap-en most of all.
+The time per audio second is higher than the 0.30 of the six-fixture run because the Mac was
+busy during part of the baseline (its spread across the three runs is 0.21); the recorded runs
+since measured 0.30.
 
 | Fixture | WER headset | WER speakers | Speaker headset | Speaker speakers |
 |---|---|---|---|---|
@@ -156,7 +162,16 @@ fixtures' attendees, Apple M2,
 | interview-pt | 5.5% | 5.3% | 87% | 87% |
 | one-on-one-en | 6.3% | 6.3% | 94% | 94% |
 | one-on-one-pt | 5.4% | 9.0% | 100% | 97% |
+| long-pt | 8.1% | 8.2% | 92% | 92% |
+| names-pt | 5.9% | 6.3% | 93% | 93% |
+| noisy-call-en | 10.5% | 10.5% | 90% | 90% |
+| overlap-en | 48.4% | 47.6% | 46% | 46% |
 
+- overlap-en, where 32 of 52 turns overlap and two remote voices often speak at once, is the
+  hardest case by far: 48% WER (62% on the system audio) and 46% speaker accuracy, with 15% of
+  its turns lost and 31% on a line shared with another person. The degraded call line of
+  noisy-call-en costs less (10.5%), and the long meeting and the ambiguous names transcribe like
+  the six first fixtures.
 - The three runs gave identical transcripts: only the time moved (by up to 15 s between runs on
   one fixture), so quality changes are measured against the minimum tolerances.
 - People talking over each other cost the most: crosstalk-pt doubles the WER, 16.7% on the
@@ -170,7 +185,7 @@ fixtures' attendees, Apple M2,
   crosstalk-pt's) and a voice merged into another person's label (`merged_voices`, 5%).
 
 Known limits: `say` voices are cleaner and more regular than people on a call, so real meetings
-will score worse. Six fixtures are a small sample. Side accuracy is not purely echo: a lost turn,
+will score worse. Ten fixtures are still a small sample. Side accuracy is not purely echo: a lost turn,
 or a line of the other side matched by shared words, also counts, so even headset fixtures stay
 below 100%. Times depend on the machine; the comparison
 warns when the baseline came from another machine or model.
@@ -287,35 +302,41 @@ failure, and `--save` refuses it.
 Known limits: the summary and the judge are both LLM calls, so two runs differ a little; the
 gate measures that noise with the repeats, the judge's line does not. Action items written outside their
 section do not count. The judge can be wrong on paraphrases; the bullets it rejected are in the
-baseline file for a person to check. Six fixtures are a small sample, so one item moves a
-fixture's numbers a lot. Two bullets that state the same item
+baseline file for a person to check. Ten fixtures (56 action items) are still a small sample,
+so one item moves a fixture's numbers a lot. Two bullets that state the same item
 both count as matched, so repetition does not lower precision. `minutes summarize` uses Claude Code's
 default model; baselines saved from PRD 4 record it (`summary_model`), so a change of default can
 be told apart from a change in quality.
 
-Baseline on ideal transcripts (`evals/baselines/summary.json`, 2026-12-11, judge
-`claude-opus-5-5`, 6 fixtures):
+Baseline on ideal transcripts (`evals/baselines/summary.json`, 2026-12-17, summary and judge
+`claude-opus-5-5`, 10 fixtures, 5 repeats):
 
 | | Precision | Recall | Found | Summary bullets |
 |---|---|---|---|---|
-| Action items | 1.00 | 1.00 | 28 / 28 | 28 (0 extra) |
+| Action items (judge, first repeat) | 0.95 | 1.00 | 56 / 56 | 59 (3 extra) |
+| Action items, by quote and owner (mean of 5) | 0.85 | 0.91 | | |
 
-The summary finds every action item and lists nothing else. The first run of this format scored
+The judge finds every action item; the quote match is lower because it needs 4 words in a row
+of the script's quote and the right owner, and a paraphrased quote counts as both missed and
+extra (one-on-one-pt's proposal document). On the six first fixtures (2026-12-11) the summary
+found every item and listed nothing else. The first run of this format scored
 0.93 precision: both extra bullets were commitments said in the first person that the ground
 truth left out (Luis doing the export after the Northwind fix, and the go-live date in
 one-on-one-en), so they were added to the dataset. With a perfect score on ideal transcripts,
 this eval now mainly guards against regressions; the harder test is real transcripts.
 
-Baseline on real transcripts (`evals/baselines/summary.headset.json`, 2026-12-15, judge
-`claude-opus-5-5`, the headset transcripts of the transcription baseline above, Phase 3):
+Baseline on real transcripts (`evals/baselines/summary.headset.json`, 2026-12-17, summary and
+judge `claude-opus-5-5`, the headset transcripts of the transcription baseline above, 10 fixtures,
+5 repeats):
 
 | | Precision | Recall | Found | Summary bullets |
 |---|---|---|---|---|
-| Action items | 0.93 | 0.93 | 26 / 28 | 28 (2 extra) |
-| Action items, by quote | 0.93 | 0.93 | 26 / 28 | |
-| Speaker names | accuracy 0.93 | precision 1.00 | 13 / 14 labels | 13 shown |
+| Action items (judge, first repeat) | 0.88 | 0.89 | 50 / 56 | 57 |
+| Action items, by quote and owner (mean of 5) | 0.80 | 0.81 | | |
+| Speaker names | accuracy 0.97 | precision 1.00 | 28 / 29 labels | 28 shown |
 
-Before Phase 3 this was 0.89 (25 / 28, 2026-12-14). Both misses left are the same fault: the
+On the six first fixtures (2026-12-15) this was 0.93 / 0.93 (26 / 28) with names at 0.93 / 1.00
+(13 / 14 labels). Before Phase 3 this was 0.89 (25 / 28, 2026-12-14). Both misses left are the same fault: the
 summary found the task but gave it to the wrong person, because voice separation put the line
 under another person's label (crosstalk-pt, where two voices share the line) or under a label it
 could not name (group-en). Each one counts as a missed item and an extra bullet. Every task was
@@ -514,12 +535,12 @@ Today's baselines:
 
 | Baseline | Number |
 |---|---|
-| Transcription WER (all fixtures, both variants) | 6.8% (headset 5.9%, speakers 7.7%) |
-| Speaker accuracy / side accuracy | 86% / 99% |
-| Transcription time / audio length (Apple M2) | 0.30 |
-| Summary action items, on ideal transcripts | precision 1.00, recall 1.00 (28 / 28) |
-| Summary action items, on real headset transcripts | precision 0.93, recall 0.93 (26 / 28) |
-| Speaker names, on real headset transcripts | accuracy 0.93, precision 1.00 (13 / 14 labels) |
+| Transcription WER (10 fixtures, both variants) | 10.7% (headset 10.2%, speakers 11.1%) |
+| Speaker accuracy / side accuracy | 84% / 96% |
+| Transcription time / audio length (Apple M2, recorded runs) | 0.30 |
+| Summary action items, on ideal transcripts | judge 0.95 / 1.00 (56 / 56); by quote and owner 0.85 / 0.91 |
+| Summary action items, on real headset transcripts | judge 0.88 / 0.89 (50 / 56); by quote and owner 0.80 / 0.81 |
+| Speaker names, on real headset transcripts | accuracy 0.97, precision 1.00 (28 / 29 labels) |
 
 `minutes eval` runs the transcription eval, then the summary eval on ideal transcripts and on the
 headset transcripts it just made, and checks every metric in `evals/thresholds.toml` against its
