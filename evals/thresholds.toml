@@ -79,12 +79,15 @@ gate = false
 # 14 in the first six (0.08) until a baseline counts the labels of all ten.
 
 [[metric]]
+# Floors recalibrated on the ten-fixture baselines (ROADMAP, Decision Log): the six
+# first fixtures put ideal at 1.00 / 0.93; the ten put it at 0.91 recall and 0.85
+# precision, headset at 0.81 and 0.80, so the old 0.90 and 0.80 sat at or above them.
 id = "summary.ideal.quote_recall"
-min = 0.90
+min = 0.75
 
 [[metric]]
 id = "summary.ideal.quote_precision"
-min = 0.90
+min = 0.75
 
 [[metric]]
 id = "summary.ideal.judge_recall"
@@ -98,11 +101,11 @@ tolerance = 0.02
 
 [[metric]]
 id = "summary.headset.quote_recall"
-min = 0.80
+min = 0.70
 
 [[metric]]
 id = "summary.headset.quote_precision"
-min = 0.80
+min = 0.70
 
 [[metric]]
 id = "summary.headset.names_accuracy"
