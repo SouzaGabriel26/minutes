@@ -10,6 +10,7 @@ from typer.testing import CliRunner
 from minutes.cli import app
 from minutes.domain.audio import Channel
 from minutes.domain.script import MeetingScript, Participant, ScriptTurn
+from minutes.fixtures.cases import CASES, conditions_for
 from minutes.fixtures.render import (
     ECHO_DELAY_MS,
     LEAD_IN_MS,
@@ -18,10 +19,13 @@ from minutes.fixtures.render import (
     PAUSE_MS,
     SAMPLES_PER_MS,
     TAIL_MS,
+    CallLine,
+    Conditions,
     RenderError,
     Variant,
     assign_voices,
     chunk_starts,
+    degrade,
     place_turns,
     render,
     trim,
@@ -109,6 +113,12 @@ def test_short_turn_is_heard_before_it_is_interrupted() -> None:
     assert t2.start_ms == t1.start_ms + MIN_HEARD_MS
     t1, t2 = place_turns(turns, [300, 1000])
     assert t2.start_ms == t1.end_ms
+
+
+def test_interruptions_can_reach_further_back() -> None:
+    turns = (ScriptTurn("t1", "a", "x"), ScriptTurn("t2", "b", "x", overlaps_previous=True))
+    t1, t2 = place_turns(turns, [5000, 4000], overlap_ms=3000)
+    assert t2.start_ms == t1.end_ms - 3000
 
 
 def test_place_turns_is_reproducible() -> None:
@@ -288,3 +298,86 @@ def test_render_command_rejects_a_broken_script(
 def test_assign_voices_prefers_the_scripts_accent(script: MeetingScript) -> None:
     voices = [Voice("Joana", "pt_PT"), Voice("Flo (Portuguese (Brazil))", "pt_BR")]
     assert [v.locale for v in assign_voices(script, voices).values()] == ["pt_BR", "pt_PT"]
+
+
+def _tone(ms: int, period: int, level: int = LOUD) -> array:
+    """A square wave of `period` samples: 2 samples is the highest pitch, 8 kHz."""
+    return array("i", (level if (i // (period // 2)) % 2 else -level for i in range(ms * 16)))
+
+
+def _swing(samples: array) -> float:
+    """Mean distance between neighbouring samples: high for high pitches."""
+    return sum(abs(samples[i] - samples[i - 1]) for i in range(1, len(samples))) / len(samples)
+
+
+def test_a_clean_line_leaves_the_audio_alone(script: MeetingScript) -> None:
+    clean = render(script, FakeSay(), Variant.HEADSET)
+    same = render(script, FakeSay(), Variant.HEADSET, conditions=Conditions())
+    assert clean.audio == same.audio
+    assert CallLine().clean and not CallLine(loss=0.1).clean
+
+
+def test_far_end_noise_fills_the_silence() -> None:
+    out = degrade(array("i", bytes(4 * 16_000)), CallLine(noise_rms=500))
+    rms = (sum(s * s for s in out) / len(out)) ** 0.5
+    assert 300 < rms < 800
+
+
+def test_narrowband_cuts_high_pitches_and_keeps_low_ones() -> None:
+    line = CallLine(narrowband=True)
+    high, mid = _tone(200, 2), _tone(200, 16)  # 8 kHz, and 1 kHz inside the band
+    assert _swing(degrade(array("i", high), line)) < _swing(high) / 10
+    assert max(degrade(array("i", mid), line)) > LOUD // 2
+
+
+def test_narrowband_compands_to_256_levels() -> None:
+    ramp = array("i", range(-20_000, 20_000, 3))
+    out = degrade(ramp, CallLine(narrowband=True))
+    assert len(set(out[1::2])) <= 256  # odd samples are the 8 kHz codes themselves
+
+
+def test_lost_packets_are_silent_gaps_of_20_ms() -> None:
+    steady = array("i", [LOUD] * (16_000 * 10))
+    out = degrade(steady, CallLine(loss=0.1), seed=1)
+    packets = [out[i : i + 320] for i in range(0, len(out), 320)]
+    lost = [p for p in packets if not any(p)]
+    assert all(not any(p) or all(s == LOUD for s in p) for p in packets)
+    assert 0.05 < len(lost) / len(packets) < 0.15
+    assert degrade(array("i", steady), CallLine(loss=0.1), seed=1) == out  # reproducible
+
+
+def test_a_bad_line_degrades_system_audio_and_its_echo(script: MeetingScript) -> None:
+    line = Conditions(line=CallLine(noise_rms=400, narrowband=True, loss=0.05))
+    clean = render(script, FakeSay(), Variant.SPEAKERS)
+    bad = render(script, FakeSay(), Variant.SPEAKERS, conditions=line)
+    assert bad.audio[Channel.THEM] != clean.audio[Channel.THEM]
+    # The mic hears the speakers, so its echo is the degraded audio too.
+    assert bad.audio[Channel.ME] != clean.audio[Channel.ME]
+    lead_in = slice(0, LEAD_IN_MS * SAMPLES_PER_MS)
+    assert max(map(abs, clean.audio[Channel.THEM][lead_in])) == 0
+    assert max(map(abs, bad.audio[Channel.THEM][lead_in])) > 200  # far-end noise
+
+
+def test_render_command_uses_the_case_conditions(
+    script: MeetingScript, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    noisy = next(c for c in CASES if not c.conditions.line.clean)
+    assert conditions_for(noisy.id) == noisy.conditions
+    assert conditions_for("hand-written") == Conditions()
+    scripts, out = tmp_path / "scripts", tmp_path / "out"
+    for case_id in (noisy.id, "hand-written"):
+        (scripts / case_id).mkdir(parents=True)
+        (scripts / case_id / "script.json").write_text(
+            encode_script(replace(script, id=case_id)), encoding="utf-8"
+        )
+    monkeypatch.setattr("minutes.fixtures.cli.MacOSSay", FakeSay)
+    result = CliRunner().invoke(
+        app,
+        ["fixtures", "render", "--dir", str(scripts), "--out", str(out), "--variant", "headset"],
+    )
+    assert result.exit_code == 0, result.output
+    them = [
+        (out / "headset" / c / "audio" / "them.0.wav").read_bytes()
+        for c in (noisy.id, "hand-written")
+    ]
+    assert them[0] != them[1]

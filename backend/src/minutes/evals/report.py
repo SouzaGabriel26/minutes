@@ -32,13 +32,22 @@ def _line(name: str, score: Score, old: Score | None) -> str:
     )
 
 
-def _quote_line(score: Score, dropped: int | None) -> str:
-    """The code-only match of a structured summary, under the judge's line."""
+def _quote_line(score: Score, dropped: int | None, label: str = "by quote") -> str:
+    """A code-only match of a structured summary, under the judge's line."""
     precision = "  -  " if score.precision is None else f"{score.precision:.2f}"
     recall = "  -  " if score.recall is None else f"{score.recall:.2f}"
     tail = "" if dropped is None else f", {dropped} failed the quote check"
     found = f"{score.found}/{score.gold} found{tail}"
-    return f"{'':<16} by quote      P {precision:<14} R {recall:<14} {found}"
+    return f"{'':<16} {label:<13} P {precision:<14} R {recall:<14} {found}"
+
+
+def _quote_lines(result: FixtureResult) -> list[str]:
+    if result.quotes is None:
+        return []
+    return [
+        _quote_line(result.quotes.match.score, result.quotes.dropped),
+        _quote_line(result.quotes.owned.score, None, "+ owner"),
+    ]
 
 
 def _names_line(score: NameScore) -> str:
@@ -62,14 +71,13 @@ def _name_details(result: FixtureResult, prefix: str) -> list[str]:
 def _quote_details(result: FixtureResult, prefix: str) -> list[str]:
     if result.quotes is None:
         return []
-    return [f"  {prefix}found by quote, rejected by judge: {m}" for m in result.quotes.owner_misses]
+    return [f"  {prefix}found by quote, wrong owner: {m}" for m in result.quotes.owner_misses]
 
 
 def fixture_lines(result: FixtureResult, previous: Scores | None) -> list[str]:
     """One fixture's line and its misses, without the aggregate (`minutes run`)."""
     lines = [_line(result.id, result.action_items.score, (previous or {}).get(result.id))]
-    if result.quotes is not None:
-        lines.append(_quote_line(result.quotes.match.score, result.quotes.dropped))
+    lines += _quote_lines(result)
     lines += [f"  missed action item: {m}" for m in result.action_items.missed]
     lines += [f"  extra action item: {e}" for e in result.action_items.extra]
     lines += _quote_details(result, "")
@@ -86,14 +94,16 @@ def report_lines(results: list[FixtureResult], previous: Scores | None) -> list[
     lines: list[str] = []
     for r in results:
         lines.append(_line(r.id, r.action_items.score, previous.get(r.id)))
-        if r.quotes is not None:
-            lines.append(_quote_line(r.quotes.match.score, r.quotes.dropped))
+        lines += _quote_lines(r)
     lines.append("")
     lines.append(_line("all", aggregate(results), previous.get(AGGREGATE)))
     quotes = aggregate_quotes(results)
     if quotes is not None:
         dropped = sum(r.quotes.dropped for r in results if r.quotes is not None)
         lines.append(_quote_line(quotes, dropped))
+        owned = aggregate_quotes(results, owned=True)
+        if owned is not None:
+            lines.append(_quote_line(owned, None, "+ owner"))
     names = aggregate_names(results)
     if names is not None:
         lines.append(_names_line(names))

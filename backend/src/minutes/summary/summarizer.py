@@ -88,6 +88,7 @@ class LLMSummarizer:
         prompt = meeting
         best: StructuredSummary | None = None
         best_problems = 0
+        model: str | None = None
         for attempt in range(1, self._max_attempts + 1):
             request = LLMRequest(
                 prompt=prompt,
@@ -96,11 +97,13 @@ class LLMSummarizer:
                 purpose="summary" if attempt == 1 else "summary-correction",
             )
             try:
-                answer = self._llm.complete(request).text
+                response = self._llm.complete(request)
             except LLMError as e:
                 if best is not None:
                     break  # keep the first answer, minus what fails the check
                 raise SummaryError(str(e)) from e
+            answer = response.text
+            model = model or response.model
             try:
                 draft = decode_draft(answer)
             except ValueError as e:
@@ -116,7 +119,7 @@ class LLMSummarizer:
             prompt = correction_input(meeting, answer, problems)
         if best is None:
             raise SummaryError(f"no valid summary after {self._max_attempts} attempts")
-        return _finish(best, turns, notes)
+        return _finish(best, turns, notes, model)
 
 
 def _notes(notes_md: str | None) -> list[Note]:
@@ -130,11 +133,13 @@ def _notes(notes_md: str | None) -> list[Note]:
         return []
 
 
-def _finish(draft: StructuredSummary, turns: list[Turn], notes: list[Note]) -> Summary:
+def _finish(
+    draft: StructuredSummary, turns: list[Turn], notes: list[Note], model: str | None
+) -> Summary:
     kept, dropped = drop_unsupported(draft, turns, notes)
     for problem in dropped:
         log.warning("summary dropped unsupported item: %s", problem)
-    return Summary(render_markdown(kept), kept, tuple(dropped))
+    return Summary(render_markdown(kept), kept, tuple(dropped), model)
 
 
 def _log_quotes(draft: StructuredSummary, problems: list[str], attempt: int) -> None:

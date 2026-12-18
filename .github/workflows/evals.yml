@@ -1,0 +1,69 @@
+name: Evals
+
+# The quality gate (#90), only where it is worth it: on pull requests from a release
+# branch into main, on a pull request with the `eval` label, or by hand. Feature pull
+# requests into a release branch keep only CI's fast Linux checks.
+#
+# CI runs no eval. Whisper on a GitHub runner is more than 20x slower than on a Mac
+# (#87), and the summary's `claude -p` runs on the owner's Claude subscription, with
+# no API key to put here. So both evals run on a Mac (`minutes eval --record`), and
+# CI checks, for each eval whose critical files changed, that the committed result
+# passed on the code as it is now. Nothing here spends money or needs a secret.
+on:
+  pull_request:
+    # No `labeled`: a label event would join the concurrency group below, cancel a
+    # running gate and replace its results with skipped jobs, which count as passing.
+    # After adding the `eval` label, push or run the workflow by hand on the branch.
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+concurrency:
+  group: evals-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  affected:
+    name: Which evals the changes can move
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.base_ref == 'main' && startsWith(github.head_ref, 'release/')) ||
+      contains(github.event.pull_request.labels.*.name, 'eval')
+    runs-on: ubuntu-latest
+    outputs:
+      transcription: ${{ steps.affected.outputs.transcription }}
+      summary: ${{ steps.affected.outputs.summary }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+      - id: affected
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+        # pipefail: a git error must fail the step, not skip both gates (a skipped job passes).
+        run: |
+          set -o pipefail
+          uv run --directory backend minutes eval affected --base "$BASE" | tee -a "$GITHUB_OUTPUT"
+
+  transcription:
+    name: Transcription (recorded Mac run)
+    needs: affected
+    if: needs.affected.outputs.transcription == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run --directory backend minutes eval check-recorded --eval transcription
+
+  summary:
+    name: Summary (recorded Mac run)
+    needs: affected
+    if: needs.affected.outputs.summary == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run --directory backend minutes eval check-recorded --eval summary

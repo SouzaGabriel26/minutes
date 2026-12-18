@@ -51,6 +51,15 @@ def group_into_clips(regions: Sequence[tuple[int, int]], duration_ms: int) -> li
     return [Clip(max(0, s - PAD_MS), min(duration_ms, e + PAD_MS)) for s, e in joined]
 
 
+def fixed_clips(duration_ms: int) -> list[Clip]:
+    """The whole file cut into back-to-back MAX_CLIP_MS windows: what Whisper hears
+    without VAD (the ablation of `minutes eval transcription --without vad`)."""
+    return [
+        Clip(start, min(start + MAX_CLIP_MS, duration_ms))
+        for start in range(0, duration_ms, MAX_CLIP_MS)
+    ]
+
+
 def language_sample(clips: Sequence[Clip]) -> list[int]:
     """Indices of the clips that make up the language sample: longest first (ties
     keep their order) until LANGUAGE_SAMPLE_MS is reached."""

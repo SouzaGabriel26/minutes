@@ -133,16 +133,26 @@ uv run --directory backend minutes eval transcription
    run is flagged, and exits 1, only when a number gets worse by more than that spread (at least
    0.5 points of WER, 2 points of accuracy, and 25% of the time but no less than 2 s or 0.02
    time/audio). `--save` writes the baseline.
+5. **Ablation:** `--without echo`, `--without vad` (Whisper hears fixed 28 s windows of the whole
+   file) or `--without voices` (one "Them") turns a step off, to see what it is worth. The table
+   compares the run with the baseline as usual, but a worse number is the result, not a failure;
+   the run goes to `fixtures/rendered/eval/transcription-without-<steps>.json`.
 
-Baseline (`evals/baselines/transcription.json`, 2026-12-15, `minutes transcribe` with the
+Baseline (`evals/baselines/transcription.json`, 2026-12-17, `minutes transcribe` with the
 fixtures' attendees, Apple M2,
-`ggml-large-v3-turbo-q5_0`, 6 fixtures × 2 variants × 3 runs):
+`ggml-large-v3-turbo-q5_0`, 10 fixtures × 2 variants × 3 runs):
 
 | | WER | WER You | WER Them | Speaker | Side | Time / audio |
 |---|---|---|---|---|---|---|
-| headset | 5.9% | 5.6% | 6.1% | 86% | 99% | 0.30 |
-| speakers | 7.7% | 10.7% | 6.1% | 86% | 98% | 0.31 |
-| all | 6.8% | 8.1% | 6.1% | 86% | 99% | 0.30 |
+| headset | 10.2% | 6.6% | 11.8% | 84% | 97% | 0.44 |
+| speakers | 11.1% | 9.5% | 11.8% | 84% | 96% | 0.43 |
+| all | 10.7% | 8.1% | 11.8% | 84% | 96% | 0.44 |
+
+The six first fixtures alone scored 6.8% WER, 86% speaker and 99% side accuracy (2026-12-15);
+the four harder ones added in PRD 4 (#94) account for the difference, overlap-en most of all.
+The time per audio second is higher than the 0.30 of the six-fixture run because the Mac was
+busy during part of the baseline (its spread across the three runs is 0.21); the recorded runs
+since measured 0.30.
 
 | Fixture | WER headset | WER speakers | Speaker headset | Speaker speakers |
 |---|---|---|---|---|
@@ -152,7 +162,16 @@ fixtures' attendees, Apple M2,
 | interview-pt | 5.5% | 5.3% | 87% | 87% |
 | one-on-one-en | 6.3% | 6.3% | 94% | 94% |
 | one-on-one-pt | 5.4% | 9.0% | 100% | 97% |
+| long-pt | 8.1% | 8.2% | 92% | 92% |
+| names-pt | 5.9% | 6.3% | 93% | 93% |
+| noisy-call-en | 10.5% | 10.5% | 90% | 90% |
+| overlap-en | 48.4% | 47.6% | 46% | 46% |
 
+- overlap-en, where 32 of 52 turns overlap and two remote voices often speak at once, is the
+  hardest case by far: 48% WER (62% on the system audio) and 46% speaker accuracy, with 15% of
+  its turns lost and 31% on a line shared with another person. The degraded call line of
+  noisy-call-en costs less (10.5%), and the long meeting and the ambiguous names transcribe like
+  the six first fixtures.
 - The three runs gave identical transcripts: only the time moved (by up to 15 s between runs on
   one fixture), so quality changes are measured against the minimum tolerances.
 - People talking over each other cost the most: crosstalk-pt doubles the WER, 16.7% on the
@@ -166,7 +185,7 @@ fixtures' attendees, Apple M2,
   crosstalk-pt's) and a voice merged into another person's label (`merged_voices`, 5%).
 
 Known limits: `say` voices are cleaner and more regular than people on a call, so real meetings
-will score worse. Six fixtures are a small sample. Side accuracy is not purely echo: a lost turn,
+will score worse. Ten fixtures are still a small sample. Side accuracy is not purely echo: a lost turn,
 or a line of the other side matched by shared words, also counts, so even headset fixtures stay
 below 100%. Times depend on the machine; the comparison
 warns when the baseline came from another machine or model.
@@ -232,59 +251,92 @@ uv run --directory backend minutes eval summary
    numbers measure the summary alone. `--transcripts fixtures/rendered/eval/headset` reads
    the real transcripts that `minutes eval transcription` leaves there instead (relative paths
    are read from the repo root).
-2. The summarizer of `minutes summarize` writes each summary. Add `--no-save` to compare a change
-   with the baseline without replacing it.
-3. An LLM judge (`claude -p`, your Claude Code login, no API key) lists every bullet of the
-   summary's Action items section and names the ground-truth items each one states. An action
+2. The summarizer of `minutes summarize` writes each summary, `--repeats k` times (default 1).
+3. An LLM judge (`claude -p`, your Claude Code login, no API key), on the first repeat only,
+   lists every bullet of the summary's Action items section and names the ground-truth items each one states. An action
    item matches only with the right owner; due dates are ignored.
 4. Code counts **recall** = ground-truth items found / ground-truth items, and
    **precision** = bullets that match an item / bullets. The aggregate sums the counts over all
    fixtures (micro average).
 5. For a structured summary, code also matches each action item to the ground truth **by quote**
-   (owners ignored; a match needs 4 words in a row in common, or the whole of a shorter quote),
-   and prints it under the judge's line with the number of items that failed the quote check. A
-   ground-truth item found by quote but rejected by the judge is listed as "found by quote,
-   rejected by judge", usually a task given to the wrong or an unnamed owner. The judge stays
-   the official number; the quote match is deterministic and free, and can replace it once both
-   agree over several runs.
+   (a match needs 4 words in a row in common, or the whole of a shorter quote), once with owners
+   ignored and once **with the owner** (`+ owner`): the owner as summary.md shows it (a label
+   the summary named reads as that name) must name the item's person by full name or by a first name no one else in the meeting has, or
+   be "Me" for the user. Both print under the judge's line, with the number of items that failed
+   the quote check. A ground-truth item found by quote but never with its owner is listed as
+   "found by quote, wrong owner", usually a task given to the wrong or an unnamed person.
+6. **The gate** (PRD 4) is the match by quote and owner, the only metric the command fails on:
+   it is deterministic, so its run-to-run spread is the summarizer's alone. The mean precision
+   and recall over the k repeats are compared with the baseline's mean; a drop fails (exit 1)
+   only beyond the tolerance, which is the baseline's own spread over its repeats and never
+   below one item (1 / ground-truth items for recall, 1 / summary items for precision). The
+   judge's numbers are reported, not gated. A run of a subset of the fixtures, or against a
+   baseline saved before the gate (no `quote_repeats`), is not gated.
 
-A complete run writes `evals/baselines/summary.json` (`summary.<folder>.json` with
-`--transcripts`; committed, with the items missed and the
-extra bullets per fixture) and prints each number's change since the previous file. The
-summaries go to the gitignored `evals/runs/summary/`.
+`--save` writes the run as `evals/baselines/summary.json` (`summary.<folder>.json` with
+`--transcripts`; committed, with the items missed and the extra bullets per fixture, each
+repeat's match by quote and owner in `quote_repeats`, and the judge's and summarizer's models),
+even when it is worse: re-baselining after a deliberate change is what it is for, with a Decision
+Log entry. Save a baseline with several repeats (e.g. `--repeats 5`) so its spread is measured;
+a check can run fewer (CI runs 2, to keep the API spend low). Every run prints each number's
+change since the baseline file. The summaries of the first repeat go to the gitignored
+`evals/runs/summary/`.
 
-Known limits: the summary and the judge are both LLM calls, so two runs differ a little;
-compare changes against that noise, not against zero. Action items written outside their
+```bash
+uv run --directory backend minutes eval summary --repeats 5 --save   # a new baseline, on purpose
+uv run --directory backend minutes eval summary --repeats 2          # the gate
+uv run --directory backend minutes eval summary --repeats 2 --without correction   # ablation
+```
+
+**Name confidence:** `minutes eval`'s report ends with how well the speaker-name scores predict a
+right name, per transcript source: the Brier score (0 is perfect, 0.25 a coin flip), names and
+right names per score range, and the name accuracy and precision if names were shown from each of
+several thresholds, the current `SHOW_NAME` marked. It is what the threshold and the score's
+weights (`summary/names.py`) are chosen from.
+
+**Ablation:** `--without correction` (one call, no second call to fix quotes that failed the
+check) or `--without notes` (the transcript alone, no `notes.md`) turns a summary step off to see
+what it is worth. The run is compared with the baseline as usual, but a drop is the result, not a
+failure, and `--save` refuses it.
+
+Known limits: the summary and the judge are both LLM calls, so two runs differ a little; the
+gate measures that noise with the repeats, the judge's line does not. Action items written outside their
 section do not count. The judge can be wrong on paraphrases; the bullets it rejected are in the
-baseline file for a person to check. Six fixtures are a small sample, so one item moves a
-fixture's numbers a lot. Two bullets that state the same item
+baseline file for a person to check. Ten fixtures (56 action items) are still a small sample,
+so one item moves a fixture's numbers a lot. Two bullets that state the same item
 both count as matched, so repetition does not lower precision. `minutes summarize` uses Claude Code's
-default model, which the baseline file does not record: a change of default shows up as a change
-in quality.
+default model; baselines saved from PRD 4 record it (`summary_model`), so a change of default can
+be told apart from a change in quality.
 
-Baseline on ideal transcripts (`evals/baselines/summary.json`, 2026-12-11, judge
-`claude-opus-5-5`, 6 fixtures):
+Baseline on ideal transcripts (`evals/baselines/summary.json`, 2026-12-17, summary and judge
+`claude-opus-5-5`, 10 fixtures, 5 repeats):
 
 | | Precision | Recall | Found | Summary bullets |
 |---|---|---|---|---|
-| Action items | 1.00 | 1.00 | 28 / 28 | 28 (0 extra) |
+| Action items (judge, first repeat) | 0.95 | 1.00 | 56 / 56 | 59 (3 extra) |
+| Action items, by quote and owner (mean of 5) | 0.85 | 0.91 | | |
 
-The summary finds every action item and lists nothing else. The first run of this format scored
+The judge finds every action item; the quote match is lower because it needs 4 words in a row
+of the script's quote and the right owner, and a paraphrased quote counts as both missed and
+extra (one-on-one-pt's proposal document). On the six first fixtures (2026-12-11) the summary
+found every item and listed nothing else. The first run of this format scored
 0.93 precision: both extra bullets were commitments said in the first person that the ground
 truth left out (Luis doing the export after the Northwind fix, and the go-live date in
 one-on-one-en), so they were added to the dataset. With a perfect score on ideal transcripts,
 this eval now mainly guards against regressions; the harder test is real transcripts.
 
-Baseline on real transcripts (`evals/baselines/summary.headset.json`, 2026-12-15, judge
-`claude-opus-5-5`, the headset transcripts of the transcription baseline above, Phase 3):
+Baseline on real transcripts (`evals/baselines/summary.headset.json`, 2026-12-17, summary and
+judge `claude-opus-5-5`, the headset transcripts of the transcription baseline above, 10 fixtures,
+5 repeats):
 
 | | Precision | Recall | Found | Summary bullets |
 |---|---|---|---|---|
-| Action items | 0.93 | 0.93 | 26 / 28 | 28 (2 extra) |
-| Action items, by quote | 0.93 | 0.93 | 26 / 28 | |
-| Speaker names | accuracy 0.93 | precision 1.00 | 13 / 14 labels | 13 shown |
+| Action items (judge, first repeat) | 0.88 | 0.89 | 50 / 56 | 57 |
+| Action items, by quote and owner (mean of 5) | 0.80 | 0.81 | | |
+| Speaker names | accuracy 0.97 | precision 1.00 | 28 / 29 labels | 28 shown |
 
-Before Phase 3 this was 0.89 (25 / 28, 2026-12-14). Both misses left are the same fault: the
+On the six first fixtures (2026-12-15) this was 0.93 / 0.93 (26 / 28) with names at 0.93 / 1.00
+(13 / 14 labels). Before Phase 3 this was 0.89 (25 / 28, 2026-12-14). Both misses left are the same fault: the
 summary found the task but gave it to the wrong person, because voice separation put the line
 under another person's label (crosstalk-pt, where two voices share the line) or under a label it
 could not name (group-en). Each one counts as a missed item and an extra bullet. Every task was
@@ -449,9 +501,13 @@ eval. The backend alone (`ruff`, `pytest`) also runs on Linux with [`uv`](https:
 on the first `uv run`. Every backend command runs as `uv run --directory backend minutes …`;
 `--help` lists them.
 
-**Try the pipeline without recording anyone.** `fixtures/meetings/` holds six synthetic meetings
+**Try the pipeline without recording anyone.** `fixtures/meetings/` holds ten synthetic meetings
 (Portuguese and English, two to five people), each a `script.json` with its ground-truth action
-items. One command speaks a fixture with macOS `say`, transcribes it, summarizes it and scores
+items. Four of them are harder on purpose (`backend/src/minutes/fixtures/cases.py`): `noisy-call-en` renders the other
+side through a bad call line (far-end noise, a telephone band with 8-bit mu-law, 2% of 20 ms
+packets lost), `overlap-en` has remote voices talking over each other for up to 3 s, `long-pt` is
+long enough for three audio files, and `names-pt` has two people with the same first name, a
+nickname, a name said only once and absent people named. One command speaks a fixture with macOS `say`, transcribes it, summarizes it and scores
 both against the committed baselines:
 
 ```bash
@@ -468,9 +524,10 @@ gates on.
 
 ```bash
 uv run --directory backend minutes fixtures render              # once: all fixtures, both variants
+uv run --directory backend minutes eval --repeats 2             # all of the below, gated on evals/thresholds.toml
 uv run --directory backend minutes eval transcription           # WER and speaker accuracy, 3 runs each
-uv run --directory backend minutes eval summary --no-save        # action items precision and recall
-uv run --directory backend minutes eval summary --no-save --transcripts fixtures/rendered/eval/headset  # on the real transcripts
+uv run --directory backend minutes eval summary --repeats 2     # action items, gated by quote and owner
+uv run --directory backend minutes eval summary --repeats 2 --transcripts fixtures/rendered/eval/headset  # on the real transcripts
 uv run --directory backend pytest -m e2e                         # opt-in end-to-end tests (minutes)
 ```
 
@@ -478,12 +535,49 @@ Today's baselines:
 
 | Baseline | Number |
 |---|---|
-| Transcription WER (all fixtures, both variants) | 6.8% (headset 5.9%, speakers 7.7%) |
-| Speaker accuracy / side accuracy | 86% / 99% |
-| Transcription time / audio length (Apple M2) | 0.30 |
-| Summary action items, on ideal transcripts | precision 1.00, recall 1.00 (28 / 28) |
-| Summary action items, on real headset transcripts | precision 0.93, recall 0.93 (26 / 28) |
-| Speaker names, on real headset transcripts | accuracy 0.93, precision 1.00 (13 / 14 labels) |
+| Transcription WER (10 fixtures, both variants) | 10.7% (headset 10.2%, speakers 11.1%) |
+| Speaker accuracy / side accuracy | 84% / 96% |
+| Transcription time / audio length (Apple M2, recorded runs) | 0.30 |
+| Summary action items, on ideal transcripts | judge 0.95 / 1.00 (56 / 56); by quote and owner 0.85 / 0.91 |
+| Summary action items, on real headset transcripts | judge 0.88 / 0.89 (50 / 56); by quote and owner 0.80 / 0.81 |
+| Speaker names, on real headset transcripts | accuracy 0.97, precision 1.00 (28 / 29 labels) |
+
+`minutes eval` runs the transcription eval, then the summary eval on ideal transcripts and on the
+headset transcripts it just made, and checks every metric in `evals/thresholds.toml` against its
+baseline (within the measured tolerance) and an absolute floor. It writes
+`evals/runs/eval/report.md` (a table of metric, baseline, now, change and status, then the failures
+per case) and `results.json`, prints the report, and exits 1 when a gated metric fails or a step
+fails. The summary is gated on the match by quote and owner; the LLM judge and the time are
+reported, not gated. It never writes a baseline: re-baseline with the parts' `--save`.
+`--no-summary` skips the summary eval (no `claude -p` calls).
+
+**The gate in CI** (`.github/workflows/evals.yml`) runs on pull requests from `release/*` into
+`main`, on a pull request with the `eval` label (from its next push: adding the label starts no
+run), and by hand (Actions > Evals > Run workflow, on any branch). CI runs no eval: Whisper on a
+GitHub runner is more than 20x slower than on a Mac, and the summary's `claude -p` runs on your
+Claude subscription, with no API key and no secret in the repository. So both evals run on a Mac
+with `minutes eval --record`, and CI only checks the committed result, in seconds and for free.
+For each eval whose critical files the pull request changed (`minutes eval affected`, with the
+critical paths of each eval in `backend/src/minutes/evals/critical.py`; a transcription change counts for the summary too, which reads its transcripts), `minutes eval
+check-recorded --eval transcription|summary` passes only if `evals/results/latest.json` holds a
+passing run of that eval on those files as they are now (it compares a fingerprint of their
+content). To make one, on a Mac with the changes committed:
+
+```bash
+export ANTHROPIC_MODEL=claude-opus-5-5   # the model the summary baselines were saved with
+uv run --directory backend minutes eval --record --repeats 2 --judge-model claude-opus-5-5
+git add evals/results/latest.json evals/transcripts && git commit -m "chore: record the eval run"
+```
+
+`--record` runs both evals in full (about an hour for the transcription, plus 2 summaries per
+fixture and source), records a verdict per eval, and refuses a run it could not vouch for: critical
+files not committed or changed during the run, renderings that are not the committed fixtures, or
+a non-default `--rendered`, `--thresholds` or `--report-dir`. Save summary baselines with the same
+`ANTHROPIC_MODEL`, since the gate reads another model as a quality change. It also keeps the
+headset transcripts it made in `evals/transcripts/`: `minutes eval --no-transcription` summarizes
+those instead of transcribing, a quicker local loop while working on the summary (it cannot be
+recorded). The git history of `latest.json` is the eval history: `minutes eval history` shows the
+gated metrics of the last recorded runs, one column per run.
 
 Details and known limits are under [Measuring transcription quality](#measuring-transcription-quality-minutes-eval-transcription)
 and [Measuring summary quality](#measuring-summary-quality-minutes-eval-summary).
@@ -573,7 +667,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/` | Python 3.12 backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation (every call logged with its purpose, model, tokens, cost and latency), `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
 | `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt: one structured call (`summarizer.py`, schema in `formats/summary_json.py`), the quote check (`evidence.py`) and the Markdown rendering (`render.py`) |
-| `backend/src/minutes/evals/`, `evals/baselines/` | `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures with an LLM judge; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
+| `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: every eval below, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
 | `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`) and the clustering of voices across files (`linking.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |

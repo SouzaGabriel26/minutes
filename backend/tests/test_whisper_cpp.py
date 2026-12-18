@@ -188,3 +188,20 @@ def test_a_hung_tool_raises(tmp_path: Path) -> None:
     w = WhisperCpp(*whisper_paths(tmp_path), "/bin/whisper-cli", "/bin/vad", hang, timeout_s=5)
     with pytest.raises(TranscriptionError, match="vad: no answer after 5 s"):
         transcribe_audio(LocalFolderRepository(tmp_path), "m", w, "pt", print)
+
+
+def test_without_vad_whisper_hears_fixed_windows(tmp_path: Path) -> None:
+    folder = make_meeting(tmp_path)
+    run = FakeWhisper()
+    model, vad = whisper_paths(tmp_path)
+    engine = WhisperCpp(
+        model, vad, "/bin/whisper-cli", "/bin/whisper-vad-speech-segments", run, vad=False
+    )
+    [result] = engine.transcribe(
+        [ChunkAudio(AudioChunk(Channel.THEM, 0), folder / "audio" / "them.0.wav")],
+        "en",
+        lambda _: None,
+    )
+    # 60 s in 28 s windows: 28 + 28 + 4, and the VAD tool never runs.
+    assert result.speech_clips == 3
+    assert not [c for c in run.calls if Path(c[3]).name == "whisper-vad-speech-segments"]
