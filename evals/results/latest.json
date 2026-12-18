@@ -1,51 +1,20 @@
 {
   "schema_version": 2,
-  "recorded_at": "2026-12-18T13:05:50Z",
-  "commit": "d0cfa8b87e8d1259ed60cfb6d9637f60b642cb27",
+  "recorded_at": "2026-12-18T22:32:20Z",
+  "commit": "2d05bb459f1260497314bcf40709d0915073f8dd",
   "fingerprints": {
     "transcription": "fba1b469be5efdcd3f70d892da0e77d082db7f89dbf4b591106d29be154d9a61",
     "summary": "51c67a836a601f2ab8fe15b60a2937ee10e23009bdbdb957b6bc357e6bcb14d2"
   },
   "passed": {
     "transcription": true,
-    "summary": false
+    "summary": true
   },
   "results": {
     "schema_version": 1,
-    "created_at": "2026-12-18T13:05:50Z",
-    "passed": false,
-    "errors": [
-      "summary on ideal: crosstalk-pt (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on ideal: daily-en (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on ideal: group-en (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on ideal: interview-pt (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on ideal: long-pt (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on ideal: names-pt (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on ideal: noisy-call-en (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on ideal: one-on-one-en (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on ideal: one-on-one-pt (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on ideal: overlap-en (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: crosstalk-pt: claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: daily-en: claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: group-en: claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: interview-pt: claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: long-pt: claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: names-pt: claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: noisy-call-en: claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: one-on-one-en: claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: one-on-one-pt: claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: overlap-en: claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: crosstalk-pt (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: daily-en (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: group-en (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: interview-pt (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: long-pt (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: names-pt (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: noisy-call-en (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: one-on-one-en (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: one-on-one-pt (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)",
-      "summary on headset: overlap-en (run 2): claude -p failed: You've hit your 5-hour limit · resets 2:50pm (America/Sao_Paulo)"
-    ],
+    "created_at": "2026-12-18T22:32:20Z",
+    "passed": true,
+    "errors": [],
     "metrics": [
       {
         "id": "transcription.all.wer",
@@ -160,9 +129,9 @@
         "gated": false,
         "status": "report",
         "note": "not gated",
-        "current": 0.3036,
+        "current": 0.3305,
         "baseline": 0.4356,
-        "delta": -0.132,
+        "delta": -0.1051,
         "tolerance": 0.121,
         "min": null,
         "max": null
@@ -170,24 +139,24 @@
       {
         "id": "summary.ideal.quote_recall",
         "gated": true,
-        "status": "fail",
-        "note": "could not be measured",
-        "current": null,
-        "baseline": null,
-        "delta": null,
-        "tolerance": 0.0,
+        "status": "better",
+        "note": "",
+        "current": 0.9375,
+        "baseline": 0.9107,
+        "delta": 0.0268,
+        "tolerance": 0.0179,
         "min": 0.75,
         "max": null
       },
       {
         "id": "summary.ideal.quote_precision",
         "gated": true,
-        "status": "fail",
-        "note": "could not be measured",
-        "current": null,
-        "baseline": null,
-        "delta": null,
-        "tolerance": 0.0,
+        "status": "pass",
+        "note": "",
+        "current": 0.875,
+        "baseline": 0.8473,
+        "delta": 0.0277,
+        "tolerance": 0.0283,
         "min": 0.75,
         "max": null
       },
@@ -208,9 +177,9 @@
         "gated": false,
         "status": "report",
         "note": "not gated",
-        "current": 0.9492,
+        "current": 0.9333,
         "baseline": 0.9492,
-        "delta": 0.0,
+        "delta": -0.0158,
         "tolerance": 0.02,
         "min": null,
         "max": null
@@ -218,35 +187,35 @@
       {
         "id": "summary.headset.quote_recall",
         "gated": true,
-        "status": "skipped",
-        "note": "not measured in this run",
-        "current": null,
-        "baseline": null,
-        "delta": null,
-        "tolerance": 0.0,
+        "status": "pass",
+        "note": "",
+        "current": 0.8304,
+        "baseline": 0.8143,
+        "delta": 0.0161,
+        "tolerance": 0.0179,
         "min": 0.7,
         "max": null
       },
       {
         "id": "summary.headset.quote_precision",
         "gated": true,
-        "status": "skipped",
-        "note": "not measured in this run",
-        "current": null,
-        "baseline": null,
-        "delta": null,
-        "tolerance": 0.0,
+        "status": "pass",
+        "note": "",
+        "current": 0.8158,
+        "baseline": 0.7973,
+        "delta": 0.0185,
+        "tolerance": 0.0312,
         "min": 0.7,
         "max": null
       },
       {
         "id": "summary.headset.names_accuracy",
         "gated": true,
-        "status": "skipped",
-        "note": "not measured in this run",
-        "current": null,
-        "baseline": null,
-        "delta": null,
+        "status": "pass",
+        "note": "",
+        "current": 0.9655,
+        "baseline": 0.9655,
+        "delta": 0.0,
         "tolerance": 0.08,
         "min": 0.75,
         "max": null
@@ -254,11 +223,11 @@
       {
         "id": "summary.headset.names_precision",
         "gated": true,
-        "status": "skipped",
-        "note": "not measured in this run",
-        "current": null,
-        "baseline": null,
-        "delta": null,
+        "status": "pass",
+        "note": "",
+        "current": 1.0,
+        "baseline": 1.0,
+        "delta": 0.0,
         "tolerance": 0.08,
         "min": 0.85,
         "max": null
@@ -266,11 +235,11 @@
       {
         "id": "summary.headset.judge_recall",
         "gated": false,
-        "status": "skipped",
-        "note": "not measured in this run",
-        "current": null,
-        "baseline": null,
-        "delta": null,
+        "status": "report",
+        "note": "not gated",
+        "current": 0.8929,
+        "baseline": 0.8929,
+        "delta": 0.0,
         "tolerance": 0.02,
         "min": null,
         "max": null
@@ -278,11 +247,11 @@
       {
         "id": "summary.headset.judge_precision",
         "gated": false,
-        "status": "skipped",
-        "note": "not measured in this run",
-        "current": null,
-        "baseline": null,
-        "delta": null,
+        "status": "report",
+        "note": "not gated",
+        "current": 0.8772,
+        "baseline": 0.8772,
+        "delta": 0.0,
         "tolerance": 0.02,
         "min": null,
         "max": null
@@ -311,8 +280,8 @@
             "shared_line": 0.2045,
             "split_voice": 0.0,
             "merged_voices": 0.0455,
-            "seconds": 54.2368,
-            "realtime_factor": 0.281
+            "seconds": 55.0732,
+            "realtime_factor": 0.2854
           },
           "spread": {
             "wer": 0.0,
@@ -340,8 +309,8 @@
               "shared_line": 0.2045,
               "split_voice": 0.0,
               "merged_voices": 0.0455,
-              "seconds": 54.2368,
-              "realtime_factor": 0.281
+              "seconds": 55.0732,
+              "realtime_factor": 0.2854
             }
           ]
         },
@@ -357,8 +326,8 @@
             "shared_line": 0.0769,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 33.9875,
-            "realtime_factor": 0.2575
+            "seconds": 34.4452,
+            "realtime_factor": 0.2609
           },
           "spread": {
             "wer": 0.0,
@@ -386,8 +355,8 @@
               "shared_line": 0.0769,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 33.9875,
-              "realtime_factor": 0.2575
+              "seconds": 34.4452,
+              "realtime_factor": 0.2609
             }
           ]
         },
@@ -403,8 +372,8 @@
             "shared_line": 0.1167,
             "split_voice": 0.0,
             "merged_voices": 0.0667,
-            "seconds": 86.14,
-            "realtime_factor": 0.2587
+            "seconds": 85.1122,
+            "realtime_factor": 0.2556
           },
           "spread": {
             "wer": 0.0,
@@ -432,8 +401,8 @@
               "shared_line": 0.1167,
               "split_voice": 0.0,
               "merged_voices": 0.0667,
-              "seconds": 86.14,
-              "realtime_factor": 0.2587
+              "seconds": 85.1122,
+              "realtime_factor": 0.2556
             }
           ]
         },
@@ -449,8 +418,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.1316,
-            "seconds": 64.4382,
-            "realtime_factor": 0.2609
+            "seconds": 63.8073,
+            "realtime_factor": 0.2583
           },
           "spread": {
             "wer": 0.0,
@@ -478,8 +447,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.1316,
-              "seconds": 64.4382,
-              "realtime_factor": 0.2609
+              "seconds": 63.8073,
+              "realtime_factor": 0.2583
             }
           ]
         },
@@ -495,8 +464,8 @@
             "shared_line": 0.0254,
             "split_voice": 0.0,
             "merged_voices": 0.0424,
-            "seconds": 185.9963,
-            "realtime_factor": 0.2555
+            "seconds": 192.7562,
+            "realtime_factor": 0.2648
           },
           "spread": {
             "wer": 0.0,
@@ -524,8 +493,8 @@
               "shared_line": 0.0254,
               "split_voice": 0.0,
               "merged_voices": 0.0424,
-              "seconds": 185.9963,
-              "realtime_factor": 0.2555
+              "seconds": 192.7562,
+              "realtime_factor": 0.2648
             }
           ]
         },
@@ -541,8 +510,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0227,
-            "seconds": 78.1862,
-            "realtime_factor": 0.3341
+            "seconds": 82.3477,
+            "realtime_factor": 0.3519
           },
           "spread": {
             "wer": 0.0,
@@ -570,8 +539,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0227,
-              "seconds": 78.1862,
-              "realtime_factor": 0.3341
+              "seconds": 82.3477,
+              "realtime_factor": 0.3519
             }
           ]
         },
@@ -587,8 +556,8 @@
             "shared_line": 0.075,
             "split_voice": 0.0,
             "merged_voices": 0.025,
-            "seconds": 56.3347,
-            "realtime_factor": 0.2889
+            "seconds": 55.719,
+            "realtime_factor": 0.2857
           },
           "spread": {
             "wer": 0.0,
@@ -616,8 +585,8 @@
               "shared_line": 0.075,
               "split_voice": 0.0,
               "merged_voices": 0.025,
-              "seconds": 56.3347,
-              "realtime_factor": 0.2889
+              "seconds": 55.719,
+              "realtime_factor": 0.2857
             }
           ]
         },
@@ -633,8 +602,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 49.9772,
-            "realtime_factor": 0.3047
+            "seconds": 51.791,
+            "realtime_factor": 0.3158
           },
           "spread": {
             "wer": 0.0,
@@ -662,8 +631,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 49.9772,
-              "realtime_factor": 0.3047
+              "seconds": 51.791,
+              "realtime_factor": 0.3158
             }
           ]
         },
@@ -679,8 +648,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 64.2094,
-            "realtime_factor": 0.3528
+            "seconds": 63.9527,
+            "realtime_factor": 0.3514
           },
           "spread": {
             "wer": 0.0,
@@ -708,8 +677,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 64.2094,
-              "realtime_factor": 0.3528
+              "seconds": 63.9527,
+              "realtime_factor": 0.3514
             }
           ]
         },
@@ -725,8 +694,8 @@
             "shared_line": 0.3077,
             "split_voice": 0.0,
             "merged_voices": 0.0192,
-            "seconds": 38.3966,
-            "realtime_factor": 0.3398
+            "seconds": 38.0502,
+            "realtime_factor": 0.3367
           },
           "spread": {
             "wer": 0.0,
@@ -754,8 +723,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 38.3966,
-              "realtime_factor": 0.3398
+              "seconds": 38.0502,
+              "realtime_factor": 0.3367
             }
           ]
         },
@@ -771,8 +740,8 @@
             "shared_line": 0.2045,
             "split_voice": 0.0,
             "merged_voices": 0.0455,
-            "seconds": 64.2644,
-            "realtime_factor": 0.333
+            "seconds": 62.1433,
+            "realtime_factor": 0.322
           },
           "spread": {
             "wer": 0.0,
@@ -800,8 +769,8 @@
               "shared_line": 0.2045,
               "split_voice": 0.0,
               "merged_voices": 0.0455,
-              "seconds": 64.2644,
-              "realtime_factor": 0.333
+              "seconds": 62.1433,
+              "realtime_factor": 0.322
             }
           ]
         },
@@ -817,8 +786,8 @@
             "shared_line": 0.0769,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 42.7524,
-            "realtime_factor": 0.3239
+            "seconds": 38.8283,
+            "realtime_factor": 0.2942
           },
           "spread": {
             "wer": 0.0,
@@ -846,8 +815,8 @@
               "shared_line": 0.0769,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 42.7524,
-              "realtime_factor": 0.3239
+              "seconds": 38.8283,
+              "realtime_factor": 0.2942
             }
           ]
         },
@@ -863,8 +832,8 @@
             "shared_line": 0.1167,
             "split_voice": 0.0,
             "merged_voices": 0.0667,
-            "seconds": 99.5593,
-            "realtime_factor": 0.299
+            "seconds": 114.9766,
+            "realtime_factor": 0.3453
           },
           "spread": {
             "wer": 0.0,
@@ -892,8 +861,8 @@
               "shared_line": 0.1167,
               "split_voice": 0.0,
               "merged_voices": 0.0667,
-              "seconds": 99.5593,
-              "realtime_factor": 0.299
+              "seconds": 114.9766,
+              "realtime_factor": 0.3453
             }
           ]
         },
@@ -909,8 +878,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.1316,
-            "seconds": 72.2722,
-            "realtime_factor": 0.2926
+            "seconds": 90.2712,
+            "realtime_factor": 0.3655
           },
           "spread": {
             "wer": 0.0,
@@ -938,8 +907,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.1316,
-              "seconds": 72.2722,
-              "realtime_factor": 0.2926
+              "seconds": 90.2712,
+              "realtime_factor": 0.3655
             }
           ]
         },
@@ -955,8 +924,8 @@
             "shared_line": 0.0254,
             "split_voice": 0.0,
             "merged_voices": 0.0424,
-            "seconds": 231.9378,
-            "realtime_factor": 0.3186
+            "seconds": 266.4652,
+            "realtime_factor": 0.366
           },
           "spread": {
             "wer": 0.0,
@@ -984,8 +953,8 @@
               "shared_line": 0.0254,
               "split_voice": 0.0,
               "merged_voices": 0.0424,
-              "seconds": 231.9378,
-              "realtime_factor": 0.3186
+              "seconds": 266.4652,
+              "realtime_factor": 0.366
             }
           ]
         },
@@ -1001,8 +970,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0227,
-            "seconds": 88.0757,
-            "realtime_factor": 0.3764
+            "seconds": 100.4343,
+            "realtime_factor": 0.4292
           },
           "spread": {
             "wer": 0.0,
@@ -1030,8 +999,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0227,
-              "seconds": 88.0757,
-              "realtime_factor": 0.3764
+              "seconds": 100.4343,
+              "realtime_factor": 0.4292
             }
           ]
         },
@@ -1047,8 +1016,8 @@
             "shared_line": 0.075,
             "split_voice": 0.0,
             "merged_voices": 0.025,
-            "seconds": 61.8234,
-            "realtime_factor": 0.317
+            "seconds": 76.2633,
+            "realtime_factor": 0.3911
           },
           "spread": {
             "wer": 0.0,
@@ -1076,8 +1045,8 @@
               "shared_line": 0.075,
               "split_voice": 0.0,
               "merged_voices": 0.025,
-              "seconds": 61.8234,
-              "realtime_factor": 0.317
+              "seconds": 76.2633,
+              "realtime_factor": 0.3911
             }
           ]
         },
@@ -1093,8 +1062,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 54.3271,
-            "realtime_factor": 0.3313
+            "seconds": 65.7642,
+            "realtime_factor": 0.401
           },
           "spread": {
             "wer": 0.0,
@@ -1122,8 +1091,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 54.3271,
-              "realtime_factor": 0.3313
+              "seconds": 65.7642,
+              "realtime_factor": 0.401
             }
           ]
         },
@@ -1139,8 +1108,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 64.6834,
-            "realtime_factor": 0.3554
+            "seconds": 84.5038,
+            "realtime_factor": 0.4643
           },
           "spread": {
             "wer": 0.0,
@@ -1168,8 +1137,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 64.6834,
-              "realtime_factor": 0.3554
+              "seconds": 84.5038,
+              "realtime_factor": 0.4643
             }
           ]
         },
@@ -1185,8 +1154,8 @@
             "shared_line": 0.3077,
             "split_voice": 0.0,
             "merged_voices": 0.0192,
-            "seconds": 39.2328,
-            "realtime_factor": 0.3472
+            "seconds": 43.7794,
+            "realtime_factor": 0.3874
           },
           "spread": {
             "wer": 0.0,
@@ -1214,8 +1183,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 39.2328,
-              "realtime_factor": 0.3472
+              "seconds": 43.7794,
+              "realtime_factor": 0.3874
             }
           ]
         },
@@ -1231,8 +1200,8 @@
             "shared_line": 0.0816,
             "split_voice": 0.0,
             "merged_voices": 0.0388,
-            "seconds": 1530.8313,
-            "realtime_factor": 0.3036
+            "seconds": 1666.4844,
+            "realtime_factor": 0.3305
           },
           "spread": {
             "wer": 0.0,
@@ -1260,8 +1229,8 @@
               "shared_line": 0.0816,
               "split_voice": 0.0,
               "merged_voices": 0.0388,
-              "seconds": 1530.8313,
-              "realtime_factor": 0.3036
+              "seconds": 1666.4844,
+              "realtime_factor": 0.3305
             }
           ]
         },
@@ -1277,8 +1246,8 @@
             "shared_line": 0.0816,
             "split_voice": 0.0,
             "merged_voices": 0.0388,
-            "seconds": 711.9028,
-            "realtime_factor": 0.2824
+            "seconds": 723.0546,
+            "realtime_factor": 0.2868
           },
           "spread": {
             "wer": 0.0,
@@ -1306,8 +1275,8 @@
               "shared_line": 0.0816,
               "split_voice": 0.0,
               "merged_voices": 0.0388,
-              "seconds": 711.9028,
-              "realtime_factor": 0.2824
+              "seconds": 723.0546,
+              "realtime_factor": 0.2868
             }
           ]
         },
@@ -1323,8 +1292,8 @@
             "shared_line": 0.0816,
             "split_voice": 0.0,
             "merged_voices": 0.0388,
-            "seconds": 818.9285,
-            "realtime_factor": 0.3248
+            "seconds": 943.4297,
+            "realtime_factor": 0.3742
           },
           "spread": {
             "wer": 0.0,
@@ -1352,8 +1321,8 @@
               "shared_line": 0.0816,
               "split_voice": 0.0,
               "merged_voices": 0.0388,
-              "seconds": 818.9285,
-              "realtime_factor": 0.3248
+              "seconds": 943.4297,
+              "realtime_factor": 0.3742
             }
           ]
         }
@@ -1362,40 +1331,40 @@
     "summary": {
       "ideal": {
         "schema_version": 2,
-        "created_at": "2026-12-18T13:05:50Z",
+        "created_at": "2026-12-18T22:32:20Z",
         "transcripts": "ideal",
         "judge_model": "claude-opus-5-5",
         "aggregate": {
           "action_items": {
-            "precision": 0.949,
+            "precision": 0.933,
             "recall": 1.0,
             "gold": 56,
-            "items": 59,
+            "items": 60,
             "matched_items": 56,
             "found": 56
           },
           "quote_match": {
-            "precision": 0.932,
-            "recall": 0.982,
+            "precision": 0.9,
+            "recall": 0.964,
             "gold": 56,
-            "items": 59,
-            "matched_items": 55,
-            "found": 55
+            "items": 60,
+            "matched_items": 54,
+            "found": 54
           },
           "quote_owned": {
-            "precision": 0.881,
-            "recall": 0.929,
+            "precision": 0.9,
+            "recall": 0.964,
             "gold": 56,
-            "items": 59,
-            "matched_items": 52,
-            "found": 52
+            "items": 60,
+            "matched_items": 54,
+            "found": 54
           },
           "names": {
-            "accuracy": 0.966,
+            "accuracy": 1.0,
             "precision": 1.0,
             "labels": 29,
-            "shown": 28,
-            "right": 28
+            "shown": 29,
+            "right": 29
           }
         },
         "fixtures": [
@@ -1472,37 +1441,43 @@
           {
             "id": "daily-en",
             "action_items": {
-              "precision": 1.0,
+              "precision": 0.8,
               "recall": 1.0,
               "gold": 4,
-              "items": 4,
+              "items": 5,
               "matched_items": 4,
               "found": 4,
               "missed": [],
-              "extra": []
+              "extra": [
+                "- [ ] Priya Nair — Fix the crash on the settings page (today)"
+              ]
             },
             "quotes": {
               "match": {
-                "precision": 1.0,
+                "precision": 0.8,
                 "recall": 1.0,
                 "gold": 4,
-                "items": 4,
+                "items": 5,
                 "matched_items": 4,
                 "found": 4,
                 "missed": [],
-                "extra": []
+                "extra": [
+                  "Priya Nair — Fix the crash on the settings page (today)"
+                ]
               },
               "owner_misses": [],
               "dropped": 0,
               "owned": {
-                "precision": 1.0,
+                "precision": 0.8,
                 "recall": 1.0,
                 "gold": 4,
-                "items": 4,
+                "items": 5,
                 "matched_items": 4,
                 "found": 4,
                 "missed": [],
-                "extra": []
+                "extra": [
+                  "Priya Nair — Fix the crash on the settings page (today)"
+                ]
               }
             },
             "names": {
@@ -1516,7 +1491,7 @@
                   "label": "Them (Speaker 1)",
                   "person": "Elena Rossi",
                   "name": "Elena Rossi",
-                  "score": 0.75,
+                  "score": 0.95,
                   "shown": true,
                   "right": true
                 },
@@ -1553,6 +1528,809 @@
             },
             "quotes": {
               "match": {
+                "precision": 0.857,
+                "recall": 0.857,
+                "gold": 7,
+                "items": 7,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [
+                  "Wei Zhang: Write a draft technical design for workspace permissions"
+                ],
+                "extra": [
+                  "Wei Zhang — Draft the technical design for workspace permissions (December first)"
+                ]
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.857,
+                "recall": 0.857,
+                "gold": 7,
+                "items": 7,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [
+                  "Wei Zhang: Write a draft technical design for workspace permissions"
+                ],
+                "extra": [
+                  "Wei Zhang — Draft the technical design for workspace permissions (December first)"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 4,
+              "right": 4,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Maya Chen",
+                  "name": "Maya Chen",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Jordan Blake",
+                  "name": "Jordan Blake",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Wei Zhang",
+                  "name": "Wei Zhang",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Luis Ortega",
+                  "name": "Luis Ortega",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "interview-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 3,
+              "items": 3,
+              "matched_items": 3,
+              "found": 3,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 3,
+                "items": 3,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 3,
+                "items": 3,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 2,
+              "shown": 2,
+              "right": 2,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Diego Almeida",
+                  "name": "Diego Almeida",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Thiago Fernandes",
+                  "name": "Thiago Fernandes",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "long-pt",
+            "action_items": {
+              "precision": 0.857,
+              "recall": 1.0,
+              "gold": 12,
+              "items": 14,
+              "matched_items": 12,
+              "found": 12,
+              "missed": [],
+              "extra": [
+                "- [ ] Marcos Teixeira — Mostrar a lista de produtos à Juliana antes de assinar com os fornecedores (antes da assinatura)",
+                "- [ ] Diego Matos — Avisar os clientes sobre o funcionamento de fim de ano por mensagem automática"
+              ]
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.857,
+                "recall": 1.0,
+                "gold": 12,
+                "items": 14,
+                "matched_items": 12,
+                "found": 12,
+                "missed": [],
+                "extra": [
+                  "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes de assinar com os fornecedores (antes da assinatura)",
+                  "Diego Matos — Avisar os clientes sobre o funcionamento de fim de ano por mensagem automática"
+                ]
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.857,
+                "recall": 1.0,
+                "gold": 12,
+                "items": 14,
+                "matched_items": 12,
+                "found": 12,
+                "missed": [],
+                "extra": [
+                  "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes de assinar com os fornecedores (antes da assinatura)",
+                  "Diego Matos — Avisar os clientes sobre o funcionamento de fim de ano por mensagem automática"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 4,
+              "right": 4,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Marcos Teixeira",
+                  "name": "Marcos Teixeira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Juliana Prado",
+                  "name": "Juliana Prado",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Fernanda Rocha",
+                  "name": "Fernanda Rocha",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Diego Matos",
+                  "name": "Diego Matos",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "names-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 6,
+              "items": 6,
+              "matched_items": 6,
+              "found": 6,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 4,
+              "right": 4,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Henrique Alves",
+                  "name": "Henrique Alves",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Beatriz Nogueira",
+                  "name": "Beatriz Nogueira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Rafael Souza",
+                  "name": "Rafael Souza",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Rafael Lima",
+                  "name": "Rafael Lima",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "noisy-call-en",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 5,
+              "items": 5,
+              "matched_items": 5,
+              "found": 5,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 5,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 5,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 3,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Gus Ferreira",
+                  "name": "Gus Ferreira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Lena Okafor",
+                  "name": "Lena Okafor",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Devin Clarke",
+                  "name": "Devin Clarke",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "one-on-one-en",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 6,
+              "items": 6,
+              "matched_items": 6,
+              "found": 6,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 1,
+              "shown": 1,
+              "right": 1,
+              "labels_named": [
+                {
+                  "label": "Them",
+                  "person": "Hannah Brooks",
+                  "name": "Hannah Brooks",
+                  "score": 1.0,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "one-on-one-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 4,
+              "items": 4,
+              "matched_items": 4,
+              "found": 4,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
+                ],
+                "extra": [
+                  "Juliana Martins — Escrever e enviar o documento de proposta com o plano da migração de notificações (até 4 de dezembro)"
+                ]
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
+                ],
+                "extra": [
+                  "Juliana Martins — Escrever e enviar o documento de proposta com o plano da migração de notificações (até 4 de dezembro)"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 1,
+              "shown": 1,
+              "right": 1,
+              "labels_named": [
+                {
+                  "label": "Them",
+                  "person": "Juliana Martins",
+                  "name": "Juliana Martins",
+                  "score": 1.0,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "overlap-en",
+            "action_items": {
+              "precision": 0.833,
+              "recall": 1.0,
+              "gold": 5,
+              "items": 6,
+              "matched_items": 5,
+              "found": 5,
+              "missed": [],
+              "extra": [
+                "- [ ] Tess Galloway — Have support tag every ticket about the scanner"
+              ]
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.833,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 6,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": [
+                  "Tess Galloway — Have support tag every ticket about the scanner"
+                ]
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.833,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 6,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": [
+                  "Tess Galloway — Have support tag every ticket about the scanner"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 4,
+              "right": 4,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Joanna Pike",
+                  "name": "Joanna Pike",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Marco Ellison",
+                  "name": "Marco Ellison",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Ravi Menon",
+                  "name": "Ravi Menon",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Tess Galloway",
+                  "name": "Tess Galloway",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          }
+        ],
+        "summary_model": "claude-opus-5-5",
+        "quote_repeats": [
+          {
+            "precision": 0.9,
+            "recall": 0.964,
+            "gold": 56,
+            "items": 60,
+            "matched_items": 54,
+            "found": 54
+          },
+          {
+            "precision": 0.85,
+            "recall": 0.911,
+            "gold": 56,
+            "items": 60,
+            "matched_items": 51,
+            "found": 51
+          }
+        ]
+      },
+      "headset": {
+        "schema_version": 2,
+        "created_at": "2026-12-18T22:32:20Z",
+        "transcripts": "fixtures/rendered/eval/headset",
+        "judge_model": "claude-opus-5-5",
+        "aggregate": {
+          "action_items": {
+            "precision": 0.877,
+            "recall": 0.893,
+            "gold": 56,
+            "items": 57,
+            "matched_items": 50,
+            "found": 50
+          },
+          "quote_match": {
+            "precision": 0.912,
+            "recall": 0.929,
+            "gold": 56,
+            "items": 57,
+            "matched_items": 52,
+            "found": 52
+          },
+          "quote_owned": {
+            "precision": 0.825,
+            "recall": 0.839,
+            "gold": 56,
+            "items": 57,
+            "matched_items": 47,
+            "found": 47
+          },
+          "names": {
+            "accuracy": 0.966,
+            "precision": 1.0,
+            "labels": 29,
+            "shown": 28,
+            "right": 28
+          }
+        },
+        "fixtures": [
+          {
+            "id": "crosstalk-pt",
+            "action_items": {
+              "precision": 0.75,
+              "recall": 0.75,
+              "gold": 4,
+              "items": 4,
+              "matched_items": 3,
+              "found": 3,
+              "missed": [
+                "Lucas Pereira: Fazer o teste de carga e subir o aumento do pool de conexões"
+              ],
+              "extra": [
+                "- [ ] Otávio Santos — Fazer o teste de carga e subir a mudança do pool de conexões (hoje à tarde)"
+              ]
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [
+                "Lucas Pereira: Fazer o teste de carga e subir o aumento do pool de conexões"
+              ],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Lucas Pereira: Fazer o teste de carga e subir o aumento do pool de conexões"
+                ],
+                "extra": [
+                  "Otávio Santos — Fazer o teste de carga e subir a mudança do pool de conexões (hoje à tarde)"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 3,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Otávio Santos",
+                  "name": "Otávio Santos",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Patrícia Gomes",
+                  "name": "Patrícia Gomes",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Lucas Pereira",
+                  "name": "Lucas Pereira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "daily-en",
+            "action_items": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "gold": 4,
+              "items": 5,
+              "matched_items": 4,
+              "found": 4,
+              "missed": [],
+              "extra": [
+                "- [ ] Priya Nair — Fix the crash on the settings page (today)"
+              ]
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.8,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 5,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": [
+                  "Priya Nair — Fix the crash on the settings page (today)"
+                ]
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.8,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 5,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": [
+                  "Priya Nair — Fix the crash on the settings page (today)"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 3,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Elena Rossi",
+                  "name": "Elena Rossi",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Priya Nair",
+                  "name": "Priya Nair",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Marcus Webb",
+                  "name": "Marcus Webb",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "group-en",
+            "action_items": {
+              "precision": 0.857,
+              "recall": 0.857,
+              "gold": 7,
+              "items": 7,
+              "matched_items": 6,
+              "found": 6,
+              "missed": [
+                "Wei Zhang: Write a draft technical design for workspace permissions"
+              ],
+              "extra": [
+                "Them (Speaker 2, design) — Draft the technical design for workspace permissions (same transcript line as the designs, but possibly said by someone in engineering; confirm the owner) (December 1st)"
+              ]
+            },
+            "quotes": {
+              "match": {
                 "precision": 1.0,
                 "recall": 1.0,
                 "gold": 7,
@@ -1563,21 +2341,24 @@
                 "extra": []
               },
               "owner_misses": [
-                "Jordan Blake: Have the first team workspace designs ready"
+                "Jordan Blake: Have the first team workspace designs ready",
+                "Wei Zhang: Write a draft technical design for workspace permissions"
               ],
               "dropped": 0,
               "owned": {
-                "precision": 0.857,
-                "recall": 0.857,
+                "precision": 0.714,
+                "recall": 0.714,
                 "gold": 7,
                 "items": 7,
-                "matched_items": 6,
-                "found": 6,
+                "matched_items": 5,
+                "found": 5,
                 "missed": [
-                  "Jordan Blake: Have the first team workspace designs ready"
+                  "Jordan Blake: Have the first team workspace designs ready",
+                  "Wei Zhang: Write a draft technical design for workspace permissions"
                 ],
                 "extra": [
-                  "Them (Speaker 2, design) — Have the first workspace designs ready (December 4)"
+                  "Them (Speaker 2, design) — Have the first workspace designs ready (December 4th)",
+                  "Them (Speaker 2, design) — Draft the technical design for workspace permissions (same transcript line as the designs, but possibly said by someone in engineering; confirm the owner) (December 1st)"
                 ]
               }
             },
@@ -1688,16 +2469,21 @@
           {
             "id": "long-pt",
             "action_items": {
-              "precision": 0.857,
-              "recall": 1.0,
+              "precision": 0.714,
+              "recall": 0.833,
               "gold": 12,
               "items": 14,
-              "matched_items": 12,
-              "found": 12,
-              "missed": [],
+              "matched_items": 10,
+              "found": 10,
+              "missed": [
+                "Diego Matos: Marcar o treinamento da recepção no sistema de agendamento novo para a última semana de janeiro",
+                "Marcos Teixeira: Fechar o relatório do conselho com os números apresentados na reunião"
+              ],
               "extra": [
-                "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes de assinar o contrato",
-                "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
+                "- [ ] Marcos Teixeira — Mostrar a lista de produtos a Juliana antes de assinar com o fornecedor (antes da assinatura)",
+                "- [ ] Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática",
+                "- [ ] Fernanda Rocha — Marcar o treinamento da recepção no novo sistema de agendamento (última semana de janeiro)",
+                "- [ ] Fernanda Rocha — Fechar o relatório do Conselho com os números apresentados na reunião (até 3 de dezembro)"
               ]
             },
             "quotes": {
@@ -1710,23 +2496,31 @@
                 "found": 12,
                 "missed": [],
                 "extra": [
-                  "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes de assinar o contrato",
+                  "Marcos Teixeira — Mostrar a lista de produtos a Juliana antes de assinar com o fornecedor (antes da assinatura)",
                   "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
                 ]
               },
-              "owner_misses": [],
+              "owner_misses": [
+                "Diego Matos: Marcar o treinamento da recepção no sistema de agendamento novo para a última semana de janeiro",
+                "Marcos Teixeira: Fechar o relatório do conselho com os números apresentados na reunião"
+              ],
               "dropped": 0,
               "owned": {
-                "precision": 0.857,
-                "recall": 1.0,
+                "precision": 0.714,
+                "recall": 0.833,
                 "gold": 12,
                 "items": 14,
-                "matched_items": 12,
-                "found": 12,
-                "missed": [],
+                "matched_items": 10,
+                "found": 10,
+                "missed": [
+                  "Diego Matos: Marcar o treinamento da recepção no sistema de agendamento novo para a última semana de janeiro",
+                  "Marcos Teixeira: Fechar o relatório do conselho com os números apresentados na reunião"
+                ],
                 "extra": [
-                  "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes de assinar o contrato",
-                  "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
+                  "Marcos Teixeira — Mostrar a lista de produtos a Juliana antes de assinar com o fornecedor (antes da assinatura)",
+                  "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática",
+                  "Fernanda Rocha — Marcar o treinamento da recepção no novo sistema de agendamento (última semana de janeiro)",
+                  "Fernanda Rocha — Fechar o relatório do Conselho com os números apresentados na reunião (até 3 de dezembro)"
                 ]
               }
             },
@@ -1835,7 +2629,7 @@
                   "label": "Them (Speaker 3)",
                   "person": "Rafael Souza",
                   "name": "Rafael Souza",
-                  "score": 0.75,
+                  "score": 0.95,
                   "shown": true,
                   "right": true
                 },
@@ -1843,7 +2637,7 @@
                   "label": "Them (Speaker 4)",
                   "person": "Rafael Lima",
                   "name": "Rafael Lima",
-                  "score": 0.75,
+                  "score": 0.95,
                   "shown": true,
                   "right": true
                 }
@@ -1934,34 +2728,33 @@
             },
             "quotes": {
               "match": {
-                "precision": 1.0,
-                "recall": 1.0,
+                "precision": 0.833,
+                "recall": 0.833,
                 "gold": 6,
                 "items": 6,
-                "matched_items": 6,
-                "found": 6,
-                "missed": [],
-                "extra": []
-              },
-              "owner_misses": [
-                "Hannah Brooks: Sign the delivery slots quote",
-                "Hannah Brooks: Email Nina the list of delivery postcodes"
-              ],
-              "dropped": 0,
-              "owned": {
-                "precision": 0.667,
-                "recall": 0.667,
-                "gold": 6,
-                "items": 6,
-                "matched_items": 4,
-                "found": 4,
+                "matched_items": 5,
+                "found": 5,
                 "missed": [
-                  "Hannah Brooks: Sign the delivery slots quote",
-                  "Hannah Brooks: Email Nina the list of delivery postcodes"
+                  "Nina Patel: Put delivery slots live"
                 ],
                 "extra": [
-                  "Them (bakery owner (client)) — Sign the delivery slots quote (Wednesday)",
-                  "Them (bakery owner (client)) — Email the list of delivery postcodes (tomorrow)"
+                  "Me — Put delivery slots live, provided the quote is signed by Wednesday (December 14th)"
+                ]
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.833,
+                "recall": 0.833,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [
+                  "Nina Patel: Put delivery slots live"
+                ],
+                "extra": [
+                  "Me — Put delivery slots live, provided the quote is signed by Wednesday (December 14th)"
                 ]
               }
             },
@@ -2007,7 +2800,7 @@
                   "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
                 ],
                 "extra": [
-                  "Juliana Martins — Escrever um documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
                 ]
               },
               "owner_misses": [],
@@ -2023,7 +2816,7 @@
                   "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
                 ],
                 "extra": [
-                  "Juliana Martins — Escrever um documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
                 ]
               }
             },
@@ -2048,43 +2841,46 @@
           {
             "id": "overlap-en",
             "action_items": {
-              "precision": 0.833,
-              "recall": 1.0,
+              "precision": 1.0,
+              "recall": 0.6,
               "gold": 5,
-              "items": 6,
-              "matched_items": 5,
-              "found": 5,
-              "missed": [],
-              "extra": [
-                "Tess Galloway — Have support tag every ticket about the scanner"
-              ]
+              "items": 3,
+              "matched_items": 3,
+              "found": 3,
+              "missed": [
+                "Joanna Pike: Test the fix on old Android phones in the lab before it goes out",
+                "Tess Galloway: Set up a short training for the two engineers"
+              ],
+              "extra": []
             },
             "quotes": {
               "match": {
-                "precision": 0.833,
-                "recall": 1.0,
+                "precision": 1.0,
+                "recall": 0.6,
                 "gold": 5,
-                "items": 6,
-                "matched_items": 5,
-                "found": 5,
-                "missed": [],
-                "extra": [
-                  "Tess Galloway — Have support tag every ticket about the scanner"
-                ]
+                "items": 3,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Joanna Pike: Test the fix on old Android phones in the lab before it goes out",
+                  "Tess Galloway: Set up a short training for the two engineers"
+                ],
+                "extra": []
               },
               "owner_misses": [],
               "dropped": 0,
               "owned": {
-                "precision": 0.833,
-                "recall": 1.0,
+                "precision": 1.0,
+                "recall": 0.6,
                 "gold": 5,
-                "items": 6,
-                "matched_items": 5,
-                "found": 5,
-                "missed": [],
-                "extra": [
-                  "Tess Galloway — Have support tag every ticket about the scanner"
-                ]
+                "items": 3,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Joanna Pike: Test the fix on old Android phones in the lab before it goes out",
+                  "Tess Galloway: Set up a short training for the two engineers"
+                ],
+                "extra": []
               }
             },
             "names": {
@@ -2104,14 +2900,6 @@
                 },
                 {
                   "label": "Them (Speaker 2)",
-                  "person": "Marco Ellison",
-                  "name": "Marco Ellison",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 3)",
                   "person": "Ravi Menon",
                   "name": "Ravi Menon",
                   "score": 0.95,
@@ -2119,9 +2907,17 @@
                   "right": true
                 },
                 {
-                  "label": "Them (Speaker 4)",
+                  "label": "Them (Speaker 3)",
                   "person": "Tess Galloway",
                   "name": "Tess Galloway",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Marco Ellison",
+                  "name": "Marco Ellison",
                   "score": 0.95,
                   "shown": true,
                   "right": true
@@ -2131,7 +2927,24 @@
           }
         ],
         "summary_model": "claude-opus-5-5",
-        "quote_repeats": null
+        "quote_repeats": [
+          {
+            "precision": 0.825,
+            "recall": 0.839,
+            "gold": 56,
+            "items": 57,
+            "matched_items": 47,
+            "found": 47
+          },
+          {
+            "precision": 0.807,
+            "recall": 0.821,
+            "gold": 56,
+            "items": 57,
+            "matched_items": 46,
+            "found": 46
+          }
+        ]
       }
     }
   }
