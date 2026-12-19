@@ -151,8 +151,8 @@ fixtures' attendees, Apple M2,
 The six first fixtures alone scored 6.8% WER, 86% speaker and 99% side accuracy (2026-12-15);
 the four harder ones added in PRD 4 (#94) account for the difference, overlap-en most of all.
 The time per audio second is higher than the 0.30 of the six-fixture run because the Mac was
-busy during part of the baseline (its spread across the three runs is 0.21); the recorded runs
-since measured 0.30.
+busy during part of the baseline (its spread across the three runs is 0.12); the three recorded
+runs since measured 0.30 to 0.33.
 
 | Fixture | WER headset | WER speakers | Speaker headset | Speaker speakers |
 |---|---|---|---|---|
@@ -172,17 +172,18 @@ since measured 0.30.
   its turns lost and 31% on a line shared with another person. The degraded call line of
   noisy-call-en costs less (10.5%), and the long meeting and the ambiguous names transcribe like
   the six first fixtures.
-- The three runs gave identical transcripts: only the time moved (by up to 15 s between runs on
-  one fixture), so quality changes are measured against the minimum tolerances.
+- The three runs gave identical transcripts: only the time moved (by up to 164 s between runs on
+  one fixture, while the Mac was busy), so quality changes are measured against the minimum tolerances.
 - People talking over each other cost the most: crosstalk-pt doubles the WER, 16.7% on the
   system audio, where the overlapping voices share one channel. Part of that is word order: when
   Whisper splits one voice's turn around another's, the moved words count as errors.
-- Echo hurts the mic, not the other side: with speakers, `You` goes from 5.6% to 10.7% WER,
-  mostly in group-en (3% to 21%) and one-on-one-pt (6% to 13%), while `Them` stays at 6.1%.
-- Turns almost always land on the right side (99%), and 86% on the right remote voice (74%
-  before Phase 3 capped the voices at the attendees). No voice is split in two any more. What is
+- Echo hurts the mic, not the other side: with speakers, `You` goes from 6.6% to 9.5% WER,
+  mostly in group-en (3% to 21%) and one-on-one-pt (6% to 13%), while `Them` stays at 11.8%.
+- Turns almost always land on the right side (96%), and 84% on the right remote voice (74%
+  on six fixtures before Phase 3 capped the voices at the attendees, 86% after). No voice is split in two any more. What is
   left is mostly a line that holds two people's words (`shared_line`, 8% of turns, 20% of
-  crosstalk-pt's) and a voice merged into another person's label (`merged_voices`, 5%).
+  crosstalk-pt's and 31% of overlap-en's) and a voice merged into another person's label
+  (`merged_voices`, 4%).
 
 Known limits: `say` voices are cleaner and more regular than people on a call, so real meetings
 will score worse. Ten fixtures are still a small sample. Side accuracy is not purely echo: a lost turn,
