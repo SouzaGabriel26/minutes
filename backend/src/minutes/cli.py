@@ -5,7 +5,8 @@ Thin adapter over core modules; keep domain and pipeline logic out of this file.
 
 import typer
 
-from minutes.evals.cli import app as eval_app
+# all_cli registers `minutes eval` itself on the eval app, so import it from there.
+from minutes.evals.all_cli import app as eval_app
 from minutes.evals.run_cli import run
 from minutes.fixtures.cli import app as fixtures_app
 from minutes.summary.cli import summarize

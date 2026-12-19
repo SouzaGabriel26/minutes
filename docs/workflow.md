@@ -26,11 +26,11 @@ The rules:
 
 ## Release branches
 
-A PRD's sub-issues can land in a `release/<prd>` branch (for example `release/prd-2`) instead of `main`: one feature branch and one PR per sub-issue, based on the release branch, independent ones in parallel. Those PRs run only CI's Linux job and are merged once it is green, with a merge commit (the owner's preference, so each PR stays one unit in the history). When the PRD is done, one PR from the release branch to `main` runs the full CI (macOS build included) and is merged, also with a merge commit, only after the owner has checked it.
+A PRD's sub-issues can land in a `release/<prd>` branch (for example `release/prd-2`) instead of `main`: one feature branch and one PR per sub-issue, based on the release branch, independent ones in parallel. Those PRs run only CI's Linux job and are merged once it is green, with a merge commit (the owner's preference, so each PR stays one unit in the history). When the PRD is done, one PR from the release branch to `main` runs the full CI (macOS build included) and is merged, also with a merge commit, only after the owner has checked it. That PR also runs the eval gate (`.github/workflows/evals.yml`, explained in the README's "Development"): when it changed transcription- or summary-critical code, it needs a passing `minutes eval --record` run from a Mac committed on the branch. CI runs no eval and needs no secret: it checks the recorded run's fingerprint and verdict.
 
 ## Conventions
 
-- Commits are title-only conventional commits. Scopes in use: `app`, `audio`, `transcription`, `summary`, `health`, `storage`. `docs`, `build` and `chore` take no scope.
+- Commits are title-only conventional commits. Scopes in use: `app`, `audio`, `transcription`, `summary`, `eval`, `health`, `storage`. `docs`, `build`, `ci` and `chore` take no scope.
 - `README.md` is the user-facing doc and stays current. When behaviour, files or setup change, update "How it works" and the "Project layout" table in a `docs:` commit.
 - Comments explain *why*: hardware quirks, Whisper behaviour, macOS limits. Tunable numbers are named constants with a comment (see the top of `backend/src/minutes/transcription/clips.py` and `transcription/merge.py`).
 - UI text is English. Meetings are often in Portuguese, so the pipeline must stay language-agnostic.

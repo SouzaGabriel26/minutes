@@ -1,20 +1,27 @@
 """Matches the summary's action items to the ground truth by their quotes, in code.
 
-The LLM judge stays the official metric (Decision Log, #53). This one is cheap,
-deterministic and the same on every run, so it is reported next to the judge's and
-may replace it once they agree over several runs.
+Cheap, deterministic and free of LLM noise, so the summary eval gates on it (PRD 4,
+#89); the LLM judge is reported next to it.
 
-A summary item and a ground-truth item match when their quotes share a run of
-words. Owners are not compared: a task found by quote that the judge rejects is
-usually a task given to the wrong person (or to an unnamed `Them (Speaker N)`),
-though the judge may also have rejected its wording.
+A summary item and a ground-truth item match by quote when their quotes share a run
+of words (`match_by_quote`, owners ignored). The gate also asks for the right owner
+(`match_by_quote_and_owner`): the owner as the reader sees it in summary.md must
+name the ground-truth item's person ("Me" for the user). A task found by quote but
+not by owner is usually given to the wrong person or to an unnamed
+`Them (Speaker N)`.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 
-from minutes.domain.summary import ActionItem
+from minutes.domain.summary import ActionItem, SpeakerIdentity
 from minutes.evals.judge import SummaryItem
+from minutes.summary.names import attendee_named
+from minutes.summary.render import owner_text
 from minutes.text import normalize
+
+# How the summary names the user (the prompt asks for "Me"; transcripts say "You").
+USER_OWNERS = frozenset({"me", "you"})
 
 # Words two quotes must share in a row to be the same moment of the meeting. Fewer
 # than four matches common phrases ("I'll do it"); a quote shorter than this must
@@ -47,6 +54,45 @@ def match_by_quote(
     )
 
 
-def _bullet(item: ActionItem) -> str:
+@dataclass(frozen=True, slots=True)
+class GoldItem:
+    id: str
+    quote: str
+    person: str  # the owner's name in the script
+    is_user: bool  # the owner is the user ("You" in the script)
+    # Everyone in the meeting: a first name two of them share names neither.
+    people: tuple[str, ...] = ()
+
+
+def owner_is(owner: str, gold: GoldItem) -> bool:
+    """Whether `owner`, as summary.md shows it, names the gold item's person: the
+    same full name, or a first name no one else in the meeting has
+    (`attendee_named`), or "Me" for the user."""
+    if gold.is_user and normalize(owner) in USER_OWNERS:
+        return True
+    return attendee_named(owner, gold.people or (gold.person,)) == gold.person
+
+
+def match_by_quote_and_owner(
+    items: Sequence[ActionItem],
+    gold: Sequence[GoldItem],
+    speakers: Mapping[str, SpeakerIdentity],
+) -> tuple[SummaryItem, ...]:
+    """Like `match_by_quote`, but a gold item also needs its owner. `speakers` maps
+    transcript labels to the summary's identities, so a label is read as the name
+    summary.md shows for it."""
+    out = []
+    for item in items:
+        shown = owner_text(" ".join(item.owner.split()), dict(speakers))
+        matches = tuple(
+            g.id
+            for g in gold
+            if quotes_overlap(item.evidence.quote, g.quote) and owner_is(shown, g)
+        )
+        out.append(SummaryItem(_bullet(item, shown), matches))
+    return tuple(out)
+
+
+def _bullet(item: ActionItem, owner: str | None = None) -> str:
     due = f" ({item.due})" if item.due else ""
-    return f"{item.owner} — {item.task}{due}"
+    return f"{owner or item.owner} — {item.task}{due}"

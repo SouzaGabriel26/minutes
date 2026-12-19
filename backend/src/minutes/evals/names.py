@@ -31,14 +31,13 @@ class NamedLabel:
     name: str | None  # what the pipeline called it, None when unnamed
     score: float | None
     shown: bool
+    right: bool  # the name points at the label's person and at nobody else
 
-    @property
-    def right(self) -> bool:
-        return (
-            self.name is not None
-            and self.person is not None
-            and attendee_named(self.name, [self.person]) == self.person
-        )
+
+def names_person(name: str | None, person: str | None, people: Sequence[str]) -> bool:
+    """A name is right when it picks out the label's person among all the remote
+    people: "Rafael" is right for "Rafael Souza" only if no other Rafael is there."""
+    return name is not None and person is not None and attendee_named(name, people) == person
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,21 +86,26 @@ def score_names(
     script: MeetingScript, transcript: Sequence[Turn], names: Sequence[SpeakerName]
 ) -> tuple[NameScore, tuple[NamedLabel, ...]]:
     people = label_people(script, transcript)
+    remote = [p.name for p in script.participants if p.id != script.you]
     by_label = {n.label: n for n in names}
     labels = list(dict.fromkeys([*people, *by_label]))
-    named = tuple(
-        NamedLabel(
-            label,
-            people.get(label),
-            by_label[label].name if label in by_label else None,
-            by_label[label].score if label in by_label else None,
-            label in by_label and by_label[label].shown,
+    named: list[NamedLabel] = []
+    for label in labels:
+        given = by_label.get(label)
+        name = given.name if given else None
+        named.append(
+            NamedLabel(
+                label,
+                people.get(label),
+                name,
+                given.score if given else None,
+                given is not None and given.shown,
+                names_person(name, people.get(label), remote),
+            )
         )
-        for label in labels
-    )
     score = NameScore(
         labels=sum(1 for n in named if n.person is not None),
         shown=sum(1 for n in named if n.shown),
         right=sum(1 for n in named if n.shown and n.right),
     )
-    return score, named
+    return score, tuple(named)

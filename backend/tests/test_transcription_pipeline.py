@@ -158,6 +158,19 @@ def test_without_voice_separation_the_other_side_is_them(tmp_path: Path, voices:
     assert "**[00:00:00] Them:** hi 0" in text
 
 
+def test_voice_separation_turned_off_ignores_earlier_voice_turns(tmp_path: Path) -> None:
+    folder = meeting(tmp_path)
+    run(folder, keep_audio=True)  # leaves audio/speakers/turns.json behind
+    lines: list[str] = []
+    engines = Engines(Converter(), None, Words(), None)
+    repo = LocalFolderRepository(folder.parent)
+    transcribe_meeting(repo, folder.name, "auto", engines, keep_audio=True, log=lines.append)
+    assert 'Voice separation off; the other side stays "Them"' in lines
+    assert not any(line.startswith("STATUS Separating voices") for line in lines)
+    text = (folder / "transcript.md").read_text(encoding="utf-8")
+    assert "**[00:00:00] Them:** hi 0" in text
+
+
 def test_a_broken_voice_separation_does_not_stop_the_job(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

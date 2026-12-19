@@ -86,8 +86,10 @@ class Summary:
     """`markdown` is summary.md. `structured` is what it was rendered from, None for
     a free-form summary (made before Phase 2, or read back from summary.md alone).
     `dropped` names the items whose quote was not found: topics and action items
-    left out, and highlights kept without their evidence."""
+    left out, and highlights kept without their evidence. `model` is the LLM that
+    wrote it, when known."""
 
     markdown: str
     structured: StructuredSummary | None = None
     dropped: tuple[str, ...] = ()
+    model: str | None = None

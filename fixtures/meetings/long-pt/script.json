@@ -1,0 +1,784 @@
+{
+  "schema_version": 1,
+  "id": "long-pt",
+  "kind": "group",
+  "language": "pt",
+  "title": "Reunião mensal de operações das clínicas",
+  "date": "2026-11-26",
+  "topic": "Resultados de novembro e planos para dezembro e o início do ano, área por área",
+  "you": "helena",
+  "participants": [
+    {
+      "id": "helena",
+      "name": "Helena Barros",
+      "role": "Diretora de operações"
+    },
+    {
+      "id": "marcos",
+      "name": "Marcos Teixeira",
+      "role": "Gerente financeiro"
+    },
+    {
+      "id": "juliana",
+      "name": "Juliana Prado",
+      "role": "Veterinária-chefe"
+    },
+    {
+      "id": "fernanda",
+      "name": "Fernanda Rocha",
+      "role": "Gerente de pessoas"
+    },
+    {
+      "id": "diego",
+      "name": "Diego Matos",
+      "role": "Coordenador de TI"
+    }
+  ],
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "helena",
+      "text": "Bom dia, gente. Vamos começar, que a pauta hoje é longa. Como sempre, cada um apresenta a sua área e a gente decide o que precisar no caminho."
+    },
+    {
+      "id": "t2",
+      "speaker": "helena",
+      "text": "A ordem fica assim: financeiro, depois a parte clínica, depois pessoas, e o Diego fecha com tecnologia. Marcos, pode começar."
+    },
+    {
+      "id": "t3",
+      "speaker": "marcos",
+      "text": "Bom dia. Então, novembro fechou com faturamento de um milhão e duzentos mil, somando as três unidades. É três por cento acima de outubro."
+    },
+    {
+      "id": "t4",
+      "speaker": "helena",
+      "text": "Três por cento é bom. E por unidade, como ficou?"
+    },
+    {
+      "id": "t5",
+      "speaker": "marcos",
+      "text": "O Centro cresceu seis por cento, o Jardim ficou estável e a Vila Nova caiu quatro por cento pelo segundo mês seguido."
+    },
+    {
+      "id": "t6",
+      "speaker": "juliana",
+      "text": "A Vila Nova perdeu o cirurgião em outubro, isso explica boa parte da queda."
+    },
+    {
+      "id": "t7",
+      "speaker": "marcos",
+      "text": "Explica as cirurgias, sim. Mas as consultas também caíram lá, uns oito por cento."
+    },
+    {
+      "id": "t8",
+      "speaker": "helena",
+      "text": "Você tem ideia do motivo das consultas?"
+    },
+    {
+      "id": "t9",
+      "speaker": "marcos",
+      "text": "Não tenho certeza. Uma hipótese é a obra na avenida, que fechou o estacionamento por três semanas."
+    },
+    {
+      "id": "t10",
+      "speaker": "fernanda",
+      "text": "A recepção de lá comentou isso também. Teve gente desmarcando porque não tinha onde parar."
+    },
+    {
+      "id": "t11",
+      "speaker": "helena",
+      "text": "Faz sentido. A obra termina quando?"
+    },
+    {
+      "id": "t12",
+      "speaker": "marcos",
+      "text": "A prefeitura fala em meados de dezembro, e pelo que eu vi no jornal do bairro, a segunda fase da obra começa logo depois, no outro lado da avenida."
+    },
+    {
+      "id": "t13",
+      "speaker": "fernanda",
+      "text": "Então a gente pode ter mais uns dois meses de estacionamento ruim por lá. Vale pensar num convênio com o estacionamento da farmácia da esquina."
+    },
+    {
+      "id": "t14",
+      "speaker": "helena",
+      "text": "É uma boa ideia, mas eu queria entender o custo antes. Vamos deixar isso pra próxima reunião."
+    },
+    {
+      "id": "t15",
+      "speaker": "helena",
+      "text": "Tá. E os custos?"
+    },
+    {
+      "id": "t16",
+      "speaker": "marcos",
+      "text": "Os custos são o ponto que me preocupa. Os insumos subiram onze por cento no ano. A gente compra de quatro fornecedores diferentes, cada unidade negocia sozinha."
+    },
+    {
+      "id": "t17",
+      "speaker": "juliana",
+      "text": "Isso é verdade. Às vezes o mesmo anestésico tem preço diferente em cada unidade."
+    },
+    {
+      "id": "t18",
+      "speaker": "marcos",
+      "text": "Exatamente. Eu fiz uma simulação: se a gente concentrar tudo num fornecedor só, o desconto pode chegar a nove por cento."
+    },
+    {
+      "id": "t19",
+      "speaker": "juliana",
+      "text": "Mas eu preciso de garantia de entrega. No ano passado um fornecedor ficou duas semanas sem vacina.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t20",
+      "speaker": "marcos",
+      "text": "Por isso eu pensei em um principal e um reserva, com contrato de prazo de entrega."
+    },
+    {
+      "id": "t21",
+      "speaker": "helena",
+      "text": "Gosto disso. Alguém é contra?"
+    },
+    {
+      "id": "t22",
+      "speaker": "fernanda",
+      "text": "Eu não. Só peço que a recepção saiba quem chamar quando faltar alguma coisa."
+    },
+    {
+      "id": "t23",
+      "speaker": "helena",
+      "text": "Então está decidido: a partir de janeiro, a gente concentra as compras de insumos em um fornecedor principal e um reserva."
+    },
+    {
+      "id": "t24",
+      "speaker": "marcos",
+      "text": "Ótimo. Eu levo as três propostas finais pra você até o dia dez de dezembro."
+    },
+    {
+      "id": "t25",
+      "speaker": "juliana",
+      "text": "Me inclui na escolha, por favor. Eu quero ver a lista de produtos antes de assinar."
+    },
+    {
+      "id": "t26",
+      "speaker": "marcos",
+      "text": "Combinado, você vê a lista antes da assinatura."
+    },
+    {
+      "id": "t27",
+      "speaker": "marcos",
+      "text": "Mais um ponto rápido. A inadimplência dos planos de saúde pet subiu um pouco, foi de dois pra três por cento."
+    },
+    {
+      "id": "t28",
+      "speaker": "helena",
+      "text": "É preocupante ou é sazonal?"
+    },
+    {
+      "id": "t29",
+      "speaker": "marcos",
+      "text": "Eu acho que é sazonal, novembro sempre sobe. Mas vale ficar de olho nos próximos meses."
+    },
+    {
+      "id": "t30",
+      "speaker": "helena",
+      "text": "Tá bom. Marcos, mais alguma coisa?"
+    },
+    {
+      "id": "t31",
+      "speaker": "marcos",
+      "text": "Só isso por enquanto."
+    },
+    {
+      "id": "t32",
+      "speaker": "helena",
+      "text": "Juliana, a parte clínica."
+    },
+    {
+      "id": "t33",
+      "speaker": "juliana",
+      "text": "Vamos lá. Atendemos três mil e cem animais em novembro. A taxa de retorno em trinta dias ficou em vinte e dois por cento, dentro do normal. Os atendimentos de emergência cresceram um pouco, principalmente à noite no Centro, o que já era esperado pela época do ano."
+    },
+    {
+      "id": "t34",
+      "speaker": "juliana",
+      "text": "A notícia ruim é a Vila Nova sem cirurgião. Hoje as cirurgias de lá estão indo todas pro Centro, e o Centro está com fila de nove dias."
+    },
+    {
+      "id": "t35",
+      "speaker": "helena",
+      "text": "Nove dias é muito. Quanto tempo pra contratar alguém?"
+    },
+    {
+      "id": "t36",
+      "speaker": "fernanda",
+      "text": "A vaga está aberta há cinco semanas. Tivemos dois candidatos, um desistiu e o outro pediu um salário bem acima da faixa.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t37",
+      "speaker": "juliana",
+      "text": "E sem cirurgião, a Vila Nova vira só consultório. Isso explica a queda de faturamento também."
+    },
+    {
+      "id": "t38",
+      "speaker": "helena",
+      "text": "Fernanda, dá pra rever a faixa salarial pra essa vaga?"
+    },
+    {
+      "id": "t39",
+      "speaker": "fernanda",
+      "text": "Dá, mas eu preciso do aval do Marcos. Eu monto uma proposta com duas faixas e mando pra vocês dois até segunda."
+    },
+    {
+      "id": "t40",
+      "speaker": "marcos",
+      "text": "Pode mandar."
+    },
+    {
+      "id": "t41",
+      "speaker": "juliana",
+      "text": "Enquanto isso, uma ideia: eu poderia ir à Vila Nova duas tardes por semana fazer as cirurgias mais simples."
+    },
+    {
+      "id": "t42",
+      "speaker": "helena",
+      "text": "Isso não sobrecarrega você?"
+    },
+    {
+      "id": "t43",
+      "speaker": "juliana",
+      "text": "Por umas seis semanas eu aguento. Depois disso, não."
+    },
+    {
+      "id": "t44",
+      "speaker": "helena",
+      "text": "Então vamos fazer assim: a Juliana opera na Vila Nova duas tardes por semana até a contratação, por no máximo seis semanas."
+    },
+    {
+      "id": "t45",
+      "speaker": "juliana",
+      "text": "Combinado. Eu começo na terça que vem."
+    },
+    {
+      "id": "t46",
+      "speaker": "juliana",
+      "text": "O segundo assunto é o ultrassom do Centro. Ele está com doze anos e parou duas vezes este mês."
+    },
+    {
+      "id": "t47",
+      "speaker": "marcos",
+      "text": "Quanto custa um novo?"
+    },
+    {
+      "id": "t48",
+      "speaker": "juliana",
+      "text": "O modelo que a gente quer sai por cento e oitenta mil. Tem um mais simples por cento e dez."
+    },
+    {
+      "id": "t49",
+      "speaker": "marcos",
+      "text": "Cento e oitenta não cabe no orçamento deste ano. Cento e dez talvez caiba, se for parcelado.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t50",
+      "speaker": "juliana",
+      "text": "O mais simples não faz exame cardíaco, que é justamente o que mais cresce."
+    },
+    {
+      "id": "t51",
+      "speaker": "helena",
+      "text": "E se a gente comprar o bom em janeiro, com o orçamento do ano que vem?"
+    },
+    {
+      "id": "t52",
+      "speaker": "marcos",
+      "text": "Em janeiro dá, desde que a gente parcele em doze vezes."
+    },
+    {
+      "id": "t53",
+      "speaker": "juliana",
+      "text": "Até janeiro eu consigo manter o antigo, com manutenção."
+    },
+    {
+      "id": "t54",
+      "speaker": "helena",
+      "text": "Fechado. A gente compra o ultrassom de cento e oitenta mil em janeiro, parcelado, e até lá mantém o antigo com manutenção."
+    },
+    {
+      "id": "t55",
+      "speaker": "juliana",
+      "text": "Eu peço o orçamento atualizado ao fornecedor ainda esta semana."
+    },
+    {
+      "id": "t56",
+      "speaker": "diego",
+      "text": "Juliana, o ultrassom novo precisa de rede? Se precisar, eu tenho que ver o cabeamento da sala."
+    },
+    {
+      "id": "t57",
+      "speaker": "juliana",
+      "text": "Precisa, ele manda as imagens direto pro prontuário eletrônico do animal. Hoje a gente ainda grava num pen drive e anexa na mão, o que leva uns dez minutos por exame."
+    },
+    {
+      "id": "t58",
+      "speaker": "diego",
+      "text": "Então eu passo na sala de exames do Centro na semana que vem pra ver o cabeamento."
+    },
+    {
+      "id": "t59",
+      "speaker": "juliana",
+      "text": "Último assunto meu: vacinas. Os estoques estão bons, mas a campanha de raiva da prefeitura começa em dezembro e a procura deve dobrar."
+    },
+    {
+      "id": "t60",
+      "speaker": "helena",
+      "text": "A gente participa da campanha?"
+    },
+    {
+      "id": "t61",
+      "speaker": "juliana",
+      "text": "Eu ainda não sei. Participar dá visibilidade, mas lota a recepção. Queria pensar mais e conversar com a Fernanda."
+    },
+    {
+      "id": "t62",
+      "speaker": "fernanda",
+      "text": "Eu também acho que vale pensar com calma. Não precisa decidir hoje."
+    },
+    {
+      "id": "t63",
+      "speaker": "helena",
+      "text": "Tá, então a campanha fica em aberto por enquanto."
+    },
+    {
+      "id": "t64",
+      "speaker": "helena",
+      "text": "Fernanda, a sua parte."
+    },
+    {
+      "id": "t65",
+      "speaker": "fernanda",
+      "text": "Bom, o principal é a rotatividade na recepção. Saíram quatro recepcionistas desde agosto, três delas no Jardim. Cada saída custa mais ou menos um mês de treinamento de quem entra, e nesse tempo a fila de atendimento cresce."
+    },
+    {
+      "id": "t66",
+      "speaker": "helena",
+      "text": "Quatro em três meses? O que elas dizem na saída?"
+    },
+    {
+      "id": "t67",
+      "speaker": "fernanda",
+      "text": "Duas falaram do horário. O Jardim fecha às dez da noite, e quem fecha não tem como voltar pra casa de ônibus."
+    },
+    {
+      "id": "t68",
+      "speaker": "marcos",
+      "text": "A gente pagava transporte por aplicativo pra quem fechava, não pagava?",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t69",
+      "speaker": "fernanda",
+      "text": "Pagava, mas cortaram isso no corte de custos de março."
+    },
+    {
+      "id": "t70",
+      "speaker": "marcos",
+      "text": "Foram uns mil e quinhentos reais por mês de economia. Perto do custo de contratar e treinar alguém, não compensou."
+    },
+    {
+      "id": "t71",
+      "speaker": "helena",
+      "text": "Concordo. Vamos voltar com o transporte por aplicativo pra quem fecha a unidade, a partir de dezembro."
+    },
+    {
+      "id": "t72",
+      "speaker": "fernanda",
+      "text": "Ótimo. Eu aviso as equipes ainda hoje."
+    },
+    {
+      "id": "t73",
+      "speaker": "fernanda",
+      "text": "O outro assunto é a escala de fim de ano. Natal e Ano Novo, a gente precisa decidir o que abre."
+    },
+    {
+      "id": "t74",
+      "speaker": "juliana",
+      "text": "Os plantões são o que mais pesa. Abrir as três unidades vinte e quatro horas nos feriados não faz sentido."
+    },
+    {
+      "id": "t75",
+      "speaker": "fernanda",
+      "text": "No ano passado a Vila Nova atendeu três animais na noite de Natal."
+    },
+    {
+      "id": "t76",
+      "speaker": "diego",
+      "text": "E o Centro, quantos?"
+    },
+    {
+      "id": "t77",
+      "speaker": "fernanda",
+      "text": "O Centro atendeu trinta e um."
+    },
+    {
+      "id": "t78",
+      "speaker": "helena",
+      "text": "Então a proposta é óbvia. No Natal e no Ano Novo, só a unidade do Centro abre vinte e quatro horas, as outras fecham às seis da tarde."
+    },
+    {
+      "id": "t79",
+      "speaker": "juliana",
+      "text": "Concordo, desde que o Centro tenha dois veterinários de plantão, não um."
+    },
+    {
+      "id": "t80",
+      "speaker": "fernanda",
+      "text": "Com dois veterinários dá. Eu monto a escala e mando pra todo mundo até o dia quatro de dezembro."
+    },
+    {
+      "id": "t81",
+      "speaker": "helena",
+      "text": "Perfeito. E precisa avisar os clientes com antecedência."
+    },
+    {
+      "id": "t82",
+      "speaker": "diego",
+      "text": "Isso eu consigo fazer pelo sistema, com mensagem automática."
+    },
+    {
+      "id": "t83",
+      "speaker": "fernanda",
+      "text": "Uma última coisa minha. Eu queria testar uma pesquisa de clima interna, anônima, uma vez por trimestre."
+    },
+    {
+      "id": "t84",
+      "speaker": "marcos",
+      "text": "Tem custo?"
+    },
+    {
+      "id": "t85",
+      "speaker": "fernanda",
+      "text": "Tem ferramenta gratuita. O custo é o tempo das equipes pra responder, uns dez minutos."
+    },
+    {
+      "id": "t86",
+      "speaker": "helena",
+      "text": "Eu gosto, mas vamos amadurecer a ideia com calma antes de decidir qualquer coisa."
+    },
+    {
+      "id": "t87",
+      "speaker": "helena",
+      "text": "Diego, tecnologia."
+    },
+    {
+      "id": "t88",
+      "speaker": "diego",
+      "text": "Vamos lá. Primeiro, o sistema de agendamento novo. O plano era migrar em janeiro, mas eu queria propor adiar pra fevereiro."
+    },
+    {
+      "id": "t89",
+      "speaker": "helena",
+      "text": "Por quê?"
+    },
+    {
+      "id": "t90",
+      "speaker": "diego",
+      "text": "Janeiro é o mês de férias de metade da recepção. Treinar gente nova num sistema novo, com a equipe reduzida, é pedir problema."
+    },
+    {
+      "id": "t91",
+      "speaker": "fernanda",
+      "text": "Eu apoio. Janeiro a recepção fica no limite.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t92",
+      "speaker": "marcos",
+      "text": "Adiar tem algum custo? A gente paga o sistema antigo por mais um mês?"
+    },
+    {
+      "id": "t93",
+      "speaker": "diego",
+      "text": "Paga, são dois mil e trezentos reais. Mas o sistema novo só começa a cobrar quando a gente ativar."
+    },
+    {
+      "id": "t94",
+      "speaker": "helena",
+      "text": "Dois mil e trezentos é pouco perto do risco. Fica decidido: a migração do sistema de agendamento fica pra fevereiro."
+    },
+    {
+      "id": "t95",
+      "speaker": "diego",
+      "text": "Ótimo. Eu marco o treinamento da recepção pra última semana de janeiro."
+    },
+    {
+      "id": "t96",
+      "speaker": "diego",
+      "text": "Segundo ponto: os lembretes de consulta por mensagem. Hoje a recepção liga pra cada cliente na véspera."
+    },
+    {
+      "id": "t97",
+      "speaker": "juliana",
+      "text": "E metade não atende."
+    },
+    {
+      "id": "t98",
+      "speaker": "diego",
+      "text": "Pois é. Com lembrete automático, a falta costuma cair bastante. O cliente recebe a mensagem um dia antes, confirma com um toque, e se quiser remarcar já escolhe outro horário ali mesmo. Eu queria testar numa unidade primeiro."
+    },
+    {
+      "id": "t99",
+      "speaker": "helena",
+      "text": "Qual unidade você sugere?"
+    },
+    {
+      "id": "t100",
+      "speaker": "diego",
+      "text": "O Jardim. É a que mais tem falta e a que mais sofre com a recepção desfalcada."
+    },
+    {
+      "id": "t101",
+      "speaker": "fernanda",
+      "text": "Faz sentido. Alivia justamente quem está sobrecarregado."
+    },
+    {
+      "id": "t102",
+      "speaker": "helena",
+      "text": "Então o teste dos lembretes automáticos começa pelo Jardim."
+    },
+    {
+      "id": "t103",
+      "speaker": "diego",
+      "text": "Eu deixo o teste rodando no Jardim a partir do dia sete de dezembro e trago os números em janeiro."
+    },
+    {
+      "id": "t104",
+      "speaker": "marcos",
+      "text": "Diego, e os backups? Na última auditoria apareceu que o backup do Jardim falhou por uma semana sem ninguém ver."
+    },
+    {
+      "id": "t105",
+      "speaker": "diego",
+      "text": "Foi um disco cheio. Já resolvi, troquei o disco por um maior, e agora o backup manda alerta pra mim quando falha. Também testei a restauração de um dia inteiro e funcionou."
+    },
+    {
+      "id": "t106",
+      "speaker": "marcos",
+      "text": "Só pra você? Se você estiver de férias, ninguém vê."
+    },
+    {
+      "id": "t107",
+      "speaker": "diego",
+      "text": "Verdade. Eu coloco o alerta pra ir pra mim e pro suporte terceirizado, até sexta."
+    },
+    {
+      "id": "t108",
+      "speaker": "helena",
+      "text": "Ótimo. Mais alguma coisa, Diego?"
+    },
+    {
+      "id": "t109",
+      "speaker": "diego",
+      "text": "Uma ideia solta, só pra registrar: um dia a gente podia ter um aplicativo próprio pros clientes. Mas não agora."
+    },
+    {
+      "id": "t110",
+      "speaker": "marcos",
+      "text": "Não agora mesmo.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t111",
+      "speaker": "helena",
+      "text": "Fica registrado como ideia. Bom, deixa eu recapitular rapidamente antes de fechar."
+    },
+    {
+      "id": "t112",
+      "speaker": "helena",
+      "text": "Compras concentradas a partir de janeiro, a Juliana opera na Vila Nova até a contratação, ultrassom em janeiro, transporte de volta pra quem fecha, plantão de fim de ano só no Centro e agendamento novo em fevereiro."
+    },
+    {
+      "id": "t113",
+      "speaker": "juliana",
+      "text": "E a campanha de vacina ainda em aberto."
+    },
+    {
+      "id": "t114",
+      "speaker": "helena",
+      "text": "Isso, a campanha ainda em aberto. Mais alguém?"
+    },
+    {
+      "id": "t115",
+      "speaker": "marcos",
+      "text": "Eu fecho o relatório do conselho até o dia três de dezembro, com os números que vocês apresentaram hoje."
+    },
+    {
+      "id": "t116",
+      "speaker": "helena",
+      "text": "Tá anotado. E eu apresento o relatório ao conselho no dia quinze de dezembro."
+    },
+    {
+      "id": "t117",
+      "speaker": "fernanda",
+      "text": "Boa sorte com o conselho."
+    },
+    {
+      "id": "t118",
+      "speaker": "helena",
+      "text": "Obrigada. A próxima reunião é no dia dezessete de dezembro. Obrigada a todos."
+    }
+  ],
+  "notes": [
+    {
+      "after_turn": "t5",
+      "text": "Vila Nova -4% pelo 2º mês (sem cirurgião + obra na avenida)"
+    },
+    {
+      "after_turn": "t23",
+      "text": "compras: 1 fornecedor principal + 1 reserva, a partir de jan"
+    },
+    {
+      "after_turn": "t44",
+      "text": "Juliana opera na Vila Nova 2 tardes/semana, máx 6 semanas"
+    },
+    {
+      "after_turn": "t54",
+      "text": "ultrassom novo (180 mil) em jan, parcelado"
+    },
+    {
+      "after_turn": "t78",
+      "text": "fim de ano: só Centro 24h, 2 vets de plantão"
+    },
+    {
+      "after_turn": "t94",
+      "text": "agendamento novo: fevereiro"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "A partir de janeiro, as compras de insumos se concentram em um fornecedor principal e um reserva.",
+      "turn": "t23",
+      "quote": "a partir de janeiro, a gente concentra as compras de insumos em um fornecedor principal e um reserva"
+    },
+    {
+      "text": "A Juliana opera na Vila Nova duas tardes por semana até a contratação de um cirurgião, por no máximo seis semanas.",
+      "turn": "t44",
+      "quote": "a Juliana opera na Vila Nova duas tardes por semana até a contratação"
+    },
+    {
+      "text": "O ultrassom de cento e oitenta mil é comprado em janeiro, parcelado; até lá o antigo é mantido com manutenção.",
+      "turn": "t54",
+      "quote": "A gente compra o ultrassom de cento e oitenta mil em janeiro, parcelado"
+    },
+    {
+      "text": "O transporte por aplicativo volta para quem fecha a unidade, a partir de dezembro.",
+      "turn": "t71",
+      "quote": "Vamos voltar com o transporte por aplicativo pra quem fecha a unidade, a partir de dezembro"
+    },
+    {
+      "text": "No Natal e no Ano Novo só a unidade do Centro abre vinte e quatro horas; as outras fecham às seis da tarde.",
+      "turn": "t78",
+      "quote": "No Natal e no Ano Novo, só a unidade do Centro abre vinte e quatro horas"
+    },
+    {
+      "text": "A migração do sistema de agendamento fica para fevereiro.",
+      "turn": "t94",
+      "quote": "a migração do sistema de agendamento fica pra fevereiro"
+    },
+    {
+      "text": "O teste dos lembretes automáticos de consulta começa pela unidade do Jardim.",
+      "turn": "t102",
+      "quote": "o teste dos lembretes automáticos começa pelo Jardim"
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "marcos",
+      "task": "Levar as três propostas finais de fornecedores de insumos",
+      "due": "2026-12-10",
+      "turn": "t24",
+      "quote": "Eu levo as três propostas finais pra você até o dia dez de dezembro"
+    },
+    {
+      "owner": "fernanda",
+      "task": "Montar uma proposta com duas faixas salariais para a vaga de cirurgião e mandar ao Marcos e à Helena",
+      "due": "2026-11-30",
+      "turn": "t39",
+      "quote": "Eu monto uma proposta com duas faixas e mando pra vocês dois até segunda"
+    },
+    {
+      "owner": "juliana",
+      "task": "Começar a operar na Vila Nova duas tardes por semana",
+      "due": "2026-12-01",
+      "turn": "t45",
+      "quote": "Eu começo na terça que vem"
+    },
+    {
+      "owner": "juliana",
+      "task": "Pedir ao fornecedor o orçamento atualizado do ultrassom",
+      "due": "2026-11-27",
+      "turn": "t55",
+      "quote": "Eu peço o orçamento atualizado ao fornecedor ainda esta semana"
+    },
+    {
+      "owner": "diego",
+      "task": "Ver o cabeamento de rede da sala de exames do Centro para o ultrassom novo",
+      "due": null,
+      "turn": "t58",
+      "quote": "eu passo na sala de exames do Centro na semana que vem pra ver o cabeamento"
+    },
+    {
+      "owner": "fernanda",
+      "task": "Avisar as equipes da volta do transporte por aplicativo",
+      "due": "2026-11-26",
+      "turn": "t72",
+      "quote": "Eu aviso as equipes ainda hoje"
+    },
+    {
+      "owner": "fernanda",
+      "task": "Montar a escala de fim de ano e mandar para todos",
+      "due": "2026-12-04",
+      "turn": "t80",
+      "quote": "Eu monto a escala e mando pra todo mundo até o dia quatro de dezembro"
+    },
+    {
+      "owner": "diego",
+      "task": "Marcar o treinamento da recepção no sistema de agendamento novo para a última semana de janeiro",
+      "due": null,
+      "turn": "t95",
+      "quote": "Eu marco o treinamento da recepção pra última semana de janeiro"
+    },
+    {
+      "owner": "diego",
+      "task": "Colocar o teste de lembretes automáticos para rodar no Jardim e trazer os números em janeiro",
+      "due": "2026-12-07",
+      "turn": "t103",
+      "quote": "Eu deixo o teste rodando no Jardim a partir do dia sete de dezembro"
+    },
+    {
+      "owner": "diego",
+      "task": "Fazer o alerta de falha do backup ir também para o suporte terceirizado",
+      "due": "2026-11-27",
+      "turn": "t107",
+      "quote": "Eu coloco o alerta pra ir pra mim e pro suporte terceirizado, até sexta"
+    },
+    {
+      "owner": "marcos",
+      "task": "Fechar o relatório do conselho com os números apresentados na reunião",
+      "due": "2026-12-03",
+      "turn": "t115",
+      "quote": "Eu fecho o relatório do conselho até o dia três de dezembro"
+    },
+    {
+      "owner": "helena",
+      "task": "Apresentar o relatório ao conselho",
+      "due": "2026-12-15",
+      "turn": "t116",
+      "quote": "eu apresento o relatório ao conselho no dia quinze de dezembro"
+    }
+  ]
+}

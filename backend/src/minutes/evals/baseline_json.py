@@ -10,7 +10,10 @@ summary no longer has); a schema 1 file is reported as unreadable, so the first
 run after the change shows no deltas. A structured summary adds an optional
 `quotes` per fixture and `quote_match` in the aggregate, and from Phase 3 `names`
 in both; files without them still read, so later runs compare with the Phase 1
-baselines.
+baselines. From PRD 4 (#89) a structured summary also adds `owned` per fixture and
+`quote_owned` in the aggregate (the match by quote and owner), and the file keeps
+`summary_model` and `quote_repeats`: the aggregate match by quote and owner of each
+repeat, which the gate compares with (`summary_gate`).
 """
 
 import json
@@ -58,6 +61,7 @@ class QuotesJson(_Model):
     match: KindJson
     owner_misses: list[str]
     dropped: Count
+    owned: KindJson | None = None  # PRD 4; older files have none
 
 
 class NameScoreJson(_Model):
@@ -93,6 +97,7 @@ class FixtureJson(_Model):
 class AggregateJson(_Model):
     action_items: ScoreJson
     quote_match: ScoreJson | None = None
+    quote_owned: ScoreJson | None = None
     names: NameScoreJson | None = None
 
 
@@ -103,6 +108,8 @@ class BaselineJson(_Model):
     judge_model: str | None
     aggregate: AggregateJson
     fixtures: list[FixtureJson]
+    summary_model: str | None = None
+    quote_repeats: list[ScoreJson] | None = None  # PRD 4; older files have none
 
 
 # What a previous run is read back as: action item counts per fixture id.
@@ -133,6 +140,7 @@ def _kind(result: KindResult) -> KindJson:
 def encode_run(run: Run) -> str:
     results = list(run.fixtures)
     quotes = aggregate_quotes(results)
+    owned = aggregate_quotes(results, owned=True)
     names = aggregate_names(results)
     model = BaselineJson(
         schema_version=SCHEMA_VERSION,
@@ -142,6 +150,7 @@ def encode_run(run: Run) -> str:
         aggregate=AggregateJson(
             action_items=ScoreJson(**_score_fields(aggregate(results))),
             quote_match=None if quotes is None else ScoreJson(**_score_fields(quotes)),
+            quote_owned=None if owned is None else ScoreJson(**_score_fields(owned)),
             names=None if names is None else NameScoreJson(**_name_fields(names)),
         ),
         fixtures=[
@@ -153,6 +162,8 @@ def encode_run(run: Run) -> str:
             )
             for r in results
         ],
+        summary_model=run.summary_model,
+        quote_repeats=[ScoreJson(**_score_fields(s)) for s in run.quote_repeats] or None,
     )
     return model.model_dump_json(indent=2) + "\n"
 
@@ -193,7 +204,10 @@ def _quotes(result: QuoteResult | None) -> QuotesJson | None:
     if result is None:
         return None
     return QuotesJson(
-        match=_kind(result.match), owner_misses=list(result.owner_misses), dropped=result.dropped
+        match=_kind(result.match),
+        owner_misses=list(result.owner_misses),
+        dropped=result.dropped,
+        owned=_kind(result.owned),
     )
 
 
@@ -204,6 +218,20 @@ def _score(j: ScoreJson) -> Score:
 def decode_scores(text: str) -> Scores:
     """Each fixture's counts under its id, and the aggregate under `AGGREGATE`.
     Raises ValueError on a malformed file."""
+    model = _decode(text)
+    scores: Scores = {AGGREGATE: _score(model.aggregate.action_items)}
+    for f in model.fixtures:
+        scores[f.id] = _score(f.action_items)
+    return scores
+
+
+def decode_quote_repeats(text: str) -> tuple[Score, ...]:
+    """The gate's reference: the match by quote and owner of each repeat, empty for a
+    file saved before the gate. Raises ValueError on a malformed file."""
+    return tuple(_score(s) for s in _decode(text).quote_repeats or ())
+
+
+def _decode(text: str) -> BaselineJson:
     try:
         version = json.loads(text).get("schema_version")
     except (json.JSONDecodeError, AttributeError) as e:
@@ -211,8 +239,14 @@ def decode_scores(text: str) -> Scores:
     # Checked before the schema, so an older file says why it cannot be read.
     if version != SCHEMA_VERSION:
         raise ValueError(f"unsupported schema_version {version}")
-    model = BaselineJson.model_validate_json(text)
-    scores: Scores = {AGGREGATE: _score(model.aggregate.action_items)}
-    for f in model.fixtures:
-        scores[f.id] = _score(f.action_items)
-    return scores
+    return BaselineJson.model_validate_json(text)
+
+
+def decode_aggregate(text: str) -> tuple[Score, NameScore | None, frozenset[str]]:
+    """The aggregate's judged action items and speaker names, and the fixture ids
+    they add up (`minutes eval`'s baseline; the quote match is read per repeat,
+    `decode_quote_repeats`). Raises ValueError on a malformed file."""
+    model = _decode(text)
+    a = model.aggregate
+    names = None if a.names is None else NameScore(a.names.labels, a.names.shown, a.names.right)
+    return _score(a.action_items), names, frozenset(f.id for f in model.fixtures)

@@ -1,0 +1,403 @@
+{
+  "schema_version": 1,
+  "id": "overlap-en",
+  "kind": "crosstalk",
+  "language": "en",
+  "title": "Launch go/no-go",
+  "date": "2026-11-25",
+  "topic": "Whether tomorrow's app launch goes ahead after this morning's crash, and support for launch day",
+  "you": "sam",
+  "participants": [
+    {
+      "id": "sam",
+      "name": "Sam Rivera",
+      "role": "Release manager"
+    },
+    {
+      "id": "joanna",
+      "name": "Joanna Pike",
+      "role": "QA lead"
+    },
+    {
+      "id": "marco",
+      "name": "Marco Ellison",
+      "role": "Marketing manager"
+    },
+    {
+      "id": "ravi",
+      "name": "Ravi Menon",
+      "role": "Backend engineer"
+    },
+    {
+      "id": "tess",
+      "name": "Tess Galloway",
+      "role": "Support manager"
+    }
+  ],
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "sam",
+      "text": "Okay, let's start. This is the go or no-go for tomorrow's launch. Joanna, the crash first."
+    },
+    {
+      "id": "t2",
+      "speaker": "joanna",
+      "text": "So this morning we found a crash on older Android phones when you open the camera to scan a receipt."
+    },
+    {
+      "id": "t3",
+      "speaker": "marco",
+      "text": "How old is older?",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t4",
+      "speaker": "joanna",
+      "text": "Android ten and below. About six percent of our users.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t5",
+      "speaker": "ravi",
+      "text": "It's not the app, it's the image library. It runs out of memory on big photos.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t6",
+      "speaker": "joanna",
+      "text": "Sure, but users don't care whose library it is.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t7",
+      "speaker": "tess",
+      "text": "Right.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t8",
+      "speaker": "sam",
+      "text": "Ravi, can it be fixed today?"
+    },
+    {
+      "id": "t9",
+      "speaker": "ravi",
+      "text": "I can shrink the photo before it goes to the library. That's maybe three hours of work, plus testing."
+    },
+    {
+      "id": "t10",
+      "speaker": "joanna",
+      "text": "Plus testing on real devices, which is another two hours at least.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t11",
+      "speaker": "marco",
+      "text": "Wait, wait. The press embargo lifts at nine tomorrow morning. We can't move that.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t12",
+      "speaker": "tess",
+      "text": "And my team needs the release notes before the launch, not after.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t13",
+      "speaker": "sam",
+      "text": "One at a time, please. Marco, is the embargo fixed?"
+    },
+    {
+      "id": "t14",
+      "speaker": "marco",
+      "text": "It's fixed. Three outlets have the story scheduled for nine sharp."
+    },
+    {
+      "id": "t15",
+      "speaker": "ravi",
+      "text": "Then we ship without the fix and hide the scanner on the old phones.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t16",
+      "speaker": "joanna",
+      "text": "Hide it how? With the feature flag?",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t17",
+      "speaker": "ravi",
+      "text": "Yes, the flag can target by Android version.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t18",
+      "speaker": "tess",
+      "text": "Yeah.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t19",
+      "speaker": "marco",
+      "text": "I'd rather not launch with the headline feature missing for anyone.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t20",
+      "speaker": "joanna",
+      "text": "It's six percent, Marco. A crash is worse than a missing button.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t21",
+      "speaker": "sam",
+      "text": "I agree with Joanna. A crash on launch day is the worst thing that can happen."
+    },
+    {
+      "id": "t22",
+      "speaker": "tess",
+      "text": "Totally.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t23",
+      "speaker": "sam",
+      "text": "So here's the call. We launch tomorrow as planned, with the receipt scanner turned off on Android ten and below."
+    },
+    {
+      "id": "t24",
+      "speaker": "marco",
+      "text": "Fine. Can we at least say it's coming soon for those phones?"
+    },
+    {
+      "id": "t25",
+      "speaker": "tess",
+      "text": "Please don't promise a date.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t26",
+      "speaker": "marco",
+      "text": "I said soon, not a date.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t27",
+      "speaker": "ravi",
+      "text": "Right.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t28",
+      "speaker": "sam",
+      "text": "Soon is fine, with no date. Ravi, what about the real fix?"
+    },
+    {
+      "id": "t29",
+      "speaker": "ravi",
+      "text": "I'll ship the photo fix in the update next Wednesday, and turn the scanner back on for everyone."
+    },
+    {
+      "id": "t30",
+      "speaker": "joanna",
+      "text": "And I'll test it on the old phones in our lab before it goes out.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t31",
+      "speaker": "tess",
+      "text": "What about support staffing tomorrow? Launch days triple our tickets."
+    },
+    {
+      "id": "t32",
+      "speaker": "marco",
+      "text": "The ad campaign also starts at nine, so expect a spike by ten.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t33",
+      "speaker": "tess",
+      "text": "Exactly, that's my point.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t34",
+      "speaker": "sam",
+      "text": "How many people do you have, Tess?"
+    },
+    {
+      "id": "t35",
+      "speaker": "tess",
+      "text": "Four on chat. I need at least six for the first two days."
+    },
+    {
+      "id": "t36",
+      "speaker": "ravi",
+      "text": "Two engineers could help with the technical tickets.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t37",
+      "speaker": "joanna",
+      "text": "Not from my team, we're testing the fix.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t38",
+      "speaker": "ravi",
+      "text": "No, from mine. I meant my team.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t39",
+      "speaker": "sam",
+      "text": "Okay. Ravi lends two engineers to support for the first two days."
+    },
+    {
+      "id": "t40",
+      "speaker": "ravi",
+      "text": "Fine. I'll pick them and send their names to Tess tonight."
+    },
+    {
+      "id": "t41",
+      "speaker": "tess",
+      "text": "Great. I'll set up a short training for them tomorrow at eight.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t42",
+      "speaker": "marco",
+      "text": "Can support also tag every ticket about the scanner?",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t43",
+      "speaker": "tess",
+      "text": "Yeah, we can do that.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t44",
+      "speaker": "joanna",
+      "text": "That would help me too.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t45",
+      "speaker": "sam",
+      "text": "Good. Marco, the release notes for Tess?"
+    },
+    {
+      "id": "t46",
+      "speaker": "marco",
+      "text": "I'll send the final release notes to Tess by six today, with the scanner line removed."
+    },
+    {
+      "id": "t47",
+      "speaker": "tess",
+      "text": "Six is tight, but okay.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t48",
+      "speaker": "joanna",
+      "text": "Do we need another check tomorrow morning?",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t49",
+      "speaker": "sam",
+      "text": "Yes, a quick one. Fifteen minutes at seven thirty, before the embargo lifts."
+    },
+    {
+      "id": "t50",
+      "speaker": "marco",
+      "text": "Seven thirty. Okay.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t51",
+      "speaker": "ravi",
+      "text": "Works for me.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t52",
+      "speaker": "sam",
+      "text": "Then that's a go. Thanks, everyone."
+    }
+  ],
+  "notes": [
+    {
+      "after_turn": "t5",
+      "text": "crash: Android 10 and below (~6%), image lib out of memory"
+    },
+    {
+      "after_turn": "t23",
+      "text": "GO, scanner off on Android <=10"
+    },
+    {
+      "after_turn": "t39",
+      "text": "Ravi: 2 engineers to support, first 2 days"
+    },
+    {
+      "after_turn": "t49",
+      "text": "check tomorrow 7:30"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Launch tomorrow as planned, with the receipt scanner turned off on Android 10 and below.",
+      "turn": "t23",
+      "quote": "We launch tomorrow as planned, with the receipt scanner turned off on Android ten and below"
+    },
+    {
+      "text": "Ravi's team lends two engineers to support for the first two days after launch.",
+      "turn": "t39",
+      "quote": "Ravi lends two engineers to support for the first two days"
+    },
+    {
+      "text": "Hold a fifteen-minute check at 7:30 tomorrow, before the embargo lifts.",
+      "turn": "t49",
+      "quote": "Fifteen minutes at seven thirty, before the embargo lifts"
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "ravi",
+      "task": "Ship the photo fix in next Wednesday's update and turn the scanner back on for everyone",
+      "due": "2026-12-02",
+      "turn": "t29",
+      "quote": "I'll ship the photo fix in the update next Wednesday"
+    },
+    {
+      "owner": "joanna",
+      "task": "Test the fix on old Android phones in the lab before it goes out",
+      "due": null,
+      "turn": "t30",
+      "quote": "I'll test it on the old phones in our lab before it goes out"
+    },
+    {
+      "owner": "ravi",
+      "task": "Pick two engineers for support and send their names to Tess",
+      "due": "2026-11-25",
+      "turn": "t40",
+      "quote": "I'll pick them and send their names to Tess tonight"
+    },
+    {
+      "owner": "tess",
+      "task": "Set up a short training for the two engineers",
+      "due": "2026-11-26",
+      "turn": "t41",
+      "quote": "I'll set up a short training for them tomorrow at eight"
+    },
+    {
+      "owner": "marco",
+      "task": "Send the final release notes to Tess, without the scanner line",
+      "due": "2026-11-25",
+      "turn": "t46",
+      "quote": "I'll send the final release notes to Tess by six today"
+    }
+  ]
+}

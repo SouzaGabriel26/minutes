@@ -3,6 +3,7 @@ from minutes.transcription.clips import (
     MAX_CLIP_MS,
     PAD_MS,
     Clip,
+    fixed_clips,
     group_into_clips,
     language_sample,
     parse_detected_language,
@@ -55,3 +56,12 @@ def test_language_sample_takes_the_longest_clips_until_30_s() -> None:
 def test_detected_language_or_auto() -> None:
     assert parse_detected_language("whisper_full: auto-detected language: pt (p = 0.97)") == "pt"
     assert parse_detected_language("error: failed to read audio") == "auto"
+
+
+def test_without_vad_the_whole_file_is_cut_into_whisper_windows() -> None:
+    assert fixed_clips(2 * MAX_CLIP_MS + 4_000) == [
+        Clip(0, MAX_CLIP_MS),
+        Clip(MAX_CLIP_MS, 2 * MAX_CLIP_MS),
+        Clip(2 * MAX_CLIP_MS, 2 * MAX_CLIP_MS + 4_000),
+    ]
+    assert fixed_clips(0) == []

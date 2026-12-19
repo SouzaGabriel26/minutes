@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "id": "noisy-call-en",
+  "kind": "group",
+  "language": "en",
+  "title": "Nightly import failures: escalation call",
+  "date": "2026-11-24",
+  "topic": "Why the customer's nightly data import keeps failing, and what to do before the holidays",
+  "you": "nora",
+  "participants": [
+    {
+      "id": "nora",
+      "name": "Nora Whitfield",
+      "role": "Account engineer"
+    },
+    {
+      "id": "devin",
+      "name": "Devin Clarke",
+      "role": "Support lead"
+    },
+    {
+      "id": "gus",
+      "name": "Gus Ferreira",
+      "role": "IT manager at the customer"
+    },
+    {
+      "id": "lena",
+      "name": "Lena Okafor",
+      "role": "Operations analyst at the customer"
+    }
+  ],
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "nora",
+      "text": "Hi everyone, thanks for jumping on so early. Gus, Lena, can you hear us okay?"
+    },
+    {
+      "id": "t2",
+      "speaker": "gus",
+      "text": "Mostly. We're in the warehouse office, so sorry about the forklifts in the background."
+    },
+    {
+      "id": "t3",
+      "speaker": "lena",
+      "text": "Yeah, it's really loud here today. Go ahead."
+    },
+    {
+      "id": "t4",
+      "speaker": "nora",
+      "text": "No problem. Devin from our support team is on the call too. So the nightly import failed again last night?"
+    },
+    {
+      "id": "t5",
+      "speaker": "devin",
+      "text": "Hi all. Yes, I've got the logs open. That's the fourth failure in a row."
+    },
+    {
+      "id": "t6",
+      "speaker": "gus",
+      "text": "Fourth one this week. Our morning pick lists were empty again, and the floor started an hour late."
+    },
+    {
+      "id": "t7",
+      "speaker": "nora",
+      "text": "Sorry, Gus, you cut out there. The floor started how late?"
+    },
+    {
+      "id": "t8",
+      "speaker": "gus",
+      "text": "An hour. One full hour late. We had about forty people standing around."
+    },
+    {
+      "id": "t9",
+      "speaker": "lena",
+      "text": "And I had to rebuild the lists by hand from the spreadsheet export.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t10",
+      "speaker": "devin",
+      "text": "Okay, so here's what I see. The import times out after thirty minutes, and your file last night was much bigger than usual."
+    },
+    {
+      "id": "t11",
+      "speaker": "lena",
+      "text": "How big? We didn't change anything on our side."
+    },
+    {
+      "id": "t12",
+      "speaker": "devin",
+      "text": "Two point four gigabytes. It's normally around eight hundred megabytes."
+    },
+    {
+      "id": "t13",
+      "speaker": "gus",
+      "text": "Wait, say that again? Two point what?",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t14",
+      "speaker": "devin",
+      "text": "Two point four gigabytes. Roughly three times the usual size."
+    },
+    {
+      "id": "t15",
+      "speaker": "lena",
+      "text": "Oh. That's the new holiday catalog. We added about twelve thousand items on Friday."
+    },
+    {
+      "id": "t16",
+      "speaker": "nora",
+      "text": "That would explain it. The timeout was set for the old volume."
+    },
+    {
+      "id": "t17",
+      "speaker": "gus",
+      "text": "So can you just raise the timeout? Tonight, I mean. We can't lose another morning."
+    },
+    {
+      "id": "t18",
+      "speaker": "devin",
+      "text": "I can raise it to two hours for your account today, as a workaround. That should cover a file this size."
+    },
+    {
+      "id": "t19",
+      "speaker": "nora",
+      "text": "Let's do that. Devin raises the import timeout to two hours today, so tonight's run goes through."
+    },
+    {
+      "id": "t20",
+      "speaker": "lena",
+      "text": "Sorry, you broke up there. Two hours, starting tonight?"
+    },
+    {
+      "id": "t21",
+      "speaker": "nora",
+      "text": "Yes. Two hours, starting with tonight's run."
+    },
+    {
+      "id": "t22",
+      "speaker": "gus",
+      "text": "Good. But that's a patch, right? The catalog is only going to grow."
+    },
+    {
+      "id": "t23",
+      "speaker": "devin",
+      "text": "Right. The real fix is to import in batches instead of one big file. Our engineers already have that change in review."
+    },
+    {
+      "id": "t24",
+      "speaker": "lena",
+      "text": "When would that be live?",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t25",
+      "speaker": "devin",
+      "text": "They're aiming for next Tuesday. I'll confirm the date with them and email you by Thursday."
+    },
+    {
+      "id": "t26",
+      "speaker": "nora",
+      "text": "And I'd like to see the new data before then. Lena, could you send us a sample of the new catalog rows?"
+    },
+    {
+      "id": "t27",
+      "speaker": "lena",
+      "text": "Sure. I'll upload a sample of five hundred rows to the shared folder this afternoon."
+    },
+    {
+      "id": "t28",
+      "speaker": "gus",
+      "text": "Should we also split the file on our end? We could send the catalog separately from the orders."
+    },
+    {
+      "id": "t29",
+      "speaker": "devin",
+      "text": "That would help, but I'd rather not change two things at once."
+    },
+    {
+      "id": "t30",
+      "speaker": "nora",
+      "text": "Agreed. We keep your file as it is for now and only change the timeout. If tonight works, we leave it alone until the batch import ships."
+    },
+    {
+      "id": "t31",
+      "speaker": "gus",
+      "text": "Okay, fine by me. What if it fails again tonight, though?"
+    },
+    {
+      "id": "t32",
+      "speaker": "devin",
+      "text": "The alert goes to our on-call engineer. I'll add your phone number, Gus, so you get a text if it fails."
+    },
+    {
+      "id": "t33",
+      "speaker": "gus",
+      "text": "Please do. It's five five five, oh one four two.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t34",
+      "speaker": "devin",
+      "text": "Five five five, oh one four two. Got it."
+    },
+    {
+      "id": "t35",
+      "speaker": "nora",
+      "text": "Let's also put a follow-up on the calendar. Thursday at ten, to check how the next two nights went?"
+    },
+    {
+      "id": "t36",
+      "speaker": "lena",
+      "text": "Thursday at ten works for me."
+    },
+    {
+      "id": "t37",
+      "speaker": "gus",
+      "text": "Me too. Sorry, Thursday at ten or at two? It's loud in here.",
+      "overlaps_previous": true
+    },
+    {
+      "id": "t38",
+      "speaker": "nora",
+      "text": "Ten. Ten in the morning. I'll send the invite right after this call."
+    },
+    {
+      "id": "t39",
+      "speaker": "gus",
+      "text": "Great. Thanks for moving fast on this."
+    },
+    {
+      "id": "t40",
+      "speaker": "nora",
+      "text": "Of course. Talk to you on Thursday."
+    }
+  ],
+  "notes": [
+    {
+      "after_turn": "t15",
+      "text": "file 2.4 GB vs ~800 MB: holiday catalog, +12k items"
+    },
+    {
+      "after_turn": "t19",
+      "text": "workaround: import timeout 2h from tonight (Devin)"
+    },
+    {
+      "after_turn": "t25",
+      "text": "batch import aimed for next Tue, Devin confirms by Thu"
+    },
+    {
+      "after_turn": "t38",
+      "text": "follow-up Thu 10am"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Raise the customer's import timeout to two hours as a workaround, starting with tonight's run.",
+      "turn": "t19",
+      "quote": "Devin raises the import timeout to two hours today"
+    },
+    {
+      "text": "Keep the customer's import file as it is for now and change only the timeout; no splitting of the file.",
+      "turn": "t30",
+      "quote": "We keep your file as it is for now and only change the timeout"
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "devin",
+      "task": "Raise the customer's import timeout to two hours",
+      "due": "2026-11-24",
+      "turn": "t18",
+      "quote": "I can raise it to two hours for your account today"
+    },
+    {
+      "owner": "devin",
+      "task": "Confirm the batch import release date with the engineers and email the customer",
+      "due": "2026-11-26",
+      "turn": "t25",
+      "quote": "I'll confirm the date with them and email you by Thursday"
+    },
+    {
+      "owner": "lena",
+      "task": "Upload a sample of five hundred new catalog rows to the shared folder",
+      "due": "2026-11-24",
+      "turn": "t27",
+      "quote": "I'll upload a sample of five hundred rows to the shared folder this afternoon"
+    },
+    {
+      "owner": "devin",
+      "task": "Add Gus's phone number to the import failure alert",
+      "due": null,
+      "turn": "t32",
+      "quote": "I'll add your phone number, Gus, so you get a text if it fails"
+    },
+    {
+      "owner": "nora",
+      "task": "Send the invite for the follow-up call on Thursday at ten",
+      "due": "2026-11-24",
+      "turn": "t38",
+      "quote": "I'll send the invite right after this call"
+    }
+  ]
+}

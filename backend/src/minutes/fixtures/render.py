@@ -16,8 +16,14 @@ Two variants:
 Turns marked `overlaps_previous` start before the previous turn ends (crosstalk).
 Pauses between turns are pseudo-random from a fixed seed, so one machine always
 renders the same timeline.
+
+A case can make the recording harder (`Conditions`): interruptions that reach
+further back, and a call line that degrades the other side's audio the way a
+video call or a phone bridge does (background noise at the far end, a narrow
+band with 8-bit companding, lost packets) before it reaches the speakers.
 """
 
+import math
 import random
 import shutil
 import wave
@@ -79,6 +85,35 @@ class Variant(StrEnum):
     SPEAKERS = "speakers"
 
 
+@dataclass(frozen=True, slots=True)
+class CallLine:
+    """What the call does to the other side's audio, on the system audio channel.
+    The default is a clean line, as rendered before these conditions existed."""
+
+    # Steady background noise at the far end (room, fan, street), under the voices.
+    noise_rms: int = 0
+    # Telephone-like band (about 300 Hz to 4 kHz) and 8-bit mu-law at 8 kHz (G.711).
+    narrowband: bool = False
+    # Share of 20 ms packets lost and not concealed: a gap of silence each.
+    loss: float = 0.0
+
+    def __post_init__(self) -> None:
+        if self.noise_rms < 0 or not 0.0 <= self.loss < 1.0:
+            raise ValueError(f"invalid call line: {self}")
+
+    @property
+    def clean(self) -> bool:
+        return self == CallLine()
+
+
+@dataclass(frozen=True, slots=True)
+class Conditions:
+    """How hard a case's recording is, on top of its script."""
+
+    overlap_ms: int = OVERLAP_MS  # how far back an interruption starts
+    line: CallLine = CallLine()
+
+
 class RenderError(RuntimeError):
     """The script cannot be rendered with what is installed (not enough voices)."""
 
@@ -127,7 +162,10 @@ def trim(samples: array, level: int = SILENCE_LEVEL) -> array:
 
 
 def place_turns(
-    turns: tuple[ScriptTurn, ...], durations_ms: list[int], seed: int = 0
+    turns: tuple[ScriptTurn, ...],
+    durations_ms: list[int],
+    seed: int = 0,
+    overlap_ms: int = OVERLAP_MS,
 ) -> tuple[ScriptTurn, ...]:
     """Start and end of every turn on the meeting timeline. A turn waits for
     everyone to finish, unless it overlaps the previous one."""
@@ -138,7 +176,7 @@ def place_turns(
         if turn.overlaps_previous and placed:
             prev = placed[-1]
             assert prev.start_ms is not None and prev.end_ms is not None
-            start = max(prev.start_ms + MIN_HEARD_MS, prev.end_ms - OVERLAP_MS)
+            start = max(prev.start_ms + MIN_HEARD_MS, prev.end_ms - overlap_ms)
             start = min(start, prev.end_ms)  # a very short previous turn: start as it ends
         else:
             start = busy_until + (rng.randint(*PAUSE_MS) if placed else 0)
@@ -154,10 +192,12 @@ def render(
     *,
     voices: dict[str, Voice] | None = None,
     seed: int = 0,
+    conditions: Conditions = Conditions(),
 ) -> RenderedMeeting:
     voices = voices or assign_voices(script, synth.voices())
     clips = [trim(synth.synthesize(t.text, voices[t.speaker])) for t in script.turns]
-    turns = place_turns(script.turns, [len(c) // SAMPLES_PER_MS for c in clips], seed)
+    durations = [len(c) // SAMPLES_PER_MS for c in clips]
+    turns = place_turns(script.turns, durations, seed, conditions.overlap_ms)
     end_ms = max(t.end_ms or 0 for t in turns) + TAIL_MS
     total = end_ms * SAMPLES_PER_MS
 
@@ -165,6 +205,9 @@ def render(
     for turn, clip in zip(turns, clips, strict=True):
         channel = Channel.ME if turn.speaker == script.you else Channel.THEM
         _add(mix[channel], clip, (turn.start_ms or 0) * SAMPLES_PER_MS)
+    if not conditions.line.clean:
+        # Before the echo: the laptop's speakers play what the call delivered.
+        mix[Channel.THEM] = degrade(mix[Channel.THEM], conditions.line, seed)
     if variant is Variant.SPEAKERS:
         _add(mix[Channel.ME], mix[Channel.THEM], ECHO_DELAY_MS * SAMPLES_PER_MS, ECHO_GAIN)
     _add(mix[Channel.ME], _noise(total, seed), 0)
@@ -184,6 +227,19 @@ def render(
         voices=voices,
         audio={channel: _clip16(samples) for channel, samples in mix.items()},
     )
+
+
+def degrade(samples: array, line: CallLine, seed: int = 0) -> array:
+    """The other side's audio as the call delivers it: far-end noise added, then
+    the narrow band and companding, then lost packets. Same seed, same damage."""
+    if line.noise_rms:
+        _add(samples, _room_noise(len(samples), line.noise_rms, seed + 1), 0)
+    out = _clip16(samples)
+    if line.narrowband:
+        out = _narrowband(out)
+    if line.loss:
+        out = _drop_packets(out, line.loss, seed + 2)
+    return array("i", out)
 
 
 def chunk_starts(spans_ms: list[tuple[int, int]], total_ms: int, chunk_ms: int) -> list[int]:
@@ -257,6 +313,67 @@ def _noise(length: int, seed: int) -> array:
     rng = random.Random(seed)
     second = array("h", (round(rng.gauss(0, MIC_NOISE_RMS)) for _ in range(SAMPLE_RATE)))
     return (second * (length // SAMPLE_RATE + 1))[:length]
+
+
+# Room noise is drawn this long and repeated: long enough not to sound like a loop.
+ROOM_NOISE_S = 7
+PACKET_MS = 20  # a common audio packet length on calls (Opus, G.711)
+_MU = 255
+
+
+def _room_noise(length: int, rms: int, seed: int) -> array:
+    """Gaussian noise through a one-pole low-pass: a rumble more than a hiss, like
+    a fan or a room, at about `rms`."""
+    rng = random.Random(seed)
+    alpha = 0.2  # cutoff near 600 Hz at 16 kHz
+    # The filter keeps about sqrt(alpha / (2 - alpha)) of white noise's level.
+    gain = rms / (alpha / (2 - alpha)) ** 0.5
+    level, block = 0.0, array("h")
+    for _ in range(ROOM_NOISE_S * SAMPLE_RATE):
+        level += alpha * (rng.gauss(0, gain) - level)
+        block.append(max(-32768, min(32767, round(level))))
+    return (block * (length // len(block) + 1))[:length]
+
+
+def _narrowband(samples: array) -> array:
+    """High-pass near 300 Hz, then down to 8 kHz (pairs averaged), each sample
+    through 8-bit mu-law, and back to 16 kHz by linear interpolation."""
+    out = array("h", bytes(2 * len(samples)))
+    a = 0.89  # one-pole high-pass, cutoff near 300 Hz at 16 kHz
+    prev_x = prev_y = 0.0
+    held = 0
+    for i in range(0, len(samples) - 1, 2):
+        pair = 0.0
+        for x in (samples[i], samples[i + 1]):
+            prev_y = a * (prev_y + x - prev_x)
+            prev_x = x
+            pair += prev_y
+        code = _mu_law(pair / 2)
+        out[i] = (held + code) // 2
+        out[i + 1] = code
+        held = code
+    return out
+
+
+def _mu_law(x: float) -> int:
+    """A sample through G.711-style mu-law: 256 levels, fine near silence and
+    coarse when loud."""
+    v = max(-1.0, min(1.0, x / 32768))
+    sign = -1 if v < 0 else 1
+    level = round(math.log1p(_MU * abs(v)) / math.log1p(_MU) * 127) / 127
+    return max(-32768, min(32767, round(sign * math.expm1(level * math.log1p(_MU)) / _MU * 32768)))
+
+
+def _drop_packets(samples: array, rate: float, seed: int) -> array:
+    rng = random.Random(seed)
+    size = PACKET_MS * SAMPLES_PER_MS
+    out = array("h", samples)
+    silence = array("h", bytes(2 * size))
+    for start in range(0, len(out), size):
+        if rng.random() < rate:
+            end = min(len(out), start + size)
+            out[start:end] = silence[: end - start]
+    return out
 
 
 def _clip16(samples: array) -> array:

@@ -1,16 +1,39 @@
 {
   "schema_version": 2,
-  "created_at": "2026-12-11T10:23:17Z",
+  "created_at": "2026-12-17T17:54:37Z",
   "transcripts": "ideal",
   "judge_model": "claude-opus-5-5",
   "aggregate": {
     "action_items": {
-      "precision": 1.0,
+      "precision": 0.949,
       "recall": 1.0,
-      "gold": 28,
-      "items": 28,
-      "matched_items": 28,
-      "found": 28
+      "gold": 56,
+      "items": 59,
+      "matched_items": 56,
+      "found": 56
+    },
+    "quote_match": {
+      "precision": 0.915,
+      "recall": 0.964,
+      "gold": 56,
+      "items": 59,
+      "matched_items": 54,
+      "found": 54
+    },
+    "quote_owned": {
+      "precision": 0.864,
+      "recall": 0.911,
+      "gold": 56,
+      "items": 59,
+      "matched_items": 51,
+      "found": 51
+    },
+    "names": {
+      "accuracy": 0.966,
+      "precision": 1.0,
+      "labels": 29,
+      "shown": 28,
+      "right": 28
     }
   },
   "fixtures": [
@@ -25,19 +48,139 @@
         "found": 4,
         "missed": [],
         "extra": []
+      },
+      "quotes": {
+        "match": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold": 4,
+          "items": 4,
+          "matched_items": 4,
+          "found": 4,
+          "missed": [],
+          "extra": []
+        },
+        "owner_misses": [],
+        "dropped": 0,
+        "owned": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold": 4,
+          "items": 4,
+          "matched_items": 4,
+          "found": 4,
+          "missed": [],
+          "extra": []
+        }
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 3,
+        "shown": 3,
+        "right": 3,
+        "labels_named": [
+          {
+            "label": "Them (Speaker 1)",
+            "person": "Otávio Santos",
+            "name": "Otávio Santos",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 2)",
+            "person": "Patrícia Gomes",
+            "name": "Patrícia Gomes",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 3)",
+            "person": "Lucas Pereira",
+            "name": "Lucas Pereira",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          }
+        ]
       }
     },
     {
       "id": "daily-en",
       "action_items": {
-        "precision": 1.0,
+        "precision": 0.8,
         "recall": 1.0,
         "gold": 4,
-        "items": 4,
+        "items": 5,
         "matched_items": 4,
         "found": 4,
         "missed": [],
-        "extra": []
+        "extra": [
+          "- [ ] Priya Nair — Fix the crash on the settings page (today)"
+        ]
+      },
+      "quotes": {
+        "match": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "gold": 4,
+          "items": 5,
+          "matched_items": 4,
+          "found": 4,
+          "missed": [],
+          "extra": [
+            "Priya Nair — Fix the crash on the settings page (today)"
+          ]
+        },
+        "owner_misses": [],
+        "dropped": 0,
+        "owned": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "gold": 4,
+          "items": 5,
+          "matched_items": 4,
+          "found": 4,
+          "missed": [],
+          "extra": [
+            "Priya Nair — Fix the crash on the settings page (today)"
+          ]
+        }
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 3,
+        "shown": 3,
+        "right": 3,
+        "labels_named": [
+          {
+            "label": "Them (Speaker 1)",
+            "person": "Elena Rossi",
+            "name": "Elena Rossi",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 2)",
+            "person": "Priya Nair",
+            "name": "Priya Nair",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 3)",
+            "person": "Marcus Webb",
+            "name": "Marcus Webb",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          }
+        ]
       }
     },
     {
@@ -51,6 +194,83 @@
         "found": 7,
         "missed": [],
         "extra": []
+      },
+      "quotes": {
+        "match": {
+          "precision": 0.857,
+          "recall": 0.857,
+          "gold": 7,
+          "items": 7,
+          "matched_items": 6,
+          "found": 6,
+          "missed": [
+            "Wei Zhang: Write a draft technical design for workspace permissions"
+          ],
+          "extra": [
+            "Wei Zhang — Write a draft of the technical design for workspace permissions (December 1)"
+          ]
+        },
+        "owner_misses": [
+          "Jordan Blake: Have the first team workspace designs ready"
+        ],
+        "dropped": 0,
+        "owned": {
+          "precision": 0.714,
+          "recall": 0.714,
+          "gold": 7,
+          "items": 7,
+          "matched_items": 5,
+          "found": 5,
+          "missed": [
+            "Jordan Blake: Have the first team workspace designs ready",
+            "Wei Zhang: Write a draft technical design for workspace permissions"
+          ],
+          "extra": [
+            "Them (Speaker 2, design) — Have the first workspace designs ready (December 4)",
+            "Wei Zhang — Write a draft of the technical design for workspace permissions (December 1)"
+          ]
+        }
+      },
+      "names": {
+        "accuracy": 0.75,
+        "precision": 1.0,
+        "labels": 4,
+        "shown": 3,
+        "right": 3,
+        "labels_named": [
+          {
+            "label": "Them (Speaker 1)",
+            "person": "Maya Chen",
+            "name": "Maya Chen",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 2)",
+            "person": "Jordan Blake",
+            "name": null,
+            "score": null,
+            "shown": false,
+            "right": false
+          },
+          {
+            "label": "Them (Speaker 3)",
+            "person": "Wei Zhang",
+            "name": "Wei Zhang",
+            "score": 0.75,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 4)",
+            "person": "Luis Ortega",
+            "name": "Luis Ortega",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          }
+        ]
       }
     },
     {
@@ -64,6 +284,287 @@
         "found": 3,
         "missed": [],
         "extra": []
+      },
+      "quotes": {
+        "match": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold": 3,
+          "items": 3,
+          "matched_items": 3,
+          "found": 3,
+          "missed": [],
+          "extra": []
+        },
+        "owner_misses": [],
+        "dropped": 0,
+        "owned": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold": 3,
+          "items": 3,
+          "matched_items": 3,
+          "found": 3,
+          "missed": [],
+          "extra": []
+        }
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 2,
+        "shown": 2,
+        "right": 2,
+        "labels_named": [
+          {
+            "label": "Them (Speaker 1)",
+            "person": "Diego Almeida",
+            "name": "Diego Almeida",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 2)",
+            "person": "Thiago Fernandes",
+            "name": "Thiago Fernandes",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "long-pt",
+      "action_items": {
+        "precision": 0.923,
+        "recall": 1.0,
+        "gold": 12,
+        "items": 13,
+        "matched_items": 12,
+        "found": 12,
+        "missed": [],
+        "extra": [
+          "- [ ] Diego Matos — Avisar os clientes sobre o funcionamento de fim de ano por mensagem automática do sistema"
+        ]
+      },
+      "quotes": {
+        "match": {
+          "precision": 0.923,
+          "recall": 1.0,
+          "gold": 12,
+          "items": 13,
+          "matched_items": 12,
+          "found": 12,
+          "missed": [],
+          "extra": [
+            "Diego Matos — Avisar os clientes sobre o funcionamento de fim de ano por mensagem automática do sistema"
+          ]
+        },
+        "owner_misses": [],
+        "dropped": 0,
+        "owned": {
+          "precision": 0.923,
+          "recall": 1.0,
+          "gold": 12,
+          "items": 13,
+          "matched_items": 12,
+          "found": 12,
+          "missed": [],
+          "extra": [
+            "Diego Matos — Avisar os clientes sobre o funcionamento de fim de ano por mensagem automática do sistema"
+          ]
+        }
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 4,
+        "shown": 4,
+        "right": 4,
+        "labels_named": [
+          {
+            "label": "Them (Speaker 1)",
+            "person": "Marcos Teixeira",
+            "name": "Marcos Teixeira",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 2)",
+            "person": "Juliana Prado",
+            "name": "Juliana Prado",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 3)",
+            "person": "Fernanda Rocha",
+            "name": "Fernanda Rocha",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 4)",
+            "person": "Diego Matos",
+            "name": "Diego Matos",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "names-pt",
+      "action_items": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "gold": 6,
+        "items": 6,
+        "matched_items": 6,
+        "found": 6,
+        "missed": [],
+        "extra": []
+      },
+      "quotes": {
+        "match": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold": 6,
+          "items": 6,
+          "matched_items": 6,
+          "found": 6,
+          "missed": [],
+          "extra": []
+        },
+        "owner_misses": [],
+        "dropped": 0,
+        "owned": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold": 6,
+          "items": 6,
+          "matched_items": 6,
+          "found": 6,
+          "missed": [],
+          "extra": []
+        }
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 4,
+        "shown": 4,
+        "right": 4,
+        "labels_named": [
+          {
+            "label": "Them (Speaker 1)",
+            "person": "Henrique Alves",
+            "name": "Henrique Alves",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 2)",
+            "person": "Beatriz Nogueira",
+            "name": "Beatriz Nogueira",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 3)",
+            "person": "Rafael Souza",
+            "name": "Rafael Souza",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 4)",
+            "person": "Rafael Lima",
+            "name": "Rafael Lima",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "noisy-call-en",
+      "action_items": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "gold": 5,
+        "items": 5,
+        "matched_items": 5,
+        "found": 5,
+        "missed": [],
+        "extra": []
+      },
+      "quotes": {
+        "match": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold": 5,
+          "items": 5,
+          "matched_items": 5,
+          "found": 5,
+          "missed": [],
+          "extra": []
+        },
+        "owner_misses": [],
+        "dropped": 0,
+        "owned": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold": 5,
+          "items": 5,
+          "matched_items": 5,
+          "found": 5,
+          "missed": [],
+          "extra": []
+        }
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 3,
+        "shown": 3,
+        "right": 3,
+        "labels_named": [
+          {
+            "label": "Them (Speaker 1)",
+            "person": "Gus Ferreira",
+            "name": "Gus Ferreira",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 2)",
+            "person": "Lena Okafor",
+            "name": "Lena Okafor",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 3)",
+            "person": "Devin Clarke",
+            "name": "Devin Clarke",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          }
+        ]
       }
     },
     {
@@ -77,6 +578,56 @@
         "found": 6,
         "missed": [],
         "extra": []
+      },
+      "quotes": {
+        "match": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold": 6,
+          "items": 6,
+          "matched_items": 6,
+          "found": 6,
+          "missed": [],
+          "extra": []
+        },
+        "owner_misses": [
+          "Hannah Brooks: Sign the delivery slots quote",
+          "Hannah Brooks: Email Nina the list of delivery postcodes"
+        ],
+        "dropped": 0,
+        "owned": {
+          "precision": 0.667,
+          "recall": 0.667,
+          "gold": 6,
+          "items": 6,
+          "matched_items": 4,
+          "found": 4,
+          "missed": [
+            "Hannah Brooks: Sign the delivery slots quote",
+            "Hannah Brooks: Email Nina the list of delivery postcodes"
+          ],
+          "extra": [
+            "Them (bakery (client)) — Sign the delivery slots quote (by Wednesday)",
+            "Them (bakery (client)) — Email the list of delivery postcodes (tomorrow)"
+          ]
+        }
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 1,
+        "shown": 1,
+        "right": 1,
+        "labels_named": [
+          {
+            "label": "Them",
+            "person": "Hannah Brooks",
+            "name": "Hannah Brooks",
+            "score": 1.0,
+            "shown": true,
+            "right": true
+          }
+        ]
       }
     },
     {
@@ -90,7 +641,183 @@
         "found": 4,
         "missed": [],
         "extra": []
+      },
+      "quotes": {
+        "match": {
+          "precision": 0.75,
+          "recall": 0.75,
+          "gold": 4,
+          "items": 4,
+          "matched_items": 3,
+          "found": 3,
+          "missed": [
+            "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
+          ],
+          "extra": [
+            "Juliana Martins — Escrever e enviar o documento de proposta com o plano da migração de notificações (4 de dezembro)"
+          ]
+        },
+        "owner_misses": [],
+        "dropped": 0,
+        "owned": {
+          "precision": 0.75,
+          "recall": 0.75,
+          "gold": 4,
+          "items": 4,
+          "matched_items": 3,
+          "found": 3,
+          "missed": [
+            "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
+          ],
+          "extra": [
+            "Juliana Martins — Escrever e enviar o documento de proposta com o plano da migração de notificações (4 de dezembro)"
+          ]
+        }
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 1,
+        "shown": 1,
+        "right": 1,
+        "labels_named": [
+          {
+            "label": "Them",
+            "person": "Juliana Martins",
+            "name": "Juliana Martins",
+            "score": 1.0,
+            "shown": true,
+            "right": true
+          }
+        ]
       }
+    },
+    {
+      "id": "overlap-en",
+      "action_items": {
+        "precision": 0.833,
+        "recall": 1.0,
+        "gold": 5,
+        "items": 6,
+        "matched_items": 5,
+        "found": 5,
+        "missed": [],
+        "extra": [
+          "- [ ] Tess Galloway — Have support tag every ticket about the scanner"
+        ]
+      },
+      "quotes": {
+        "match": {
+          "precision": 0.833,
+          "recall": 1.0,
+          "gold": 5,
+          "items": 6,
+          "matched_items": 5,
+          "found": 5,
+          "missed": [],
+          "extra": [
+            "Tess Galloway — Have support tag every ticket about the scanner"
+          ]
+        },
+        "owner_misses": [],
+        "dropped": 0,
+        "owned": {
+          "precision": 0.833,
+          "recall": 1.0,
+          "gold": 5,
+          "items": 6,
+          "matched_items": 5,
+          "found": 5,
+          "missed": [],
+          "extra": [
+            "Tess Galloway — Have support tag every ticket about the scanner"
+          ]
+        }
+      },
+      "names": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "labels": 4,
+        "shown": 4,
+        "right": 4,
+        "labels_named": [
+          {
+            "label": "Them (Speaker 1)",
+            "person": "Joanna Pike",
+            "name": "Joanna Pike",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 2)",
+            "person": "Marco Ellison",
+            "name": "Marco Ellison",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 3)",
+            "person": "Ravi Menon",
+            "name": "Ravi Menon",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          },
+          {
+            "label": "Them (Speaker 4)",
+            "person": "Tess Galloway",
+            "name": "Tess Galloway",
+            "score": 0.95,
+            "shown": true,
+            "right": true
+          }
+        ]
+      }
+    }
+  ],
+  "summary_model": "claude-opus-5-5",
+  "quote_repeats": [
+    {
+      "precision": 0.864,
+      "recall": 0.911,
+      "gold": 56,
+      "items": 59,
+      "matched_items": 51,
+      "found": 51
+    },
+    {
+      "precision": 0.836,
+      "recall": 0.911,
+      "gold": 56,
+      "items": 61,
+      "matched_items": 51,
+      "found": 51
+    },
+    {
+      "precision": 0.85,
+      "recall": 0.911,
+      "gold": 56,
+      "items": 60,
+      "matched_items": 51,
+      "found": 51
+    },
+    {
+      "precision": 0.85,
+      "recall": 0.911,
+      "gold": 56,
+      "items": 60,
+      "matched_items": 51,
+      "found": 51
+    },
+    {
+      "precision": 0.836,
+      "recall": 0.911,
+      "gold": 56,
+      "items": 61,
+      "matched_items": 51,
+      "found": 51
     }
   ]
 }

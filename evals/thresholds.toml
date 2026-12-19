@@ -1,0 +1,128 @@
+# What `minutes eval` gates on (decoded by backend/src/minutes/evals/thresholds.py).
+#
+# Each [[metric]] is one row of the report, in this order. Its id is
+# "<eval>.<key>.<metric>":
+#   - transcription.<all | headset | speakers>.<metric of evals/transcription.py>
+#   - summary.<source>.<judge_precision | judge_recall | quote_precision | quote_recall
+#                       | names_accuracy | names_precision>
+#
+# A gated metric fails the run when it is past its absolute floor (`min` when
+# higher is better, `max` when lower is better), or worse than its committed
+# baseline (evals/baselines/) by more than the tolerance: the baseline's measured
+# run-to-run spread, the eval's own minimum, or `tolerance` here, whichever is
+# largest. `gate = false` keeps a metric in the report without failing on it.
+#
+# The floors are a safety net well below today's baselines, not targets: the
+# relative check against the baseline is what catches a regression. Change them
+# on purpose, with a Decision Log entry in ROADMAP.md.
+
+[summary]
+# Transcripts the summary eval reads: "ideal" (built from the scripts, so the
+# summary is measured alone) or a variant the transcription eval just transcribed
+# (the pipeline end to end). Each is compared with evals/baselines/summary.json or
+# summary.<variant>.json.
+sources = ["ideal", "headset"]
+
+# --- Transcription -------------------------------------------------------------
+# Whisper runs close to deterministically, so the measured spread is often 0 and
+# the eval's own minimum tolerance applies (0.5 points of WER, 2 points of accuracy).
+
+[[metric]]
+id = "transcription.all.wer"
+max = 0.15
+
+[[metric]]
+id = "transcription.all.wer_you"
+max = 0.20
+
+[[metric]]
+id = "transcription.all.wer_them"
+max = 0.20
+
+[[metric]]
+id = "transcription.all.speaker_accuracy"
+min = 0.75
+
+[[metric]]
+id = "transcription.all.side_accuracy"
+min = 0.95
+
+[[metric]]
+id = "transcription.headset.wer"
+max = 0.15
+
+[[metric]]
+id = "transcription.speakers.wer"
+max = 0.15
+
+[[metric]]
+id = "transcription.headset.speaker_accuracy"
+min = 0.75
+
+[[metric]]
+id = "transcription.speakers.speaker_accuracy"
+min = 0.75
+
+[[metric]]
+# Time depends on the machine and on what else runs on it: reported, compared
+# with the baseline only on the same hardware and model, never gated.
+id = "transcription.all.realtime_factor"
+gate = false
+
+# --- Summary -------------------------------------------------------------------
+# The gate is the match by quote and owner (quote_*), the mean over `--repeats`
+# runs with summary_gate.py's tolerance: the baseline's own spread, never below one
+# item. A baseline saved before that gate has no repeats, so until it is saved
+# again only the floor applies, as for any baseline over other fixtures. The judge
+# and the names come from one run, so their tolerance is set here: about one
+# action item of the 56 in the ten fixtures (0.02), and one speaker label of the
+# 14 in the first six (0.08) until a baseline counts the labels of all ten.
+
+[[metric]]
+# Floors recalibrated on the ten-fixture baselines (ROADMAP, Decision Log): the six
+# first fixtures put ideal at 1.00 / 0.93; the ten put it at 0.91 recall and 0.85
+# precision, headset at 0.81 and 0.80, so the old 0.90 and 0.80 sat at or above them.
+id = "summary.ideal.quote_recall"
+min = 0.75
+
+[[metric]]
+id = "summary.ideal.quote_precision"
+min = 0.75
+
+[[metric]]
+id = "summary.ideal.judge_recall"
+gate = false
+tolerance = 0.02
+
+[[metric]]
+id = "summary.ideal.judge_precision"
+gate = false
+tolerance = 0.02
+
+[[metric]]
+id = "summary.headset.quote_recall"
+min = 0.70
+
+[[metric]]
+id = "summary.headset.quote_precision"
+min = 0.70
+
+[[metric]]
+id = "summary.headset.names_accuracy"
+min = 0.75
+tolerance = 0.08
+
+[[metric]]
+id = "summary.headset.names_precision"
+min = 0.85
+tolerance = 0.08
+
+[[metric]]
+id = "summary.headset.judge_recall"
+gate = false
+tolerance = 0.02
+
+[[metric]]
+id = "summary.headset.judge_precision"
+gate = false
+tolerance = 0.02
