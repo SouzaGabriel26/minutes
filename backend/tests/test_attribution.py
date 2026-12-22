@@ -191,3 +191,22 @@ def test_every_wrong_turn_has_exactly_one_cause() -> None:
     ]
     result = attribute(SCRIPT, transcript)
     assert sum(result.errors.values()) == result.turns - result.correct
+
+
+def test_word_accuracy_does_not_depend_on_where_lines_break() -> None:
+    one_line = [
+        Turn(1_000, YOU, "Shall we start with the budget?"),
+        # Cy's question landed on Bob's line: 7 of the 18 remote words.
+        Turn(4_000, ONE, "Yes, the budget is ready. I have a question about travel costs."),
+        Turn(10_000, ONE, "Travel is in the second sheet."),
+    ]
+    split = [
+        one_line[0],
+        Turn(4_000, ONE, "Yes, the budget is ready."),
+        Turn(7_000, ONE, "I have a question about travel costs."),
+        one_line[2],
+    ]
+    for transcript in (one_line, split):
+        result = attribute(SCRIPT, transcript)
+        assert (result.correct_words, result.words) == (11, 18)
+    assert attribute(SCRIPT, one_line[:1]).word_accuracy == 1.0  # nothing heard: WER's error

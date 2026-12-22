@@ -44,7 +44,7 @@ LAST_RUN_NAME = "transcription-last.json"
 # Three runs show whether the output moves at all, at three times the cost of one.
 DEFAULT_RUNS = 3
 # Shown in the comparison table: one rate per question the eval answers.
-SHOWN = ("wer", "speaker_accuracy", "realtime_factor")
+SHOWN = ("wer", "speaker_accuracy", "word_speaker_accuracy", "realtime_factor")
 
 
 # The name written into the run's `transcriber` field. Baselines saved before the
