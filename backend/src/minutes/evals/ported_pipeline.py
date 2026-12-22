@@ -32,6 +32,7 @@ class PortedPipeline:
         log: Callable[[str], None] = lambda _: None,
         *,
         separate_voices: bool = True,  # False: one "Them", to measure what voices are worth
+        check_voices: bool = True,  # False: no second look at each line's voice
     ) -> None:
         self._recognizer = recognizer
         self._voices = voices or SpeechCLI()
@@ -39,11 +40,14 @@ class PortedPipeline:
         self._canceller = canceller
         self._log = log
         self._separate_voices = separate_voices
+        self._check_voices = check_voices
 
     def transcribe(self, folder: Path, language: str) -> None:
         folder = folder.resolve()
         voices = self._voices if self._separate_voices else None
-        engines = Engines(self._converter, self._canceller(), self._recognizer, voices)
+        engines = Engines(
+            self._converter, self._canceller(), self._recognizer, voices, self._check_voices
+        )
         try:
             transcribe_meeting(
                 LocalFolderRepository(folder.parent),

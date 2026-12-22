@@ -58,6 +58,7 @@ class Stage(StrEnum):
     ECHO = "echo"  # speexdsp echo removal on the mic: it matters on the speakers variant
     VAD = "vad"  # Silero VAD: Whisper hears fixed 28 s windows of the whole file instead
     VOICES = "voices"  # voice separation: the other side stays a single "Them"
+    VOICE_CHECK = "voice-check"  # the second look at the voice of each line
 
 
 def transcription(
@@ -163,7 +164,14 @@ def run_eval(
     return EvalReport(date.today(), name, machine_environment(), summarize(per_run))
 
 
-VOICE_TROUBLE = ("Voice separation stopped", "diarization failed", "unreadable")
+VOICE_TROUBLE = (
+    "Voice check stopped",
+    "Voice check failed",
+    "no voice for the line",
+    "Voice separation stopped",
+    "diarization failed",
+    "unreadable",
+)
 
 
 def _voice_trouble(line: str) -> None:
@@ -179,6 +187,7 @@ def _transcriber(without: list[Stage]) -> Transcriber:
         canceller=(lambda: None) if Stage.ECHO in without else load_speexdsp,
         log=_voice_trouble,
         separate_voices=Stage.VOICES not in without,
+        check_voices=Stage.VOICE_CHECK not in without,
     )
 
 

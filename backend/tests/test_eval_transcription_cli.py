@@ -128,3 +128,9 @@ def test_save_refuses_an_ablation(repo: Path) -> None:
     result = invoke(repo, "--without", "vad", "--save")
     assert result.exit_code == 2
     assert not (repo / "baseline.json").exists()
+
+
+@pytest.mark.parametrize(("without", "checked"), [([], True), (["voice-check"], False)])
+def test_the_voice_check_can_be_turned_off(without: list[str], checked: bool) -> None:
+    pipeline = eval_cli._transcriber([eval_cli.Stage(s) for s in without])
+    assert pipeline._check_voices is checked  # type: ignore[attr-defined]
