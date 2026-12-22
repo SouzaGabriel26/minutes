@@ -109,12 +109,12 @@ def _drop_repeats(lines: list[_Line]) -> list[_Line]:
     return kept
 
 
-def _voice_of(line: _Line, voices: Sequence[VoiceTurn]) -> int | None:
-    """The voice that speaks longest during the line, or None. On a tie, the voice
+def voice_of(start_ms: int, end_ms: int, voices: Sequence[VoiceTurn]) -> int | None:
+    """The voice that speaks longest during a line, or None. On a tie, the voice
     that appears first in turns.json, as merge.py's `max` over a dict picks it."""
     spoken: dict[int | None, int] = {}
     for v in voices:
-        overlap = min(v.end_ms, line.end_ms) - max(v.start_ms, line.start_ms)
+        overlap = min(v.end_ms, end_ms) - max(v.start_ms, start_ms)
         if overlap > 0:
             spoken[v.voice] = spoken.get(v.voice, 0) + overlap
     return max(spoken, key=lambda k: spoken[k]) if spoken else None
@@ -124,7 +124,7 @@ def _label(lines: list[_Line], voices: Sequence[VoiceTurn]) -> None:
     """Sets each line's speaker: You, Them, or Them (Speaker n)."""
     theirs = sorted((s for s in lines if s.channel == Channel.THEM), key=lambda s: s.start_ms)
     for s in theirs:
-        s.voice = _voice_of(s, voices)
+        s.voice = voice_of(s.start_ms, s.end_ms, voices)
     numbers: dict[int, int] = {}
     for s in theirs:
         if s.voice is not None and s.voice not in numbers:
