@@ -84,7 +84,12 @@ only compete for it. While a meeting is recording, queued transcriptions wait un
    merged until it fits, since the usual fault is one person split in two. One file at a time keeps
    memory near 550 MB, however long the meeting. Results go to `audio/speakers/` and are reused if the
    job is cancelled and started again. Without `speech` installed, this step is skipped.
-7. The merge (`transcription/merge.py`) puts both channels on one timeline. It drops Whisper repetition loops and "You" lines
+7. **Voice check** (`voices/check.py`): the diarizer sometimes gives a clean line, one person speaking
+   for a few seconds, to somebody else. When there are two or more voices, each Whisper line of half a
+   second or more gets its own voice embedding and is compared with the average of each voice's lines;
+   a line that sounds clearly more like another voice moves to it. It runs `speech embed-speaker` once
+   per line, and the embeddings are cached with the rest of the voice separation.
+8. The merge (`transcription/merge.py`) puts both channels on one timeline. It drops Whisper repetition loops and "You" lines
    that echo what the other side said at the same moment (your mic hearing your speakers). Each line
    from the system audio goes to the voice that speaks most during it: **Them (Speaker 1)**,
    **Them (Speaker 2)**…, numbered in order of appearance, or just **Them** when only one voice was
@@ -125,6 +130,10 @@ uv run --directory backend minutes eval transcription
    words, and each remote participant is matched to one `Them (Speaker N)` label. **Side
    accuracy** only asks whether the turn landed on You or Them. A turn missing from the
    transcript counts as wrong.
+   **Word speaker accuracy** is the same question asked per word: of the remote words the transcript
+   got right, the share under the right person. It does not depend on where lines break, so it tells
+   a real gain from one that only moved line breaks. The 2026-12-17 baseline predates it; scored on
+   that run's committed headset transcripts it is 90.6%.
    Each wrong turn also gets one cause, printed as a share of all turns: `missing_turn` (no line
    holds its words), `wrong_side` (You vs Them), `shared_line` (its line also holds another
    person's words), `split_voice` (an extra label no participant was mapped to) and
@@ -134,7 +143,8 @@ uv run --directory backend minutes eval transcription
    0.5 points of WER, 2 points of accuracy, and 25% of the time but no less than 2 s or 0.02
    time/audio). `--save` writes the baseline.
 5. **Ablation:** `--without echo`, `--without vad` (Whisper hears fixed 28 s windows of the whole
-   file) or `--without voices` (one "Them") turns a step off, to see what it is worth. The table
+   file), `--without voices` (one "Them") or `--without voice-check` (labels as the diarizer gave
+   them) turns a step off, to see what it is worth. The table
    compares the run with the baseline as usual, but a worse number is the result, not a failure;
    the run goes to `fixtures/rendered/eval/transcription-without-<steps>.json`.
 
@@ -671,7 +681,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: every eval below, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
-| `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`) and the clustering of voices across files (`linking.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |
+| `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`) the clustering of voices across files (`linking.py`) and the second look at each line's voice (`check.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |
 | `docs/granola-research.md` | How Granola works, from inspecting the installed app |
 | `docs/ideas.md` | Feature ideas and the decisions taken on each (Portuguese) |
 | `docs/stack.md` | Stack choices for the Python backend (`uv`, `pytest`, `ruff`, dataclasses/Pydantic, Typer) |
