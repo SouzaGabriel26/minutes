@@ -167,6 +167,7 @@ def run_eval(
 VOICE_TROUBLE = (
     "Voice check stopped",
     "Voice check failed",
+    "no voice check",
     "no voice for the line",
     "Voice separation stopped",
     "diarization failed",
@@ -176,7 +177,8 @@ VOICE_TROUBLE = (
 
 def _voice_trouble(line: str) -> None:
     """A run whose voice separation stopped or skipped files scores its lines as a
-    single "Them": said next to that run, so its numbers are not taken at face value."""
+    single "Them", or keeps the diarizer's labels when the voice check did: said next to
+    that run, so its numbers are not taken at face value."""
     if any(t in line for t in VOICE_TROUBLE):
         typer.echo(f"  warning: {line}", err=True)
 
