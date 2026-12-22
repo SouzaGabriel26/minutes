@@ -217,3 +217,23 @@ def test_a_new_transcript_clears_the_speaker_names(tmp_path: Path) -> None:
     lines = run(folder, keep_audio=True)
     assert repo.load_speaker_names(folder.name) == ()
     assert any("Speaker names cleared" in line for line in lines)
+
+
+def test_a_broken_voice_check_does_not_stop_the_job(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def explode(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr("minutes.transcription.pipeline.check_voices", explode)
+    folder = meeting(tmp_path)
+    lines = run(folder)
+    assert "Voice check failed; the voices stay as separated" in lines
+    assert (folder / "transcript.md").exists()
+
+    engines = Engines(Converter(), None, Words(), Voices(), check_voices=False)
+    folder = meeting(tmp_path / "off")
+    lines = []
+    repo = LocalFolderRepository(folder.parent)
+    transcribe_meeting(repo, folder.name, "auto", engines, keep_audio=False, log=lines.append)
+    assert not any("Voice check" in line for line in lines)
