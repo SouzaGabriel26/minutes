@@ -30,7 +30,7 @@ Map the symptom to a stage:
 | Wrong timestamps, drift | segment offsets, rate correction | `capture.log`, file stems |
 | Repeated or hallucinated lines | Whisper / VAD clipping, merge repeat filter | `.json` segments, `transcription/clips.py` constants, `REPEAT_WINDOW_MS` in `transcription/merge.py` |
 | Lines right but badly joined | merge | `transcription/merge.py` constants |
-| Plain "Them" where voices were expected, or wrong Speaker numbers | voice separation, merge labelling | voice separation lines in `process.log` (`speech can't run` means offline or stalled), `audio/speakers/turns.json`, `SAME_VOICE` in `voices/linking.py`, the voice labelling in `transcription/merge.py` |
+| Plain "Them" where voices were expected, or wrong Speaker numbers | voice separation, merge labelling | voice separation lines in `process.log` (`speech can't run` means offline or stalled), `audio/speakers/turns.json`, `SAME_VOICE` in `voices/linking.py`, how many lines the voice check moved (`MARGIN` in `voices/check.py`), the voice labelling in `transcription/merge.py` |
 | Summary off | prompt or inputs | `notes.md`, `transcript.md`, `scripts/summary-prompt.md` |
 
 Done when you can name the stage and point at the evidence (a log line, a file, a JSON segment).
@@ -46,7 +46,7 @@ SRC="<absolute recordings folder>/<meeting>"; WORK="<scratchpad>/replay"
 rm -rf "$WORK" && cp -R "$SRC" "$WORK"
 ```
 
-Voice separation reuses its per-file results in `audio/speakers/them.*.json`. They depend on `DIARIZE`, `EMBED` (`adapters/speech_cli.py`), `EMBED_SECONDS`, `MIN_EMBED_SECONDS` (`voices/stage.py`) and the `speech` version. When you change one of those, delete them in the copy first, or the replay won't show your change: `rm -f "$WORK"/audio/speakers/them.*`. `SAME_VOICE` and the clustering in `voices/linking.py` run after the cache, so they need no wipe. A wipe re-diarizes every chunk, which takes minutes and needs the network.
+Voice separation reuses its per-file results in `audio/speakers/them.*.json`. They depend on `DIARIZE`, `EMBED` (`adapters/speech_cli.py`), `EMBED_SECONDS`, `MIN_EMBED_SECONDS` (`voices/stage.py`) and the `speech` version. When you change one of those, delete them in the copy first, or the replay won't show your change: `rm -f "$WORK"/audio/speakers/them.*`. `SAME_VOICE` and the clustering in `voices/linking.py`, and `MARGIN` and `VOICE_MS` in `voices/check.py`, are applied after the cache, so they need no wipe. A wipe re-diarizes every chunk, which takes minutes and needs the network.
 
 Pick the replay that covers the stage:
 

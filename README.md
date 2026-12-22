@@ -96,7 +96,7 @@ only compete for it. While a meeting is recording, queued transcriptions wait un
    found. Consecutive lines from the same speaker are joined.
 
 It runs at low priority. A real 30-minute call took about 6 minutes on an M2, about 2 of them to
-separate the voices. No audio leaves your Mac, but `speech` needs the network each time it starts,
+separate the voices, before the voice check existed; what the check adds is not timed yet. No audio leaves your Mac, but `speech` needs the network each time it starts,
 even with its models downloaded: it checks each model against the Hugging Face Hub and retries for
 about 2 minutes before giving up. So the job first checks, in at most 3 seconds, that the Hub answers;
 offline it skips voice separation at once (files separated on an earlier run keep their voices), and
@@ -104,7 +104,8 @@ the rest of the transcript keeps a single "Them". The attendee count caps only t
 across files: passing it to `speech` as `--max-speakers` made it merge different people inside a file
 (speaker accuracy 71% against 86% with the linking cap alone, on the multi-person fixtures). The
 transcription eval warns next to a run whose voice separation stopped or skipped files,
-since their lines score as a single "Them".
+since their lines score as a single "Them", and next to one whose voice check did, since those
+lines keep the diarizer's voice.
 
 Voice separation tested at 9–12% diarization error on a 5-minute synthetic four-person meeting in
 Portuguese (clean and call-quality audio) and 16% on a 30-minute one, and found both people on the
@@ -681,7 +682,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: every eval below, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
-| `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`) the clustering of voices across files (`linking.py`) and the second look at each line's voice (`check.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |
+| `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`), the clustering of voices across files (`linking.py`) and the second look at each line's voice (`check.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |
 | `docs/granola-research.md` | How Granola works, from inspecting the installed app |
 | `docs/ideas.md` | Feature ideas and the decisions taken on each (Portuguese) |
 | `docs/stack.md` | Stack choices for the Python backend (`uv`, `pytest`, `ruff`, dataclasses/Pydantic, Typer) |
