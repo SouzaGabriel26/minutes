@@ -1,32 +1,32 @@
 {
   "schema_version": 2,
-  "created_at": "2026-12-17T18:11:47Z",
+  "created_at": "2026-12-22T16:01:21Z",
   "transcripts": "fixtures/rendered/eval/headset",
   "judge_model": "claude-opus-5-5",
   "aggregate": {
     "action_items": {
-      "precision": 0.877,
-      "recall": 0.893,
+      "precision": 0.964,
+      "recall": 0.964,
       "gold": 56,
-      "items": 57,
-      "matched_items": 50,
-      "found": 50
+      "items": 56,
+      "matched_items": 54,
+      "found": 54
     },
     "quote_match": {
-      "precision": 0.912,
+      "precision": 0.929,
       "recall": 0.929,
       "gold": 56,
-      "items": 57,
+      "items": 56,
       "matched_items": 52,
       "found": 52
     },
     "quote_owned": {
-      "precision": 0.789,
-      "recall": 0.804,
+      "precision": 0.893,
+      "recall": 0.893,
       "gold": 56,
-      "items": 57,
-      "matched_items": 45,
-      "found": 45
+      "items": 56,
+      "matched_items": 50,
+      "found": 50
     },
     "names": {
       "accuracy": 0.966,
@@ -40,18 +40,14 @@
     {
       "id": "crosstalk-pt",
       "action_items": {
-        "precision": 0.75,
-        "recall": 0.75,
+        "precision": 1.0,
+        "recall": 1.0,
         "gold": 4,
         "items": 4,
-        "matched_items": 3,
-        "found": 3,
-        "missed": [
-          "Lucas Pereira: Fazer o teste de carga e subir o aumento do pool de conexões"
-        ],
-        "extra": [
-          "- [ ] Otávio Santos — Fazer o teste de carga e subir o aumento do pool de conexões (hoje à tarde)"
-        ]
+        "matched_items": 4,
+        "found": 4,
+        "missed": [],
+        "extra": []
       },
       "quotes": {
         "match": {
@@ -64,23 +60,17 @@
           "missed": [],
           "extra": []
         },
-        "owner_misses": [
-          "Lucas Pereira: Fazer o teste de carga e subir o aumento do pool de conexões"
-        ],
+        "owner_misses": [],
         "dropped": 0,
         "owned": {
-          "precision": 0.75,
-          "recall": 0.75,
+          "precision": 1.0,
+          "recall": 1.0,
           "gold": 4,
           "items": 4,
-          "matched_items": 3,
-          "found": 3,
-          "missed": [
-            "Lucas Pereira: Fazer o teste de carga e subir o aumento do pool de conexões"
-          ],
-          "extra": [
-            "Otávio Santos — Fazer o teste de carga e subir o aumento do pool de conexões (hoje à tarde)"
-          ]
+          "matched_items": 4,
+          "found": 4,
+          "missed": [],
+          "extra": []
         }
       },
       "names": {
@@ -120,43 +110,37 @@
     {
       "id": "daily-en",
       "action_items": {
-        "precision": 0.8,
+        "precision": 1.0,
         "recall": 1.0,
         "gold": 4,
-        "items": 5,
+        "items": 4,
         "matched_items": 4,
         "found": 4,
         "missed": [],
-        "extra": [
-          "- [ ] Priya Nair — Fix the crash on the settings page (today)"
-        ]
+        "extra": []
       },
       "quotes": {
         "match": {
-          "precision": 0.8,
+          "precision": 1.0,
           "recall": 1.0,
           "gold": 4,
-          "items": 5,
+          "items": 4,
           "matched_items": 4,
           "found": 4,
           "missed": [],
-          "extra": [
-            "Priya Nair — Fix the crash on the settings page (today)"
-          ]
+          "extra": []
         },
         "owner_misses": [],
         "dropped": 0,
         "owned": {
-          "precision": 0.8,
+          "precision": 1.0,
           "recall": 1.0,
           "gold": 4,
-          "items": 5,
+          "items": 4,
           "matched_items": 4,
           "found": 4,
           "missed": [],
-          "extra": [
-            "Priya Nair — Fix the crash on the settings page (today)"
-          ]
+          "extra": []
         }
       },
       "names": {
@@ -170,7 +154,7 @@
             "label": "Them (Speaker 1)",
             "person": "Elena Rossi",
             "name": "Elena Rossi",
-            "score": 0.95,
+            "score": 0.75,
             "shown": true,
             "right": true
           },
@@ -196,18 +180,14 @@
     {
       "id": "group-en",
       "action_items": {
-        "precision": 0.857,
-        "recall": 0.857,
+        "precision": 1.0,
+        "recall": 1.0,
         "gold": 7,
         "items": 7,
-        "matched_items": 6,
-        "found": 6,
-        "missed": [
-          "Wei Zhang: Write a draft technical design for workspace permissions"
-        ],
-        "extra": [
-          "- [ ] Them (Speaker 2, design) — Draft the technical design for workspace permissions (the transcript line may merge two voices, so the owner could be someone in engineering) (December 1st)"
-        ]
+        "matched_items": 7,
+        "found": 7,
+        "missed": [],
+        "extra": []
       },
       "quotes": {
         "match": {
@@ -220,26 +200,17 @@
           "missed": [],
           "extra": []
         },
-        "owner_misses": [
-          "Jordan Blake: Have the first team workspace designs ready",
-          "Wei Zhang: Write a draft technical design for workspace permissions"
-        ],
+        "owner_misses": [],
         "dropped": 0,
         "owned": {
-          "precision": 0.714,
-          "recall": 0.714,
+          "precision": 1.0,
+          "recall": 1.0,
           "gold": 7,
           "items": 7,
-          "matched_items": 5,
-          "found": 5,
-          "missed": [
-            "Jordan Blake: Have the first team workspace designs ready",
-            "Wei Zhang: Write a draft technical design for workspace permissions"
-          ],
-          "extra": [
-            "Them (Speaker 2, design) — Have the first workspace designs ready (December 4th)",
-            "Them (Speaker 2, design) — Draft the technical design for workspace permissions (the transcript line may merge two voices, so the owner could be someone in engineering) (December 1st)"
-          ]
+          "matched_items": 7,
+          "found": 7,
+          "missed": [],
+          "extra": []
         }
       },
       "names": {
@@ -260,10 +231,10 @@
           {
             "label": "Them (Speaker 2)",
             "person": "Jordan Blake",
-            "name": null,
-            "score": null,
+            "name": "Jordan Blake",
+            "score": 0.45,
             "shown": false,
-            "right": false
+            "right": true
           },
           {
             "label": "Them (Speaker 3)",
@@ -349,21 +320,16 @@
     {
       "id": "long-pt",
       "action_items": {
-        "precision": 0.714,
-        "recall": 0.833,
+        "precision": 0.857,
+        "recall": 1.0,
         "gold": 12,
         "items": 14,
-        "matched_items": 10,
-        "found": 10,
-        "missed": [
-          "Diego Matos: Marcar o treinamento da recepção no sistema de agendamento novo para a última semana de janeiro",
-          "Marcos Teixeira: Fechar o relatório do conselho com os números apresentados na reunião"
-        ],
+        "matched_items": 12,
+        "found": 12,
+        "missed": [],
         "extra": [
-          "- [ ] Marcos Teixeira — Mostrar a lista de produtos a Juliana antes de assinar com o fornecedor (antes da assinatura)",
-          "- [ ] Diego Matos — Avisar os clientes sobre o funcionamento de fim de ano por mensagem automática",
-          "- [ ] Fernanda Rocha — Marcar o treinamento da recepção no novo sistema de agendamento (última semana de janeiro)",
-          "- [ ] Fernanda Rocha — Fechar o relatório do Conselho com os números apresentados na reunião (até 3 de dezembro)"
+          "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes de assinar o contrato",
+          "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
         ]
       },
       "quotes": {
@@ -376,31 +342,23 @@
           "found": 12,
           "missed": [],
           "extra": [
-            "Marcos Teixeira — Mostrar a lista de produtos a Juliana antes de assinar com o fornecedor (antes da assinatura)",
-            "Diego Matos — Avisar os clientes sobre o funcionamento de fim de ano por mensagem automática"
+            "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes de assinar o contrato",
+            "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
           ]
         },
-        "owner_misses": [
-          "Diego Matos: Marcar o treinamento da recepção no sistema de agendamento novo para a última semana de janeiro",
-          "Marcos Teixeira: Fechar o relatório do conselho com os números apresentados na reunião"
-        ],
+        "owner_misses": [],
         "dropped": 0,
         "owned": {
-          "precision": 0.714,
-          "recall": 0.833,
+          "precision": 0.857,
+          "recall": 1.0,
           "gold": 12,
           "items": 14,
-          "matched_items": 10,
-          "found": 10,
-          "missed": [
-            "Diego Matos: Marcar o treinamento da recepção no sistema de agendamento novo para a última semana de janeiro",
-            "Marcos Teixeira: Fechar o relatório do conselho com os números apresentados na reunião"
-          ],
+          "matched_items": 12,
+          "found": 12,
+          "missed": [],
           "extra": [
-            "Marcos Teixeira — Mostrar a lista de produtos a Juliana antes de assinar com o fornecedor (antes da assinatura)",
-            "Diego Matos — Avisar os clientes sobre o funcionamento de fim de ano por mensagem automática",
-            "Fernanda Rocha — Marcar o treinamento da recepção no novo sistema de agendamento (última semana de janeiro)",
-            "Fernanda Rocha — Fechar o relatório do Conselho com os números apresentados na reunião (até 3 de dezembro)"
+            "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes de assinar o contrato",
+            "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
           ]
         }
       },
@@ -509,7 +467,7 @@
             "label": "Them (Speaker 3)",
             "person": "Rafael Souza",
             "name": "Rafael Souza",
-            "score": 0.95,
+            "score": 0.75,
             "shown": true,
             "right": true
           },
@@ -517,7 +475,7 @@
             "label": "Them (Speaker 4)",
             "person": "Rafael Lima",
             "name": "Rafael Lima",
-            "score": 0.95,
+            "score": 0.75,
             "shown": true,
             "right": true
           }
@@ -618,7 +576,7 @@
             "Nina Patel: Put delivery slots live"
           ],
           "extra": [
-            "Me — Put delivery slots live, provided the quote is signed by Wednesday (December 14th)"
+            "Me — Get delivery slots live (December 14th)"
           ]
         },
         "owner_misses": [
@@ -639,9 +597,9 @@
             "Hannah Brooks: Email Nina the list of delivery postcodes"
           ],
           "extra": [
-            "Them (bakery (client)) — Sign the quote for delivery slots (By Wednesday)",
-            "Me — Put delivery slots live, provided the quote is signed by Wednesday (December 14th)",
-            "Them (bakery (client)) — Email the list of delivery postcodes (Tomorrow)"
+            "Them (bakery owner (client)) — Sign the delivery slots quote (Wednesday)",
+            "Me — Get delivery slots live (December 14th)",
+            "Them (bakery owner (client)) — Email the list of delivery postcodes (tomorrow)"
           ]
         }
       },
@@ -805,7 +763,7 @@
             "label": "Them (Speaker 4)",
             "person": "Marco Ellison",
             "name": "Marco Ellison",
-            "score": 0.95,
+            "score": 0.75,
             "shown": true,
             "right": true
           }
@@ -816,44 +774,44 @@
   "summary_model": "claude-opus-5-5",
   "quote_repeats": [
     {
-      "precision": 0.789,
-      "recall": 0.804,
+      "precision": 0.893,
+      "recall": 0.893,
       "gold": 56,
-      "items": 57,
-      "matched_items": 45,
-      "found": 45
+      "items": 56,
+      "matched_items": 50,
+      "found": 50
     },
     {
-      "precision": 0.807,
-      "recall": 0.821,
+      "precision": 0.891,
+      "recall": 0.875,
       "gold": 56,
-      "items": 57,
-      "matched_items": 46,
-      "found": 46
+      "items": 55,
+      "matched_items": 49,
+      "found": 49
     },
     {
-      "precision": 0.807,
-      "recall": 0.821,
+      "precision": 0.875,
+      "recall": 0.875,
       "gold": 56,
-      "items": 57,
-      "matched_items": 46,
-      "found": 46
+      "items": 56,
+      "matched_items": 49,
+      "found": 49
     },
     {
-      "precision": 0.776,
-      "recall": 0.804,
+      "precision": 0.944,
+      "recall": 0.911,
       "gold": 56,
-      "items": 58,
-      "matched_items": 45,
-      "found": 45
+      "items": 54,
+      "matched_items": 51,
+      "found": 51
     },
     {
-      "precision": 0.807,
-      "recall": 0.821,
+      "precision": 0.893,
+      "recall": 0.893,
       "gold": 56,
-      "items": 57,
-      "matched_items": 46,
-      "found": 46
+      "items": 56,
+      "matched_items": 50,
+      "found": 50
     }
   ]
 }
