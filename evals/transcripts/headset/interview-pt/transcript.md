@@ -10,7 +10,7 @@ Started: 2026-11-18T14:00:00Z
 
 **[00:00:18] You:** A ideia é a gente conversarmos 40 minutos. Primeiro sobre a sua experiência, depois uma pergunta de desenho de sistema, e no fim você pergunta o que quiser. Pode ser?
 
-**[00:00:31] Them (Speaker 1):** Perfeito.
+**[00:00:31] Them (Speaker 2):** Perfeito.
 
 **[00:00:32] You:** Então, me conta um pouco do que você fez com pipelines de streaming.
 
@@ -22,13 +22,11 @@ Started: 2026-11-18T14:00:00Z
 
 **[00:01:09] Them (Speaker 1):** E como vocês lidavam com o estado ficando enorme com essa janela?
 
-**[00:01:14] Them (Speaker 2):** A gente usava Hawks DB pro estado, com checkpoints e incrementais.
-
-**[00:01:19] Them (Speaker 1):** E colocamos um tempo de expiração no estado de cada chave.
+**[00:01:14] Them (Speaker 2):** A gente usava Hawks DB pro estado, com checkpoints e incrementais. E colocamos um tempo de expiração no estado de cada chave.
 
 **[00:01:24] You:** Bacana, e você liderava esse time ou trabalhava mais sozinho?
 
-**[00:01:29] Them (Speaker 1):** No último ano eu fui o líder técnico com quatro pessoas.
+**[00:01:29] Them (Speaker 2):** No último ano eu fui o líder técnico com quatro pessoas.
 
 **[00:01:33] You:** Ótimo, vamos para a pergunta de desenho, então, Diego, quer apresentar?
 
@@ -46,9 +44,7 @@ Started: 2026-11-18T14:00:00Z
 
 **[00:02:29] Them (Speaker 1):** Faz sentido. E se o job cair por 10 minutos?
 
-**[00:02:33] Them (Speaker 2):** Com o checkpoint ele volta do último ponto e reprocessa.
-
-**[00:02:36] Them (Speaker 1):** O painel fica atrasado, mas não perde nada.
+**[00:02:33] Them (Speaker 2):** Com o checkpoint ele volta do último ponto e reprocessa. O painel fica atrasado, mas não perde nada.
 
 **[00:02:40] You:** Muito bom. Tiago, agora é a sua vez. O que você quer saber da gente?
 
@@ -60,11 +56,11 @@ Started: 2026-11-18T14:00:00Z
 
 **[00:03:01] You:** As duas coisas, mas o foco do próximo ano é migrar os jobs em elote para streaming. Você chegaria bem no começo disso.
 
-**[00:03:10] Them (Speaker 1):** Isso me anima bastante. Acho que é isso. Obrigado.
+**[00:03:10] Them (Speaker 2):** Isso me anima bastante. Acho que é isso. Obrigado.
 
 **[00:03:14] You:** Nós que agradecemos. Eu te dou um retorno até sexta que vem. Tchau, Thiago.
 
-**[00:03:20] Them (Speaker 1):** Combinado. Tchau, obrigado.
+**[00:03:20] Them (Speaker 2):** Combinado. Tchau, obrigado.
 
 **[00:03:23] You:** Diego, e aí, o que você achou?
 

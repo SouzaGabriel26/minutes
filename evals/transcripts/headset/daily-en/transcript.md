@@ -6,7 +6,11 @@ Started: 2026-11-17T14:00:00Z
 
 **[00:00:08] Them (Speaker 2):** Sure, yesterday I finished the new onboarding screens on Android, today I'm fixing the crash on the settings page, no blockers, except CI, which failed on me three times yesterday.
 
-**[00:00:20] Them (Speaker 3):** Same here, the pipeline keeps timing out on the integration tests. Okay, let's come back to see at the end. Marcus, your update? Yesterday I shipped the new endpoint for push preferences to staging. Today I'm looking at the rate-limiting bug support reported. I'll have a fix-up for review by tomorrow.
+**[00:00:20] Them (Speaker 3):** Same here, the pipeline keeps timing out on the integration tests.
+
+**[00:00:25] Them (Speaker 1):** Okay, let's come back to see at the end. Marcus, your update?
+
+**[00:00:30] Them (Speaker 3):** Yesterday I shipped the new endpoint for push preferences to staging. Today I'm looking at the rate-limiting bug support reported. I'll have a fix-up for review by tomorrow.
 
 **[00:00:40] Them (Speaker 1):** Great. Sam?
 
@@ -34,7 +38,9 @@ Started: 2026-11-17T14:00:00Z
 
 **[00:01:30] Them (Speaker 2):** What about putting the flaky tests aside for a while?
 
-**[00:01:34] Them (Speaker 1):** I'd rather not. Half of them cover payments. Agreed. We keep them. Here's the plan. Until the release, integration tests run one job at a time.
+**[00:01:34] Them (Speaker 3):** I'd rather not. Half of them cover payments.
+
+**[00:01:37] Them (Speaker 1):** Agreed. We keep them. Here's the plan. Until the release, integration tests run one job at a time.
 
 **[00:01:45] Them (Speaker 3):** That'll make the pipeline slower, but fine. I'll change the CI config right after stand up.
 

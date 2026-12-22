@@ -26,9 +26,7 @@ Started: 2026-11-26T14:00:00Z
 
 **[00:01:37] You:** é uma boa ideia mas eu queria entender o custo antes vamos deixar isso pra próxima reunião tá e os custos
 
-**[00:01:47] Them (Speaker 3):** Os custos são o ponto que me preocupa.
-
-**[00:01:50] Them (Speaker 1):** Os insumos subiram 11% no ano. A gente compra de quatro fornecedores diferentes, cada unidade negocia sozinha.
+**[00:01:47] Them (Speaker 1):** Os custos são o ponto que me preocupa. Os insumos subiram 11% no ano. A gente compra de quatro fornecedores diferentes, cada unidade negocia sozinha.
 
 **[00:01:58] Them (Speaker 2):** Isso é verdade. Às vezes o mesmo anestésico tem preço diferente em cada unidade.
 
@@ -60,17 +58,13 @@ Started: 2026-11-26T14:00:00Z
 
 **[00:03:20] You:** Juliana, a parte clínica.
 
-**[00:03:23] Them (Speaker 3):** Vamos lá.
-
-**[00:03:24] Them (Speaker 2):** Atendemos 3.100 animais em novembro. A taxa de retorno em 30 dias ficou em 22%, dentro do normal. Os atendimentos de emergência cresceram um pouco, principalmente à noite no centro, o que já era esperado pela época do ano. A notícia ruim é a Vila Nova sem cirurgião. Hoje as cirurgias de lá estão indo todas para o centro, e o centro está com fila de nove dias.
+**[00:03:23] Them (Speaker 2):** Vamos lá. Atendemos 3.100 animais em novembro. A taxa de retorno em 30 dias ficou em 22%, dentro do normal. Os atendimentos de emergência cresceram um pouco, principalmente à noite no centro, o que já era esperado pela época do ano. A notícia ruim é a Vila Nova sem cirurgião. Hoje as cirurgias de lá estão indo todas para o centro, e o centro está com fila de nove dias.
 
 **[00:03:51] You:** nove dias é muito quanto tempo para contratar alguém
 
 **[00:03:53] Them (Speaker 3):** A vaga está aberta há cinco semanas. Tivemos dois candidatos. Um desistiu e o outro pediu um salário bem acima da faixa.
 
-**[00:04:02] Them (Speaker 2):** E sem cirurgião, a Vila Nova vira só consultório.
-
-**[00:04:06] Them (Speaker 3):** Isso explica a queda de faturamento também.
+**[00:04:02] Them (Speaker 2):** E sem cirurgião, a Vila Nova vira só consultório. Isso explica a queda de faturamento também.
 
 **[00:04:09] You:** Fernanda, dá pra rever a faixa salarial pra essa vaga?
 
@@ -82,7 +76,7 @@ Started: 2026-11-26T14:00:00Z
 
 **[00:04:31] You:** isso não sobrecarrega você
 
-**[00:04:34] Them (Speaker 3):** Por umas seis semanas eu aguento. Depois disso, não.
+**[00:04:34] Them (Speaker 2):** Por umas seis semanas eu aguento. Depois disso, não.
 
 **[00:04:38] You:** então vamos fazer assim a juliana opera na vila nova duas tardes por semana até a contratação por no máximo seis semanas
 
@@ -130,9 +124,7 @@ Started: 2026-11-26T14:00:00Z
 
 **[00:07:12] Them (Speaker 3):** Pagava, mas cortaram isso no corte de custos de março.
 
-**[00:07:16] Them (Speaker 1):** Foram uns 1.500 reais por mês de economia.
-
-**[00:07:20] Them (Speaker 3):** Perto do custo de contratar e treinar alguém, não compensou.
+**[00:07:16] Them (Speaker 1):** Foram uns 1.500 reais por mês de economia. Perto do custo de contratar e treinar alguém, não compensou.
 
 **[00:07:24] You:** Concordo. Vamos voltar com o transporte por aplicativo para quem fecha a unidade, a partir de dezembro.
 
@@ -140,7 +132,11 @@ Started: 2026-11-26T14:00:00Z
 
 **[00:07:42] Them (Speaker 2):** Os plantões são o que mais pesa. Abrir as três unidades 24 horas nos feriados não faz sentido.
 
-**[00:07:50] Them (Speaker 3):** No ano passado a Vila Nova atendeu três animais na noite de Natal. E o centro, quantos? O centro atendeu 31.
+**[00:07:50] Them (Speaker 3):** No ano passado a Vila Nova atendeu três animais na noite de Natal.
+
+**[00:07:55] Them (Speaker 4):** E o centro, quantos?
+
+**[00:07:57] Them (Speaker 3):** O centro atendeu 31.
 
 **[00:07:59] You:** Então a proposta é óbvia. No Natal e no Ano Novo, só a unidade do centro abre 24 horas, as outras fecham às 6 da tarde.
 
@@ -152,13 +148,15 @@ Started: 2026-11-26T14:00:00Z
 
 **[00:08:27] Them (Speaker 4):** Isso eu consigo fazer pelo sistema, com mensagem automática.
 
-**[00:08:31] Them (Speaker 3):** Uma última coisa minha. Eu queria testar uma pesquisa de clima interna, anônima, uma vez por trimestre. Tem custo? Tem ferramenta gratuita. O custo é o tempo das equipes para responder, uns 10 minutos.
+**[00:08:31] Them (Speaker 3):** Uma última coisa minha. Eu queria testar uma pesquisa de clima interna, anônima, uma vez por trimestre.
+
+**[00:08:39] Them (Speaker 1):** Tem custo?
+
+**[00:08:40] Them (Speaker 3):** Tem ferramenta gratuita. O custo é o tempo das equipes para responder, uns 10 minutos.
 
 **[00:08:47] You:** Eu gosto, mas vamos amadurecer a ideia com calma antes de decidir qualquer coisa. Diego, tecnologia.
 
-**[00:08:55] Them (Speaker 3):** Vamos lá. Primeiro, o sistema de agendamento novo.
-
-**[00:09:00] Them (Speaker 4):** O plano era migrar em janeiro, mas eu queria propor adiar pra fevereiro.
+**[00:08:55] Them (Speaker 4):** Vamos lá. Primeiro, o sistema de agendamento novo. O plano era migrar em janeiro, mas eu queria propor adiar pra fevereiro.
 
 **[00:09:04] You:** Por quê?
 
@@ -172,9 +170,7 @@ Started: 2026-11-26T14:00:00Z
 
 **[00:09:29] You:** 2.300 é pouco perto do risco. Fica decidido, a migração do sistema de agendamento fica para fevereiro.
 
-**[00:09:37] Them (Speaker 3):** Ótimo. Eu marco o treinamento da recepção para a última semana de janeiro.
-
-**[00:09:43] Them (Speaker 4):** Segundo ponto. Os lembretes de consulta por mensagem. Hoje a recepção liga para cada cliente na véspera.
+**[00:09:37] Them (Speaker 4):** Ótimo. Eu marco o treinamento da recepção para a última semana de janeiro. Segundo ponto. Os lembretes de consulta por mensagem. Hoje a recepção liga para cada cliente na véspera.
 
 **[00:09:51] Them (Speaker 2):** E o Todd não atende.
 
@@ -208,10 +204,10 @@ Started: 2026-11-26T14:00:00Z
 
 **[00:11:40] You:** Isso, a campanha ainda é aberto. Mais alguém e...?
 
-**[00:11:44] Them (Speaker 3):** Eu fecho o relatório do Conselho até o dia 3 de dezembro, com os números que vocês apresentaram hoje.
+**[00:11:44] Them (Speaker 1):** Eu fecho o relatório do Conselho até o dia 3 de dezembro, com os números que vocês apresentaram hoje.
 
 **[00:11:52] You:** Tá anotado. E eu apresento o relatório ao conselho no dia 15 de dezembro.
 
-**[00:11:58] Them (Speaker 2):** Boa sorte com o conselho.
+**[00:11:58] Them (Speaker 3):** Boa sorte com o conselho.
 
 **[00:12:00] You:** Obrigada. A próxima reunião é no dia 17 de dezembro. Obrigada a todos.

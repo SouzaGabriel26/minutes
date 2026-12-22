@@ -82,4 +82,4 @@ Started: 2026-11-27T14:00:00Z
 
 **[00:03:43] You:** Então é isso. A próxima reunião é sexta que vem, no mesmo horário. Obrigada, gente.
 
-**[00:03:50] Them (Speaker 2):** Obrigado. Até sexta.
+**[00:03:50] Them (Speaker 1):** Obrigado. Até sexta.
