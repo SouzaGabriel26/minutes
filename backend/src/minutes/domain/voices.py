@@ -23,7 +23,8 @@ class LocalTurn:
 @dataclass(frozen=True, slots=True)
 class LineVoice:
     """The voice embedding (unit length) of one Whisper line, in ms from the chunk's
-    start: what the voice check compares with each person's voice."""
+    start: what the voice check compares with each person's voice. The embedding is empty
+    when the engine could not make one."""
 
     start_ms: int
     end_ms: int

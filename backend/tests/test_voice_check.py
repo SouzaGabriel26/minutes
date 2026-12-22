@@ -60,7 +60,9 @@ def repo(tmp_path: Path) -> LocalFolderRepository:
         w.setparams((1, 2, RATE, 0, "NONE", ""))
         w.writeframes(samples.tobytes())
     repo = LocalFolderRepository(tmp_path)
-    segments = tuple(Segment(Channel.THEM, 300_000 + a, 300_000 + b, " hi") for a, b, _ in LINES)
+    segments = tuple(
+        Segment(Channel.THEM, 300_000 + a, 300_000 + b, f" line {a}") for a, b, _ in LINES
+    )
     repo.save_chunk_transcript("m", CHUNK, ChunkTranscript("en", segments))
     repo.save_speaker_cache("m", CHUNK, ChunkVoices((LocalTurn(0.0, 4.0, 0),)))
     repo.save_voice_turns("m", TURNS)
@@ -137,3 +139,24 @@ def test_giving_a_stretch_to_a_voice_cuts_the_turns_around_it() -> None:
         VoiceTurn(7_000, 10_000, 0),
         VoiceTurn(7_000, 12_000, None),
     ]
+
+
+def test_a_failed_line_is_not_asked_again(repo: LocalFolderRepository) -> None:
+    check_voices(repo, "m", Engine(lambda n: ValueError("bad") if n == 2 else None), lambda _: None)
+    again = Engine()
+    check_voices(repo, "m", again, lambda _: None)
+    assert again.calls == 0
+
+
+def test_music_and_whisper_loops_are_not_voices(repo: LocalFolderRepository) -> None:
+    texts = ["[Music]", " so we go on", " (silence)", " hi"]
+    segments = tuple(
+        Segment(Channel.THEM, 300_000 + a, 300_000 + b, text)
+        for (a, b, _), text in zip(LINES, texts, strict=True)
+    )
+    loop = tuple(Segment(Channel.THEM, 304_000 + n, 309_000 + n, " so we go on") for n in (10, 20))
+    repo.save_chunk_transcript("m", CHUNK, ChunkTranscript("en", segments + loop))
+    engine = Engine()
+    check_voices(repo, "m", engine, lambda _: None)
+    assert engine.calls == 1  # the first "so we go on"; " hi" is too short
+    assert repo.load_voice_turns("m") == TURNS

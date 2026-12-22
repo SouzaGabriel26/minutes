@@ -25,14 +25,14 @@ from minutes.formats.audio_names import chunk_stem
 from minutes.ports.chunk_transcriber import Log
 from minutes.ports.repository import MeetingId, MeetingRepository
 from minutes.ports.voice_engine import VoiceEngine, VoiceEngineUnavailableError
-from minutes.transcription.merge import voice_of
+from minutes.transcription.merge import spoken_lines, voice_of
 from minutes.voices.linking import cosine, normalized
 from minutes.voices.stage import FILE_ERRORS
 
 # Shorter lines ("Yes.") hold too little voice to judge, and keep their label.
 MIN_LINE_MS = 500
 # How much more a line must sound like another voice (cosine) before it moves. On the
-# fixtures 0 to 0.15 gave the same result within a point; this keeps near ties still.
+# fixtures 0 to 0.15 gave the same result within half a point; this keeps near ties still.
 MARGIN = 0.05
 # Speech averaged into one voice, longest lines first: they are the cleanest.
 VOICE_MS = 30_000
@@ -143,32 +143,34 @@ def _line_voices(
     transcript = repo.load_chunk_transcript(meeting_id, chunk)
     if cache is None or transcript is None:
         return []  # not separated: its lines have no voice to check
+    # Only what the merge will keep: minutes of "[Music]" given to a voice would
+    # become its average, and its real lines would move away from it.
+    spans = [
+        (start - chunk.offset_ms, end - chunk.offset_ms)
+        for start, end in spoken_lines(chunk, transcript)
+        if end - start >= MIN_LINE_MS
+    ]
     known = {(x.start_ms, x.end_ms): x for x in cache.lines}
-    lines: list[LineVoice] = []
+    lines = {span: known[span] for span in spans if span in known}
+    missing = [span for span in spans if span not in known]
     try:
         with wave.open(str(repo.audio_path(meeting_id, chunk))) as source:
-            for segment in transcript.segments:
-                start = segment.start_ms - chunk.offset_ms
-                end = segment.end_ms - chunk.offset_ms
-                if end - start < MIN_LINE_MS:
-                    continue
-                line = known.get((start, end))
-                if line is None:
-                    sample = work / f"{chunk_stem(chunk)}.line.wav"
-                    _cut(source, start, end, sample)
-                    try:
-                        embedding = tuple(normalized(engine.embed(sample)))
-                    except FILE_ERRORS as error:
-                        name = f"{chunk_stem(chunk)}.wav"
-                        log(f"{name}: no voice for the line at {start} ms ({error})")
-                        continue
-                    line = LineVoice(start, end, embedding)
-                lines.append(line)
+            for start, end in missing:
+                sample = work / f"{chunk_stem(chunk)}.line.wav"
+                _cut(source, start, end, sample)
+                try:
+                    embedding = tuple(normalized(engine.embed(sample)))
+                except FILE_ERRORS as error:
+                    log(f"{chunk_stem(chunk)}.wav: no voice for the line at {start} ms ({error})")
+                    # Remembered as empty: offline, asking again would stop the whole check.
+                    embedding = ()
+                lines[start, end] = LineVoice(start, end, embedding)
     finally:
         # Also when cancelled (SystemExit) or stopped: what was embedded is not lost.
-        if any((x.start_ms, x.end_ms) not in known for x in lines):
-            repo.save_speaker_cache(meeting_id, chunk, replace(cache, lines=tuple(lines)))
-    return lines
+        if any(span in lines for span in missing):
+            kept = tuple(lines[span] for span in spans if span in lines)
+            repo.save_speaker_cache(meeting_id, chunk, replace(cache, lines=kept))
+    return [lines[span] for span in spans if lines[span].embedding]
 
 
 def _cut(source: wave.Wave_read, start_ms: int, end_ms: int, target: Path) -> None:

@@ -76,6 +76,12 @@ def _speech(chunks: Iterable[tuple[AudioChunk, ChunkTranscript]]) -> list[_Line]
     return lines
 
 
+def spoken_lines(chunk: AudioChunk, transcript: ChunkTranscript) -> list[tuple[int, int]]:
+    """When each line of one chunk that the merge keeps was said: no sound descriptions
+    ("[Music]"), no Whisper loops."""
+    return [(s.start_ms, s.end_ms) for s in _drop_repeats(_speech([(chunk, transcript)]))]
+
+
 def _words(text: str) -> set[str]:
     return set(re.findall(r"\w+", text.lower()))
 
