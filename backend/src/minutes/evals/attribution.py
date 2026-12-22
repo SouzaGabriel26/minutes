@@ -24,11 +24,17 @@ knows what to attack:
   voice separation made by splitting a voice;
 - `merged_voices`: its label belongs to another participant, whose voice
   separation put both people under one label.
+
+Turns are matched to whole lines, so cutting the transcript into shorter lines can
+move that number without anyone's words changing hands. `word_accuracy` does not
+depend on where lines break: of the remote words the transcript got right, the
+share under the label of the person who said them.
 """
 
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from itertools import permutations
 
 from minutes.domain.script import MeetingScript, ScriptTurn
@@ -55,6 +61,8 @@ class Attribution:
     correct_side: int  # You vs Them only
     mapping: dict[str, Speaker]  # remote participant id -> label
     errors: dict[str, int] = field(default_factory=dict)  # cause -> wrong turns
+    words: int = 0  # remote words the transcript holds
+    correct_words: int = 0  # of those, under their speaker's label
 
     @property
     def accuracy(self) -> float:
@@ -63,6 +71,10 @@ class Attribution:
     @property
     def side_accuracy(self) -> float:
         return self.correct_side / self.turns if self.turns else 1.0
+
+    @property
+    def word_accuracy(self) -> float:
+        return self.correct_words / self.words if self.words else 1.0
 
 
 def heard_as(turn: ScriptTurn, transcript: Sequence[Turn]) -> Speaker | None:
@@ -130,7 +142,37 @@ def attribute(script: MeetingScript, transcript: Sequence[Turn]) -> Attribution:
             errors["split_voice"] += 1
         else:
             errors["merged_voices"] += 1
-    return Attribution(len(script.turns), correct, correct_side, mapping, errors)
+    matched, correct_words = _words_by_speaker(script, transcript, mapping)
+    return Attribution(
+        len(script.turns), correct, correct_side, mapping, errors, matched, correct_words
+    )
+
+
+def _words_by_speaker(
+    script: MeetingScript, transcript: Sequence[Turn], mapping: dict[str, Speaker]
+) -> tuple[int, int]:
+    """The remote words found in the transcript, in order, and how many of them are
+    under their speaker's label. Words lost or misheard are the WER's to count."""
+    said = [
+        (w, mapping.get(t.speaker))
+        for t in script.turns
+        if t.speaker != script.you
+        for w in words(t.text)
+    ]
+    heard = [
+        (w, line.speaker)
+        for line in transcript
+        if line.speaker.side == "them"
+        for w in words(line.text)
+    ]
+    pairs = [
+        (said[block.a + i][1], heard[block.b + i][1])
+        for block in SequenceMatcher(
+            None, [w for w, _ in said], [w for w, _ in heard], autojunk=False
+        ).get_matching_blocks()
+        for i in range(block.size)
+    ]
+    return len(pairs), sum(who == label for who, label in pairs)
 
 
 def _map_remote(

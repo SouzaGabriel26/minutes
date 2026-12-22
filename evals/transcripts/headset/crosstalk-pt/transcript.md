@@ -18,11 +18,9 @@ Started: 2026-11-20T14:00:00Z
 
 **[00:00:41] You:** Calma, calma, um de cada vez. Lucas, explica o que você acha que foi.
 
-**[00:00:47] Them (Speaker 1):** O Deploy só mudou um texto na tela de pagamento.
+**[00:00:47] Them (Speaker 3):** O Deploy só mudou um texto na tela de pagamento. O que caiu foi o polo de conexões com o banco. Ele esgotou e ninguém conseguia comelinar. E por que esgotou bem na hora do Deploy? Com a campanha de e-mail que saiu às nove e meia.
 
-**[00:00:51] Them (Speaker 3):** O que caiu foi o polo de conexões com o banco. Ele esgotou e ninguém conseguia comelinar. E por que esgotou bem na hora do Deploy? Com a campanha de e-mail que saiu às nove e meia.
-
-**[00:01:01] Them (Speaker 1):** Ninguém me avisou de campanha nenhuma.
+**[00:01:01] Them (Speaker 2):** Ninguém me avisou de campanha nenhuma.
 
 **[00:01:04] You:** Patrícia, a gente chega nisso. Otávio, os gráficos confirmam o que o Lucas está dizendo?
 
@@ -46,19 +44,25 @@ Started: 2026-11-20T14:00:00Z
 
 **[00:02:00] You:** Ok, deixa eu propor uma coisa. Até a Black Friday, só sobe correções de bug pequenas, com aprovação ou minha ou do Otávio. Nada de funcionalidade nova.
 
-**[00:02:12] Them (Speaker 1):** Isso me deixa bem mais tranquila. Tudo bem, por mim funciona.
+**[00:02:12] Them (Speaker 2):** Isso me deixa bem mais tranquila.
+
+**[00:02:15] Them (Speaker 3):** Tudo bem, por mim funciona.
 
 **[00:02:17] You:** E o pulo de conexões a gente aumenta hoje mesmo, com teste de carga antes.
 
-**[00:02:23] Them (Speaker 1):** Eu faço o teste de carga e subo a mudança do bolo hoje à tarde. E eu baixo o limiar do alerta de erro pra disparar em dois minutos, ainda hoje.
+**[00:02:23] Them (Speaker 3):** Eu faço o teste de carga e subo a mudança do bolo hoje à tarde.
 
-**[00:02:31] Them (Speaker 2):** E a campanha de em maio?
+**[00:02:26] Them (Speaker 1):** E eu baixo o limiar do alerta de erro pra disparar em dois minutos, ainda hoje.
 
-**[00:02:33] Them (Speaker 1):** Isso pode acontecer de novo?
+**[00:02:31] Them (Speaker 2):** E a campanha de em maio? Isso pode acontecer de novo?
 
 **[00:02:35] You:** Boa pergunta. O marketing precisa avisar a gente antes de qualquer campanha grande.
 
-**[00:02:42] Them (Speaker 2):** Eu falo com a diretora de marketing na segunda pra combinar o aviso com um dia de antecedência. Um dia é pouco. Tinha que ser uma semana. Uma semana eles nunca vão aceitar.
+**[00:02:42] Them (Speaker 2):** Eu falo com a diretora de marketing na segunda pra combinar o aviso com um dia de antecedência.
+
+**[00:02:47] Them (Speaker 3):** Um dia é pouco. Tinha que ser uma semana.
+
+**[00:02:49] Them (Speaker 2):** Uma semana eles nunca vão aceitar.
 
 **[00:02:50] You:** Patrícia, leva as duas opções para ela e vê o que é possível.
 
@@ -70,4 +74,4 @@ Started: 2026-11-20T14:00:00Z
 
 **[00:03:05] You:** Então é isso. Obrigada, gente, e desculpa o clima pesado.
 
-**[00:03:10] Them (Speaker 1):** Wowoo!
+**[00:03:10] Them (Speaker 3):** Wowoo!

@@ -35,6 +35,7 @@ HIGHER_IS_BETTER = {
     "wer_them": False,
     "speaker_accuracy": True,
     "side_accuracy": True,
+    "word_speaker_accuracy": True,
     # Wrong turns by cause, as shares of all turns (`attribution.ERROR_CAUSES`).
     "missing_turn": False,
     "wrong_side": False,
@@ -54,6 +55,7 @@ MIN_TOLERANCE = {
     "wer_them": 0.005,
     "speaker_accuracy": 0.02,
     "side_accuracy": 0.02,
+    "word_speaker_accuracy": 0.01,  # thousands of words: steadier than turns
     **dict.fromkeys(ERROR_CAUSES, 0.02),
 }
 MIN_TIME_TOLERANCE = 0.25  # of the reference value, for seconds and realtime_factor
@@ -84,6 +86,7 @@ class FixtureScore:
             "wer_them": self.them.wer,
             "speaker_accuracy": self.attribution.accuracy,
             "side_accuracy": self.attribution.side_accuracy,
+            "word_speaker_accuracy": self.attribution.word_accuracy,
             **_cause_rates(self.attribution.errors, self.attribution.turns),
             "seconds": self.seconds,
             "realtime_factor": self.seconds / self.audio_seconds if self.audio_seconds else 0.0,
@@ -120,6 +123,8 @@ def aggregate(scores: Iterable[FixtureScore]) -> Metrics:
     turns = sum(s.attribution.turns for s in scores)
     correct = sum(s.attribution.correct for s in scores)
     correct_side = sum(s.attribution.correct_side for s in scores)
+    heard = sum(s.attribution.words for s in scores)
+    correct_words = sum(s.attribution.correct_words for s in scores)
     errors = {c: sum(s.attribution.errors.get(c, 0) for s in scores) for c in ERROR_CAUSES}
     seconds = sum(s.seconds for s in scores)
     audio = sum(s.audio_seconds for s in scores)
@@ -129,6 +134,7 @@ def aggregate(scores: Iterable[FixtureScore]) -> Metrics:
         "wer_them": them.wer,
         "speaker_accuracy": correct / turns if turns else 1.0,
         "side_accuracy": correct_side / turns if turns else 1.0,
+        "word_speaker_accuracy": correct_words / heard if heard else 1.0,
         **_cause_rates(errors, turns),
         "seconds": seconds,
         "realtime_factor": seconds / audio if audio else 0.0,

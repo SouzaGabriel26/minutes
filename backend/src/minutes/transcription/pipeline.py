@@ -5,8 +5,9 @@ cancel safety.
 1. Legacy `.caf` recordings become WAV chunks.
 2. Audio preparation: header repair, then speaker-echo removal (`audio_prep/`).
 3. Speech to text, chunk by chunk (`transcription/stage.py`).
-4. Voice separation on the system audio (`voices/`). Optional: if it breaks, the
-   transcript still gets written with a single "Them".
+4. Voice separation on the system audio, then a check of each line's voice
+   (`voices/`). Optional: if it breaks, the transcript still gets written with a
+   single "Them".
 5. The merge into transcript.md (`transcription/merge.py`).
 6. Unless audio is kept, the audio is deleted, last and only once the transcript
    has a line, so a run cancelled at any point can be run again.
@@ -24,6 +25,7 @@ from minutes.ports.repository import MeetingId, MeetingRepository
 from minutes.ports.voice_engine import VoiceEngine
 from minutes.transcription.merge import merge_transcript
 from minutes.transcription.stage import transcribe_audio
+from minutes.voices.check import check_voices
 from minutes.voices.stage import separate_voices
 
 
@@ -35,6 +37,7 @@ class Engines:
     canceller: EchoCanceller | None  # None: speexdsp missing, the mic is kept as recorded
     recognizer: ChunkTranscriber
     voices: VoiceEngine | None  # None: voice separation off (an ablation), one "Them"
+    check_voices: bool = True  # False: labels as the diarizer gave them (an ablation)
 
 
 def remote_attendees(repo: MeetingRepository, meeting_id: MeetingId) -> int | None:
@@ -74,6 +77,8 @@ def transcribe_meeting(
         log('Voice separation off; the other side stays "Them"')
     else:
         _separate(repo, meeting_id, engines.voices, log)
+        if engines.check_voices:
+            _check(repo, meeting_id, engines.voices, log)
 
     log("STATUS Merging transcript")
     chunks = []
@@ -114,3 +119,11 @@ def _separate(
     except Exception as e:  # optional, like `diarize.py || echo ...` in transcribe.sh
         log(f"{type(e).__name__}: {e}")
         log('Voice separation failed; the other side stays "Them"')
+
+
+def _check(repo: MeetingRepository, meeting_id: MeetingId, voices: VoiceEngine, log: Log) -> None:
+    try:
+        check_voices(repo, meeting_id, voices, log)
+    except Exception as e:  # optional too: the labels voice separation gave stay
+        log(f"{type(e).__name__}: {e}")
+        log("Voice check failed; the voices stay as separated")

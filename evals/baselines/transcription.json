@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "date": "2026-12-17",
+  "date": "2026-12-22",
   "transcriber": "minutes transcribe",
   "environment": {
     "machine": "arm64",
@@ -14,15 +14,16 @@
         "wer": 0.1358,
         "wer_you": 0.0633,
         "wer_them": 0.1667,
-        "speaker_accuracy": 0.7273,
+        "speaker_accuracy": 0.8636,
         "side_accuracy": 0.9773,
+        "word_speaker_accuracy": 0.8875,
         "missing_turn": 0.0227,
         "wrong_side": 0.0,
-        "shared_line": 0.2045,
+        "shared_line": 0.1136,
         "split_voice": 0.0,
-        "merged_voices": 0.0455,
-        "seconds": 84.5581,
-        "realtime_factor": 0.4381
+        "merged_voices": 0.0,
+        "seconds": 232.0212,
+        "realtime_factor": 1.2022
       },
       "spread": {
         "wer": 0.0,
@@ -30,56 +31,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 44.8615,
-        "realtime_factor": 0.2324
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.1358,
           "wer_you": 0.0633,
           "wer_them": 0.1667,
-          "speaker_accuracy": 0.7273,
+          "speaker_accuracy": 0.8636,
           "side_accuracy": 0.9773,
+          "word_speaker_accuracy": 0.8875,
           "missing_turn": 0.0227,
           "wrong_side": 0.0,
-          "shared_line": 0.2045,
+          "shared_line": 0.1136,
           "split_voice": 0.0,
-          "merged_voices": 0.0455,
-          "seconds": 71.0095,
-          "realtime_factor": 0.3679
-        },
-        {
-          "wer": 0.1358,
-          "wer_you": 0.0633,
-          "wer_them": 0.1667,
-          "speaker_accuracy": 0.7273,
-          "side_accuracy": 0.9773,
-          "missing_turn": 0.0227,
-          "wrong_side": 0.0,
-          "shared_line": 0.2045,
-          "split_voice": 0.0,
-          "merged_voices": 0.0455,
-          "seconds": 68.9017,
-          "realtime_factor": 0.357
-        },
-        {
-          "wer": 0.1358,
-          "wer_you": 0.0633,
-          "wer_them": 0.1667,
-          "speaker_accuracy": 0.7273,
-          "side_accuracy": 0.9773,
-          "missing_turn": 0.0227,
-          "wrong_side": 0.0,
-          "shared_line": 0.2045,
-          "split_voice": 0.0,
-          "merged_voices": 0.0455,
-          "seconds": 113.7631,
-          "realtime_factor": 0.5894
+          "merged_voices": 0.0,
+          "seconds": 232.0212,
+          "realtime_factor": 1.2022
         }
       ]
     },
@@ -88,15 +63,16 @@
         "wer": 0.0113,
         "wer_you": 0.0,
         "wer_them": 0.0142,
-        "speaker_accuracy": 0.9231,
+        "speaker_accuracy": 1.0,
         "side_accuracy": 1.0,
+        "word_speaker_accuracy": 1.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
-        "shared_line": 0.0769,
+        "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 51.779,
-        "realtime_factor": 0.3923
+        "seconds": 116.2156,
+        "realtime_factor": 0.8804
       },
       "spread": {
         "wer": 0.0,
@@ -104,56 +80,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 27.7721,
-        "realtime_factor": 0.2104
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.0113,
           "wer_you": 0.0,
           "wer_them": 0.0142,
-          "speaker_accuracy": 0.9231,
+          "speaker_accuracy": 1.0,
           "side_accuracy": 1.0,
+          "word_speaker_accuracy": 1.0,
           "missing_turn": 0.0,
           "wrong_side": 0.0,
-          "shared_line": 0.0769,
+          "shared_line": 0.0,
           "split_voice": 0.0,
           "merged_voices": 0.0,
-          "seconds": 45.6246,
-          "realtime_factor": 0.3456
-        },
-        {
-          "wer": 0.0113,
-          "wer_you": 0.0,
-          "wer_them": 0.0142,
-          "speaker_accuracy": 0.9231,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.0769,
-          "split_voice": 0.0,
-          "merged_voices": 0.0,
-          "seconds": 40.9701,
-          "realtime_factor": 0.3104
-        },
-        {
-          "wer": 0.0113,
-          "wer_you": 0.0,
-          "wer_them": 0.0142,
-          "speaker_accuracy": 0.9231,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.0769,
-          "split_voice": 0.0,
-          "merged_voices": 0.0,
-          "seconds": 68.7422,
-          "realtime_factor": 0.5208
+          "seconds": 116.2156,
+          "realtime_factor": 0.8804
         }
       ]
     },
@@ -162,15 +112,16 @@
         "wer": 0.036,
         "wer_you": 0.0308,
         "wer_them": 0.0377,
-        "speaker_accuracy": 0.8167,
+        "speaker_accuracy": 0.9667,
         "side_accuracy": 1.0,
+        "word_speaker_accuracy": 0.976,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
-        "shared_line": 0.1167,
+        "shared_line": 0.0333,
         "split_voice": 0.0,
-        "merged_voices": 0.0667,
-        "seconds": 137.6848,
-        "realtime_factor": 0.4135
+        "merged_voices": 0.0,
+        "seconds": 280.8226,
+        "realtime_factor": 0.8433
       },
       "spread": {
         "wer": 0.0,
@@ -178,56 +129,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 81.1176,
-        "realtime_factor": 0.2436
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.036,
           "wer_you": 0.0308,
           "wer_them": 0.0377,
-          "speaker_accuracy": 0.8167,
+          "speaker_accuracy": 0.9667,
           "side_accuracy": 1.0,
+          "word_speaker_accuracy": 0.976,
           "missing_turn": 0.0,
           "wrong_side": 0.0,
-          "shared_line": 0.1167,
+          "shared_line": 0.0333,
           "split_voice": 0.0,
-          "merged_voices": 0.0667,
-          "seconds": 116.6929,
-          "realtime_factor": 0.3504
-        },
-        {
-          "wer": 0.036,
-          "wer_you": 0.0308,
-          "wer_them": 0.0377,
-          "speaker_accuracy": 0.8167,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.1167,
-          "split_voice": 0.0,
-          "merged_voices": 0.0667,
-          "seconds": 107.6219,
-          "realtime_factor": 0.3232
-        },
-        {
-          "wer": 0.036,
-          "wer_you": 0.0308,
-          "wer_them": 0.0377,
-          "speaker_accuracy": 0.8167,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.1167,
-          "split_voice": 0.0,
-          "merged_voices": 0.0667,
-          "seconds": 188.7395,
-          "realtime_factor": 0.5668
+          "merged_voices": 0.0,
+          "seconds": 280.8226,
+          "realtime_factor": 0.8433
         }
       ]
     },
@@ -236,15 +161,16 @@
         "wer": 0.055,
         "wer_you": 0.0711,
         "wer_them": 0.0468,
-        "speaker_accuracy": 0.8684,
+        "speaker_accuracy": 1.0,
         "side_accuracy": 1.0,
+        "word_speaker_accuracy": 1.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
-        "merged_voices": 0.1316,
-        "seconds": 105.1001,
-        "realtime_factor": 0.4255
+        "merged_voices": 0.0,
+        "seconds": 157.2249,
+        "realtime_factor": 0.6365
       },
       "spread": {
         "wer": 0.0,
@@ -252,56 +178,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 61.0603,
-        "realtime_factor": 0.2472
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.055,
           "wer_you": 0.0711,
           "wer_them": 0.0468,
-          "speaker_accuracy": 0.8684,
+          "speaker_accuracy": 1.0,
           "side_accuracy": 1.0,
+          "word_speaker_accuracy": 1.0,
           "missing_turn": 0.0,
           "wrong_side": 0.0,
           "shared_line": 0.0,
           "split_voice": 0.0,
-          "merged_voices": 0.1316,
-          "seconds": 91.6192,
-          "realtime_factor": 0.3709
-        },
-        {
-          "wer": 0.055,
-          "wer_you": 0.0711,
-          "wer_them": 0.0468,
-          "speaker_accuracy": 0.8684,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.1316,
-          "seconds": 81.3104,
-          "realtime_factor": 0.3292
-        },
-        {
-          "wer": 0.055,
-          "wer_you": 0.0711,
-          "wer_them": 0.0468,
-          "speaker_accuracy": 0.8684,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.1316,
-          "seconds": 142.3707,
-          "realtime_factor": 0.5764
+          "merged_voices": 0.0,
+          "seconds": 157.2249,
+          "realtime_factor": 0.6365
         }
       ]
     },
@@ -310,15 +210,16 @@
         "wer": 0.0807,
         "wer_you": 0.0847,
         "wer_them": 0.0794,
-        "speaker_accuracy": 0.9237,
+        "speaker_accuracy": 0.9831,
         "side_accuracy": 0.9915,
+        "word_speaker_accuracy": 1.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0085,
-        "shared_line": 0.0254,
+        "shared_line": 0.0085,
         "split_voice": 0.0,
-        "merged_voices": 0.0424,
-        "seconds": 296.3327,
-        "realtime_factor": 0.4071
+        "merged_voices": 0.0,
+        "seconds": 586.4293,
+        "realtime_factor": 0.8055
       },
       "spread": {
         "wer": 0.0,
@@ -326,56 +227,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 163.5384,
-        "realtime_factor": 0.2246
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.0807,
           "wer_you": 0.0847,
           "wer_them": 0.0794,
-          "speaker_accuracy": 0.9237,
+          "speaker_accuracy": 0.9831,
           "side_accuracy": 0.9915,
+          "word_speaker_accuracy": 1.0,
           "missing_turn": 0.0,
           "wrong_side": 0.0085,
-          "shared_line": 0.0254,
+          "shared_line": 0.0085,
           "split_voice": 0.0,
-          "merged_voices": 0.0424,
-          "seconds": 244.3175,
-          "realtime_factor": 0.3356
-        },
-        {
-          "wer": 0.0807,
-          "wer_you": 0.0847,
-          "wer_them": 0.0794,
-          "speaker_accuracy": 0.9237,
-          "side_accuracy": 0.9915,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0085,
-          "shared_line": 0.0254,
-          "split_voice": 0.0,
-          "merged_voices": 0.0424,
-          "seconds": 240.5711,
-          "realtime_factor": 0.3305
-        },
-        {
-          "wer": 0.0807,
-          "wer_you": 0.0847,
-          "wer_them": 0.0794,
-          "speaker_accuracy": 0.9237,
-          "side_accuracy": 0.9915,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0085,
-          "shared_line": 0.0254,
-          "split_voice": 0.0,
-          "merged_voices": 0.0424,
-          "seconds": 404.1094,
-          "realtime_factor": 0.5551
+          "merged_voices": 0.0,
+          "seconds": 586.4293,
+          "realtime_factor": 0.8055
         }
       ]
     },
@@ -384,15 +259,16 @@
         "wer": 0.0591,
         "wer_you": 0.1193,
         "wer_them": 0.0301,
-        "speaker_accuracy": 0.9318,
+        "speaker_accuracy": 0.9545,
         "side_accuracy": 0.9545,
+        "word_speaker_accuracy": 1.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0455,
         "shared_line": 0.0,
         "split_voice": 0.0,
-        "merged_voices": 0.0227,
-        "seconds": 125.1299,
-        "realtime_factor": 0.5347
+        "merged_voices": 0.0,
+        "seconds": 218.6024,
+        "realtime_factor": 0.9342
       },
       "spread": {
         "wer": 0.0,
@@ -400,56 +276,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 60.586,
-        "realtime_factor": 0.2589
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.0591,
           "wer_you": 0.1193,
           "wer_them": 0.0301,
-          "speaker_accuracy": 0.9318,
+          "speaker_accuracy": 0.9545,
           "side_accuracy": 0.9545,
+          "word_speaker_accuracy": 1.0,
           "missing_turn": 0.0,
           "wrong_side": 0.0455,
           "shared_line": 0.0,
           "split_voice": 0.0,
-          "merged_voices": 0.0227,
-          "seconds": 102.757,
-          "realtime_factor": 0.4391
-        },
-        {
-          "wer": 0.0591,
-          "wer_you": 0.1193,
-          "wer_them": 0.0301,
-          "speaker_accuracy": 0.9318,
-          "side_accuracy": 0.9545,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0455,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.0227,
-          "seconds": 109.2897,
-          "realtime_factor": 0.467
-        },
-        {
-          "wer": 0.0591,
-          "wer_you": 0.1193,
-          "wer_them": 0.0301,
-          "speaker_accuracy": 0.9318,
-          "side_accuracy": 0.9545,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0455,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.0227,
-          "seconds": 163.343,
-          "realtime_factor": 0.698
+          "merged_voices": 0.0,
+          "seconds": 218.6024,
+          "realtime_factor": 0.9342
         }
       ]
     },
@@ -460,13 +310,14 @@
         "wer_them": 0.1367,
         "speaker_accuracy": 0.9,
         "side_accuracy": 1.0,
+        "word_speaker_accuracy": 0.9883,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
-        "shared_line": 0.075,
+        "shared_line": 0.1,
         "split_voice": 0.0,
-        "merged_voices": 0.025,
-        "seconds": 84.3152,
-        "realtime_factor": 0.4324
+        "merged_voices": 0.0,
+        "seconds": 155.0282,
+        "realtime_factor": 0.795
       },
       "spread": {
         "wer": 0.0,
@@ -474,13 +325,14 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 38.4746,
-        "realtime_factor": 0.1973
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
@@ -489,41 +341,14 @@
           "wer_them": 0.1367,
           "speaker_accuracy": 0.9,
           "side_accuracy": 1.0,
+          "word_speaker_accuracy": 0.9883,
           "missing_turn": 0.0,
           "wrong_side": 0.0,
-          "shared_line": 0.075,
+          "shared_line": 0.1,
           "split_voice": 0.0,
-          "merged_voices": 0.025,
-          "seconds": 70.3173,
-          "realtime_factor": 0.3606
-        },
-        {
-          "wer": 0.1049,
-          "wer_you": 0.0339,
-          "wer_them": 0.1367,
-          "speaker_accuracy": 0.9,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.075,
-          "split_voice": 0.0,
-          "merged_voices": 0.025,
-          "seconds": 73.8366,
-          "realtime_factor": 0.3786
-        },
-        {
-          "wer": 0.1049,
-          "wer_you": 0.0339,
-          "wer_them": 0.1367,
-          "speaker_accuracy": 0.9,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.075,
-          "split_voice": 0.0,
-          "merged_voices": 0.025,
-          "seconds": 108.7918,
-          "realtime_factor": 0.5579
+          "merged_voices": 0.0,
+          "seconds": 155.0282,
+          "realtime_factor": 0.795
         }
       ]
     },
@@ -534,13 +359,14 @@
         "wer_them": 0.0485,
         "speaker_accuracy": 0.9444,
         "side_accuracy": 0.9444,
+        "word_speaker_accuracy": 1.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0556,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 80.4369,
-        "realtime_factor": 0.4905
+        "seconds": 126.6776,
+        "realtime_factor": 0.7724
       },
       "spread": {
         "wer": 0.0,
@@ -548,13 +374,14 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 43.674,
-        "realtime_factor": 0.2663
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
@@ -563,41 +390,14 @@
           "wer_them": 0.0485,
           "speaker_accuracy": 0.9444,
           "side_accuracy": 0.9444,
+          "word_speaker_accuracy": 1.0,
           "missing_turn": 0.0,
           "wrong_side": 0.0556,
           "shared_line": 0.0,
           "split_voice": 0.0,
           "merged_voices": 0.0,
-          "seconds": 63.0227,
-          "realtime_factor": 0.3843
-        },
-        {
-          "wer": 0.0629,
-          "wer_you": 0.0753,
-          "wer_them": 0.0485,
-          "speaker_accuracy": 0.9444,
-          "side_accuracy": 0.9444,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0556,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.0,
-          "seconds": 71.5912,
-          "realtime_factor": 0.4365
-        },
-        {
-          "wer": 0.0629,
-          "wer_you": 0.0753,
-          "wer_them": 0.0485,
-          "speaker_accuracy": 0.9444,
-          "side_accuracy": 0.9444,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0556,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.0,
-          "seconds": 106.6968,
-          "realtime_factor": 0.6506
+          "seconds": 126.6776,
+          "realtime_factor": 0.7724
         }
       ]
     },
@@ -608,13 +408,14 @@
         "wer_them": 0.0466,
         "speaker_accuracy": 1.0,
         "side_accuracy": 1.0,
+        "word_speaker_accuracy": 1.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 90.1173,
-        "realtime_factor": 0.4951
+        "seconds": 148.9733,
+        "realtime_factor": 0.8185
       },
       "spread": {
         "wer": 0.0,
@@ -622,13 +423,14 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 45.3018,
-        "realtime_factor": 0.2489
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
@@ -637,41 +439,14 @@
           "wer_them": 0.0466,
           "speaker_accuracy": 1.0,
           "side_accuracy": 1.0,
+          "word_speaker_accuracy": 1.0,
           "missing_turn": 0.0,
           "wrong_side": 0.0,
           "shared_line": 0.0,
           "split_voice": 0.0,
           "merged_voices": 0.0,
-          "seconds": 71.9664,
-          "realtime_factor": 0.3954
-        },
-        {
-          "wer": 0.0537,
-          "wer_you": 0.0599,
-          "wer_them": 0.0466,
-          "speaker_accuracy": 1.0,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.0,
-          "seconds": 81.1173,
-          "realtime_factor": 0.4457
-        },
-        {
-          "wer": 0.0537,
-          "wer_you": 0.0599,
-          "wer_them": 0.0466,
-          "speaker_accuracy": 1.0,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.0,
-          "seconds": 117.2682,
-          "realtime_factor": 0.6443
+          "seconds": 148.9733,
+          "realtime_factor": 0.8185
         }
       ]
     },
@@ -682,13 +457,14 @@
         "wer_them": 0.6203,
         "speaker_accuracy": 0.4615,
         "side_accuracy": 0.7885,
+        "word_speaker_accuracy": 0.6753,
         "missing_turn": 0.1538,
         "wrong_side": 0.0577,
         "shared_line": 0.3077,
         "split_voice": 0.0,
         "merged_voices": 0.0192,
-        "seconds": 45.9738,
-        "realtime_factor": 0.4068
+        "seconds": 87.8753,
+        "realtime_factor": 0.7777
       },
       "spread": {
         "wer": 0.0,
@@ -696,13 +472,14 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 11.2312,
-        "realtime_factor": 0.0994
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
@@ -711,41 +488,14 @@
           "wer_them": 0.6203,
           "speaker_accuracy": 0.4615,
           "side_accuracy": 0.7885,
+          "word_speaker_accuracy": 0.6753,
           "missing_turn": 0.1538,
           "wrong_side": 0.0577,
           "shared_line": 0.3077,
           "split_voice": 0.0,
           "merged_voices": 0.0192,
-          "seconds": 40.8086,
-          "realtime_factor": 0.3611
-        },
-        {
-          "wer": 0.4838,
-          "wer_you": 0.0692,
-          "wer_them": 0.6203,
-          "speaker_accuracy": 0.4615,
-          "side_accuracy": 0.7885,
-          "missing_turn": 0.1538,
-          "wrong_side": 0.0577,
-          "shared_line": 0.3077,
-          "split_voice": 0.0,
-          "merged_voices": 0.0192,
-          "seconds": 52.0398,
-          "realtime_factor": 0.4605
-        },
-        {
-          "wer": 0.4838,
-          "wer_you": 0.0692,
-          "wer_them": 0.6203,
-          "speaker_accuracy": 0.4615,
-          "side_accuracy": 0.7885,
-          "missing_turn": 0.1538,
-          "wrong_side": 0.0577,
-          "shared_line": 0.3077,
-          "split_voice": 0.0,
-          "merged_voices": 0.0192,
-          "seconds": 45.0731,
-          "realtime_factor": 0.3989
+          "seconds": 87.8753,
+          "realtime_factor": 0.7777
         }
       ]
     },
@@ -754,15 +504,16 @@
         "wer": 0.1396,
         "wer_you": 0.0759,
         "wer_them": 0.1667,
-        "speaker_accuracy": 0.7273,
+        "speaker_accuracy": 0.8636,
         "side_accuracy": 0.9773,
+        "word_speaker_accuracy": 0.8875,
         "missing_turn": 0.0227,
         "wrong_side": 0.0,
-        "shared_line": 0.2045,
+        "shared_line": 0.1136,
         "split_voice": 0.0,
-        "merged_voices": 0.0455,
-        "seconds": 75.6484,
-        "realtime_factor": 0.392
+        "merged_voices": 0.0,
+        "seconds": 161.7037,
+        "realtime_factor": 0.8378
       },
       "spread": {
         "wer": 0.0,
@@ -770,56 +521,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 16.7551,
-        "realtime_factor": 0.0868
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.1396,
           "wer_you": 0.0759,
           "wer_them": 0.1667,
-          "speaker_accuracy": 0.7273,
+          "speaker_accuracy": 0.8636,
           "side_accuracy": 0.9773,
+          "word_speaker_accuracy": 0.8875,
           "missing_turn": 0.0227,
           "wrong_side": 0.0,
-          "shared_line": 0.2045,
+          "shared_line": 0.1136,
           "split_voice": 0.0,
-          "merged_voices": 0.0455,
-          "seconds": 67.3688,
-          "realtime_factor": 0.3491
-        },
-        {
-          "wer": 0.1396,
-          "wer_you": 0.0759,
-          "wer_them": 0.1667,
-          "speaker_accuracy": 0.7273,
-          "side_accuracy": 0.9773,
-          "missing_turn": 0.0227,
-          "wrong_side": 0.0,
-          "shared_line": 0.2045,
-          "split_voice": 0.0,
-          "merged_voices": 0.0455,
-          "seconds": 84.1239,
-          "realtime_factor": 0.4359
-        },
-        {
-          "wer": 0.1396,
-          "wer_you": 0.0759,
-          "wer_them": 0.1667,
-          "speaker_accuracy": 0.7273,
-          "side_accuracy": 0.9773,
-          "missing_turn": 0.0227,
-          "wrong_side": 0.0,
-          "shared_line": 0.2045,
-          "split_voice": 0.0,
-          "merged_voices": 0.0455,
-          "seconds": 75.4526,
-          "realtime_factor": 0.3909
+          "merged_voices": 0.0,
+          "seconds": 161.7037,
+          "realtime_factor": 0.8378
         }
       ]
     },
@@ -828,15 +553,16 @@
         "wer": 0.0113,
         "wer_you": 0.0,
         "wer_them": 0.0142,
-        "speaker_accuracy": 0.9231,
+        "speaker_accuracy": 1.0,
         "side_accuracy": 1.0,
+        "word_speaker_accuracy": 1.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
-        "shared_line": 0.0769,
+        "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 47.7345,
-        "realtime_factor": 0.3616
+        "seconds": 115.0876,
+        "realtime_factor": 0.8719
       },
       "spread": {
         "wer": 0.0,
@@ -844,56 +570,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 9.6713,
-        "realtime_factor": 0.0733
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.0113,
           "wer_you": 0.0,
           "wer_them": 0.0142,
-          "speaker_accuracy": 0.9231,
+          "speaker_accuracy": 1.0,
           "side_accuracy": 1.0,
+          "word_speaker_accuracy": 1.0,
           "missing_turn": 0.0,
           "wrong_side": 0.0,
-          "shared_line": 0.0769,
+          "shared_line": 0.0,
           "split_voice": 0.0,
           "merged_voices": 0.0,
-          "seconds": 42.5968,
-          "realtime_factor": 0.3227
-        },
-        {
-          "wer": 0.0113,
-          "wer_you": 0.0,
-          "wer_them": 0.0142,
-          "speaker_accuracy": 0.9231,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.0769,
-          "split_voice": 0.0,
-          "merged_voices": 0.0,
-          "seconds": 52.2681,
-          "realtime_factor": 0.396
-        },
-        {
-          "wer": 0.0113,
-          "wer_you": 0.0,
-          "wer_them": 0.0142,
-          "speaker_accuracy": 0.9231,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.0769,
-          "split_voice": 0.0,
-          "merged_voices": 0.0,
-          "seconds": 48.3385,
-          "realtime_factor": 0.3662
+          "seconds": 115.0876,
+          "realtime_factor": 0.8719
         }
       ]
     },
@@ -902,15 +602,16 @@
         "wer": 0.0808,
         "wer_you": 0.2115,
         "wer_them": 0.0377,
-        "speaker_accuracy": 0.8167,
+        "speaker_accuracy": 0.9667,
         "side_accuracy": 1.0,
+        "word_speaker_accuracy": 0.976,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
-        "shared_line": 0.1167,
+        "shared_line": 0.0333,
         "split_voice": 0.0,
-        "merged_voices": 0.0667,
-        "seconds": 126.7014,
-        "realtime_factor": 0.3805
+        "merged_voices": 0.0,
+        "seconds": 269.817,
+        "realtime_factor": 0.8103
       },
       "spread": {
         "wer": 0.0,
@@ -918,56 +619,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 29.4862,
-        "realtime_factor": 0.0885
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.0808,
           "wer_you": 0.2115,
           "wer_them": 0.0377,
-          "speaker_accuracy": 0.8167,
+          "speaker_accuracy": 0.9667,
           "side_accuracy": 1.0,
+          "word_speaker_accuracy": 0.976,
           "missing_turn": 0.0,
           "wrong_side": 0.0,
-          "shared_line": 0.1167,
+          "shared_line": 0.0333,
           "split_voice": 0.0,
-          "merged_voices": 0.0667,
-          "seconds": 112.7618,
-          "realtime_factor": 0.3386
-        },
-        {
-          "wer": 0.0808,
-          "wer_you": 0.2115,
-          "wer_them": 0.0377,
-          "speaker_accuracy": 0.8167,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.1167,
-          "split_voice": 0.0,
-          "merged_voices": 0.0667,
-          "seconds": 142.248,
-          "realtime_factor": 0.4272
-        },
-        {
-          "wer": 0.0808,
-          "wer_you": 0.2115,
-          "wer_them": 0.0377,
-          "speaker_accuracy": 0.8167,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.1167,
-          "split_voice": 0.0,
-          "merged_voices": 0.0667,
-          "seconds": 125.0942,
-          "realtime_factor": 0.3757
+          "merged_voices": 0.0,
+          "seconds": 269.817,
+          "realtime_factor": 0.8103
         }
       ]
     },
@@ -976,15 +651,16 @@
         "wer": 0.0533,
         "wer_you": 0.066,
         "wer_them": 0.0468,
-        "speaker_accuracy": 0.8684,
+        "speaker_accuracy": 1.0,
         "side_accuracy": 1.0,
+        "word_speaker_accuracy": 1.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
-        "merged_voices": 0.1316,
-        "seconds": 95.2557,
-        "realtime_factor": 0.3857
+        "merged_voices": 0.0,
+        "seconds": 211.6743,
+        "realtime_factor": 0.857
       },
       "spread": {
         "wer": 0.0,
@@ -992,56 +668,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 19.2385,
-        "realtime_factor": 0.0779
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.0533,
           "wer_you": 0.066,
           "wer_them": 0.0468,
-          "speaker_accuracy": 0.8684,
+          "speaker_accuracy": 1.0,
           "side_accuracy": 1.0,
+          "word_speaker_accuracy": 1.0,
           "missing_turn": 0.0,
           "wrong_side": 0.0,
           "shared_line": 0.0,
           "split_voice": 0.0,
-          "merged_voices": 0.1316,
-          "seconds": 86.8451,
-          "realtime_factor": 0.3516
-        },
-        {
-          "wer": 0.0533,
-          "wer_you": 0.066,
-          "wer_them": 0.0468,
-          "speaker_accuracy": 0.8684,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.1316,
-          "seconds": 106.0836,
-          "realtime_factor": 0.4295
-        },
-        {
-          "wer": 0.0533,
-          "wer_you": 0.066,
-          "wer_them": 0.0468,
-          "speaker_accuracy": 0.8684,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.1316,
-          "seconds": 92.8383,
-          "realtime_factor": 0.3759
+          "merged_voices": 0.0,
+          "seconds": 211.6743,
+          "realtime_factor": 0.857
         }
       ]
     },
@@ -1050,15 +700,16 @@
         "wer": 0.0824,
         "wer_you": 0.0915,
         "wer_them": 0.0794,
-        "speaker_accuracy": 0.9153,
+        "speaker_accuracy": 0.9746,
         "side_accuracy": 0.9831,
+        "word_speaker_accuracy": 1.0,
         "missing_turn": 0.0085,
         "wrong_side": 0.0085,
-        "shared_line": 0.0254,
+        "shared_line": 0.0085,
         "split_voice": 0.0,
-        "merged_voices": 0.0424,
-        "seconds": 295.5951,
-        "realtime_factor": 0.406
+        "merged_voices": 0.0,
+        "seconds": 595.8413,
+        "realtime_factor": 0.8185
       },
       "spread": {
         "wer": 0.0,
@@ -1066,56 +717,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 17.7863,
-        "realtime_factor": 0.0244
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.0824,
           "wer_you": 0.0915,
           "wer_them": 0.0794,
-          "speaker_accuracy": 0.9153,
+          "speaker_accuracy": 0.9746,
           "side_accuracy": 0.9831,
+          "word_speaker_accuracy": 1.0,
           "missing_turn": 0.0085,
           "wrong_side": 0.0085,
-          "shared_line": 0.0254,
+          "shared_line": 0.0085,
           "split_voice": 0.0,
-          "merged_voices": 0.0424,
-          "seconds": 284.0476,
-          "realtime_factor": 0.3902
-        },
-        {
-          "wer": 0.0824,
-          "wer_you": 0.0915,
-          "wer_them": 0.0794,
-          "speaker_accuracy": 0.9153,
-          "side_accuracy": 0.9831,
-          "missing_turn": 0.0085,
-          "wrong_side": 0.0085,
-          "shared_line": 0.0254,
-          "split_voice": 0.0,
-          "merged_voices": 0.0424,
-          "seconds": 301.8339,
-          "realtime_factor": 0.4146
-        },
-        {
-          "wer": 0.0824,
-          "wer_you": 0.0915,
-          "wer_them": 0.0794,
-          "speaker_accuracy": 0.9153,
-          "side_accuracy": 0.9831,
-          "missing_turn": 0.0085,
-          "wrong_side": 0.0085,
-          "shared_line": 0.0254,
-          "split_voice": 0.0,
-          "merged_voices": 0.0424,
-          "seconds": 300.9039,
-          "realtime_factor": 0.4133
+          "merged_voices": 0.0,
+          "seconds": 595.8413,
+          "realtime_factor": 0.8185
         }
       ]
     },
@@ -1124,15 +749,16 @@
         "wer": 0.0628,
         "wer_you": 0.1307,
         "wer_them": 0.0301,
-        "speaker_accuracy": 0.9318,
+        "speaker_accuracy": 0.9545,
         "side_accuracy": 0.9545,
+        "word_speaker_accuracy": 1.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0455,
         "shared_line": 0.0,
         "split_voice": 0.0,
-        "merged_voices": 0.0227,
-        "seconds": 124.6495,
-        "realtime_factor": 0.5327
+        "merged_voices": 0.0,
+        "seconds": 161.7212,
+        "realtime_factor": 0.6911
       },
       "spread": {
         "wer": 0.0,
@@ -1140,56 +766,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 14.8114,
-        "realtime_factor": 0.0633
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.0628,
           "wer_you": 0.1307,
           "wer_them": 0.0301,
-          "speaker_accuracy": 0.9318,
+          "speaker_accuracy": 0.9545,
           "side_accuracy": 0.9545,
+          "word_speaker_accuracy": 1.0,
           "missing_turn": 0.0,
           "wrong_side": 0.0455,
           "shared_line": 0.0,
           "split_voice": 0.0,
-          "merged_voices": 0.0227,
-          "seconds": 127.7755,
-          "realtime_factor": 0.546
-        },
-        {
-          "wer": 0.0628,
-          "wer_you": 0.1307,
-          "wer_them": 0.0301,
-          "speaker_accuracy": 0.9318,
-          "side_accuracy": 0.9545,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0455,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.0227,
-          "seconds": 130.4922,
-          "realtime_factor": 0.5577
-        },
-        {
-          "wer": 0.0628,
-          "wer_you": 0.1307,
-          "wer_them": 0.0301,
-          "speaker_accuracy": 0.9318,
-          "side_accuracy": 0.9545,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0455,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.0227,
-          "seconds": 115.6808,
-          "realtime_factor": 0.4944
+          "merged_voices": 0.0,
+          "seconds": 161.7212,
+          "realtime_factor": 0.6911
         }
       ]
     },
@@ -1200,13 +800,14 @@
         "wer_them": 0.1367,
         "speaker_accuracy": 0.9,
         "side_accuracy": 1.0,
+        "word_speaker_accuracy": 0.9883,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
-        "shared_line": 0.075,
+        "shared_line": 0.1,
         "split_voice": 0.0,
-        "merged_voices": 0.025,
-        "seconds": 94.3149,
-        "realtime_factor": 0.4837
+        "merged_voices": 0.0,
+        "seconds": 163.6152,
+        "realtime_factor": 0.8391
       },
       "spread": {
         "wer": 0.0,
@@ -1214,13 +815,14 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 26.7206,
-        "realtime_factor": 0.137
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
@@ -1229,41 +831,14 @@
           "wer_them": 0.1367,
           "speaker_accuracy": 0.9,
           "side_accuracy": 1.0,
+          "word_speaker_accuracy": 0.9883,
           "missing_turn": 0.0,
           "wrong_side": 0.0,
-          "shared_line": 0.075,
+          "shared_line": 0.1,
           "split_voice": 0.0,
-          "merged_voices": 0.025,
-          "seconds": 85.9185,
-          "realtime_factor": 0.4406
-        },
-        {
-          "wer": 0.1049,
-          "wer_you": 0.0339,
-          "wer_them": 0.1367,
-          "speaker_accuracy": 0.9,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.075,
-          "split_voice": 0.0,
-          "merged_voices": 0.025,
-          "seconds": 111.8734,
-          "realtime_factor": 0.5737
-        },
-        {
-          "wer": 0.1049,
-          "wer_you": 0.0339,
-          "wer_them": 0.1367,
-          "speaker_accuracy": 0.9,
-          "side_accuracy": 1.0,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0,
-          "shared_line": 0.075,
-          "split_voice": 0.0,
-          "merged_voices": 0.025,
-          "seconds": 85.1528,
-          "realtime_factor": 0.4367
+          "merged_voices": 0.0,
+          "seconds": 163.6152,
+          "realtime_factor": 0.8391
         }
       ]
     },
@@ -1274,13 +849,14 @@
         "wer_them": 0.0485,
         "speaker_accuracy": 0.9444,
         "side_accuracy": 0.9444,
+        "word_speaker_accuracy": 1.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0556,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 82.4253,
-        "realtime_factor": 0.5026
+        "seconds": 129.3672,
+        "realtime_factor": 0.7888
       },
       "spread": {
         "wer": 0.0,
@@ -1288,13 +864,14 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 38.8889,
-        "realtime_factor": 0.2371
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
@@ -1303,41 +880,14 @@
           "wer_them": 0.0485,
           "speaker_accuracy": 0.9444,
           "side_accuracy": 0.9444,
+          "word_speaker_accuracy": 1.0,
           "missing_turn": 0.0,
           "wrong_side": 0.0556,
           "shared_line": 0.0,
           "split_voice": 0.0,
           "merged_voices": 0.0,
-          "seconds": 64.722,
-          "realtime_factor": 0.3946
-        },
-        {
-          "wer": 0.0629,
-          "wer_you": 0.0753,
-          "wer_them": 0.0485,
-          "speaker_accuracy": 0.9444,
-          "side_accuracy": 0.9444,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0556,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.0,
-          "seconds": 103.6109,
-          "realtime_factor": 0.6318
-        },
-        {
-          "wer": 0.0629,
-          "wer_you": 0.0753,
-          "wer_them": 0.0485,
-          "speaker_accuracy": 0.9444,
-          "side_accuracy": 0.9444,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0556,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.0,
-          "seconds": 78.943,
-          "realtime_factor": 0.4814
+          "seconds": 129.3672,
+          "realtime_factor": 0.7888
         }
       ]
     },
@@ -1348,13 +898,14 @@
         "wer_them": 0.0466,
         "speaker_accuracy": 0.9688,
         "side_accuracy": 0.9688,
+        "word_speaker_accuracy": 1.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0312,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 97.5868,
-        "realtime_factor": 0.5362
+        "seconds": 115.9063,
+        "realtime_factor": 0.6368
       },
       "spread": {
         "wer": 0.0,
@@ -1362,13 +913,14 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 48.0253,
-        "realtime_factor": 0.2639
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
@@ -1377,41 +929,14 @@
           "wer_them": 0.0466,
           "speaker_accuracy": 0.9688,
           "side_accuracy": 0.9688,
+          "word_speaker_accuracy": 1.0,
           "missing_turn": 0.0,
           "wrong_side": 0.0312,
           "shared_line": 0.0,
           "split_voice": 0.0,
           "merged_voices": 0.0,
-          "seconds": 76.7296,
-          "realtime_factor": 0.4216
-        },
-        {
-          "wer": 0.0902,
-          "wer_you": 0.129,
-          "wer_them": 0.0466,
-          "speaker_accuracy": 0.9688,
-          "side_accuracy": 0.9688,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0312,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.0,
-          "seconds": 124.755,
-          "realtime_factor": 0.6855
-        },
-        {
-          "wer": 0.0902,
-          "wer_you": 0.129,
-          "wer_them": 0.0466,
-          "speaker_accuracy": 0.9688,
-          "side_accuracy": 0.9688,
-          "missing_turn": 0.0,
-          "wrong_side": 0.0312,
-          "shared_line": 0.0,
-          "split_voice": 0.0,
-          "merged_voices": 0.0,
-          "seconds": 91.2759,
-          "realtime_factor": 0.5015
+          "seconds": 115.9063,
+          "realtime_factor": 0.6368
         }
       ]
     },
@@ -1422,13 +947,14 @@
         "wer_them": 0.6203,
         "speaker_accuracy": 0.4615,
         "side_accuracy": 0.7885,
+        "word_speaker_accuracy": 0.6753,
         "missing_turn": 0.1538,
         "wrong_side": 0.0577,
         "shared_line": 0.3077,
         "split_voice": 0.0,
         "merged_voices": 0.0192,
-        "seconds": 54.8528,
-        "realtime_factor": 0.4854
+        "seconds": 72.4672,
+        "realtime_factor": 0.6413
       },
       "spread": {
         "wer": 0.0,
@@ -1436,13 +962,14 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 20.8613,
-        "realtime_factor": 0.1846
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
@@ -1451,41 +978,14 @@
           "wer_them": 0.6203,
           "speaker_accuracy": 0.4615,
           "side_accuracy": 0.7885,
+          "word_speaker_accuracy": 0.6753,
           "missing_turn": 0.1538,
           "wrong_side": 0.0577,
           "shared_line": 0.3077,
           "split_voice": 0.0,
           "merged_voices": 0.0192,
-          "seconds": 46.3619,
-          "realtime_factor": 0.4103
-        },
-        {
-          "wer": 0.4762,
-          "wer_you": 0.0385,
-          "wer_them": 0.6203,
-          "speaker_accuracy": 0.4615,
-          "side_accuracy": 0.7885,
-          "missing_turn": 0.1538,
-          "wrong_side": 0.0577,
-          "shared_line": 0.3077,
-          "split_voice": 0.0,
-          "merged_voices": 0.0192,
-          "seconds": 67.2232,
-          "realtime_factor": 0.5949
-        },
-        {
-          "wer": 0.4762,
-          "wer_you": 0.0385,
-          "wer_them": 0.6203,
-          "speaker_accuracy": 0.4615,
-          "side_accuracy": 0.7885,
-          "missing_turn": 0.1538,
-          "wrong_side": 0.0577,
-          "shared_line": 0.3077,
-          "split_voice": 0.0,
-          "merged_voices": 0.0192,
-          "seconds": 50.9732,
-          "realtime_factor": 0.4511
+          "seconds": 72.4672,
+          "realtime_factor": 0.6413
         }
       ]
     },
@@ -1494,15 +994,16 @@
         "wer": 0.1067,
         "wer_you": 0.0807,
         "wer_them": 0.1182,
-        "speaker_accuracy": 0.8429,
+        "speaker_accuracy": 0.9041,
         "side_accuracy": 0.9633,
+        "word_speaker_accuracy": 0.9743,
         "missing_turn": 0.0194,
         "wrong_side": 0.0173,
-        "shared_line": 0.0816,
+        "shared_line": 0.0571,
         "split_voice": 0.0,
-        "merged_voices": 0.0388,
-        "seconds": 2196.1921,
-        "realtime_factor": 0.4356
+        "merged_voices": 0.002,
+        "seconds": 4107.0714,
+        "realtime_factor": 0.8146
       },
       "spread": {
         "wer": 0.0,
@@ -1510,56 +1011,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 610.2876,
-        "realtime_factor": 0.121
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.1067,
           "wer_you": 0.0807,
           "wer_them": 0.1182,
-          "speaker_accuracy": 0.8429,
+          "speaker_accuracy": 0.9041,
           "side_accuracy": 0.9633,
+          "word_speaker_accuracy": 0.9743,
           "missing_turn": 0.0194,
           "wrong_side": 0.0173,
-          "shared_line": 0.0816,
+          "shared_line": 0.0571,
           "split_voice": 0.0,
-          "merged_voices": 0.0388,
-          "seconds": 1913.2633,
-          "realtime_factor": 0.3795
-        },
-        {
-          "wer": 0.1067,
-          "wer_you": 0.0807,
-          "wer_them": 0.1182,
-          "speaker_accuracy": 0.8429,
-          "side_accuracy": 0.9633,
-          "missing_turn": 0.0194,
-          "wrong_side": 0.0173,
-          "shared_line": 0.0816,
-          "split_voice": 0.0,
-          "merged_voices": 0.0388,
-          "seconds": 2151.7619,
-          "realtime_factor": 0.4268
-        },
-        {
-          "wer": 0.1067,
-          "wer_you": 0.0807,
-          "wer_them": 0.1182,
-          "speaker_accuracy": 0.8429,
-          "side_accuracy": 0.9633,
-          "missing_turn": 0.0194,
-          "wrong_side": 0.0173,
-          "shared_line": 0.0816,
-          "split_voice": 0.0,
-          "merged_voices": 0.0388,
-          "seconds": 2523.5509,
-          "realtime_factor": 0.5005
+          "merged_voices": 0.002,
+          "seconds": 4107.0714,
+          "realtime_factor": 0.8146
         }
       ]
     },
@@ -1568,15 +1043,16 @@
         "wer": 0.1023,
         "wer_you": 0.0664,
         "wer_them": 0.1182,
-        "speaker_accuracy": 0.8449,
+        "speaker_accuracy": 0.9061,
         "side_accuracy": 0.9653,
+        "word_speaker_accuracy": 0.9743,
         "missing_turn": 0.0184,
         "wrong_side": 0.0163,
-        "shared_line": 0.0816,
+        "shared_line": 0.0571,
         "split_voice": 0.0,
-        "merged_voices": 0.0388,
-        "seconds": 1101.4277,
-        "realtime_factor": 0.4369
+        "merged_voices": 0.002,
+        "seconds": 2109.8703,
+        "realtime_factor": 0.8369
       },
       "spread": {
         "wer": 0.0,
@@ -1584,56 +1060,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 540.7621,
-        "realtime_factor": 0.2145
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.1023,
           "wer_you": 0.0664,
           "wer_them": 0.1182,
-          "speaker_accuracy": 0.8449,
+          "speaker_accuracy": 0.9061,
           "side_accuracy": 0.9653,
+          "word_speaker_accuracy": 0.9743,
           "missing_turn": 0.0184,
           "wrong_side": 0.0163,
-          "shared_line": 0.0816,
+          "shared_line": 0.0571,
           "split_voice": 0.0,
-          "merged_voices": 0.0388,
-          "seconds": 918.1357,
-          "realtime_factor": 0.3642
-        },
-        {
-          "wer": 0.1023,
-          "wer_you": 0.0664,
-          "wer_them": 0.1182,
-          "speaker_accuracy": 0.8449,
-          "side_accuracy": 0.9653,
-          "missing_turn": 0.0184,
-          "wrong_side": 0.0163,
-          "shared_line": 0.0816,
-          "split_voice": 0.0,
-          "merged_voices": 0.0388,
-          "seconds": 927.2497,
-          "realtime_factor": 0.3678
-        },
-        {
-          "wer": 0.1023,
-          "wer_you": 0.0664,
-          "wer_them": 0.1182,
-          "speaker_accuracy": 0.8449,
-          "side_accuracy": 0.9653,
-          "missing_turn": 0.0184,
-          "wrong_side": 0.0163,
-          "shared_line": 0.0816,
-          "split_voice": 0.0,
-          "merged_voices": 0.0388,
-          "seconds": 1458.8978,
-          "realtime_factor": 0.5787
+          "merged_voices": 0.002,
+          "seconds": 2109.8703,
+          "realtime_factor": 0.8369
         }
       ]
     },
@@ -1642,15 +1092,16 @@
         "wer": 0.1111,
         "wer_you": 0.095,
         "wer_them": 0.1182,
-        "speaker_accuracy": 0.8408,
+        "speaker_accuracy": 0.902,
         "side_accuracy": 0.9612,
+        "word_speaker_accuracy": 0.9743,
         "missing_turn": 0.0204,
         "wrong_side": 0.0184,
-        "shared_line": 0.0816,
+        "shared_line": 0.0571,
         "split_voice": 0.0,
-        "merged_voices": 0.0388,
-        "seconds": 1094.7643,
-        "realtime_factor": 0.4343
+        "merged_voices": 0.002,
+        "seconds": 1997.2011,
+        "realtime_factor": 0.7922
       },
       "spread": {
         "wer": 0.0,
@@ -1658,56 +1109,30 @@
         "wer_them": 0.0,
         "speaker_accuracy": 0.0,
         "side_accuracy": 0.0,
+        "word_speaker_accuracy": 0.0,
         "missing_turn": 0.0,
         "wrong_side": 0.0,
         "shared_line": 0.0,
         "split_voice": 0.0,
         "merged_voices": 0.0,
-        "seconds": 229.3846,
-        "realtime_factor": 0.091
+        "seconds": 0.0,
+        "realtime_factor": 0.0
       },
       "runs": [
         {
           "wer": 0.1111,
           "wer_you": 0.095,
           "wer_them": 0.1182,
-          "speaker_accuracy": 0.8408,
+          "speaker_accuracy": 0.902,
           "side_accuracy": 0.9612,
+          "word_speaker_accuracy": 0.9743,
           "missing_turn": 0.0204,
           "wrong_side": 0.0184,
-          "shared_line": 0.0816,
+          "shared_line": 0.0571,
           "split_voice": 0.0,
-          "merged_voices": 0.0388,
-          "seconds": 995.1277,
-          "realtime_factor": 0.3947
-        },
-        {
-          "wer": 0.1111,
-          "wer_you": 0.095,
-          "wer_them": 0.1182,
-          "speaker_accuracy": 0.8408,
-          "side_accuracy": 0.9612,
-          "missing_turn": 0.0204,
-          "wrong_side": 0.0184,
-          "shared_line": 0.0816,
-          "split_voice": 0.0,
-          "merged_voices": 0.0388,
-          "seconds": 1224.5122,
-          "realtime_factor": 0.4857
-        },
-        {
-          "wer": 0.1111,
-          "wer_you": 0.095,
-          "wer_them": 0.1182,
-          "speaker_accuracy": 0.8408,
-          "side_accuracy": 0.9612,
-          "missing_turn": 0.0204,
-          "wrong_side": 0.0184,
-          "shared_line": 0.0816,
-          "split_voice": 0.0,
-          "merged_voices": 0.0388,
-          "seconds": 1064.6531,
-          "realtime_factor": 0.4223
+          "merged_voices": 0.002,
+          "seconds": 1997.2011,
+          "realtime_factor": 0.7922
         }
       ]
     }

@@ -84,14 +84,20 @@ only compete for it. While a meeting is recording, queued transcriptions wait un
    merged until it fits, since the usual fault is one person split in two. One file at a time keeps
    memory near 550 MB, however long the meeting. Results go to `audio/speakers/` and are reused if the
    job is cancelled and started again. Without `speech` installed, this step is skipped.
-7. The merge (`transcription/merge.py`) puts both channels on one timeline. It drops Whisper repetition loops and "You" lines
+7. **Voice check** (`voices/check.py`): the diarizer sometimes gives a clean line, one person speaking
+   for a few seconds, to somebody else. When there are two or more voices, each Whisper line of half a
+   second or more gets its own voice embedding and is compared with the average of each voice's lines;
+   a line that sounds clearly more like another voice moves to it. It runs `speech embed-speaker` once
+   per line, and the embeddings are cached with the rest of the voice separation.
+8. The merge (`transcription/merge.py`) puts both channels on one timeline. It drops Whisper repetition loops and "You" lines
    that echo what the other side said at the same moment (your mic hearing your speakers). Each line
    from the system audio goes to the voice that speaks most during it: **Them (Speaker 1)**,
    **Them (Speaker 2)**…, numbered in order of appearance, or just **Them** when only one voice was
    found. Consecutive lines from the same speaker are joined.
 
 It runs at low priority. A real 30-minute call took about 6 minutes on an M2, about 2 of them to
-separate the voices. No audio leaves your Mac, but `speech` needs the network each time it starts,
+separate the voices, before the voice check existed; the check adds roughly a tenth of the
+meeting's length (about 3 minutes here) when there are two or more remote voices. No audio leaves your Mac, but `speech` needs the network each time it starts,
 even with its models downloaded: it checks each model against the Hugging Face Hub and retries for
 about 2 minutes before giving up. So the job first checks, in at most 3 seconds, that the Hub answers;
 offline it skips voice separation at once (files separated on an earlier run keep their voices), and
@@ -99,7 +105,8 @@ the rest of the transcript keeps a single "Them". The attendee count caps only t
 across files: passing it to `speech` as `--max-speakers` made it merge different people inside a file
 (speaker accuracy 71% against 86% with the linking cap alone, on the multi-person fixtures). The
 transcription eval warns next to a run whose voice separation stopped or skipped files,
-since their lines score as a single "Them".
+since their lines score as a single "Them", and next to one whose voice check did, since those
+lines keep the diarizer's voice.
 
 Voice separation tested at 9–12% diarization error on a 5-minute synthetic four-person meeting in
 Portuguese (clean and call-quality audio) and 16% on a 30-minute one, and found both people on the
@@ -125,6 +132,10 @@ uv run --directory backend minutes eval transcription
    words, and each remote participant is matched to one `Them (Speaker N)` label. **Side
    accuracy** only asks whether the turn landed on You or Them. A turn missing from the
    transcript counts as wrong.
+   **Word speaker accuracy** is the same question asked per word: of the remote words the transcript
+   got right, the share under the right person. It does not depend on where lines break, so it tells
+   a real gain from one that only moved line breaks. Without the voice check it is 90.6% on
+   headset, with it 97.4%.
    Each wrong turn also gets one cause, printed as a share of all turns: `missing_turn` (no line
    holds its words), `wrong_side` (You vs Them), `shared_line` (its line also holds another
    person's words), `split_voice` (an extra label no participant was mapped to) and
@@ -134,36 +145,38 @@ uv run --directory backend minutes eval transcription
    0.5 points of WER, 2 points of accuracy, and 25% of the time but no less than 2 s or 0.02
    time/audio). `--save` writes the baseline.
 5. **Ablation:** `--without echo`, `--without vad` (Whisper hears fixed 28 s windows of the whole
-   file) or `--without voices` (one "Them") turns a step off, to see what it is worth. The table
+   file), `--without voices` (one "Them") or `--without voice-check` (labels as the diarizer gave
+   them) turns a step off, to see what it is worth. The table
    compares the run with the baseline as usual, but a worse number is the result, not a failure;
    the run goes to `fixtures/rendered/eval/transcription-without-<steps>.json`.
 
-Baseline (`evals/baselines/transcription.json`, 2026-12-17, `minutes transcribe` with the
+Baseline (`evals/baselines/transcription.json`, 2026-12-22, `minutes transcribe` with the
 fixtures' attendees, Apple M2,
-`ggml-large-v3-turbo-q5_0`, 10 fixtures × 2 variants × 3 runs):
+`ggml-large-v3-turbo-q5_0`, 10 fixtures × 2 variants × 1 run):
 
-| | WER | WER You | WER Them | Speaker | Side | Time / audio |
-|---|---|---|---|---|---|---|
-| headset | 10.2% | 6.6% | 11.8% | 84% | 97% | 0.44 |
-| speakers | 11.1% | 9.5% | 11.8% | 84% | 96% | 0.43 |
-| all | 10.7% | 8.1% | 11.8% | 84% | 96% | 0.44 |
+| | WER | WER You | WER Them | Speaker | Speaker, per word | Side | Time / audio |
+|---|---|---|---|---|---|---|---|
+| headset | 10.2% | 6.6% | 11.8% | 91% | 97% | 97% | 0.84 |
+| speakers | 11.1% | 9.5% | 11.8% | 90% | 97% | 96% | 0.79 |
+| all | 10.7% | 8.1% | 11.8% | 90% | 97% | 96% | 0.81 |
 
 The six first fixtures alone scored 6.8% WER, 86% speaker and 99% side accuracy (2026-12-15);
 the four harder ones added in PRD 4 (#94) account for the difference, overlap-en most of all.
-The time per audio second is higher than the 0.30 of the six-fixture run because the Mac was
-busy during part of the baseline (its spread across the three runs is 0.12); the three recorded
-runs since measured 0.30 to 0.33.
+The time of this baseline is not typical: the Mac was busy, and the recorded run made right after it
+measured 0.42. The recorded runs before the voice check measured 0.30 to 0.33, so the check costs
+roughly 0.1 of the audio's length. A time regression is judged against the busy run's time, so it
+has to be large to show.
 
 | Fixture | WER headset | WER speakers | Speaker headset | Speaker speakers |
 |---|---|---|---|---|
-| crosstalk-pt | 13.6% | 14.0% | 73% | 73% |
-| daily-en | 1.1% | 1.1% | 92% | 92% |
-| group-en | 3.6% | 8.1% | 82% | 82% |
-| interview-pt | 5.5% | 5.3% | 87% | 87% |
+| crosstalk-pt | 13.6% | 14.0% | 86% | 86% |
+| daily-en | 1.1% | 1.1% | 100% | 100% |
+| group-en | 3.6% | 8.1% | 97% | 97% |
+| interview-pt | 5.5% | 5.3% | 100% | 100% |
 | one-on-one-en | 6.3% | 6.3% | 94% | 94% |
 | one-on-one-pt | 5.4% | 9.0% | 100% | 97% |
-| long-pt | 8.1% | 8.2% | 92% | 92% |
-| names-pt | 5.9% | 6.3% | 93% | 93% |
+| long-pt | 8.1% | 8.2% | 98% | 97% |
+| names-pt | 5.9% | 6.3% | 95% | 95% |
 | noisy-call-en | 10.5% | 10.5% | 90% | 90% |
 | overlap-en | 48.4% | 47.6% | 46% | 46% |
 
@@ -172,18 +185,17 @@ runs since measured 0.30 to 0.33.
   its turns lost and 31% on a line shared with another person. The degraded call line of
   noisy-call-en costs less (10.5%), and the long meeting and the ambiguous names transcribe like
   the six first fixtures.
-- The three runs gave identical transcripts: only the time moved (by up to 164 s between runs on
-  one fixture, while the Mac was busy), so quality changes are measured against the minimum tolerances.
+- Runs score the same (three in the 2026-12-17 baseline, and the recorded run after this
+  one): only the time moves, so quality changes are measured against the minimum tolerances.
 - People talking over each other cost the most: crosstalk-pt doubles the WER, 16.7% on the
   system audio, where the overlapping voices share one channel. Part of that is word order: when
   Whisper splits one voice's turn around another's, the moved words count as errors.
 - Echo hurts the mic, not the other side: with speakers, `You` goes from 6.6% to 9.5% WER,
   mostly in group-en (3% to 21%) and one-on-one-pt (6% to 13%), while `Them` stays at 11.8%.
-- Turns almost always land on the right side (96%), and 84% on the right remote voice (74%
-  on six fixtures before Phase 3 capped the voices at the attendees, 86% after). No voice is split in two any more. What is
-  left is mostly a line that holds two people's words (`shared_line`, 8% of turns, 20% of
-  crosstalk-pt's and 31% of overlap-en's) and a voice merged into another person's label
-  (`merged_voices`, 4%).
+- Turns almost always land on the right side (96%), and 90% on the right remote voice
+  (84% before the voice check; on six fixtures, 74% before Phase 3 capped the voices at the attendees
+  and 86% after). No voice is split in two any more. What is left is mostly a line that holds two
+  people's words (`shared_line`, 6% of turns, 11% of crosstalk-pt's and 31% of overlap-en's).
 
 Known limits: `say` voices are cleaner and more regular than people on a call, so real meetings
 will score worse. Ten fixtures are still a small sample. Side accuracy is not purely echo: a lost turn,
@@ -326,22 +338,26 @@ truth left out (Luis doing the export after the Northwind fix, and the go-live d
 one-on-one-en), so they were added to the dataset. With a perfect score on ideal transcripts,
 this eval now mainly guards against regressions; the harder test is real transcripts.
 
-Baseline on real transcripts (`evals/baselines/summary.headset.json`, 2026-12-17, summary and
+Baseline on real transcripts (`evals/baselines/summary.headset.json`, 2026-12-22, summary and
 judge `claude-opus-5-5`, the headset transcripts of the transcription baseline above, 10 fixtures,
 5 repeats):
 
 | | Precision | Recall | Found | Summary bullets |
 |---|---|---|---|---|
-| Action items (judge, first repeat) | 0.88 | 0.89 | 50 / 56 | 57 |
-| Action items, by quote and owner (mean of 5) | 0.80 | 0.81 | | |
+| Action items (judge, first repeat) | 0.96 | 0.96 | 54 / 56 | 56 |
+| Action items, by quote and owner (mean of 5) | 0.90 | 0.89 | | |
 | Speaker names | accuracy 0.97 | precision 1.00 | 28 / 29 labels | 28 shown |
 
+Before the voice check (2026-12-17) this was 0.88 / 0.89 (50 / 56) by the judge and 0.80 / 0.81 by
+quote and owner. Both misses left are in overlap-en, where the lines that state them were lost or
+garbled under other voices.
+
 On the six first fixtures (2026-12-15) this was 0.93 / 0.93 (26 / 28) with names at 0.93 / 1.00
-(13 / 14 labels). Before Phase 3 this was 0.89 (25 / 28, 2026-12-14). Both misses left are the same fault: the
+(13 / 14 labels). Before Phase 3 this was 0.89 (25 / 28, 2026-12-14). Both misses were then the same fault: the
 summary found the task but gave it to the wrong person, because voice separation put the line
 under another person's label (crosstalk-pt, where two voices share the line) or under a label it
 could not name (group-en). Each one counts as a missed item and an extra bullet. Every task was
-found by quote, so on these fixtures the gap comes from speaker attribution, not from word errors
+found by quote, so on those fixtures the gap came from speaker attribution, not from word errors
 or from the summary.
 
 ```bash
@@ -537,10 +553,10 @@ Today's baselines:
 | Baseline | Number |
 |---|---|
 | Transcription WER (10 fixtures, both variants) | 10.7% (headset 10.2%, speakers 11.1%) |
-| Speaker accuracy / side accuracy | 84% / 96% |
-| Transcription time / audio length (Apple M2, recorded runs) | 0.30 |
+| Speaker accuracy / per word / side accuracy | 90% / 97% / 96% |
+| Transcription time / audio length (Apple M2, recorded run) | 0.42 |
 | Summary action items, on ideal transcripts | judge 0.95 / 1.00 (56 / 56); by quote and owner 0.85 / 0.91 |
-| Summary action items, on real headset transcripts | judge 0.88 / 0.89 (50 / 56); by quote and owner 0.80 / 0.81 |
+| Summary action items, on real headset transcripts | judge 0.96 / 0.96 (54 / 56); by quote and owner 0.90 / 0.89 |
 | Speaker names, on real headset transcripts | accuracy 0.97, precision 1.00 (28 / 29 labels) |
 
 `minutes eval` runs the transcription eval, then the summary eval on ideal transcripts and on the
@@ -671,7 +687,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: every eval below, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
-| `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`) and the clustering of voices across files (`linking.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |
+| `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`), the clustering of voices across files (`linking.py`) and the second look at each line's voice (`check.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |
 | `docs/granola-research.md` | How Granola works, from inspecting the installed app |
 | `docs/ideas.md` | Feature ideas and the decisions taken on each (Portuguese) |
 | `docs/stack.md` | Stack choices for the Python backend (`uv`, `pytest`, `ruff`, dataclasses/Pydantic, Typer) |

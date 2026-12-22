@@ -20,11 +20,13 @@ Started: 2026-11-19T14:00:00Z
 
 **[00:01:12] Them (Speaker 1):** So realistically we can't do a flying mode and workspaces in the same quarter?
 
-**[00:01:17] Them (Speaker 2):** Not with this team, no. Can I make the case for a flying mode for a second? The reviews are brutal. - People use the app on the train and it just... - I know, I read them. - It just shows a spinner. That's what most people complain about.
+**[00:01:17] Them (Speaker 3):** Not with this team, no.
+
+**[00:01:19] Them (Speaker 2):** Can I make the case for a flying mode for a second? The reviews are brutal. - People use the app on the train and it just... - I know, I read them. - It just shows a spinner. That's what most people complain about.
 
 **[00:01:30] You:** What if we did a lighter version, like caching the last data you saw, read only, no editing offline.
 
-**[00:01:37] Them (Speaker 4):** That's much easier. A read-only cache is maybe three or four weeks.
+**[00:01:37] Them (Speaker 3):** That's much easier. A read-only cache is maybe three or four weeks.
 
 **[00:01:42] Them (Speaker 2):** I'd take that. It fixes the spinner problem for most people.
 
@@ -44,11 +46,11 @@ Started: 2026-11-19T14:00:00Z
 
 **[00:02:24] You:** Right, and billing is exactly what Workspaces touches.
 
-**[00:02:27] Them (Speaker 4):** Could we get a contractor to cover for her?
+**[00:02:27] Them (Speaker 1):** Could we get a contractor to cover for her?
 
 **[00:02:30] You:** I looked into it. Onboarding someone to billing would take a month at least, and there's no approved budget. I don't think it's worth it.
 
-**[00:02:38] Them (Speaker 4):** Okay, agreed. We won't bring in a contractor.
+**[00:02:38] Them (Speaker 1):** Okay, agreed. We won't bring in a contractor.
 
 **[00:02:42] Them (Speaker 3):** Could Priscilla do a handover on billing before she leaves?
 
@@ -56,13 +58,19 @@ Started: 2026-11-19T14:00:00Z
 
 **[00:02:54] Them (Speaker 4):** Sure, happy too.
 
-**[00:02:56] Them (Speaker 3):** So with one person less, what do we drop? Without Priscilla, workspaces takes the whole quarter for me and Luis. The cash would have to wait.
+**[00:02:56] Them (Speaker 2):** So with one person less, what do we drop?
+
+**[00:02:59] Them (Speaker 3):** Without Priscilla, workspaces takes the whole quarter for me and Luis. The cash would have to wait.
 
 **[00:03:05] You:** Let's hold that thought, before we decide. Maya, there's the north wind escalation too, right?
 
 **[00:03:12] Them (Speaker 1):** Yes, Northwind is our biggest customer, and their monthly reports take over a minute to load. Their CTO emailed our CEO on Monday.
 
-**[00:03:21] Them (Speaker 4):** I looked at it yesterday. It's one query doing a full scan on the events table. It's not a big fix. It needs an index and a rewrite of the query. How long? Two or three days, plus testing on a copy of their data.
+**[00:03:21] Them (Speaker 4):** I looked at it yesterday. It's one query doing a full scan on the events table. It's not a big fix. It needs an index and a rewrite of the query.
+
+**[00:03:31] Them (Speaker 1):** How long?
+
+**[00:03:33] Them (Speaker 4):** Two or three days, plus testing on a copy of their data.
 
 **[00:03:37] You:** Then that comes first, before any of the new work starts. Luis, can you own it?
 
@@ -82,7 +90,7 @@ Started: 2026-11-19T14:00:00Z
 
 **[00:04:15] You:** so here's the proposal export goes first in the first two weeks because it's small and three customers are waiting then workspaces is the main project for the quarter with way and louise and the read only cash waits until someone is free
 
-**[00:04:30] Them (Speaker 4):** I'm not thrilled about the cache waiting, but I get it.
+**[00:04:30] Them (Speaker 2):** I'm not thrilled about the cache waiting, but I get it.
 
 **[00:04:34] Them (Speaker 3):** One thing, export should come after the Northwind fix, since it's Louise either way.
 
@@ -90,12 +98,18 @@ Started: 2026-11-19T14:00:00Z
 
 **[00:04:46] Them (Speaker 1):** That works. Ok. Let's make it official. Next quarter. CSV export ships first, then team workspaces is the main project, and the read-only offline cache waits until the quarter after.
 
-**[00:05:00] Them (Speaker 2):** okay then i'll have the first workspace designs ready by december 4th so engineering isn't waiting on me and i'll write the technical design for workspace permissions i can have a draft by december 1st
+**[00:05:00] Them (Speaker 2):** okay then i'll have the first workspace designs ready by december 4th so engineering isn't waiting on me and i'll write the technical design for
 
-**[00:05:13] Them (Speaker 4):** could we review the designs and the take doc in the same session it would save one review for both
+**[00:05:08] Them (Speaker 3):** workspace permissions i can have a draft by december 1st
+
+**[00:05:13] Them (Speaker 4):** could we review the designs and the take doc in the same session
+
+**[00:05:16] Them (Speaker 1):** it would save one review for both
 
 **[00:05:19] You:** Okay, I think that's everything. Maya, anything else?
 
 **[00:05:24] Them (Speaker 1):** just that i'll send a summary of the plan to leadership tomorrow
 
-**[00:05:27] Them (Speaker 2):** Thanks, everyone. Thanks, bye.
+**[00:05:27] Them (Speaker 2):** Thanks, everyone.
+
+**[00:05:29] Them (Speaker 3):** Thanks, bye.

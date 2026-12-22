@@ -44,7 +44,7 @@ LAST_RUN_NAME = "transcription-last.json"
 # Three runs show whether the output moves at all, at three times the cost of one.
 DEFAULT_RUNS = 3
 # Shown in the comparison table: one rate per question the eval answers.
-SHOWN = ("wer", "speaker_accuracy", "realtime_factor")
+SHOWN = ("wer", "speaker_accuracy", "word_speaker_accuracy", "realtime_factor")
 
 
 # The name written into the run's `transcriber` field. Baselines saved before the
@@ -58,6 +58,7 @@ class Stage(StrEnum):
     ECHO = "echo"  # speexdsp echo removal on the mic: it matters on the speakers variant
     VAD = "vad"  # Silero VAD: Whisper hears fixed 28 s windows of the whole file instead
     VOICES = "voices"  # voice separation: the other side stays a single "Them"
+    VOICE_CHECK = "voice-check"  # the second look at the voice of each line
 
 
 def transcription(
@@ -163,12 +164,21 @@ def run_eval(
     return EvalReport(date.today(), name, machine_environment(), summarize(per_run))
 
 
-VOICE_TROUBLE = ("Voice separation stopped", "diarization failed", "unreadable")
+VOICE_TROUBLE = (
+    "Voice check stopped",
+    "Voice check failed",
+    "no voice check",
+    "no voice for the line",
+    "Voice separation stopped",
+    "diarization failed",
+    "unreadable",
+)
 
 
 def _voice_trouble(line: str) -> None:
     """A run whose voice separation stopped or skipped files scores its lines as a
-    single "Them": said next to that run, so its numbers are not taken at face value."""
+    single "Them", or keeps the diarizer's labels when the voice check did: said next to
+    that run, so its numbers are not taken at face value."""
     if any(t in line for t in VOICE_TROUBLE):
         typer.echo(f"  warning: {line}", err=True)
 
@@ -179,6 +189,7 @@ def _transcriber(without: list[Stage]) -> Transcriber:
         canceller=(lambda: None) if Stage.ECHO in without else load_speexdsp,
         log=_voice_trouble,
         separate_voices=Stage.VOICES not in without,
+        check_voices=Stage.VOICE_CHECK not in without,
     )
 
 

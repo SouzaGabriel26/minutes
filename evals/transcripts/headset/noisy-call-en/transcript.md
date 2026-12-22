@@ -24,11 +24,7 @@ Started: 2026-11-24T14:00:00Z
 
 **[00:00:55] Them (Speaker 2):** How big? We didn't change anything on our side.
 
-**[00:00:59] Them (Speaker 3):** 2.4 gigabytes. It's normally around 800 megabytes.
-
-**[00:01:01] Them (Speaker 2):** Wait, take it again? 2 point what?
-
-**[00:01:05] Them (Speaker 3):** 2.4 gigabytes. Roughly three times the usual size.
+**[00:00:59] Them (Speaker 3):** 2.4 gigabytes. It's normally around 800 megabytes. Wait, take it again? 2 point what? 2.4 gigabytes. Roughly three times the usual size.
 
 **[00:01:09] Them (Speaker 2):** Oh, that's the new holiday catalogue. We added about 12,000 items on Friday.
 
