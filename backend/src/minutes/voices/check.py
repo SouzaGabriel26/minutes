@@ -81,7 +81,10 @@ def check_voices(
     voices = closest_voices(lines)
     moved = [(x, v) for x, v in zip(lines, voices, strict=True) if v != x.voice]
     for line, voice in moved:
-        turns = give_to(turns, line.start_ms, line.end_ms, voice)
+        # Lines can overlap a little (padded clips, a last line past its file): a
+        # moved line gives way to the next one, or it would relabel that one too.
+        later = [x.start_ms for x in lines if line.start_ms < x.start_ms < line.end_ms]
+        turns = give_to(turns, line.start_ms, min([line.end_ms, *later]), voice)
     if moved:
         repo.save_voice_turns(meeting_id, turns)
     log(f"Voice check: {len(moved)} of {len(lines)} lines moved to another voice")

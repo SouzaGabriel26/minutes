@@ -13,6 +13,7 @@ from minutes.domain.audio import AudioChunk, Channel
 from minutes.domain.transcript import ChunkTranscript, Segment, VoiceTurn
 from minutes.domain.voices import ChunkVoices, LocalTurn
 from minutes.ports.voice_engine import VoiceEngineUnavailableError
+from minutes.transcription.merge import voice_of
 from minutes.voices.check import Line, check_voices, closest_voices, give_to
 
 RATE = 16_000
@@ -160,3 +161,21 @@ def test_music_and_whisper_loops_are_not_voices(repo: LocalFolderRepository) -> 
     check_voices(repo, "m", engine, lambda _: None)
     assert engine.calls == 1  # the first "so we go on"; " hi" is too short
     assert repo.load_voice_turns("m") == TURNS
+
+
+def test_a_moved_line_does_not_relabel_the_line_it_overlaps(repo: LocalFolderRepository) -> None:
+    class LastLineIsPerson2(Engine):
+        def embed(self, wav: Path) -> list[float]:
+            embedding = super().embed(wav)
+            return embedding if self.calls < 4 else list(B)
+
+    # The third line moves to voice 0; its end covers most of the short fourth one.
+    spans = [(0, 4_000), (4_000, 8_000), (9_000, 12_000), (11_400, 12_300)]
+    segments = tuple(
+        Segment(Channel.THEM, 300_000 + a, 300_000 + b, f" line {a}") for a, b in spans
+    )
+    repo.save_chunk_transcript("m", CHUNK, ChunkTranscript("en", segments))
+    check_voices(repo, "m", LastLineIsPerson2(), lambda _: None)
+    turns = repo.load_voice_turns("m") or []
+    assert voice_of(309_000, 312_000, turns) == 0
+    assert voice_of(311_400, 312_300, turns) == 1
