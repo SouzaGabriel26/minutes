@@ -44,6 +44,11 @@ class SearchIndex(Protocol):
 
     def remove(self, meeting_id: MeetingId) -> None: ...
 
+    def read(self, meeting_id: MeetingId) -> tuple[MeetingChunk, ...]:
+        """All the meeting's chunks; each one's place is its `SearchHit.position`. Empty
+        when the meeting is not searchable."""
+        ...
+
     def nearest(self, vector: Sequence[float], limit: int, where: SearchFilter) -> list[SearchHit]:
         """By meaning, best first. The filter applies before the limit."""
         ...
