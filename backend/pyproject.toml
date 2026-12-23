@@ -5,6 +5,7 @@ description = "Local-first meeting assistant backend"
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2",
+    "sqlite-vec>=0.1.9",
     "typer>=0.15",
 ]
 
