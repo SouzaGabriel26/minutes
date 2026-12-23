@@ -21,6 +21,7 @@ from minutes.evals.baseline_json import (
 from minutes.evals.ideal_transcript import ideal_files
 from minutes.evals.judge import Judge, JudgeError, LLMJudge
 from minutes.evals.report import report_lines
+from minutes.evals.retrieval_cli import retrieval
 from minutes.evals.summary import (
     FixtureResult,
     QuoteResult,
@@ -57,10 +58,11 @@ class SummaryStep(StrEnum):
 
 
 app = typer.Typer(
-    help="Score the pipeline against the fixtures: every eval, gated on evals/thresholds.toml, "
-    "or one part with a subcommand."
+    help="Score the pipeline against the fixtures: transcription and summary, gated on "
+    "evals/thresholds.toml, or one part with a subcommand. Search has only its subcommand."
 )
 app.command()(transcription)
+app.command()(retrieval)
 
 
 @app.command()
