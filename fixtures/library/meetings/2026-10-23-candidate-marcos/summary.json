@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "title": "Entrevista com candidato - Dev Mobile",
+  "language": "pt",
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": "Marcos Leal",
+      "role": "candidato",
+      "evidence": {
+        "at": "00:00:00",
+        "quote": "Oi, Marcos, bem-vindo"
+      },
+      "confidence": "high"
+    },
+    {
+      "label": "Them (Speaker 2)",
+      "name": "Igor Tanaka",
+      "role": "aplicativo",
+      "evidence": {
+        "at": "00:00:00",
+        "quote": "esse é o Igor, que cuida do aplicativo"
+      },
+      "confidence": "high"
+    }
+  ],
+  "tldr": "Entrevista com Marcos Leal para a vaga de dev mobile. Ele tem boa experiência com aplicativos sem internet e pouca com testes automatizados. Helena e Igor concordaram que ele avança para a sessão de programação em par.",
+  "highlights": [
+    {
+      "note": "Marcos: app offline pra eletricistas, sincroniza quando volta o sinal",
+      "heading": "Experiência",
+      "text": "Marcos fez um aplicativo para eletricistas que funciona sem internet e junta as alterações campo a campo ao sincronizar.",
+      "evidence": {
+        "at": "00:00:20",
+        "quote": "Eu fiz um aplicativo pra eletricista de campo que funciona sem internet"
+      }
+    },
+    {
+      "note": "ponto fraco: poucos testes automatizados",
+      "heading": "Ponto fraco",
+      "text": "Ele reconhece que escreve poucos testes automatizados e atribui isso a ter sido sempre o único dev mobile.",
+      "evidence": {
+        "at": "00:01:04",
+        "quote": "Sei que é um ponto fraco meu"
+      }
+    },
+    {
+      "note": "mora em Recife, remoto, 30 dias de aviso",
+      "heading": "Disponibilidade",
+      "text": "Precisa cumprir 30 dias de aviso, mora em Recife e trabalharia remoto.",
+      "evidence": {
+        "at": "00:01:34",
+        "quote": "Preciso cumprir trinta dias de aviso"
+      }
+    },
+    {
+      "note": "Igor gostou; quer ver teste na sessão em par",
+      "heading": "Avaliação do Igor",
+      "text": "Igor gostou muito e quer ver Marcos escrever um teste na sessão em par.",
+      "evidence": {
+        "at": "00:02:13",
+        "quote": "A parte de sincronização ele entende melhor do que eu"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "Os próximos passos são uma sessão de programação em par com Igor e uma conversa com Renata, com retorno até o dia 28.",
+      "evidence": {
+        "at": "00:01:50",
+        "quote": "A próxima etapa é uma sessão de programação em par com o Igor"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Igor Tanaka",
+      "task": "Preparar o exercício da sessão em par",
+      "due": "até segunda",
+      "evidence": {
+        "at": "00:02:30",
+        "quote": "Eu preparo o exercício da sessão em par até segunda"
+      }
+    },
+    {
+      "owner": "Me",
+      "task": "Escrever o parecer e mandar para a Renata",
+      "due": "hoje",
+      "evidence": {
+        "at": "00:02:36",
+        "quote": "eu escrevo o parecer e mando pra Renata hoje"
+      }
+    }
+  ]
+}

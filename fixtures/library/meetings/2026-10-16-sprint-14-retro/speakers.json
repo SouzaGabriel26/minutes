@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": "Renata Vilar",
+      "source": "user",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "label": "Them (Speaker 2)",
+      "name": "Sofia Prado",
+      "source": "user",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "label": "Them (Speaker 3)",
+      "name": "Igor Tanaka",
+      "source": "user",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "label": "Them (Speaker 4)",
+      "name": "Caio Mendes",
+      "source": "user",
+      "score": 1.0,
+      "shown": true
+    }
+  ]
+}

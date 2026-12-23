@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "title": "Retro da sprint 14",
+  "language": "pt",
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": null,
+      "role": "gestão de engenharia",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 2)",
+      "name": null,
+      "role": "design",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 3)",
+      "name": null,
+      "role": "aplicativo do entregador",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 4)",
+      "name": null,
+      "role": "produto",
+      "evidence": null,
+      "confidence": null
+    }
+  ],
+  "tldr": "Na retro da sprint 14, o time elogiou a API de posições e a revisão de arquitetura. O envio em segundo plano não ficou pronto e precisa de mais quatro dias. As dailies passam a ter dez minutos, com a de sexta por escrito.",
+  "highlights": [
+    {
+      "note": "segundo plano do app não ficou pronto, faltam ~4 dias",
+      "heading": "Segundo plano",
+      "text": "O envio em segundo plano não ficou pronto porque alguns fabricantes encerram o aplicativo para economizar bateria. Igor precisa de mais uns quatro dias.",
+      "evidence": {
+        "at": "00:00:38",
+        "quote": "Preciso de mais uns quatro dias"
+      }
+    },
+    {
+      "note": "daily de 10 min; sexta por escrito",
+      "heading": "Dailies",
+      "text": "A partir de segunda, a daily tem no máximo dez minutos e a de sexta é por escrito no canal.",
+      "evidence": {
+        "at": "00:01:35",
+        "quote": "daily de dez minutos, e na sexta é por escrito"
+      }
+    },
+    {
+      "note": "19/10 caiu; data nova na planning de segunda",
+      "heading": "Data do piloto",
+      "text": "O dia 19 caiu porque a Harbor congelou a produção até o dia 30. A nova data sai na planning de segunda.",
+      "evidence": {
+        "at": "00:02:13",
+        "quote": "A gente fecha a data nova na planning de segunda"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "A API de posições saiu no prazo, com boa documentação.",
+      "evidence": {
+        "at": "00:00:11",
+        "quote": "Saiu na quarta, como prometido"
+      }
+    },
+    {
+      "text": "O repasse do desenho aconteceu tarde demais para o Igor ver antes da planning.",
+      "evidence": {
+        "at": "00:01:01",
+        "quote": "o que foi mal foi o repasse do desenho"
+      }
+    },
+    {
+      "text": "Caio pediu itens fora do escopo durante a sprint.",
+      "evidence": {
+        "at": "00:01:13",
+        "quote": "Pedi quatro coisas fora do escopo durante a sprint"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Igor Tanaka",
+      "task": "Escrever a lista de testes de segundo plano por fabricante",
+      "due": "fim da semana que vem",
+      "evidence": {
+        "at": "00:01:45",
+        "quote": "Eu escrevo a lista de testes de segundo plano por fabricante"
+      }
+    },
+    {
+      "owner": "Sofia Prado",
+      "task": "Mostrar os desenhos ao time dois dias antes de cada planning",
+      "due": null,
+      "evidence": {
+        "at": "00:01:53",
+        "quote": "eu mostro os desenhos pro time dois dias antes de cada planning"
+      }
+    },
+    {
+      "owner": "Caio Mendes",
+      "task": "Colocar pedidos novos em uma lista em vez de pedir no meio da sprint",
+      "due": null,
+      "evidence": {
+        "at": "00:01:59",
+        "quote": "O que aparecer vai pra uma lista"
+      }
+    }
+  ]
+}
