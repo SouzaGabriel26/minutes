@@ -24,7 +24,7 @@ from minutes.formats.timestamps import format_hms
 from minutes.ports.embedder import EmbedderError
 from minutes.ports.search_index import SearchIndexError
 from minutes.rag.indexing import refresh_index
-from minutes.rag.search import DEFAULT_LIMIT
+from minutes.rag.search import DEFAULT_LIMIT, DEFAULT_MODE
 from minutes.rag.search import search as find
 
 Recordings = Annotated[
@@ -88,7 +88,7 @@ def search(
     question: Annotated[str, typer.Argument(help="What to look for.", show_default=False)],
     mode: Annotated[
         SearchMode, typer.Option(help="By meaning, by exact words, or both.")
-    ] = SearchMode.HYBRID,
+    ] = DEFAULT_MODE,
     meeting: Annotated[
         list[str] | None, typer.Option(help="Only this meeting folder. Repeat for more.")
     ] = None,

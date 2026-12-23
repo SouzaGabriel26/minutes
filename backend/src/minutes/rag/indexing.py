@@ -20,7 +20,7 @@ from minutes.ports.repository import (
     StoredMeeting,
 )
 from minutes.ports.search_index import IndexedMeeting, SearchIndex
-from minutes.rag.chunking import chunk_meeting
+from minutes.rag.chunking import MAX_CHUNK_TOKENS, chunk_meeting
 from minutes.summary.evidence import evidence_problems
 
 
@@ -43,6 +43,7 @@ def refresh_index(
     index: SearchIndex,
     embedder: Embedder,
     status: Callable[[str], None],
+    max_tokens: int = MAX_CHUNK_TOKENS,
 ) -> IndexReport:
     """Raises `EmbedderError` or `SearchIndexError`. The meetings already done stay
     indexed, so running it again goes on from there."""
@@ -67,7 +68,7 @@ def refresh_index(
     for i, entry in enumerate(entries, 1):
         try:
             stored = repo.load(entry.id)
-            source, chunks = _read(repo, stored)
+            source, chunks = _read(repo, stored, max_tokens)
         except MeetingNotFoundError:  # deleted since it was listed
             take_out(entry.id)
             continue
@@ -97,7 +98,7 @@ def refresh_index(
 
 
 def _read(
-    repo: MeetingRepository, stored: StoredMeeting
+    repo: MeetingRepository, stored: StoredMeeting, max_tokens: int
 ) -> tuple[IndexedMeeting, tuple[MeetingChunk, ...]]:
     turns = stored.transcript or ()
     summary = repo.load_structured_summary(stored.id)
@@ -118,6 +119,7 @@ def _read(
         stored.notes or (),
         summary,
         repo.load_speaker_names(stored.id),
+        max_tokens,
     )
     # The repr holds every field; if it changes with the code, the chunks are embedded again.
     return replace(source, chunks=_hash(repr(chunks))), chunks

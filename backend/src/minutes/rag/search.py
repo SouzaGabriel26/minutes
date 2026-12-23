@@ -8,6 +8,7 @@ from minutes.ports.embedder import Embedder
 from minutes.ports.search_index import SearchIndex
 
 DEFAULT_LIMIT = 10
+DEFAULT_MODE = SearchMode.HYBRID
 # How many chunks each ranking brings to the joined one: a chunk that is far down in
 # one can still win if the other has it near the top.
 CANDIDATES = 50
@@ -23,7 +24,7 @@ def search(
     embedder: Embedder,
     text: str,
     where: SearchFilter = EVERYTHING,
-    mode: SearchMode = SearchMode.HYBRID,
+    mode: SearchMode = DEFAULT_MODE,
     limit: int = DEFAULT_LIMIT,
 ) -> list[SearchHit]:
     """Best first. A blank question finds nothing. Raises `EmbedderError`, except by
