@@ -425,11 +425,43 @@ The health bar at the bottom of the sidebar warns about conditions that make a M
 | Bluetooth | The headset is in 16 kHz call mode (lower transcript quality) |
 | While recording | No computer audio for 90 s, the mic is silent, or system audio is recording at the wrong speed |
 
+### 6. Search (Phase 5, in progress)
+
+The base of the coming chat over your meetings. It works from the terminal, not in the app yet.
+
+- **`minutes index <recordings>`** splits each summarized meeting into chunks (speech, notes, summary
+  topics, action items), turns each chunk into a vector with a local embedding model
+  ([EmbeddingGemma 2](https://ai.google.dev/gemma/docs/embeddinggemma/model_card_2), run by
+  llama.cpp's `llama-server`), and stores both in one hidden SQLite file in the recordings folder,
+  `.search-index.sqlite3`. There is no Docker and no database server. Run it again after a change:
+  only what changed is embedded, and deleted meetings go away. A meeting without a summary, or
+  transcribed again after it, is not searchable until you summarize it.
+- **`minutes search <recordings> "<question>"`** finds chunks by meaning (`--mode vector`), by exact
+  words (`--mode words`, which helps with names and acronyms) or by both joined (`--mode hybrid`, the
+  default), with filters by `--meeting`, `--person`, `--kind`, `--since` and `--until`.
+
+Nothing leaves the Mac. `llama-server` starts when a command needs it and stops with it, listens on
+`127.0.0.1` with a key made for each run, and unloads the model after 5 minutes without use (also
+if the command is killed with `kill -9`, which leaves the server behind).
+
+Measured on an M2 with 16 GB (2026-12-23), over the 43 minutes of the synthetic library:
+
+| | |
+|---|---|
+| Index everything (16 meetings, 254 chunks) | 6 to 8 s, about 10 s per hour of meeting |
+| Run again with nothing changed | 0.3 s |
+| A question into a vector | 0.02 s; 0.8 s when the server has to start, 0.5 s when it has to load the model again |
+| Memory (resident) | about 530 MB for the server, 210 MB once the model is unloaded; 57 MB for Python |
+| Index file | 3.6 MB; it grows in steps, and a large one takes about 6 KB per chunk |
+
+Those meetings are 2 to 3 minutes long, so most of their chunks are notes and summary items. An
+hour-long meeting should make about 75 chunks, which puts a thousand hours near 450 MB (an estimate).
+
 ## Setup
 
 ```bash
-./setup.sh   # whisper.cpp, ffmpeg, speexdsp, speech and uv (Homebrew), Whisper models (~550 MB) in
-             # ~/Library/Application Support/Minutes, and speech's voice models (~100 MB) in ~/Library/Caches
+./setup.sh   # whisper.cpp, llama.cpp, ffmpeg, speexdsp, speech and uv (Homebrew), Whisper models (~550 MB)
+             # and the search model (~310 MB) in ~/Library/Application Support/Minutes, and speech's voice models (~100 MB) in ~/Library/Caches
 ./frontend/build.sh   # builds and installs ~/Applications/Minutes.app (Command Line Tools only, no Xcode)
                       # with its copy of the committed backend/ (run it on main; uv needs the network the first time)
 ```
@@ -535,6 +567,16 @@ uv run --directory backend minutes run daily-en --variant speakers   # mic also 
 The result is in `fixtures/rendered/run/<variant>/daily-en/` (`transcript.md`, `summary.md`,
 `process.log`). See [One fixture end to end](#one-fixture-end-to-end-minutes-run) for what it
 gates on.
+
+**Search the synthetic library.** `fixtures/library/meetings/` holds 17 connected meetings. Index a
+copy and search it (the app does not use this yet, see [Search](#6-search-phase-5-in-progress)):
+
+```bash
+cp -R fixtures/library/meetings /tmp/library
+uv run --directory backend minutes index /tmp/library
+uv run --directory backend minutes search /tmp/library "when does the pilot start?" --since 2026-10-15
+uv run --directory backend minutes search /tmp/library "Newark" --mode words --person Priya
+```
 
 **Measure a change.** The evals score every fixture and compare with
 `evals/baselines/`. Run them before and after a backend change:
@@ -684,7 +726,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/` | Python 3.12 backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json`, `fixtures/library/` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; the question dataset for Phase 5's evals, a text-only library of 17 connected meetings with 48 questions, their answers and the passages that hold them (`library.py`, format in [docs/contracts.md](docs/contracts.md#question-dataset), also validated by `minutes fixtures check`); `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation (every call logged with its purpose, model, tokens, cost and latency), `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
 | `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt: one structured call (`summarizer.py`, schema in `formats/summary_json.py`), the quote check (`evidence.py`) and the Markdown rendering (`render.py`) |
-| `backend/src/minutes/rag/` | Search over meetings (Phase 5, in progress, not used by the app yet): a meeting split into chunks of speech, notes, summary topics and action items, each with its metadata (`chunking.py`, `domain/chunk.py`) |
+| `backend/src/minutes/rag/` | Search over meetings (Phase 5, in progress, not used by the app yet): a meeting split into chunks of speech, notes, summary topics and action items, each with its metadata (`chunking.py`, `domain/chunk.py`); `minutes index` (`indexing.py`) and `minutes search` (`search.py`, `domain/search.py`), both in `cli.py`; `ports/embedder.py` and `adapters/llama_server.py` run the local embedding model, `ports/search_index.py` and `adapters/sqlite_index.py` are the index file |
 | `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: every eval below, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
