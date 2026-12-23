@@ -6,19 +6,24 @@
 "modelUsage": {"<model>": {...}}, "structured_output": ...}`. With `--json-schema`
 the validated object arrives in `structured_output` (older builds put it in
 `result` as text), so both are read.
+
+`stream` asks for `stream-json` instead: one JSON object per line, with the text in
+`stream_event` lines as it is written and the same envelope as the last line.
 """
 
 import json
 import logging
 import os
+import queue
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from minutes.ports.llm import LLMError, LLMRequest, LLMResponse
+from minutes.ports.llm import LLMCancelled, LLMError, LLMRequest, LLMResponse
 
 log = logging.getLogger(__name__)
 
@@ -30,6 +35,11 @@ DEFAULT_TIMEOUT_S = 600
 EXTRA_PATH = ("/opt/homebrew/bin", "/usr/local/bin", "~/.local/bin")
 
 Runner = Callable[..., subprocess.CompletedProcess[str]]
+
+# How often a running call looks at its deadline and at `cancel`.
+POLL_S = 0.05
+# How long a stopped `claude` has to end by itself before it is killed.
+STOP_S = 2
 
 
 def find_executable(name: str = "claude") -> str:
@@ -45,28 +55,38 @@ class ClaudeCLI:
         model: str | None = None,
         executable: str | None = None,  # default: `find_executable()`
         timeout_s: float = DEFAULT_TIMEOUT_S,
-        run: Runner = subprocess.run,  # injected so tests never start the real CLI
+        run: Runner | None = None,  # injected so tests never start the real CLI
+        effort: str | None = None,  # default: the CLI's own
+        # Skips the user's hooks, plugins and CLAUDE.md, which cost time and add text to
+        # each call.
+        safe_mode: bool = False,
     ) -> None:
         self._model = model
         self._executable = executable or find_executable()
         self._timeout_s = timeout_s
-        self._run = run
+        self._run = run or run_process
+        self._effort = effort
+        self._safe_mode = safe_mode
 
-    def command(self, request: LLMRequest) -> list[str]:
+    def command(self, request: LLMRequest, stream: bool = False) -> list[str]:
         # No tools and no MCP servers: this is a plain completion, not an agent.
         # Session persistence off so fixture runs don't fill the user's history.
         cmd = [
             self._executable,
             "-p",
             "--output-format",
-            "json",
+            *(["stream-json", "--verbose", "--include-partial-messages"] if stream else ["json"]),
             "--tools",
             "",
             "--strict-mcp-config",
             "--no-session-persistence",
         ]
+        if self._safe_mode:
+            cmd += ["--safe-mode"]
         if self._model:
             cmd += ["--model", self._model]
+        if self._effort:
+            cmd += ["--effort", self._effort]
         if request.system is not None:
             cmd += ["--system-prompt", request.system]
         if request.json_schema is not None:
@@ -74,13 +94,30 @@ class ClaudeCLI:
         return cmd
 
     def complete(self, request: LLMRequest) -> LLMResponse:
+        return self._logged(request, self.command(request), None)
+
+    def stream(self, request: LLMRequest, on_text: Callable[[str], None]) -> LLMResponse:
+        if request.json_schema is not None:
+            raise ValueError("a structured answer is not streamed: use complete")
+
+        def on_line(line: str) -> None:
+            text = streamed_text(line)
+            if text:
+                on_text(text)
+
+        return self._logged(request, self.command(request, stream=True), on_line)
+
+    def _logged(
+        self, request: LLMRequest, command: list[str], on_line: Callable[[str], None] | None
+    ) -> LLMResponse:
         started = time.monotonic()
         try:
-            response = self._complete(request, started)
-        except LLMError as e:
+            response = self._call(request, command, on_line, started)
+        except (LLMError, LLMCancelled) as e:
             log.warning(
-                "llm call purpose=%s failed latency_ms=%d error=%s",
+                "llm call purpose=%s %s latency_ms=%d error=%s",
                 request.purpose,
+                "cancelled" if isinstance(e, LLMCancelled) else "failed",
                 _elapsed_ms(started),
                 e,
             )
@@ -97,24 +134,144 @@ class ClaudeCLI:
         )
         return response
 
-    def _complete(self, request: LLMRequest, started: float) -> LLMResponse:
+    def _call(
+        self,
+        request: LLMRequest,
+        command: list[str],
+        on_line: Callable[[str], None] | None,
+        started: float,
+    ) -> LLMResponse:
+        timeout_s = self._timeout_s
+        if request.timeout_s is not None:
+            timeout_s = min(timeout_s, request.timeout_s)
         # A neutral working directory keeps the repo's CLAUDE.md out of the context.
         # (--bare would skip it too, but it also ignores the OAuth login.)
         with tempfile.TemporaryDirectory(prefix="minutes-llm-") as cwd:
             try:
                 proc = self._run(
-                    self.command(request),
+                    command,
                     input=request.prompt,
-                    capture_output=True,
-                    text=True,
-                    timeout=self._timeout_s,
+                    timeout=timeout_s,
                     cwd=cwd,
+                    cancel=request.cancel,
+                    on_line=on_line,
                 )
             except FileNotFoundError as e:
                 raise LLMError(f"{self._executable} not found: install Claude Code") from e
             except subprocess.TimeoutExpired as e:
-                raise LLMError(f"claude -p timed out after {self._timeout_s:.0f} s") from e
-        return parse_envelope(proc.stdout, proc.stderr, proc.returncode, _elapsed_ms(started))
+                raise LLMError(f"claude -p timed out after {timeout_s:.0f} s") from e
+        stdout = proc.stdout if on_line is None else _last_result(proc.stdout)
+        return parse_envelope(stdout, proc.stderr, proc.returncode, _elapsed_ms(started))
+
+
+def run_process(
+    command: Sequence[str],
+    *,
+    input: str,
+    timeout: float,
+    cwd: str,
+    cancel: threading.Event | None = None,
+    on_line: Callable[[str], None] | None = None,
+) -> subprocess.CompletedProcess[str]:
+    """`subprocess.run` with captured text that also hands over each output line as it
+    comes, and can be stopped from another thread. The process never outlives the call.
+    It stays in the caller's process group, which is what the app cancels a job by."""
+    deadline = time.monotonic() + timeout
+    process = subprocess.Popen(
+        command,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        encoding="utf-8",
+        errors="replace",  # one odd byte must not lose the whole answer
+        cwd=cwd,
+    )
+    # A thread per pipe, so that none fills up while another is being served.
+    lines: queue.Queue[str | None] = queue.Queue()
+    errors: list[str] = []
+
+    def write() -> None:
+        assert process.stdin is not None
+        try:
+            with process.stdin as pipe:
+                pipe.write(input)
+        except OSError:
+            pass  # it ended without reading: its own error says why
+
+    def read() -> None:
+        assert process.stdout is not None
+        try:
+            for line in process.stdout:
+                lines.put(line)
+        finally:
+            lines.put(None)
+
+    def read_errors() -> None:
+        assert process.stderr is not None
+        errors.append(process.stderr.read())
+
+    threads = [threading.Thread(target=t, daemon=True) for t in (write, read, read_errors)]
+    for thread in threads:
+        thread.start()
+    output: list[str] = []
+    try:
+        while True:
+            if cancel is not None and cancel.is_set():
+                raise LLMCancelled("cancelled")
+            if time.monotonic() >= deadline:
+                raise subprocess.TimeoutExpired(command, timeout)
+            try:
+                line = lines.get(timeout=POLL_S)
+            except queue.Empty:
+                continue
+            if line is None:
+                break
+            output.append(line)
+            if on_line is not None:
+                on_line(line)
+        process.wait(timeout=max(STOP_S, deadline - time.monotonic()))
+    finally:
+        # Here on an error or a cancel too, also one raised by `on_line`.
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=STOP_S)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+        for thread in threads:
+            thread.join(timeout=STOP_S)
+    return subprocess.CompletedProcess(
+        command, process.returncode, "".join(output), "".join(errors)
+    )
+
+
+def streamed_text(line: str) -> str:
+    """The piece of the answer a `stream-json` line carries, if any."""
+    try:
+        message = json.loads(line)
+        if message["type"] != "stream_event" or message["event"]["type"] != "content_block_delta":
+            return ""
+        delta = message["event"]["delta"]
+        return str(delta["text"]) if delta["type"] == "text_delta" else ""
+    except (ValueError, KeyError, TypeError):
+        return ""  # another kind of line, or a warning printed among them
+
+
+def _last_result(stdout: str) -> str:
+    """The envelope among the lines of a stream. When there is none, the lines that are
+    not JSON, where an error message would be."""
+    other: list[str] = []
+    # Not `splitlines`, which also cuts at characters that JSON leaves inside a string.
+    for line in reversed(stdout.split("\n")):
+        try:
+            message = json.loads(line)
+        except ValueError:
+            other.append(line)
+            continue
+        if isinstance(message, dict) and message.get("type") == "result":
+            return line
+    return "\n".join(reversed(other))
 
 
 def _elapsed_ms(started: float) -> int:
