@@ -45,6 +45,20 @@ The typed versions of these formats live in `backend/src/minutes/formats/`, with
 - **Transcribed again:** when the transcript changed and the summary did not, or when a quote of `summary.json` is not in the transcript, the summary is about another transcript, so the meeting leaves the index until it is summarized again. A hand edit of `transcript.md` counts as a change.
 - **The embedding model** (`--model`, `MINUTES_EMBEDDING_MODEL`) is recorded in the file. `minutes search` refuses an index made with another one, and `minutes index` makes it again.
 
+## Chat
+
+- **`minutes serve <recordings>`** answers questions over HTTP. The app does not start it yet (#127). It listens on `127.0.0.1` at a free port, and its first line on stdout is `READY {"port": 1234, "token": "..."}`; every request needs the header `Authorization: Bearer <token>`: without it no question is answered (a 401, or a 422 when the body is not valid either). It ends by itself after 10 minutes without a question (`--idle`), and on SIGTERM; whoever uses it starts it again. The models are options of the command (`--llm`, `--model`), not of the request.
+- **`GET /health`** gives `{"status": "ok"}`.
+- **`POST /ask`** takes `{"question", "meeting_id"?, "history"?}`. `meeting_id` is the meeting's folder name when the question is asked in its chat, and then nothing else can be read. `history` is the conversation so far, oldest first, `{"role": "user"|"assistant", "text", "sources"?: [{"meeting_id", "start_ms"?}]}`, with what each answer cited; the server keeps no conversation. Unknown keys are a 422.
+- **The answer** is `application/x-ndjson`: one JSON object per line, as it happens.
+  - `{"type": "step", "tool", "label"}`: a tool is about to run. `label` is English text to show; `tool` is `list_meetings`, `search_passages`, `read_around` or `read_summary`.
+  - `{"type": "text", "text"}`: the next piece of the answer, its citations already checked.
+  - `{"type": "answer", "outcome", "text", "sources"}`: the last line. `text` is all the pieces joined. `outcome` is `answered`, `not_found` (the meetings that could be read do not say) or `refused` (not about the meetings).
+  - `{"type": "error", "message"}`: the last line instead, also after some text. `message` can be shown.
+- **A source** is `{"number", "meeting_id", "title", "started_at", "state", "kind", "start_ms", "end_ms", "text"}`. `[n]` in the text is `number`, from 1. `kind` is `speech`, `note`, `summary` or `action_item`, or null when the meeting as a whole is cited; `start_ms` is null when there is no single moment. `state` says whether the meeting can be read: `searchable`, or why not: `not_transcribed`, `not_summarized`, `outdated` (transcribed again after its summary), `not_indexed` or `unreadable`. It is what the last `minutes index` saw, so a meeting transcribed again since then is still `searchable`, with its old text.
+- **Cancel:** closing the connection stops the answer and the `claude -p` it is waiting for. A stream that ends without an `answer` or an `error` line was cut, because the server stopped: treat it as an error.
+- **`minutes ask <recordings> <question>`** is the same agent in the terminal: the answer on stdout, the steps on stderr, and an error on the last line with a non-zero exit.
+
 ## Fixture scripts
 
 - **`fixtures/meetings/<id>/script.json`** is a synthetic meeting's script and its ground truth (the golden dataset). `minutes fixtures generate` writes it, `minutes fixtures render` reads it, and the evals (#13, #14) score against it. The codec is `backend/src/minutes/formats/script_json.py`; `minutes fixtures check` validates every committed script.

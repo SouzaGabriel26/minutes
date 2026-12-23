@@ -6,7 +6,7 @@ Why each tool and library was chosen for `backend/`.
 
 - **`uv`** manages the Python interpreter (3.12, pinned in `backend/.python-version`, which `check.sh`, CI and the app's backend copy all use), virtual environment (`backend/.venv`), dependency resolution, and lockfile (`backend/uv.lock`) in one fast tool. `uv run` executes commands (`uv run minutes --help`, `uv run ruff check .`, `uv run pytest`) inside the locked environment without manual activation.
 - **`src/` layout (`backend/src/minutes/`)** keeps the importable package separate from `backend/tests/` and the repo root. `uv run` installs `minutes` in editable mode from `src/`, keeping imports explicit rather than relying on the working directory on `PYTHONPATH`.
-- **Entrypoints separate from core:** `cli.py` (and later `api.py` for FastAPI in Phase 5, `mcp.py` in Phase 7) is a thin adapter. Domain types and pipeline stages live in separate modules so every entrypoint calls the same core.
+- **Entrypoints separate from core:** `cli.py` and `api.py` (and `mcp.py` in Phase 7) are thin adapters. Domain types and pipeline stages live in separate modules so every entrypoint calls the same core.
 
 ## CLI: Typer
 
@@ -24,7 +24,14 @@ Why each tool and library was chosen for `backend/`.
 - **SQLite** (standard library) keeps the search index in one file inside the recordings folder: the chunks, an FTS5 full-text index and the vectors. It runs inside the Python process, so whoever clones the repo installs no Docker and starts no database.
 - **`sqlite-vec`** adds the vector table. It compares a question with every vector, with no approximate index: exact, and enough for one person's meetings. It is a loadable SQLite extension, so Python must be built with extension loading: the Pythons `uv` manages are, python.org's and macOS's own are not.
 - **`llama-server`** (llama.cpp, from Homebrew) runs the embedding model, a GGUF file `setup.sh` downloads next to the Whisper one. Like whisper.cpp, it is a tool outside the Python environment, so no PyTorch and nothing to compile. `adapters/llama_server.py` starts and stops it.
-- **LangGraph** will drive the agent (#125). LangChain's own pieces are not used at this layer: its `llama-cpp-python` embeddings compile llama.cpp on each Mac, and its SQLite vector store has neither the full-text index nor these filters. The agent calls search as a plain function.
+- LangChain's own pieces are not used at this layer: its `llama-cpp-python` embeddings compile llama.cpp on each Mac, and its SQLite vector store has neither the full-text index nor these filters. The agent calls search as a plain function.
+
+## Chat: LangGraph and FastAPI
+
+- **LangGraph** drives the agent (`rag/agent.py`): the steps are nodes of a graph, the limits are its edges, and what the user sees while it works is its custom stream. The LLM stays behind the `LLMProvider` port, one `claude -p` call per step, so it runs on the user's subscription; LangChain's own chat models need an API key.
+- **LangSmith** comes with LangGraph and would send every step, meeting text included, to a cloud service if an environment variable asked for it. `langsmith.configure(enabled=False)` turns it off in code, which wins over the variable. It is a direct dependency only for that call.
+- **FastAPI** on **uvicorn** (`api.py`) gives the app the same agent over a local HTTP stream. The answer is one JSON object per line and not server-sent events: the client is our own app, which reads lines, and a question is a POST.
+- The commands that use them import them, so the transcription and summary jobs do not wait for them to load (about 0.6 s).
 
 ## Testing: `pytest`
 
