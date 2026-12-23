@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": "Caio Mendes",
+      "source": "user",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "label": "Them (Speaker 2)",
+      "name": "Priya Nair",
+      "source": "inferred",
+      "score": 0.95,
+      "shown": true
+    },
+    {
+      "label": "Them (Speaker 3)",
+      "name": "Tom Becker",
+      "source": "inferred",
+      "score": 0.95,
+      "shown": true
+    }
+  ]
+}

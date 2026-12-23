@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "title": "Daily",
+  "language": "pt",
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": null,
+      "role": "aplicativo do entregador",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 2)",
+      "name": null,
+      "role": "produto",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 3)",
+      "name": null,
+      "role": "design",
+      "evidence": null,
+      "confidence": null
+    }
+  ],
+  "tldr": "Helena terminou o endpoint que recebe posições. Igor está bloqueado porque o Android 14 encerra o serviço de localização com a tela apagada. O layout da página está pronto.",
+  "highlights": [],
+  "other_topics": [
+    {
+      "text": "O Android 14 encerra o serviço de localização após cerca de dez minutos com a tela apagada; Igor vai testar um serviço em primeiro plano com notificação fixa.",
+      "evidence": {
+        "at": "00:00:10",
+        "quote": "o sistema mata o serviço de localização depois de uns dez minutos"
+      }
+    },
+    {
+      "text": "Quando a última posição tiver mais de dois minutos, a página mostra um aviso dizendo há quantos minutos foi a última atualização.",
+      "evidence": {
+        "at": "00:00:57",
+        "quote": "Se passar de dois minutos, você mostra um aviso"
+      }
+    },
+    {
+      "text": "A cotação de SMS ficou em cerca de doze centavos de real por mensagem.",
+      "evidence": {
+        "at": "00:01:09",
+        "quote": "Dá uns doze centavos de real por mensagem"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Igor Tanaka",
+      "task": "Testar o serviço em primeiro plano com notificação fixa",
+      "due": "hoje",
+      "evidence": {
+        "at": "00:00:25",
+        "quote": "Vou testar hoje"
+      }
+    },
+    {
+      "owner": "Me",
+      "task": "Passar o formato do endpoint para o Igor",
+      "due": "de manhã",
+      "evidence": {
+        "at": "00:01:24",
+        "quote": "Passo ainda de manhã"
+      }
+    }
+  ]
+}

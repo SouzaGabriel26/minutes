@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "title": "1:1 Helena e Renata",
+  "language": "pt",
+  "speakers": [
+    {
+      "label": "Them",
+      "name": "Renata Vilar",
+      "role": "gestora",
+      "evidence": {
+        "at": "00:00:50",
+        "quote": "Obrigada, Renata"
+      },
+      "confidence": "high"
+    }
+  ],
+  "tldr": "Renata elogiou a condução da revisão de arquitetura e vai propor Helena como tech lead do rastreamento a partir de janeiro. A entrada de Helena no plantão passou de novembro para dezembro.",
+  "highlights": [
+    {
+      "note": "retorno da revisão: Davi achou a melhor do trimestre",
+      "heading": "Retorno sobre a revisão",
+      "text": "Renata achou que foi muito bem, e Davi disse que foi a melhor revisão do trimestre. O único ajuste é uma abertura mais curta.",
+      "evidence": {
+        "at": "00:00:10",
+        "quote": "foi a melhor revisão do trimestre"
+      }
+    },
+    {
+      "note": "tech lead do rastreamento a partir de janeiro (depende da diretoria, não comentar)",
+      "heading": "Tech lead",
+      "text": "Renata vai propor Helena para liderar o time de rastreamento a partir de janeiro. Depende da diretoria e ainda não deve ser comentado.",
+      "evidence": {
+        "at": "00:00:38",
+        "quote": "Eu vou propor o seu nome pra liderar o time de rastreamento"
+      }
+    },
+    {
+      "note": "eu: plano de 1 página até 6/11",
+      "heading": "Plano de uma página",
+      "text": "Helena escreve uma página sobre como tocaria o time nos primeiros três meses, até 6 de novembro.",
+      "evidence": {
+        "at": "00:01:02",
+        "quote": "te mando até seis de novembro"
+      }
+    },
+    {
+      "note": "plantão: dezembro, não mais novembro",
+      "heading": "Plantão",
+      "text": "Helena entra na escala só em dezembro, na primeira semana, para não coincidir com o piloto.",
+      "evidence": {
+        "at": "00:01:17",
+        "quote": "Você entra na escala só em dezembro"
+      }
+    },
+    {
+      "note": "conferência em março: até R$ 3.000",
+      "heading": "Conferência",
+      "text": "A ida à conferência de sistemas distribuídos em março está aprovada, dentro do orçamento de três mil reais por ano.",
+      "evidence": {
+        "at": "00:01:49",
+        "quote": "O orçamento de treinamento é de três mil reais por pessoa por ano"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "As férias de 21 de dezembro a 4 de janeiro estão confirmadas no sistema.",
+      "evidence": {
+        "at": "00:01:31",
+        "quote": "Suas férias estão confirmadas no sistema"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Me",
+      "task": "Escrever uma página sobre como tocaria o time nos primeiros três meses",
+      "due": "até 6 de novembro",
+      "evidence": {
+        "at": "00:01:02",
+        "quote": "Escrevo e te mando até seis de novembro"
+      }
+    },
+    {
+      "owner": "Renata Vilar",
+      "task": "Propor Helena como tech lead à diretoria",
+      "due": null,
+      "evidence": {
+        "at": "00:00:38",
+        "quote": "Eu vou propor o seu nome pra liderar o time de rastreamento"
+      }
+    },
+    {
+      "owner": "Renata Vilar",
+      "task": "Pedir ao Davi que seja mentor da Helena",
+      "due": null,
+      "evidence": {
+        "at": "00:01:09",
+        "quote": "eu vou pedir pro Davi ser o seu mentor"
+      }
+    }
+  ]
+}
