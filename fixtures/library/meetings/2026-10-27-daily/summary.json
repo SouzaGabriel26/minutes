@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "title": "Daily",
+  "language": "pt",
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": null,
+      "role": null,
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 2)",
+      "name": null,
+      "role": null,
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 3)",
+      "name": null,
+      "role": "design",
+      "evidence": null,
+      "confidence": null
+    }
+  ],
+  "tldr": "O modelo do WhatsApp foi aprovado em inglês e espanhol, e o envio em segundo plano está pronto. As posições pararam de chegar na noite de 26 de outubro porque o Redis encheu; o caso será revisto no dia seguinte com Davi.",
+  "highlights": [
+    {
+      "note": "modelo do WhatsApp aprovado (EN e ES)",
+      "heading": "Modelo do WhatsApp",
+      "text": "O modelo foi aprovado em inglês e espanhol. Helena já pode testar o envio, que fica pronto no dia seguinte.",
+      "evidence": {
+        "at": "00:00:11",
+        "quote": "O modelo do WhatsApp foi aprovado ontem à noite"
+      }
+    },
+    {
+      "note": "posições pararam ontem à noite: Redis cheio, revisar amanhã com o Davi",
+      "heading": "Posições paradas",
+      "text": "As posições pararam de chegar por um tempo porque o Redis encheu, não por causa do aplicativo. Helena vai rever o caso com Davi.",
+      "evidence": {
+        "at": "00:00:36",
+        "quote": "é do nosso lado, o Redis encheu"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "O envio em segundo plano está pronto e passou um turno inteiro nos dois aparelhos antigos sem parar.",
+      "evidence": {
+        "at": "00:00:23",
+        "quote": "Rodei um turno inteiro nos dois aparelhos velhos"
+      }
+    },
+    {
+      "text": "O guia dos motoristas está pronto em inglês, e a versão em espanhol sai hoje.",
+      "evidence": {
+        "at": "00:00:54",
+        "quote": "O guia dos motoristas está pronto em inglês"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Me",
+      "task": "Colocar o identificador do evento no webhook",
+      "due": "hoje",
+      "evidence": {
+        "at": "00:00:00",
+        "quote": "hoje eu coloco o identificador do evento"
+      }
+    },
+    {
+      "owner": "Them (Speaker 3)",
+      "task": "Terminar o guia dos motoristas em espanhol",
+      "due": "hoje",
+      "evidence": {
+        "at": "00:00:54",
+        "quote": "Falta o espanhol, termino hoje"
+      }
+    },
+    {
+      "owner": "Caio Mendes",
+      "task": "Mandar o guia para a Priya",
+      "due": "amanhã",
+      "evidence": {
+        "at": "00:01:00",
+        "quote": "eu mando pra Priya amanhã"
+      }
+    }
+  ]
+}

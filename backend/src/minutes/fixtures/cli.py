@@ -16,6 +16,7 @@ from minutes.adapters.macos_say import MacOSSay
 from minutes.fixtures.cases import CASES, case_by_id, conditions_for
 from minutes.fixtures.generator import GenerationFailed, ScriptGenerator, case_problems
 from minutes.fixtures.ground_truth import problems
+from minutes.fixtures.library import library_problems
 from minutes.fixtures.render import RenderError, Variant, render, write_meeting
 from minutes.formats.script_json import decode_script, encode_script
 from minutes.ports.llm import LLMError
@@ -25,6 +26,7 @@ from minutes.ports.speech import SpeechError, SpeechSynthesizer, Voice
 # ever run from the checkout (uv installs it in editable mode), never as a wheel.
 REPO = Path(__file__).resolve().parents[4]
 DEFAULT_DIR = REPO / "fixtures" / "meetings"
+DEFAULT_LIBRARY_DIR = REPO / "fixtures" / "library"
 # Rendered audio is regenerated on demand and gitignored: it depends on the voices
 # installed on the machine and adds tens of megabytes per rendering.
 DEFAULT_RENDER_DIR = REPO / "fixtures" / "rendered"
@@ -78,20 +80,26 @@ def generate(
 
 
 @app.command()
-def check(out: OutDir = DEFAULT_DIR) -> None:
-    """Validate every fixtures/meetings/*/script.json against the schema and checks."""
+def check(
+    out: OutDir = DEFAULT_DIR,
+    library: Annotated[
+        Path,
+        typer.Option(help="The question dataset's folder.", show_default="fixtures/library"),
+    ] = DEFAULT_LIBRARY_DIR,
+) -> None:
+    """Validate every fixtures/meetings/*/script.json and the question dataset in
+    fixtures/library/ against their schemas and checks."""
     paths = sorted(out.glob("*/script.json"))
     if not paths:
         typer.echo(f"no scripts in {out}", err=True)
         raise typer.Exit(1)
-    bad = 0
-    for path in paths:
-        found = script_file_problems(path)
-        typer.echo(f"{'ok  ' if not found else 'FAIL'} {path.parent.name}")
+    results = [(path.parent.name, script_file_problems(path)) for path in paths]
+    results.append(("library", library_problems(library)))
+    for name, found in results:
+        typer.echo(f"{'ok  ' if not found else 'FAIL'} {name}")
         for p in found:
             typer.echo(f"     - {p}")
-        bad += bool(found)
-    if bad:
+    if any(found for _, found in results):
         raise typer.Exit(1)
 
 
