@@ -9,7 +9,7 @@ import typer
 from minutes.evals.all_cli import app as eval_app
 from minutes.evals.run_cli import run
 from minutes.fixtures.cli import app as fixtures_app
-from minutes.rag.chat_cli import ask
+from minutes.rag.chat_cli import ask, serve
 from minutes.rag.cli import index, search
 from minutes.summary.cli import summarize
 from minutes.transcription.cli import transcribe
@@ -34,3 +34,4 @@ app.command()(run)
 app.command()(index)
 app.command()(search)
 app.command()(ask)
+app.command()(serve)

@@ -1,4 +1,5 @@
-"""Puts the agent together with the real adapters, for `minutes ask`."""
+"""Puts the agent together with the real adapters, for its two doors: `minutes ask` and
+`minutes serve`."""
 
 import sqlite3
 import threading

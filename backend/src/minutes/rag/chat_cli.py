@@ -1,7 +1,7 @@
-"""`minutes ask <recordings> <question>`.
+"""`minutes ask <recordings> <question>` and `minutes serve <recordings>`.
 
-The agent is imported by the command that uses it: LangGraph takes a while to load, and
-every job of the app starts this program.
+The agent and the web server are imported by the commands that use them: LangGraph and
+FastAPI take a while to load, and every job of the app starts this program.
 """
 
 import logging
@@ -22,9 +22,13 @@ from minutes.rag.cli import (
     fail,
     local_embedder,
     recordings_folder,
+    stop_on_sigterm,
 )
 
 ChatModel = Annotated[str, typer.Option("--llm", help="Claude model that answers.")]
+# Longer than the embedding model's own 5 minutes, so an open chat costs little memory
+# before the process goes away too.
+IDLE_S = 600
 
 
 def ask(
@@ -84,6 +88,26 @@ def ask(
         if writing:
             typer.echo()  # the error has the last line for itself
         fail(message)
+
+
+def serve(
+    recordings: Recordings,
+    llm: ChatModel = "sonnet",
+    model: Model = DEFAULT_EMBEDDING_MODEL,
+    idle: Annotated[
+        float, typer.Option(min=1, help="Stop after this many seconds without a question.")
+    ] = IDLE_S,
+) -> None:
+    """Answer questions over HTTP on this computer only, for the app."""
+    from minutes.api import run_server
+    from minutes.rag.chat import answerer, chat_llm
+
+    # The server ends by itself on SIGTERM and then passes it on: this stops the model.
+    stop_on_sigterm()
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    folder = recordings_folder(recordings)
+    with local_embedder(model) as embedder:
+        run_server(answerer(folder, embedder, chat_llm(llm)), idle)
 
 
 def _ending(answer: Answer) -> str:
