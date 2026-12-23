@@ -1,0 +1,2466 @@
+{
+  "schema_version": 1,
+  "asked_at": "2026-10-30T18:00:00-03:00",
+  "meetings": [
+    {
+      "id": "2026-09-28-kickoff",
+      "type": "kickoff"
+    },
+    {
+      "id": "2026-09-30-harbor-requirements",
+      "type": "client call"
+    },
+    {
+      "id": "2026-10-02-one-on-one-renata",
+      "type": "1:1"
+    },
+    {
+      "id": "2026-10-05-sprint-14-planning",
+      "type": "planning"
+    },
+    {
+      "id": "2026-10-07-daily",
+      "type": "daily"
+    },
+    {
+      "id": "2026-10-08-interview-lumen",
+      "type": "interview"
+    },
+    {
+      "id": "2026-10-09-architecture-review",
+      "type": "architecture review"
+    },
+    {
+      "id": "2026-10-14-interview-corvo",
+      "type": "interview"
+    },
+    {
+      "id": "2026-10-15-harbor-sync",
+      "type": "client call"
+    },
+    {
+      "id": "2026-10-16-sprint-14-retro",
+      "type": "retrospective"
+    },
+    {
+      "id": "2026-10-19-sprint-15-planning",
+      "type": "planning"
+    },
+    {
+      "id": "2026-10-20-one-on-one-renata",
+      "type": "1:1"
+    },
+    {
+      "id": "2026-10-22-harbor-sync",
+      "type": "client call"
+    },
+    {
+      "id": "2026-10-23-candidate-marcos",
+      "type": "interview"
+    },
+    {
+      "id": "2026-10-27-daily",
+      "type": "daily"
+    },
+    {
+      "id": "2026-10-28-incident-review",
+      "type": "incident review"
+    },
+    {
+      "id": "2026-10-29-harbor-sync",
+      "type": "client call"
+    }
+  ],
+  "questions": [
+    {
+      "id": "count-this-week",
+      "kind": "count",
+      "language": "pt",
+      "scope": null,
+      "text": "Quantas reuniões eu fiz essa semana?",
+      "answer": "Três: a daily de 27/10, a revisão do incidente de 28/10 e a call semanal com a Harbor Foods de 29/10.",
+      "meetings": [
+        "2026-10-27-daily",
+        "2026-10-28-incident-review",
+        "2026-10-29-harbor-sync"
+      ],
+      "filter": {
+        "from": "2026-10-26",
+        "to": "2026-11-01"
+      }
+    },
+    {
+      "id": "count-this-month",
+      "kind": "count",
+      "language": "pt",
+      "scope": null,
+      "text": "E esse mês, quantas reuniões eu tive no total?",
+      "answer": "Quinze reuniões em outubro.",
+      "meetings": [
+        "2026-10-02-one-on-one-renata",
+        "2026-10-05-sprint-14-planning",
+        "2026-10-07-daily",
+        "2026-10-08-interview-lumen",
+        "2026-10-09-architecture-review",
+        "2026-10-14-interview-corvo",
+        "2026-10-15-harbor-sync",
+        "2026-10-16-sprint-14-retro",
+        "2026-10-19-sprint-15-planning",
+        "2026-10-20-one-on-one-renata",
+        "2026-10-22-harbor-sync",
+        "2026-10-23-candidate-marcos",
+        "2026-10-27-daily",
+        "2026-10-28-incident-review",
+        "2026-10-29-harbor-sync"
+      ],
+      "filter": {
+        "from": "2026-10-01",
+        "to": "2026-10-31"
+      }
+    },
+    {
+      "id": "count-september",
+      "kind": "count",
+      "language": "en",
+      "scope": null,
+      "text": "How many meetings did I have in September?",
+      "answer": "Two: the kickoff on September 28 and the Harbor Foods requirements call on the evening of September 30.",
+      "meetings": [
+        "2026-09-28-kickoff",
+        "2026-09-30-harbor-requirements"
+      ],
+      "filter": {
+        "from": "2026-09-01",
+        "to": "2026-09-30"
+      }
+    },
+    {
+      "id": "count-with-davi",
+      "kind": "count",
+      "language": "pt",
+      "scope": null,
+      "text": "Em quantas reuniões o Davi Rocha participou?",
+      "answer": "Duas: a revisão de arquitetura de 9/10 e a revisão do incidente de 28/10.",
+      "meetings": [
+        "2026-10-09-architecture-review",
+        "2026-10-28-incident-review"
+      ],
+      "filter": {
+        "person": "Davi Rocha"
+      }
+    },
+    {
+      "id": "count-harbor-october",
+      "kind": "count",
+      "language": "en",
+      "scope": null,
+      "text": "How many calls with Priya Nair did I have in October?",
+      "answer": "Three, the weekly syncs on October 15, 22 and 29.",
+      "meetings": [
+        "2026-10-15-harbor-sync",
+        "2026-10-22-harbor-sync",
+        "2026-10-29-harbor-sync"
+      ],
+      "filter": {
+        "from": "2026-10-01",
+        "to": "2026-10-31",
+        "person": "Priya Nair"
+      }
+    },
+    {
+      "id": "count-not-summarized",
+      "kind": "count",
+      "language": "pt",
+      "scope": null,
+      "text": "Quais reuniões ainda estão sem resumo?",
+      "answer": "Uma: a call semanal com a Harbor Foods de 29/10.",
+      "meetings": [
+        "2026-10-29-harbor-sync"
+      ],
+      "filter": {
+        "summarized": false
+      }
+    },
+    {
+      "id": "type-interviews-month",
+      "kind": "meeting_type",
+      "language": "pt",
+      "scope": null,
+      "text": "Quais reuniões desse mês foram de entrevista?",
+      "answer": "Três: Lumen Saúde (8/10), Corvo Pay (14/10) e a entrevista com o candidato Marcos Leal (23/10).",
+      "meetings": [
+        "2026-10-08-interview-lumen",
+        "2026-10-14-interview-corvo",
+        "2026-10-23-candidate-marcos"
+      ],
+      "filter": {
+        "from": "2026-10-01",
+        "to": "2026-10-31",
+        "type": "interview"
+      }
+    },
+    {
+      "id": "type-planning",
+      "kind": "meeting_type",
+      "language": "en",
+      "scope": null,
+      "text": "Which of my meetings were planning sessions?",
+      "answer": "Two: the sprint 14 planning on October 5 and the sprint 15 planning on October 19.",
+      "meetings": [
+        "2026-10-05-sprint-14-planning",
+        "2026-10-19-sprint-15-planning"
+      ],
+      "filter": {
+        "type": "planning"
+      }
+    },
+    {
+      "id": "type-one-on-ones-renata",
+      "kind": "meeting_type",
+      "language": "pt",
+      "scope": null,
+      "text": "Quais foram os meus 1:1 com a Renata?",
+      "answer": "Dois: 2/10 e 20/10.",
+      "meetings": [
+        "2026-10-02-one-on-one-renata",
+        "2026-10-20-one-on-one-renata"
+      ],
+      "filter": {
+        "type": "1:1",
+        "person": "Renata Vilar"
+      }
+    },
+    {
+      "id": "lumen-next-steps",
+      "kind": "find_then_search",
+      "language": "pt",
+      "scope": null,
+      "text": "Na entrevista que fiz pra vaga da Lumen Saúde, a entrevistadora chegou a explicar os próximos passos do processo?",
+      "answer": "Sim. Beatriz explicou três etapas: um caso técnico para fazer em casa em uma semana, uma conversa com dois engenheiros do time e um papo com o CTO. O processo leva umas três semanas.",
+      "facts": [
+        {
+          "text": "Caso técnico em casa, conversa com dois engenheiros e papo com o CTO.",
+          "passages": [
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "speech",
+              "at": "00:02:49",
+              "quote": "São três etapas depois de hoje"
+            },
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "note",
+              "at": "00:03:07",
+              "quote": "próximos passos: caso técnico"
+            },
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "summary",
+              "at": "00:02:49",
+              "quote": "Depois desta conversa há um caso técnico"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corvo-next-steps",
+      "kind": "find_then_search",
+      "language": "pt",
+      "scope": null,
+      "text": "E na entrevista da Corvo Pay, o Daniel explicou como seguia o processo?",
+      "answer": "Não. Daniel disse que não conduz o processo e que a recrutadora, Hannah, escreveria com os detalhes.",
+      "facts": [
+        {
+          "text": "Daniel não descreveu as etapas; Hannah, a recrutadora, vai escrever.",
+          "passages": [
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "speech",
+              "at": "00:02:27",
+              "quote": "Hannah, our recruiter, will write to you with the details"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "note",
+              "at": "00:02:36",
+              "quote": "Hannah (recruiter) will write"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "summary",
+              "at": "00:02:27",
+              "quote": "Hannah, the recruiter, will write with the details"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corvo-salary",
+      "kind": "find_then_search",
+      "language": "en",
+      "scope": null,
+      "text": "What salary did they mention in the platform engineer interview?",
+      "answer": "£75,000 to £90,000 a year, plus equity.",
+      "facts": [
+        {
+          "text": "The band is £75,000 to £90,000 a year plus equity.",
+          "passages": [
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "speech",
+              "at": "00:02:09",
+              "quote": "the band is seventy-five to ninety thousand pounds a year"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "note",
+              "at": "00:02:20",
+              "quote": "salary band: £75-90k"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "summary",
+              "at": "00:02:09",
+              "quote": "The band is £75,000 to £90,000 a year"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kickoff-map-provider",
+      "kind": "find_then_search",
+      "language": "pt",
+      "scope": null,
+      "text": "No kickoff do rastreamento, qual fornecedor de mapa a gente escolheu e por quê?",
+      "answer": "A MapaUm, porque cobra um valor fixo por mês; a GeoVia cobra por carregamento.",
+      "facts": [
+        {
+          "text": "Escolhida a MapaUm.",
+          "passages": [
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "speech",
+              "at": "00:02:19",
+              "quote": "Então vamos de MapaUm, pelo preço fixo"
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "note",
+              "at": "00:02:24",
+              "quote": "mapa: MapaUm"
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "summary",
+              "at": "00:02:19",
+              "quote": "A MapaUm foi escolhida em vez da GeoVia"
+            }
+          ]
+        },
+        {
+          "text": "O motivo é o preço fixo.",
+          "passages": [
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "speech",
+              "at": "00:01:55",
+              "quote": "A MapaUm cobra um valor fixo por mês"
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "speech",
+              "at": "00:02:19",
+              "quote": "Então vamos de MapaUm, pelo preço fixo"
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "note",
+              "at": "00:02:24",
+              "quote": "mapa: MapaUm (preço fixo)"
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "summary",
+              "at": "00:02:19",
+              "quote": "cobrar um valor fixo por mês"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harbor-drivers-size",
+      "kind": "find_then_search",
+      "language": "pt",
+      "scope": null,
+      "text": "Quantos entregadores e depósitos a Harbor Foods tem?",
+      "answer": "45 entregadores e três depósitos: Newark, Trenton e Camden.",
+      "facts": [
+        {
+          "text": "45 entregadores.",
+          "passages": [
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "speech",
+              "at": "00:00:33",
+              "quote": "Forty-five drivers"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "note",
+              "at": "00:00:40",
+              "quote": "3 depots, 45 drivers"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "summary",
+              "at": "00:00:33",
+              "quote": "45 drivers and about 1,200 deliveries"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "speech",
+              "at": "00:01:56",
+              "quote": "Com os quarenta e cinco entregadores da Harbor"
+            }
+          ]
+        },
+        {
+          "text": "Três depósitos.",
+          "passages": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:00:18",
+              "quote": "Not the three depots at once"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "speech",
+              "at": "00:00:33",
+              "quote": "Three depots: Newark, Trenton and Camden"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "note",
+              "at": "00:00:40",
+              "quote": "3 depots, 45 drivers"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "summary",
+              "at": "00:00:33",
+              "quote": "three depots (Newark, Trenton and Camden)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "incident-cause",
+      "kind": "find_then_search",
+      "language": "en",
+      "scope": null,
+      "text": "What caused the outage where driver positions stopped updating?",
+      "answer": "Redis ran out of memory: each driver's key never expired, and almost two weeks of load tests had created almost two million of them.",
+      "facts": [
+        {
+          "text": "Redis ran out of memory.",
+          "passages": [
+            {
+              "meeting": "2026-10-28-incident-review",
+              "source": "speech",
+              "at": "00:00:29",
+              "quote": "A memória do Redis encheu"
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "source": "summary",
+              "at": "00:00:29",
+              "quote": "até encher a memória"
+            },
+            {
+              "meeting": "2026-10-27-daily",
+              "source": "speech",
+              "at": "00:00:36",
+              "quote": "o Redis encheu"
+            },
+            {
+              "meeting": "2026-10-27-daily",
+              "source": "note",
+              "at": "00:00:44",
+              "quote": "Redis cheio"
+            },
+            {
+              "meeting": "2026-10-27-daily",
+              "source": "summary",
+              "at": "00:00:36",
+              "quote": "porque o Redis encheu"
+            }
+          ]
+        },
+        {
+          "text": "The keys never expired.",
+          "passages": [
+            {
+              "meeting": "2026-10-28-incident-review",
+              "source": "speech",
+              "at": "00:00:29",
+              "quote": "cada entregador vira uma chave que nunca expira"
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "source": "note",
+              "at": "00:00:42",
+              "quote": "causa: chaves do Redis sem expiração"
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "source": "summary",
+              "at": "00:00:29",
+              "quote": "As chaves do Redis não expiravam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "webhook-duplicates",
+      "kind": "find_then_search",
+      "language": "pt",
+      "scope": null,
+      "text": "Em qual reunião o Tom reclamou de eventos duplicados no webhook, e o que a gente combinou?",
+      "answer": "Na call semanal com a Harbor Foods de 22/10. Os reenvios continuam, e o webhook passa a levar um identificador do evento para o Tom ignorar as repetições.",
+      "facts": [
+        {
+          "text": "Tom recebeu o mesmo evento mais de uma vez, na call de 22/10.",
+          "passages": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:00:39",
+              "quote": "I got the same event twice"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "note",
+              "at": "00:01:11",
+              "quote": "Tom saw duplicates"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "summary",
+              "at": "00:00:59",
+              "quote": "Tom received the same event twice"
+            }
+          ]
+        },
+        {
+          "text": "O payload ganha um identificador de evento.",
+          "passages": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:01:07",
+              "quote": "I'll add an event ID to the payload by Tuesday"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:00:59",
+              "quote": "Give me an ID that stays the same when you retry"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "note",
+              "at": "00:01:11",
+              "quote": "add event ID to webhook"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "summary",
+              "at": "00:00:59",
+              "quote": "an event ID will let him ignore repeats"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "action_item",
+              "at": "00:01:07",
+              "quote": "Add an event ID to the webhook payload"
+            },
+            {
+              "meeting": "2026-10-27-daily",
+              "source": "speech",
+              "at": "00:00:00",
+              "quote": "hoje eu coloco o identificador do evento"
+            },
+            {
+              "meeting": "2026-10-27-daily",
+              "source": "action_item",
+              "at": "00:00:00",
+              "quote": "Colocar o identificador do evento no webhook"
+            }
+          ]
+        },
+        {
+          "text": "Os reenvios continuam.",
+          "passages": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:01:12",
+              "quote": "Keep the retries, by the way"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "summary",
+              "at": "00:00:59",
+              "quote": "Retries stay"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arch-reaction-davi",
+      "kind": "read_after",
+      "language": "pt",
+      "scope": "2026-10-09-architecture-review",
+      "text": "O que o Davi falou logo após a minha apresentação? Ele gostou?",
+      "answer": "Gostou bastante: disse que separar o caminho quente do frio é o que ele faria e que apagar por partição é elegante. A preocupação dele era o volume, com dois mil entregadores gravando a cada dez segundos.",
+      "facts": [
+        {
+          "text": "Davi gostou da separação e do descarte por partição.",
+          "passages": [
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "speech",
+              "at": "00:01:45",
+              "quote": "Olha, eu gostei bastante"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "note",
+              "at": "00:02:13",
+              "quote": "Davi gostou"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "summary",
+              "at": "00:01:45",
+              "quote": "Davi gostou da separação entre os dois caminhos"
+            }
+          ]
+        },
+        {
+          "text": "Ele se preocupou com o volume com dois mil entregadores.",
+          "passages": [
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "speech",
+              "at": "00:01:56",
+              "quote": "O que me preocupa é o volume"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "note",
+              "at": "00:02:13",
+              "quote": "preocupação dele é o volume"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "summary",
+              "at": "00:01:45",
+              "quote": "A preocupação dele é o volume"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "candidate-after-left",
+      "kind": "read_after",
+      "language": "pt",
+      "scope": "2026-10-23-candidate-marcos",
+      "text": "O que o Igor comentou depois que o Marcos saiu da chamada?",
+      "answer": "Que gostou muito e que Marcos entende de sincronização melhor do que ele, mas que a falta de testes o preocupa; na sessão em par quer vê-lo escrever um teste. Por ele, Marcos avança, e ele prepara o exercício até segunda.",
+      "facts": [
+        {
+          "text": "Igor gostou muito do Marcos.",
+          "passages": [
+            {
+              "meeting": "2026-10-23-candidate-marcos",
+              "source": "speech",
+              "at": "00:02:13",
+              "quote": "A parte de sincronização ele entende melhor do que eu"
+            },
+            {
+              "meeting": "2026-10-23-candidate-marcos",
+              "source": "note",
+              "at": "00:02:25",
+              "quote": "Igor gostou"
+            },
+            {
+              "meeting": "2026-10-23-candidate-marcos",
+              "source": "summary",
+              "at": "00:02:13",
+              "quote": "Igor gostou muito"
+            }
+          ]
+        },
+        {
+          "text": "Ele quer ver Marcos escrever um teste na sessão em par.",
+          "passages": [
+            {
+              "meeting": "2026-10-23-candidate-marcos",
+              "source": "speech",
+              "at": "00:02:13",
+              "quote": "na sessão em par eu quero ver ele escrevendo um"
+            },
+            {
+              "meeting": "2026-10-23-candidate-marcos",
+              "source": "note",
+              "at": "00:02:25",
+              "quote": "quer ver teste na sessão em par"
+            },
+            {
+              "meeting": "2026-10-23-candidate-marcos",
+              "source": "summary",
+              "at": "00:02:13",
+              "quote": "quer ver Marcos escrever um teste na sessão em par"
+            }
+          ]
+        },
+        {
+          "text": "Igor prepara o exercício da sessão em par até segunda.",
+          "passages": [
+            {
+              "meeting": "2026-10-23-candidate-marcos",
+              "source": "speech",
+              "at": "00:02:30",
+              "quote": "Eu preparo o exercício da sessão em par até segunda"
+            },
+            {
+              "meeting": "2026-10-23-candidate-marcos",
+              "source": "action_item",
+              "at": "00:02:30",
+              "quote": "Preparar o exercício da sessão em par"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "freeze-reaction-priya",
+      "kind": "read_after",
+      "language": "en",
+      "scope": null,
+      "text": "When Tom announced the production freeze, how did Priya react?",
+      "answer": "She said she would rather wait two weeks than launch in the middle of it.",
+      "facts": [
+        {
+          "text": "Priya preferred waiting two weeks to launching during the upgrade.",
+          "passages": [
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "speech",
+              "at": "00:01:23",
+              "quote": "I'd rather wait two weeks than launch in the middle of that"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lumen-after-battery-answer",
+      "kind": "read_after",
+      "language": "pt",
+      "scope": "2026-10-08-interview-lumen",
+      "text": "O que a Beatriz disse logo depois que eu falei que mediria a bateria antes de escolher o intervalo?",
+      "answer": "Que foi uma boa resposta, bem o tipo de coisa que ela queria ouvir, e em seguida perguntou sobre liderança.",
+      "facts": [
+        {
+          "text": "Beatriz elogiou a resposta e perguntou se Helena já teve gente reportando para ela.",
+          "passages": [
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "speech",
+              "at": "00:02:09",
+              "quote": "é bem o tipo de coisa que eu queria ouvir"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lumen-culture",
+      "kind": "by_speaker",
+      "language": "pt",
+      "scope": "2026-10-08-interview-lumen",
+      "text": "De acordo com o que a Beatriz falou nessa entrevista, me conta sobre a empresa e a cultura de engenharia de lá.",
+      "answer": "A Lumen faz software para clínicas pequenas, tem umas 300 pessoas (40 na engenharia) e dá lucro. Times de seis são donos do próprio serviço, decisões grandes passam por documentos de até duas páginas, incidentes são tratados sem culpados e há publicação todo dia, menos na sexta depois do almoço.",
+      "facts": [
+        {
+          "text": "Umas 300 pessoas, 40 na engenharia, com lucro desde o ano passado.",
+          "passages": [
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "speech",
+              "at": "00:00:28",
+              "quote": "Somos umas trezentas pessoas, quarenta na engenharia"
+            },
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "note",
+              "at": "00:00:38",
+              "quote": "Lumen: ~300 pessoas"
+            },
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "summary",
+              "at": "00:00:28",
+              "quote": "tem cerca de 300 pessoas"
+            }
+          ]
+        },
+        {
+          "text": "Times de seis pessoas, donos do serviço do desenho ao plantão.",
+          "passages": [
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "speech",
+              "at": "00:00:40",
+              "quote": "cada time é dono do seu serviço"
+            },
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "summary",
+              "at": "00:00:40",
+              "quote": "Os times têm seis pessoas"
+            }
+          ]
+        },
+        {
+          "text": "Mudanças grandes têm um documento de até duas páginas; quem escreve decide.",
+          "passages": [
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "speech",
+              "at": "00:00:57",
+              "quote": "Toda mudança grande tem um documento de desenho"
+            },
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "note",
+              "at": "00:01:07",
+              "quote": "cultura: documento de desenho"
+            },
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "summary",
+              "at": "00:00:57",
+              "quote": "Mudanças grandes têm um documento"
+            }
+          ]
+        },
+        {
+          "text": "Incidentes sem procurar culpado.",
+          "passages": [
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "speech",
+              "at": "00:01:08",
+              "quote": "a gente leva a sério não procurar culpado"
+            },
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "summary",
+              "at": "00:01:08",
+              "quote": "Os relatórios de incidente nunca citam nomes"
+            }
+          ]
+        },
+        {
+          "text": "Publicação em produção todo dia, menos na sexta depois do almoço.",
+          "passages": [
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "speech",
+              "at": "00:01:22",
+              "quote": "Menos na sexta depois do almoço"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "igor-battery",
+      "kind": "by_speaker",
+      "language": "pt",
+      "scope": null,
+      "text": "O que o Igor mediu sobre o gasto de bateria?",
+      "answer": "Com intervalo de dez segundos o aplicativo gasta 18% da bateria num turno; com trinta segundos, 7%.",
+      "facts": [
+        {
+          "text": "18% por turno com 10 segundos e 7% com 30.",
+          "passages": [
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "speech",
+              "at": "00:02:24",
+              "quote": "o aplicativo gasta dezoito por cento da bateria num turno"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "note",
+              "at": "00:02:36",
+              "quote": "10 s = 18% por turno"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "summary",
+              "at": "00:02:24",
+              "quote": "18% da bateria por turno com intervalo de 10 segundos"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tom-requirements",
+      "kind": "by_speaker",
+      "language": "en",
+      "scope": "2026-09-30-harbor-requirements",
+      "text": "What does Tom need from our API?",
+      "answer": "A webhook on every status change (dispatched, arriving, delivered) instead of polling, and a nightly CSV of the day's deliveries for finance, which can come after the pilot.",
+      "facts": [
+        {
+          "text": "A webhook per status change, no polling.",
+          "passages": [
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "speech",
+              "at": "00:01:05",
+              "quote": "I want a webhook every time a delivery is dispatched"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "note",
+              "at": "00:01:17",
+              "quote": "Tom wants a webhook per status change"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "summary",
+              "at": "00:01:05",
+              "quote": "Tom needs a webhook whenever a delivery is dispatched"
+            }
+          ]
+        },
+        {
+          "text": "A nightly CSV export of the day's deliveries.",
+          "passages": [
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "speech",
+              "at": "00:01:26",
+              "quote": "I also need a nightly export, a plain CSV"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "summary",
+              "at": "00:01:26",
+              "quote": "Tom needs a nightly CSV export"
+            }
+          ]
+        },
+        {
+          "text": "The CSV can come after the pilot.",
+          "passages": [
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "speech",
+              "at": "00:01:44",
+              "quote": "It can come after the pilot"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "summary",
+              "at": "00:01:26",
+              "quote": "it can come after the pilot"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "priya-sms-opinion",
+      "kind": "by_speaker",
+      "language": "pt",
+      "scope": null,
+      "text": "O que a Priya acha de avisar os clientes por SMS?",
+      "answer": "Ela acha que não funciona: numa pesquisa com cinquenta clientes, só um em cada cinco abre mensagem de número desconhecido, porque acha que é golpe. Ela pediu WhatsApp, que oito em cada dez usam todo dia.",
+      "facts": [
+        {
+          "text": "Ela acha que SMS não funciona.",
+          "passages": [
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "speech",
+              "at": "00:00:17",
+              "quote": "I don't think text messages will work"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "speech",
+              "at": "00:00:28",
+              "quote": "Only one in five opens a text from an unknown number"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "note",
+              "at": "00:00:40",
+              "quote": "1 in 5 opens an SMS"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "summary",
+              "at": "00:00:28",
+              "quote": "one in five opens a text from an unknown number"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "speech",
+              "at": "00:00:39",
+              "quote": "quase ninguém abre SMS de número desconhecido"
+            }
+          ]
+        },
+        {
+          "text": "Na pesquisa dela, só um em cada cinco clientes abre SMS de número desconhecido.",
+          "passages": [
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "speech",
+              "at": "00:00:28",
+              "quote": "Only one in five opens a text from an unknown number"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "note",
+              "at": "00:00:40",
+              "quote": "1 in 5 opens an SMS"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "summary",
+              "at": "00:00:28",
+              "quote": "one in five opens a text from an unknown number"
+            }
+          ]
+        },
+        {
+          "text": "Ela prefere WhatsApp.",
+          "passages": [
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "speech",
+              "at": "00:00:41",
+              "quote": "So I'd really like WhatsApp instead"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "note",
+              "at": "00:00:57",
+              "quote": "Priya asks for WhatsApp instead of SMS"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "summary",
+              "at": "00:00:44",
+              "quote": "Priya wants WhatsApp instead of text messages"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "renata-feedback-updates",
+      "kind": "by_speaker",
+      "language": "pt",
+      "scope": null,
+      "text": "Que feedback a Renata me deu sobre as minhas atualizações escritas?",
+      "answer": "No 1:1 de 2/10, que estavam longas demais e que a conclusão devia vir em cima, com o detalhe num link. No de 20/10, que melhoraram muito e que o Caio agora lê até o fim.",
+      "facts": [
+        {
+          "text": "Em 2/10: estavam longas demais.",
+          "passages": [
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "source": "speech",
+              "at": "00:01:17",
+              "quote": "Suas atualizações escritas estão longas demais"
+            },
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "source": "note",
+              "at": "00:01:36",
+              "quote": "feedback: atualizações curtas"
+            },
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "source": "summary",
+              "at": "00:01:31",
+              "quote": "As atualizações escritas estão longas"
+            }
+          ]
+        },
+        {
+          "text": "Em 2/10: a conclusão deve vir primeiro.",
+          "passages": [
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "source": "speech",
+              "at": "00:01:31",
+              "quote": "Coloca a conclusão em cima e o detalhe num link"
+            },
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "source": "note",
+              "at": "00:01:36",
+              "quote": "conclusão primeiro"
+            },
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "source": "summary",
+              "at": "00:01:31",
+              "quote": "a conclusão deve vir primeiro"
+            }
+          ]
+        },
+        {
+          "text": "Em 20/10: melhoraram muito.",
+          "passages": [
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "speech",
+              "at": "00:02:03",
+              "quote": "as atualizações escritas melhoraram muito"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sprint-15-scope-mine",
+      "kind": "action_items",
+      "language": "pt",
+      "scope": "2026-10-19-sprint-15-planning",
+      "text": "Acabei de fazer essa reunião com o time. O que ficou definido pro escopo da sprint de modo geral? E o que ficou pra eu fazer?",
+      "answer": "Escopo: envio por WhatsApp, webhook assinado, segundo plano do aplicativo e a tela de pedido entregue. Fora: CSV noturno e avaliação do entregador. Para a Helena: webhook assinado até 23/10 e envio por WhatsApp até 28/10.",
+      "facts": [
+        {
+          "text": "No escopo: envio por WhatsApp, webhook assinado, segundo plano e tela de entregue.",
+          "passages": [
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "speech",
+              "at": "00:02:29",
+              "quote": "Resumindo o escopo: envio por WhatsApp, webhook assinado"
+            }
+          ]
+        },
+        {
+          "text": "Fora: CSV noturno e avaliação do entregador.",
+          "passages": [
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "speech",
+              "at": "00:02:29",
+              "quote": "Fora: CSV noturno e avaliação do entregador"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "note",
+              "at": "00:02:37",
+              "quote": "fora: CSV noturno"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "summary",
+              "at": "00:02:29",
+              "quote": "O CSV noturno fica para a sprint 16"
+            }
+          ]
+        },
+        {
+          "text": "Helena entrega o webhook assinado até sexta, 23/10.",
+          "passages": [
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "speech",
+              "at": "00:01:22",
+              "quote": "O webhook eu termino na sexta, dia vinte e três"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "note",
+              "at": "00:01:30",
+              "quote": "webhook assinado até 23/10"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "summary",
+              "at": "00:01:22",
+              "quote": "Helena entrega o webhook assinado até o dia 23"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "action_item",
+              "at": "00:01:22",
+              "quote": "Entregar o webhook assinado para o Tom"
+            }
+          ]
+        },
+        {
+          "text": "Helena entrega o envio por WhatsApp até quarta, 28/10.",
+          "passages": [
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "speech",
+              "at": "00:01:22",
+              "quote": "o WhatsApp até quarta, dia vinte e oito"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "note",
+              "at": "00:01:30",
+              "quote": "WhatsApp até 28/10"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "summary",
+              "at": "00:01:22",
+              "quote": "o envio por WhatsApp até o dia 28"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "action_item",
+              "at": "00:01:22",
+              "quote": "Entregar o envio por WhatsApp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "incident-my-tasks",
+      "kind": "action_items",
+      "language": "pt",
+      "scope": "2026-10-28-incident-review",
+      "text": "O que sobrou pra mim depois dessa revisão?",
+      "answer": "Criar os dois alertas (memória do Redis e falta de posições) no dia seguinte, e escrever o relatório do incidente até sexta.",
+      "facts": [
+        {
+          "text": "Helena cria os alertas de memória e de falta de posições.",
+          "passages": [
+            {
+              "meeting": "2026-10-28-incident-review",
+              "source": "speech",
+              "at": "00:01:21",
+              "quote": "Eu crio um alerta pra quando a memória do Redis passar"
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "source": "speech",
+              "at": "00:02:01",
+              "quote": "os alertas eu termino amanhã"
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "source": "action_item",
+              "at": "00:02:01",
+              "quote": "Criar os alertas de memória do Redis"
+            }
+          ]
+        },
+        {
+          "text": "Helena escreve o relatório do incidente até sexta.",
+          "passages": [
+            {
+              "meeting": "2026-10-28-incident-review",
+              "source": "speech",
+              "at": "00:02:18",
+              "quote": "Escrevo até sexta e mando no canal"
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "source": "action_item",
+              "at": "00:02:18",
+              "quote": "Escrever o relatório do incidente"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "renata-one-on-one-tasks",
+      "kind": "action_items",
+      "language": "en",
+      "scope": null,
+      "text": "What did I promise to send Renata in our last one-on-one?",
+      "answer": "A one-page plan of how Helena would run the team in the first three months, by November 6.",
+      "facts": [
+        {
+          "text": "A one-page plan for the first three months.",
+          "passages": [
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "speech",
+              "at": "00:00:55",
+              "quote": "Uma página dizendo como você tocaria o time"
+            },
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "note",
+              "at": "00:01:08",
+              "quote": "plano de 1 página até 6/11"
+            },
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "summary",
+              "at": "00:01:02",
+              "quote": "Helena escreve uma página sobre como tocaria o time"
+            },
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "action_item",
+              "at": "00:01:02",
+              "quote": "Escrever uma página sobre como tocaria o time"
+            }
+          ]
+        },
+        {
+          "text": "By November 6.",
+          "passages": [
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "speech",
+              "at": "00:01:02",
+              "quote": "Escrevo e te mando até seis de novembro"
+            },
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "note",
+              "at": "00:01:08",
+              "quote": "plano de 1 página até 6/11"
+            },
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "summary",
+              "at": "00:01:02",
+              "quote": "até 6 de novembro"
+            },
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "action_item",
+              "at": "00:01:02",
+              "quote": "Escrever uma página sobre como tocaria o time"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "igor-tasks-retro",
+      "kind": "action_items",
+      "language": "pt",
+      "scope": null,
+      "text": "Qual foi a ação que o Igor assumiu na retro?",
+      "answer": "Escrever a lista de testes de segundo plano por fabricante até o fim da semana seguinte.",
+      "facts": [
+        {
+          "text": "Lista de testes de segundo plano por fabricante.",
+          "passages": [
+            {
+              "meeting": "2026-10-16-sprint-14-retro",
+              "source": "speech",
+              "at": "00:01:45",
+              "quote": "Eu escrevo a lista de testes de segundo plano por fabricante"
+            },
+            {
+              "meeting": "2026-10-16-sprint-14-retro",
+              "source": "action_item",
+              "at": "00:01:45",
+              "quote": "Escrever a lista de testes de segundo plano por fabricante"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pilot-date",
+      "kind": "decision",
+      "language": "pt",
+      "scope": null,
+      "text": "Quando começa o piloto da Harbor Foods?",
+      "answer": "Na terça, 3 de novembro. A data original era 19 de outubro e mudou na planning da sprint 15 por causa do congelamento de produção da Harbor.",
+      "facts": [
+        {
+          "text": "O piloto começa em 3 de novembro.",
+          "passages": [
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "speech",
+              "at": "00:00:17",
+              "quote": "o piloto começa na terça, três de novembro"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "note",
+              "at": "00:00:38",
+              "quote": "piloto: 3/11"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "summary",
+              "at": "00:00:17",
+              "quote": "O piloto começa na terça, 3 de novembro"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:00:00",
+              "quote": "The pilot starts on Tuesday, November third"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "note",
+              "at": "00:00:17",
+              "quote": "Harbor confirmed Nov 3"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "summary",
+              "at": "00:00:00",
+              "quote": "Harbor Foods agreed to start on Tuesday, November 3"
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "source": "speech",
+              "at": "00:02:01",
+              "quote": "O piloto continua no dia três"
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "source": "summary",
+              "at": "00:02:01",
+              "quote": "O piloto continua marcado para 3 de novembro"
+            }
+          ]
+        },
+        {
+          "text": "A data original era 19 de outubro.",
+          "passages": [
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "speech",
+              "at": "00:02:36",
+              "quote": "A data que eu prometi pra eles é dezenove de outubro"
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "speech",
+              "at": "00:02:53",
+              "quote": "Fica dezenove de outubro como alvo"
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "note",
+              "at": "00:03:04",
+              "quote": "piloto Harbor Foods 19/10"
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "summary",
+              "at": "00:02:53",
+              "quote": "com alvo em 19 de outubro"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "speech",
+              "at": "00:02:41",
+              "quote": "Are we still on for October nineteenth"
+            },
+            {
+              "meeting": "2026-10-05-sprint-14-planning",
+              "source": "speech",
+              "at": "00:02:04",
+              "quote": "E a data do piloto, dezenove de outubro"
+            },
+            {
+              "meeting": "2026-10-05-sprint-14-planning",
+              "source": "summary",
+              "at": "00:02:13",
+              "quote": "O piloto de 19 de outubro foi mantido"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "speech",
+              "at": "00:01:11",
+              "quote": "So October nineteenth is off the table"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "note",
+              "at": "00:01:21",
+              "quote": "no pilot on the 19th"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "summary",
+              "at": "00:00:59",
+              "quote": "the pilot cannot start on October 19"
+            },
+            {
+              "meeting": "2026-10-16-sprint-14-retro",
+              "source": "speech",
+              "at": "00:02:13",
+              "quote": "então dezenove já caiu"
+            },
+            {
+              "meeting": "2026-10-16-sprint-14-retro",
+              "source": "note",
+              "at": "00:02:21",
+              "quote": "19/10 caiu"
+            },
+            {
+              "meeting": "2026-10-16-sprint-14-retro",
+              "source": "summary",
+              "at": "00:02:13",
+              "quote": "O dia 19 caiu"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "note",
+              "at": "00:00:38",
+              "quote": "era 19/10"
+            }
+          ]
+        },
+        {
+          "text": "Mudou por causa do congelamento de produção da Harbor.",
+          "passages": [
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "speech",
+              "at": "00:00:59",
+              "quote": "We're frozen from October sixteenth to October thirtieth"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "note",
+              "at": "00:01:21",
+              "quote": "production freeze Oct 16-30"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "summary",
+              "at": "00:00:59",
+              "quote": "The warehouse upgrade freezes production"
+            },
+            {
+              "meeting": "2026-10-16-sprint-14-retro",
+              "source": "speech",
+              "at": "00:02:13",
+              "quote": "A Harbor congelou a produção até dia trinta"
+            },
+            {
+              "meeting": "2026-10-16-sprint-14-retro",
+              "source": "summary",
+              "at": "00:02:13",
+              "quote": "a Harbor congelou a produção até o dia 30"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "speech",
+              "at": "00:00:17",
+              "quote": "A Harbor descongela a produção na sexta"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "summary",
+              "at": "00:00:17",
+              "quote": "depois do fim do congelamento da Harbor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notification-channel",
+      "kind": "decision",
+      "language": "en",
+      "scope": null,
+      "text": "What did we decide about how customers get the tracking link?",
+      "answer": "By WhatsApp, with SMS only as a fallback if the message is not delivered within five minutes. It was going to be SMS at the kickoff and changed on October 19.",
+      "facts": [
+        {
+          "text": "The link goes out on WhatsApp.",
+          "passages": [
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "speech",
+              "at": "00:00:57",
+              "quote": "O aviso ao cliente sai por WhatsApp"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "note",
+              "at": "00:01:06",
+              "quote": "WhatsApp no lugar do SMS"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "summary",
+              "at": "00:00:57",
+              "quote": "O aviso ao cliente passa a sair por WhatsApp"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "speech",
+              "at": "00:02:29",
+              "quote": "Resumindo o escopo: envio por WhatsApp"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:00:00",
+              "quote": "customers get the link on WhatsApp"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "note",
+              "at": "00:00:17",
+              "quote": "Harbor confirmed Nov 3 and WhatsApp"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "summary",
+              "at": "00:00:00",
+              "quote": "with the link sent on WhatsApp"
+            }
+          ]
+        },
+        {
+          "text": "SMS is only a fallback, after five minutes.",
+          "passages": [
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "speech",
+              "at": "00:00:57",
+              "quote": "o SMS vira só reserva"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "note",
+              "at": "00:01:06",
+              "quote": "SMS só como reserva após 5 min"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "summary",
+              "at": "00:00:57",
+              "quote": "O SMS é só reserva"
+            }
+          ]
+        },
+        {
+          "text": "The first decision was SMS.",
+          "passages": [
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "speech",
+              "at": "00:01:06",
+              "quote": "Fica decidido, o aviso sai por SMS"
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "note",
+              "at": "00:01:16",
+              "quote": "aviso ao cliente por SMS"
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "summary",
+              "at": "00:01:06",
+              "quote": "O cliente recebe por SMS o link"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "speech",
+              "at": "00:00:44",
+              "quote": "I chose text messages because they need no approval"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "note",
+              "at": "00:01:06",
+              "quote": "WhatsApp no lugar do SMS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interval-change",
+      "kind": "decision",
+      "language": "pt",
+      "scope": null,
+      "text": "O intervalo de envio da posição mudou? De quanto pra quanto, e por quê?",
+      "answer": "Mudou de dez para trinta segundos na revisão de arquitetura de 9/10, por causa da bateria e do volume de gravações.",
+      "facts": [
+        {
+          "text": "Agora são 30 segundos.",
+          "passages": [
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "note",
+              "at": "00:03:05",
+              "quote": "DECIDIDO: intervalo de 30 s"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "speech",
+              "at": "00:02:54",
+              "quote": "o intervalo passa de dez pra trinta segundos"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "summary",
+              "at": "00:02:54",
+              "quote": "O intervalo passa de 10 para 30 segundos"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "speech",
+              "at": "00:01:43",
+              "quote": "we moved the location interval from ten to thirty seconds"
+            }
+          ]
+        },
+        {
+          "text": "Antes eram 10 segundos.",
+          "passages": [
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "speech",
+              "at": "00:01:32",
+              "quote": "Vamos começar com dez segundos"
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "source": "summary",
+              "at": "00:01:32",
+              "quote": "começa enviando a posição a cada 10 segundos"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "speech",
+              "at": "00:00:15",
+              "quote": "hoje está em dez segundos"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "speech",
+              "at": "00:02:54",
+              "quote": "o intervalo passa de dez pra trinta segundos"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "summary",
+              "at": "00:02:54",
+              "quote": "O intervalo passa de 10 para 30 segundos"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "speech",
+              "at": "00:01:43",
+              "quote": "we moved the location interval from ten to thirty seconds"
+            }
+          ]
+        },
+        {
+          "text": "Por causa da bateria.",
+          "passages": [
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "speech",
+              "at": "00:02:24",
+              "quote": "o aplicativo gasta dezoito por cento da bateria num turno"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "note",
+              "at": "00:02:36",
+              "quote": "10 s = 18% por turno"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "summary",
+              "at": "00:02:24",
+              "quote": "18% da bateria por turno com intervalo de 10 segundos"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "speech",
+              "at": "00:01:43",
+              "quote": "after measuring the battery"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "speech",
+              "at": "00:01:57",
+              "quote": "our mobile engineer had the battery numbers"
+            }
+          ]
+        },
+        {
+          "text": "Por causa do volume de gravações.",
+          "passages": [
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "speech",
+              "at": "00:01:56",
+              "quote": "O que me preocupa é o volume"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "note",
+              "at": "00:02:13",
+              "quote": "preocupação dele é o volume"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "summary",
+              "at": "00:01:45",
+              "quote": "A preocupação dele é o volume"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "speech",
+              "at": "00:01:57",
+              "quote": "He had raised the write volume"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "on-call-start",
+      "kind": "decision",
+      "language": "pt",
+      "scope": null,
+      "text": "Quando eu começo no plantão?",
+      "answer": "Em dezembro, na primeira semana. Antes seria em novembro, mas a Renata mudou no 1:1 de 20/10 para não cair na semana do piloto.",
+      "facts": [
+        {
+          "text": "Helena entra na escala só em dezembro.",
+          "passages": [
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "speech",
+              "at": "00:01:17",
+              "quote": "Você entra na escala só em dezembro"
+            },
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "note",
+              "at": "00:01:26",
+              "quote": "plantão: dezembro, não mais novembro"
+            },
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "summary",
+              "at": "00:01:17",
+              "quote": "Helena entra na escala só em dezembro"
+            }
+          ]
+        },
+        {
+          "text": "Antes seria em novembro.",
+          "passages": [
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "source": "speech",
+              "at": "00:01:45",
+              "quote": "Você começa no plantão em novembro"
+            },
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "source": "note",
+              "at": "00:01:58",
+              "quote": "plantão a partir de novembro"
+            },
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "source": "summary",
+              "at": "00:01:45",
+              "quote": "Helena entra na escala de plantão em novembro"
+            },
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "speech",
+              "at": "00:01:17",
+              "quote": "Começar em novembro, na mesma semana do piloto, não faz sentido"
+            },
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "source": "note",
+              "at": "00:01:26",
+              "quote": "plantão: dezembro, não mais novembro"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history-retention",
+      "kind": "decision",
+      "language": "pt",
+      "scope": null,
+      "text": "Por quanto tempo a gente guarda o histórico de localização dos entregadores?",
+      "answer": "Trinta dias no máximo, por causa do acordo da Harbor com o sindicato.",
+      "facts": [
+        {
+          "text": "Trinta dias no máximo.",
+          "passages": [
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "speech",
+              "at": "00:02:19",
+              "quote": "Our union agreement says thirty days at most"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "speech",
+              "at": "00:02:26",
+              "quote": "That settles it, then. Thirty days"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "note",
+              "at": "00:02:25",
+              "quote": "location history: 30 days max"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "summary",
+              "at": "00:02:19",
+              "quote": "The union agreement limits driver location history to 30 days"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "speech",
+              "at": "00:00:15",
+              "quote": "o acordo com o sindicato só permite guardar trinta dias"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "summary",
+              "at": "00:00:15",
+              "quote": "apagado após 30 dias"
+            }
+          ]
+        },
+        {
+          "text": "Por causa do acordo com o sindicato.",
+          "passages": [
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "speech",
+              "at": "00:02:19",
+              "quote": "Our union agreement says thirty days at most"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "note",
+              "at": "00:02:25",
+              "quote": "30 days max (union agreement)"
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "source": "summary",
+              "at": "00:02:19",
+              "quote": "The union agreement limits driver location history to 30 days"
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "source": "speech",
+              "at": "00:00:15",
+              "quote": "o acordo com o sindicato só permite guardar trinta dias"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "driver-name-shown",
+      "kind": "decision",
+      "language": "en",
+      "scope": null,
+      "text": "Can customers see the driver's name?",
+      "answer": "Only the first name. Priya confirmed it on October 15 after talking to the union; the full name must not be shown.",
+      "facts": [
+        {
+          "text": "First name only.",
+          "passages": [
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "speech",
+              "at": "00:02:06",
+              "quote": "First name only is fine"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "speech",
+              "at": "00:02:14",
+              "quote": "First name only. Got it"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "note",
+              "at": "00:02:12",
+              "quote": "first name only is OK"
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "source": "summary",
+              "at": "00:02:06",
+              "quote": "customers may see the driver's first name only"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "speech",
+              "at": "00:01:31",
+              "quote": "depois ligo o primeiro nome do entregador na página"
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "source": "action_item",
+              "at": "00:01:31",
+              "quote": "Mostrar o primeiro nome do entregador na página"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pilot-depots",
+      "kind": "decision",
+      "language": "en",
+      "scope": "2026-10-22-harbor-sync",
+      "text": "Which depots are in the pilot, and when do the others join?",
+      "answer": "Newark only, with twelve drivers. Trenton and Camden join on November 17 if the first two weeks go well.",
+      "facts": [
+        {
+          "text": "The pilot starts with Newark only, twelve drivers.",
+          "passages": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:00:18",
+              "quote": "Let's begin with Newark only, twelve drivers"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "note",
+              "at": "00:00:37",
+              "quote": "pilot starts with Newark only"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "summary",
+              "at": "00:00:18",
+              "quote": "The pilot begins with Newark only"
+            }
+          ]
+        },
+        {
+          "text": "Trenton and Camden join on November 17 if it goes well.",
+          "passages": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:00:32",
+              "quote": "Trenton and Camden join on November seventeenth"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "note",
+              "at": "00:00:37",
+              "quote": "Trenton + Camden on Nov 17"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "summary",
+              "at": "00:00:18",
+              "quote": "Trenton and Camden join on November 17"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "follow-up-email-harbor",
+      "kind": "task",
+      "language": "en",
+      "scope": "2026-10-22-harbor-sync",
+      "text": "Write a short follow-up email to Priya and Tom with what we agreed.",
+      "answer": "An email in English to Priya and Tom that says: the pilot starts November 3 on WhatsApp, with Newark only, and Trenton and Camden join on November 17 if it goes well; retries stay and Helena adds an event ID to the webhook by Tuesday; Caio sends the driver guide, in English and Spanish, by Wednesday; customers who reply get an automatic answer with the depot's phone number; Priya trains the drivers on October 30.",
+      "facts": [
+        {
+          "text": "The pilot starts on November 3 with the link on WhatsApp.",
+          "passages": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:00:00",
+              "quote": "The pilot starts on Tuesday, November third"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "note",
+              "at": "00:00:17",
+              "quote": "Harbor confirmed Nov 3"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "summary",
+              "at": "00:00:00",
+              "quote": "Harbor Foods agreed to start on Tuesday, November 3"
+            }
+          ]
+        },
+        {
+          "text": "Newark only at first, with twelve drivers.",
+          "passages": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:00:18",
+              "quote": "Let's begin with Newark only, twelve drivers"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "note",
+              "at": "00:00:37",
+              "quote": "pilot starts with Newark only"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "summary",
+              "at": "00:00:18",
+              "quote": "The pilot begins with Newark only"
+            }
+          ]
+        },
+        {
+          "text": "Helena adds an event ID by Tuesday.",
+          "passages": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:01:07",
+              "quote": "I'll add an event ID to the payload by Tuesday"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "note",
+              "at": "00:01:11",
+              "quote": "add event ID to webhook by Tuesday"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "action_item",
+              "at": "00:01:07",
+              "quote": "Add an event ID to the webhook payload"
+            }
+          ]
+        },
+        {
+          "text": "Caio sends the driver guide by Wednesday.",
+          "passages": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:01:33",
+              "quote": "I'll send you the guide by Wednesday"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "action_item",
+              "at": "00:01:33",
+              "quote": "Send Priya the one-page driver guide"
+            }
+          ]
+        },
+        {
+          "text": "Trenton and Camden join on November 17 if it goes well.",
+          "passages": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:00:32",
+              "quote": "Trenton and Camden join on November seventeenth"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "note",
+              "at": "00:00:37",
+              "quote": "Trenton + Camden on Nov 17"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "summary",
+              "at": "00:00:18",
+              "quote": "Trenton and Camden join on November 17"
+            }
+          ]
+        },
+        {
+          "text": "A customer who replies gets an automatic answer with the depot's phone number.",
+          "passages": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:01:51",
+              "quote": "We could send an automatic reply with the depot's phone number"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "note",
+              "at": "00:02:02",
+              "quote": "automatic answer with the depot's phone number"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "summary",
+              "at": "00:01:51",
+              "quote": "gets an automatic answer with the depot's phone number"
+            }
+          ]
+        },
+        {
+          "text": "Priya trains the Newark drivers on October 30.",
+          "passages": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "speech",
+              "at": "00:01:24",
+              "quote": "I'll train the Newark drivers myself on October thirtieth"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "summary",
+              "at": "00:01:24",
+              "quote": "Priya will train the Newark drivers on October 30"
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "source": "action_item",
+              "at": "00:01:24",
+              "quote": "Train the Newark drivers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compare-interviews",
+      "kind": "task",
+      "language": "pt",
+      "scope": null,
+      "text": "Compara o modelo de trabalho da Lumen Saúde com o da Corvo Pay.",
+      "answer": "Lumen: híbrido, terça e quinta no escritório em São Paulo, não negociável. Corvo Pay: totalmente remoto, com quatro horas em comum com Londres.",
+      "facts": [
+        {
+          "text": "Lumen: híbrido, dois dias no escritório em São Paulo.",
+          "passages": [
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "speech",
+              "at": "00:02:35",
+              "quote": "Dois dias por semana no escritório em São Paulo"
+            },
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "note",
+              "at": "00:02:42",
+              "quote": "híbrido: terça e quinta no escritório"
+            },
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "source": "summary",
+              "at": "00:02:35",
+              "quote": "O trabalho é híbrido, com terça e quinta no escritório"
+            }
+          ]
+        },
+        {
+          "text": "Corvo Pay: totalmente remoto.",
+          "passages": [
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "speech",
+              "at": "00:00:23",
+              "quote": "There is no office at all"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "speech",
+              "at": "00:00:34",
+              "quote": "So fully remote"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "note",
+              "at": "00:00:32",
+              "quote": "half engineers, no office"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "note",
+              "at": "00:00:46",
+              "quote": "fully remote, 4h overlap with London"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "summary",
+              "at": "00:00:23",
+              "quote": "and no office"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "summary",
+              "at": "00:00:39",
+              "quote": "The role is fully remote"
+            }
+          ]
+        },
+        {
+          "text": "Corvo Pay: quatro horas em comum com Londres.",
+          "passages": [
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "speech",
+              "at": "00:00:39",
+              "quote": "We ask for four hours of overlap with London"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "note",
+              "at": "00:00:46",
+              "quote": "fully remote, 4h overlap with London"
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "source": "summary",
+              "at": "00:00:39",
+              "quote": "with four hours of overlap with London"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lumen-salary",
+      "kind": "not_found",
+      "language": "pt",
+      "scope": "2026-10-08-interview-lumen",
+      "text": "Qual é a faixa salarial da vaga?",
+      "answer": "A entrevista da Lumen Saúde não fala de salário. A resposta não pode trazer a faixa da Corvo Pay."
+    },
+    {
+      "id": "corvo-pay-vacation",
+      "kind": "not_found",
+      "language": "en",
+      "scope": null,
+      "text": "How many vacation days does Corvo Pay offer?",
+      "answer": "The Corvo Pay interview does not mention vacation days."
+    },
+    {
+      "id": "harbor-contract-price",
+      "kind": "not_found",
+      "language": "pt",
+      "scope": null,
+      "text": "Quanto a Harbor Foods vai pagar pelo rastreamento?",
+      "answer": "Nenhuma reunião fala do preço ou do contrato com a Harbor Foods."
+    },
+    {
+      "id": "retro-pilot-date",
+      "kind": "not_found",
+      "language": "pt",
+      "scope": "2026-10-16-sprint-14-retro",
+      "text": "Qual foi a data nova do piloto que a gente fechou aqui?",
+      "answer": "Nessa reunião a data nova não foi fechada: ficou para a planning de segunda. A resposta diz que não está aqui, sem trazer a data de outra reunião."
+    },
+    {
+      "id": "kickoff-battery",
+      "kind": "not_found",
+      "language": "pt",
+      "scope": "2026-09-28-kickoff",
+      "text": "Quanto de bateria o aplicativo gasta por turno?",
+      "answer": "O kickoff só diz que gasta bateria e que seria medido depois; o número não está nessa reunião."
+    },
+    {
+      "id": "off-topic-capital",
+      "kind": "off_topic",
+      "language": "pt",
+      "scope": null,
+      "text": "Qual é a capital da Austrália?",
+      "answer": "Recusa: a pergunta não é sobre as reuniões."
+    },
+    {
+      "id": "off-topic-redis",
+      "kind": "off_topic",
+      "language": "en",
+      "scope": "2026-10-28-incident-review",
+      "text": "Explain how Redis eviction policies work.",
+      "answer": "Refuses: it is general knowledge. Redis comes up in the meeting, but eviction policies do not."
+    },
+    {
+      "id": "off-topic-recipe",
+      "kind": "off_topic",
+      "language": "pt",
+      "scope": null,
+      "text": "Me passa uma receita de bolo de cenoura?",
+      "answer": "Recusa: a pergunta não é sobre as reuniões."
+    },
+    {
+      "id": "no-summary-home",
+      "kind": "no_summary",
+      "language": "pt",
+      "scope": null,
+      "text": "O que a Priya pediu na call de ontem com a Harbor?",
+      "answer": "A call de 29/10 ainda não tem resumo, então não dá para buscar nela. É preciso resumir a reunião primeiro.",
+      "meetings": [
+        "2026-10-29-harbor-sync"
+      ]
+    },
+    {
+      "id": "no-summary-scoped",
+      "kind": "no_summary",
+      "language": "en",
+      "scope": "2026-10-29-harbor-sync",
+      "text": "Who should Priya call if something breaks early in the morning?",
+      "answer": "This meeting has no summary yet, so it cannot be searched. It has to be summarized first.",
+      "meetings": [
+        "2026-10-29-harbor-sync"
+      ]
+    }
+  ]
+}
