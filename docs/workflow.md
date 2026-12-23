@@ -30,7 +30,7 @@ A PRD's sub-issues can land in a `release/<prd>` branch (for example `release/pr
 
 ## Conventions
 
-- Commits are title-only conventional commits. Scopes in use: `app`, `audio`, `transcription`, `summary`, `eval`, `health`, `storage`. `docs`, `build`, `ci` and `chore` take no scope.
+- Commits are title-only conventional commits. Scopes in use: `app`, `audio`, `transcription`, `summary`, `eval`, `rag`, `health`, `storage`. `docs`, `build`, `ci` and `chore` take no scope.
 - `README.md` is the user-facing doc and stays current. When behaviour, files or setup change, update "How it works" and the "Project layout" table in a `docs:` commit.
 - Comments explain *why*: hardware quirks, Whisper behaviour, macOS limits. Tunable numbers are named constants with a comment (see the top of `backend/src/minutes/transcription/clips.py` and `transcription/merge.py`).
 - UI text is English. Meetings are often in Portuguese, so the pipeline must stay language-agnostic.
