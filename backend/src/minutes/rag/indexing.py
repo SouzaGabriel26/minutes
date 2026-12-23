@@ -105,7 +105,7 @@ def _read(
     # new field in a dataclass must not make every meeting look transcribed again.
     said = "\n".join(f"{t.start_ms} {format_speaker_label(t.speaker)}: {t.text}" for t in turns)
     written = "" if stored.summary is None else stored.summary.markdown
-    source = IndexedMeeting(_hash(said), _hash(written), None)
+    source = IndexedMeeting(_hash(said), summary_hash(written), None)
     # Every quote was in the transcript when the summary was saved. One that is not there
     # now means another transcript, also in a meeting this index never saw before.
     # Names are left out: they may quote a note, which the user can edit.
@@ -121,6 +121,11 @@ def _read(
     )
     # The repr holds every field; if it changes with the code, the chunks are embedded again.
     return replace(source, chunks=_hash(repr(chunks))), chunks
+
+
+def summary_hash(markdown: str) -> str:
+    """`IndexedMeeting.summary`: tells whether a summary is still the indexed one."""
+    return _hash(markdown)
 
 
 def _hash(text: str) -> str:
