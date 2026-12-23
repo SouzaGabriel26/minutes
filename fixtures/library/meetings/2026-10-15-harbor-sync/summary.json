@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "title": "Harbor Foods weekly sync",
+  "language": "en",
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": null,
+      "role": "product",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 2)",
+      "name": "Priya Nair",
+      "role": "delivery operations",
+      "evidence": {
+        "at": "00:02:17",
+        "quote": "could you review it, Priya?"
+      },
+      "confidence": "high"
+    },
+    {
+      "label": "Them (Speaker 3)",
+      "name": "Tom Becker",
+      "role": "IT",
+      "evidence": {
+        "at": "00:01:36",
+        "quote": "Tom, did you get a chance to look at the webhook draft?"
+      },
+      "confidence": "high"
+    }
+  ],
+  "tldr": "Harbor Foods asked for WhatsApp instead of SMS, because only one in five customers opens a text from an unknown number. The October 19 pilot is off because production is frozen from October 16 to 30. The driver's first name may be shown.",
+  "highlights": [
+    {
+      "note": "Priya's survey: 1 in 5 opens an SMS, 8 in 10 use WhatsApp daily",
+      "heading": "Customer survey",
+      "text": "In a survey of 50 customers, one in five opens a text from an unknown number, while eight in ten use WhatsApp every day.",
+      "evidence": {
+        "at": "00:00:28",
+        "quote": "Only one in five opens a text from an unknown number"
+      }
+    },
+    {
+      "note": "Priya asks for WhatsApp instead of SMS; Caio checks cost and approval",
+      "heading": "WhatsApp request",
+      "text": "Priya wants WhatsApp instead of text messages. Caio will check the cost and the template approval time and answer on Monday.",
+      "evidence": {
+        "at": "00:00:44",
+        "quote": "Let me check the cost and the approval time"
+      }
+    },
+    {
+      "note": "Tom: production freeze Oct 16-30, so no pilot on the 19th",
+      "heading": "Production freeze",
+      "text": "The warehouse upgrade freezes production from October 16 to October 30, so the pilot cannot start on October 19. The new date will be planned on Monday.",
+      "evidence": {
+        "at": "00:00:59",
+        "quote": "We're frozen from October sixteenth to October thirtieth"
+      }
+    },
+    {
+      "note": "me: webhook signature docs to Tom by Monday",
+      "heading": "Webhook signature",
+      "text": "The payload is approved, but Tom needs signed requests. Every request will be signed with a shared secret.",
+      "evidence": {
+        "at": "00:01:51",
+        "quote": "We'll sign every request with a shared secret"
+      }
+    },
+    {
+      "note": "driver: first name only is OK (union agreed)",
+      "heading": "Driver name",
+      "text": "The union representative agreed that customers may see the driver's first name only.",
+      "evidence": {
+        "at": "00:02:06",
+        "quote": "First name only is fine"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "The positions API is live in the test environment.",
+      "evidence": {
+        "at": "00:00:07",
+        "quote": "The positions API went live in our test environment yesterday"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Caio Mendes",
+      "task": "Check the cost and approval time of WhatsApp templates",
+      "due": "Monday",
+      "evidence": {
+        "at": "00:00:44",
+        "quote": "Let me check the cost and the approval time"
+      }
+    },
+    {
+      "owner": "Me",
+      "task": "Send Tom the webhook signature docs",
+      "due": "by Monday",
+      "evidence": {
+        "at": "00:01:51",
+        "quote": "I'll send you the signature docs by Monday"
+      }
+    },
+    {
+      "owner": "Priya Nair",
+      "task": "Review the Spanish version of the messages",
+      "due": "a day after receiving it",
+      "evidence": {
+        "at": "00:02:23",
+        "quote": "Send it over and I'll have it back in a day"
+      }
+    }
+  ]
+}
