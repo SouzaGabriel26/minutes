@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "title": "Planning da sprint 14",
+  "language": "pt",
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": "Caio Mendes",
+      "role": "produto",
+      "evidence": {
+        "at": "00:01:27",
+        "quote": "Não cabe, Caio"
+      },
+      "confidence": "high"
+    },
+    {
+      "label": "Them (Speaker 2)",
+      "name": null,
+      "role": "gestão de engenharia",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 3)",
+      "name": null,
+      "role": "aplicativo do entregador",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 4)",
+      "name": "Sofia Prado",
+      "role": "design",
+      "evidence": {
+        "at": "00:01:09",
+        "quote": "Sofia, quem implementa a página?"
+      },
+      "confidence": "high"
+    }
+  ],
+  "tldr": "A sprint 14 vai de 5 a 16 de outubro, com o objetivo de ver um entregador real no mapa. O escopo é a API de posições, o envio em segundo plano e a página com o mapa; SMS e avaliação do entregador ficaram de fora.",
+  "highlights": [
+    {
+      "note": "objetivo da sprint 14: um entregador de verdade andando no mapa",
+      "heading": "Objetivo da sprint",
+      "text": "A sprint 14 vai até sexta, dia 16, e o objetivo é ver um entregador de verdade andando no mapa.",
+      "evidence": {
+        "at": "00:00:00",
+        "quote": "ver um entregador de verdade andando no mapa"
+      }
+    },
+    {
+      "note": "eu: API de posições até quarta 14/10",
+      "heading": "API de posições",
+      "text": "Helena entrega até quarta, dia 14, a API que recebe, guarda e devolve a última posição.",
+      "evidence": {
+        "at": "00:00:31",
+        "quote": "Eu entrego até quarta, dia catorze"
+      }
+    },
+    {
+      "note": "fora do escopo: SMS e avaliação do entregador",
+      "heading": "Fora do escopo",
+      "text": "SMS e avaliação do entregador ficaram fora da sprint; o SMS vai para a sprint 15.",
+      "evidence": {
+        "at": "00:01:52",
+        "quote": "SMS e avaliação do entregador ficam de fora"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "O envio em segundo plano tem metade de chance de atrasar por causa das regras novas do Android 14.",
+      "evidence": {
+        "at": "00:00:55",
+        "quote": "Meio a meio, sendo honesto"
+      }
+    },
+    {
+      "text": "O piloto de 19 de outubro foi mantido por enquanto; Renata considera a data arriscada e o assunto volta na retro.",
+      "evidence": {
+        "at": "00:02:13",
+        "quote": "Se o segundo plano não sair, a gente conversa na retro"
+      }
+    },
+    {
+      "text": "A capacidade é menor por causa do feriado do dia 12, e Igor só volta no dia 14.",
+      "evidence": {
+        "at": "00:00:19",
+        "quote": "volto na quarta, dia catorze"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Me",
+      "task": "Entregar a API de posições",
+      "due": "quarta, dia 14",
+      "evidence": {
+        "at": "00:00:31",
+        "quote": "Eu entrego até quarta, dia catorze"
+      }
+    },
+    {
+      "owner": "Igor Tanaka",
+      "task": "Entregar o envio de posição em segundo plano",
+      "due": "sexta, dia 16",
+      "evidence": {
+        "at": "00:00:42",
+        "quote": "eu termino na sexta, dia dezesseis"
+      }
+    },
+    {
+      "owner": "Sofia Prado",
+      "task": "Entregar a página de rastreamento com o mapa",
+      "due": null,
+      "evidence": {
+        "at": "00:01:00",
+        "quote": "Eu entrego a página de rastreamento com o mapa"
+      }
+    },
+    {
+      "owner": "Renata Vilar",
+      "task": "Comprar dois aparelhos usados para testar a bateria",
+      "due": "essa semana",
+      "evidence": {
+        "at": "00:02:30",
+        "quote": "Eu compro dois usados essa semana"
+      }
+    },
+    {
+      "owner": "Caio Mendes",
+      "task": "Pedir cotação de SMS em inglês e espanhol",
+      "due": null,
+      "evidence": {
+        "at": "00:02:33",
+        "quote": "eu vou pedir uma cotação de SMS em inglês e espanhol"
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "title": "Harbor Foods requirements call",
+  "language": "en",
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": null,
+      "role": "product",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 2)",
+      "name": "Priya Nair",
+      "role": "delivery operations",
+      "evidence": {
+        "at": "00:00:10",
+        "quote": "I'm Priya, I run delivery operations"
+      },
+      "confidence": "high"
+    },
+    {
+      "label": "Them (Speaker 3)",
+      "name": "Tom Becker",
+      "role": "IT",
+      "evidence": {
+        "at": "00:00:10",
+        "quote": "Tom looks after our systems"
+      },
+      "confidence": "high"
+    }
+  ],
+  "tldr": "Harbor Foods described its operation (three depots, 45 drivers, about 1,200 deliveries a day) and its requirements: a webhook on every status change, a nightly CSV after the pilot, messages in English and Spanish, and no driver full names shown to customers. Location history is kept for at most 30 days.",
+  "highlights": [
+    {
+      "note": "3 depots, 45 drivers, ~1200 deliveries/day",
+      "heading": "Size of the operation",
+      "text": "Harbor Foods has three depots (Newark, Trenton and Camden), 45 drivers and about 1,200 deliveries on a normal day, with the peak in the morning.",
+      "evidence": {
+        "at": "00:00:33",
+        "quote": "about twelve hundred deliveries on a normal day"
+      }
+    },
+    {
+      "note": "Tom wants a webhook per status change, no polling",
+      "heading": "Webhook",
+      "text": "Tom needs a webhook whenever a delivery is dispatched, arriving or delivered. Polling the API is not acceptable to him.",
+      "evidence": {
+        "at": "00:01:05",
+        "quote": "I want a webhook every time a delivery is dispatched"
+      }
+    },
+    {
+      "note": "privacy: customers must not see driver's full name (Priya to confirm what is ok)",
+      "heading": "Driver privacy",
+      "text": "Customers must not see a driver's full name, because of an incident last year. Priya will confirm what may be shown; until then, no name.",
+      "evidence": {
+        "at": "00:01:49",
+        "quote": "Customers must not see the driver's full name"
+      }
+    },
+    {
+      "note": "location history: 30 days max (union agreement)",
+      "heading": "Location history",
+      "text": "The union agreement limits driver location history to 30 days, after which it must be deleted.",
+      "evidence": {
+        "at": "00:02:19",
+        "quote": "Our union agreement says thirty days at most"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "Tom needs a nightly CSV export of the day's deliveries for finance, loaded at 2 a.m.; it can come after the pilot.",
+      "evidence": {
+        "at": "00:01:26",
+        "quote": "I also need a nightly export, a plain CSV"
+      }
+    },
+    {
+      "text": "Customer messages must go out in English and Spanish; about a third of the customers prefer Spanish.",
+      "evidence": {
+        "at": "00:02:29",
+        "quote": "they need to be in English and Spanish"
+      }
+    },
+    {
+      "text": "Drivers use company Android phones, some five years old, and battery is already a complaint.",
+      "evidence": {
+        "at": "00:00:50",
+        "quote": "some of them are five years old"
+      }
+    },
+    {
+      "text": "Weekly syncs with Harbor Foods will be on Thursdays, starting in two weeks.",
+      "evidence": {
+        "at": "00:03:22",
+        "quote": "Thursdays it is, starting in two weeks"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Me",
+      "task": "Send Tom a draft of the webhook payload",
+      "due": "by Friday",
+      "evidence": {
+        "at": "00:03:13",
+        "quote": "I'll send the webhook draft by Friday"
+      }
+    },
+    {
+      "owner": "Tom Becker",
+      "task": "Send the warehouse upgrade dates once the vendor confirms",
+      "due": null,
+      "evidence": {
+        "at": "00:03:07",
+        "quote": "I'll send you the upgrade dates when the vendor confirms"
+      }
+    },
+    {
+      "owner": "Priya Nair",
+      "task": "Confirm what customers may see about the driver",
+      "due": null,
+      "evidence": {
+        "at": "00:02:06",
+        "quote": "For now assume no name, and I'll confirm"
+      }
+    }
+  ]
+}

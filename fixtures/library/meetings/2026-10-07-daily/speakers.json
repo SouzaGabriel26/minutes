@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": "Igor Tanaka",
+      "source": "user",
+      "score": 1.0,
+      "shown": true
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "title": "Corvo Pay interview - Senior Platform Engineer",
+  "language": "en",
+  "speakers": [
+    {
+      "label": "Them",
+      "name": "Daniel Osei",
+      "role": "head of platform",
+      "evidence": {
+        "at": "00:00:00",
+        "quote": "I'm Daniel Osei, head of platform"
+      },
+      "confidence": "high"
+    }
+  ],
+  "tldr": "First interview with Daniel Osei for the senior platform engineer role at Corvo Pay, a fully remote payments company of 120 people. The band is £75,000 to £90,000 plus equity. Daniel did not know the next steps; the recruiter, Hannah, will write.",
+  "highlights": [
+    {
+      "note": "Corvo Pay: 120 people, half engineers, no office",
+      "heading": "The company",
+      "text": "Corvo Pay does payments for marketplaces. It has 120 people in nine countries, half of them engineers, and no office.",
+      "evidence": {
+        "at": "00:00:23",
+        "quote": "A hundred and twenty people, half of them engineers"
+      }
+    },
+    {
+      "note": "fully remote, 4h overlap with London",
+      "heading": "Remote work",
+      "text": "The role is fully remote, with four hours of overlap with London.",
+      "evidence": {
+        "at": "00:00:39",
+        "quote": "We ask for four hours of overlap with London"
+      }
+    },
+    {
+      "note": "hardest problem: noisy on-call, first quarter = fixing alerts",
+      "heading": "Hardest problem",
+      "text": "On-call alerts are noisy and wake people up about twice a week. The new hire will spend the first quarter fixing that.",
+      "evidence": {
+        "at": "00:01:18",
+        "quote": "People get woken up twice a week for nothing"
+      }
+    },
+    {
+      "note": "salary band: £75-90k + equity",
+      "heading": "Salary",
+      "text": "The band is £75,000 to £90,000 a year plus equity.",
+      "evidence": {
+        "at": "00:02:09",
+        "quote": "the band is seventy-five to ninety thousand pounds a year"
+      }
+    },
+    {
+      "note": "next steps: Daniel didn't know, Hannah (recruiter) will write",
+      "heading": "Next steps",
+      "text": "Daniel does not run the process and did not describe it. Hannah, the recruiter, will write with the details.",
+      "evidence": {
+        "at": "00:02:27",
+        "quote": "Hannah, our recruiter, will write to you with the details"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "The culture is based on writing: decisions live in documents, and Wednesdays have no meetings.",
+      "evidence": {
+        "at": "00:00:48",
+        "quote": "Wednesdays have no meetings at all"
+      }
+    },
+    {
+      "text": "The platform team of eight owns the deployment pipeline, Kafka and the shared Kotlin libraries.",
+      "evidence": {
+        "at": "00:01:02",
+        "quote": "The deployment pipeline, the Kafka clusters and the shared Kotlin libraries"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Daniel Osei",
+      "task": "Give the recruiter his feedback",
+      "due": "today",
+      "evidence": {
+        "at": "00:02:44",
+        "quote": "I'll give her my feedback today"
+      }
+    }
+  ]
+}
