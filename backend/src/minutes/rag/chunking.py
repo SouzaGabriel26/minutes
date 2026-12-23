@@ -30,7 +30,7 @@ CHARS_PER_TOKEN = 4
 YOU = format_speaker_label(Speaker.you())
 # How the summary (asked for "Me"), old transcripts and an unset name in the app's
 # settings write the user.
-_USER_WORDS = {"me", "you"}
+USER_WORDS = {"me", "you"}
 
 
 def chunk_meeting(
@@ -111,7 +111,7 @@ class _People:
         self._names = {n.label: n.name for n in names if n.shown}
         # attendees[0] is the person recording, "Me" when the app has no name for them.
         for user in meeting.attendees[:1]:
-            if user.strip() and normalize(user) not in _USER_WORDS:
+            if user.strip() and normalize(user) not in USER_WORDS:
                 self._names[YOU] = user
         # Everyone an owner's name can mean, with the label when it is sure. The same
         # name twice stays twice: two people named Ana are two people.
@@ -119,7 +119,7 @@ class _People:
         others = [
             name
             for name in meeting.attendees
-            if normalize(name) and normalize(name) not in _USER_WORDS
+            if normalize(name) and normalize(name) not in USER_WORDS
         ]
         for name in self._names.values():
             same = [other for other in others if normalize(other) == normalize(name)]
@@ -139,13 +139,13 @@ class _People:
         stays as the summary wrote it, since a task given to the wrong person is worse
         than one with no label."""
         owner = " ".join(owner.split())
-        if normalize(owner) in _USER_WORDS:
+        if normalize(owner) in USER_WORDS:
             return self.labelled(YOU)
         if re.fullmatch(r"Them(?: \(Speaker [0-9]+\))?", owner):
             return self.labelled(owner)
-        people = [(label, name) for label, name in self._everyone if _means(owner, name)]
-        meant = [label for label, name in self._identities if _means(owner, name)]
-        if any(k in self._names and not _means(owner, self._names[k]) for k in meant):
+        people = [(label, name) for label, name in self._everyone if name_matches(owner, name)]
+        meant = [label for label, name in self._identities if name_matches(owner, name)]
+        if any(k in self._names and not name_matches(owner, self._names[k]) for k in meant):
             # The user renamed the voice the summary gave this name to, so the task goes
             # with the voice, unless the name is also somebody else's.
             if len(meant) == 1 and not people:
@@ -156,7 +156,7 @@ class _People:
         return ChunkSpeaker(None, owner)
 
 
-def _means(written: str, name: str) -> bool:
+def name_matches(written: str, name: str) -> bool:
     """Whether a name the summary wrote can be this person's. A first name alone can
     stand for a full one, but "Ana Lima" is not "Ana Souza" and "Ana and Bo" is not
     Ana, so several words must match in full."""
