@@ -30,7 +30,6 @@ from minutes.domain.speakers import SpeakerName
 from minutes.domain.summary import StructuredSummary
 from minutes.domain.transcript import Note, Turn
 from minutes.formats.library_json import decode_library
-from minutes.formats.summary_json import decode_summary
 from minutes.formats.timestamps import format_hms
 from minutes.formats.transcript_md import format_speaker_label
 from minutes.ports.repository import MeetingNotFoundError
@@ -64,13 +63,12 @@ def load_meeting(root: Path, meeting_id: str) -> MeetingFiles:
     OSError or MeetingNotFoundError."""
     repository = LocalFolderRepository(root)
     stored = repository.load(meeting_id)
-    summary = root / meeting_id / SUMMARY_JSON
     return MeetingFiles(
         meeting=stored.meeting,
         turns=stored.transcript or (),
         notes=stored.notes or (),
         names=repository.load_speaker_names(meeting_id),
-        summary=decode_summary(summary.read_text(encoding="utf-8")) if summary.exists() else None,
+        summary=repository.load_structured_summary(meeting_id),
         summary_markdown=None if stored.summary is None else stored.summary.markdown,
     )
 

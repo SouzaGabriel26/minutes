@@ -19,6 +19,13 @@ Why each tool and library was chosen for `backend/`.
 - **Pydantic** at system boundaries — structured LLM outputs, external JSON payloads, configuration, and FastAPI request/response models — where runtime validation and JSON Schema generation are needed.
 - **Where each applies:** `minutes.domain` holds frozen, slotted dataclasses and nothing else. Pydantic models live only in `minutes.formats` (`meta.json`, Whisper JSON, `turns.json`), validate the file at the boundary in strict mode (no `"5"` -> 5 coercion) and are mapped to domain dataclasses; `transcript.md` and `notes.md` use regex. Every codec raises `ValueError` (Pydantic's `ValidationError` subclasses it).
 
+## Search: `sqlite-vec`, FTS5 and `llama-server`
+
+- **SQLite** (standard library) keeps the search index in one file inside the recordings folder: the chunks, an FTS5 full-text index and the vectors. It runs inside the Python process, so whoever clones the repo installs no Docker and starts no database.
+- **`sqlite-vec`** adds the vector table. It compares a question with every vector, with no approximate index: exact, and enough for one person's meetings. It is a loadable SQLite extension, so Python must be built with extension loading: the Pythons `uv` manages are, python.org's and macOS's own are not.
+- **`llama-server`** (llama.cpp, from Homebrew) runs the embedding model, a GGUF file `setup.sh` downloads next to the Whisper one. Like whisper.cpp, it is a tool outside the Python environment, so no PyTorch and nothing to compile. `adapters/llama_server.py` starts and stops it.
+- **LangGraph** will drive the agent (#125). LangChain's own pieces are not used at this layer: its `llama-cpp-python` embeddings compile llama.cpp on each Mac, and its SQLite vector store has neither the full-text index nor these filters. The agent calls search as a plain function.
+
 ## Testing: `pytest`
 
 - **`pytest`** is the standard Python test runner: plain `assert` statements with detailed failure diffs, composable fixtures, and parametrization.
