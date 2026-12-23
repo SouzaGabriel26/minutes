@@ -16,6 +16,7 @@ import secrets
 import socket
 import subprocess
 import tempfile
+import threading
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -96,6 +97,9 @@ class LlamaServer:
         self._log: IO[bytes] | None = None
         self._port = 0
         self._key = ""
+        # The chat's API may embed two questions at once, and must start one server.
+        self._lock = threading.Lock()
+        self._closed = False
 
     @property
     def id(self) -> str:
@@ -122,7 +126,12 @@ class LlamaServer:
         self.close()
 
     def close(self) -> None:
-        """Stops the server, if it started. The next text starts it again."""
+        """Stops the server, if it started, for good: a text still waiting in another
+        thread fails instead of starting a server that nobody would stop."""
+        self._closed = True  # before stopping; `_start` looks at it after starting
+        self._stop()
+
+    def _stop(self) -> None:
         process, self._process = self._process, None
         log, self._log = self._log, None
         if process is not None:
@@ -136,8 +145,9 @@ class LlamaServer:
             log.close()
 
     def _embed(self, texts: list[str]) -> list[list[float]]:
-        self._start()
-        answer = self._post("/v1/embeddings", {"input": [self._fitting(t) for t in texts]})
+        with self._lock:
+            self._start()
+            answer = self._post("/v1/embeddings", {"input": [self._fitting(t) for t in texts]})
         try:
             vectors = {item["index"]: item["embedding"] for item in answer["data"]}
             found = [vectors[i] for i in range(len(texts))]
@@ -164,10 +174,11 @@ class LlamaServer:
         return text if len(tokens) <= MAX_TOKENS else [*tokens[: MAX_TOKENS - 1], tokens[-1]]
 
     def _start(self) -> None:
+        self._check_open()
         if self._process is not None:
             if self._process.poll() is None:
                 return
-            self.close()  # it died since the last text: start another
+            self._stop()  # it died since the last text: start another
         if not Path(self._executable).is_absolute():
             raise EmbedderError("Missing llama-server — run setup.sh")
         if not self._file.exists():
@@ -176,7 +187,7 @@ class LlamaServer:
         # A file, not a pipe: nobody reads a pipe while the server runs, and it would fill up.
         self._log = tempfile.TemporaryFile()
         try:
-            self._process = self._popen(
+            process = self._process = self._popen(
                 [*NICE, self._executable, *self._arguments()],
                 stdin=subprocess.DEVNULL,
                 stdout=self._log,
@@ -185,13 +196,18 @@ class LlamaServer:
                 env={**os.environ, "LLAMA_API_KEY": self._key},
             )
         except OSError as e:
-            self.close()
+            self._stop()
             raise EmbedderError(f"cannot run {self._executable}: {e}") from e
         try:
-            self._wait_until_ready(self._process)
+            self._check_open()  # closed meanwhile: it may have missed this process
+            self._wait_until_ready(process)
         except BaseException:  # a cancel too: the server must not outlive the job
-            self.close()
+            self._stop()
             raise
+
+    def _check_open(self) -> None:
+        if self._closed:
+            raise EmbedderError("The embedding model was closed")
 
     def _arguments(self) -> list[str]:
         return [
