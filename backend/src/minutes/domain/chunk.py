@@ -34,14 +34,14 @@ class ChunkSpeaker:
 
 @dataclass(frozen=True, slots=True)
 class MeetingChunk:
-    """Text plus everything search filters on or an answer shows about it."""
+    """Text plus everything search filters on or an answer shows about it. Who took part
+    is the meeting's (`Meeting.attendees`), looked up by `meeting_id`."""
 
     kind: ChunkKind
     text: str
     meeting_id: str
     title: str
     started_at: datetime  # the meeting's, timezone-aware
-    attendees: tuple[str, ...]  # the user first; empty when unknown
     # Who said a speech chunk or owns an action item. Empty for notes and summary
     # topics, which nobody said.
     speakers: tuple[ChunkSpeaker, ...]

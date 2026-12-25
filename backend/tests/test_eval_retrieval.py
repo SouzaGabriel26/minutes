@@ -53,7 +53,7 @@ def chunk(
     meeting: str = "m1",
 ) -> MeetingChunk:
     start, end = span or (None, None)
-    return MeetingChunk(kind, text, meeting, "Sync", NOW, (), (), start, end)
+    return MeetingChunk(kind, text, meeting, "Sync", NOW, (), start, end)
 
 
 def question(*facts: Fact, id: str = "q", scope: str | None = None) -> Question:
