@@ -118,7 +118,11 @@ def test_an_error_is_the_last_line(serve: Serve) -> None:
         raise errors.pop(0)
 
     client, _ = serve(answer)
-    assert client.ask({"question": "q"})[1][-1] == {"type": "error", "message": "not signed in"}
+    assert client.ask({"question": "q"})[1][-1] == {
+        "type": "error",
+        "message": "not signed in",
+        "no_index": False,
+    }
     assert "private" not in str(client.ask({"question": "q"})[1][-1])
 
 
@@ -128,7 +132,9 @@ def test_a_folder_without_an_index_says_what_to_run(serve: Serve, tmp_path: Path
 
     llm: LLMProvider = NoLLM()  # type: ignore[assignment]
     client, _ = serve(answerer(tmp_path, LetterEmbedder(), llm))
-    assert "run minutes index" in str(client.ask({"question": "q"})[1])
+    error = client.ask({"question": "q"})[1][-1]
+    assert "run minutes index" in str(error["message"])
+    assert error["no_index"] is True
 
 
 def test_a_client_that_leaves_cancels_the_answer(serve: Serve) -> None:

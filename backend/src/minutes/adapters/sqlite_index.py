@@ -21,7 +21,7 @@ import sqlite_vec
 from minutes.domain.chunk import ChunkKind, ChunkSpeaker, MeetingChunk
 from minutes.domain.search import SearchFilter, SearchHit
 from minutes.ports.repository import MeetingId
-from minutes.ports.search_index import IndexedMeeting, SearchIndexError
+from minutes.ports.search_index import IndexedMeeting, IndexNotMadeError, SearchIndexError
 from minutes.rag.chunking import USER_WORDS, YOU, name_matches
 from minutes.text import normalize
 
@@ -69,18 +69,18 @@ class SqliteIndex:
 
     @classmethod
     def open(cls, path: Path, model_id: str) -> Self:
-        """An index to search. Raises `SearchIndexError` when it has to be made first."""
+        """An index to search. Raises `IndexNotMadeError` when it has to be made first."""
         if not path.is_file():
-            raise SearchIndexError("There is no search index yet — run minutes index")
+            raise IndexNotMadeError("There is no search index yet — run minutes index")
         db = _connect(path)
         try:
             if _version(db) != SCHEMA_VERSION:
-                raise SearchIndexError(
+                raise IndexNotMadeError(
                     "The search index is from another version of Minutes — run minutes index"
                 )
             found = db.execute("SELECT id FROM model").fetchone()
             if found is None or found[0] != model_id:
-                raise SearchIndexError(
+                raise IndexNotMadeError(
                     "The search index was made with another embedding model — run minutes index"
                 )
         except sqlite3.DatabaseError as e:
