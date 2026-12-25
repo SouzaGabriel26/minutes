@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "daily standup",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "905443ba025514e6",
+      "text": "Daily de 27/10 com Helena, Caio, Igor e outro participante sobre o envio por WhatsApp, o app dos motoristas, a falha nas posições e o dia três."
+    },
+    {
+      "chunk": "4edf0521ea9eac1a",
+      "text": "Nota de Helena na daily: aprovação, na noite de 26/10, do modelo de mensagem que faltava para testar o envio por WhatsApp."
+    },
+    {
+      "chunk": "bcbd2b5efa766e95",
+      "text": "Nota sobre a falha de rastreamento de 26/10, do lado do servidor e não do aplicativo, que Caio temia ameaçar o dia três."
+    },
+    {
+      "chunk": "f14f27180b19e806",
+      "text": "Resumo geral da daily de 27/10: WhatsApp, envio em segundo plano no aplicativo dos motoristas e interrupção das posições."
+    },
+    {
+      "chunk": "a8c436e24413f058",
+      "text": "Situação da integração de envio por WhatsApp, com webhook pronto, liberada para testes de Helena após a aprovação em 26/10."
+    },
+    {
+      "chunk": "5540c7304126f89b",
+      "text": "Incidente de 26/10 no rastreamento de posições, cujo impacto no dia três Helena ainda vai confirmar em 28/10."
+    },
+    {
+      "chunk": "727811ab50f1932e",
+      "text": "Resultado do teste de Igor com o aplicativo dos motoristas enviando em segundo plano em celulares velhos."
+    },
+    {
+      "chunk": "2498c5dece1bbec7",
+      "text": "Andamento do guia dos motoristas, que Caio pretende enviar à Priya em 28/10."
+    },
+    {
+      "chunk": "e9af03809833a463",
+      "text": "Tarefa de Helena para 27/10 na integração do WhatsApp, pedida pelo Tom."
+    },
+    {
+      "chunk": "42ca8b5b4fd31db5",
+      "text": "Tarefa para 27/10 de completar a versão que falta do guia, já pronto em inglês, antes do envio à Priya."
+    },
+    {
+      "chunk": "4b3e1a3c785f9ae6",
+      "text": "Tarefa de Caio para 28/10: entregar à Priya o guia dos motoristas."
+    }
+  ]
+}

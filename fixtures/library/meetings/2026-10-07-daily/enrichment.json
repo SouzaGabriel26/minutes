@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "daily standup",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "e0a8eee5d0055b2c",
+      "text": "Daily de 07/10 sobre o rastreamento da posição de entregadores: endpoints de Helena, bloqueio de Igor no app Android, página com o mapa e custo de SMS."
+    },
+    {
+      "chunk": "f078baf516f53b2b",
+      "text": "Encerramento da daily de 07/10 da equipe que trabalha no rastreamento de entregadores."
+    },
+    {
+      "chunk": "1a8039ac9b4f65d6",
+      "text": "Andamento do rastreamento de entregadores em 07/10: backend de Helena, app Android de Igor e página com o mapa."
+    },
+    {
+      "chunk": "22ddd65c614ff618",
+      "text": "Bloqueio de Igor no app Android do entregador, que coleta a localização, e a solução que ele pretende experimentar."
+    },
+    {
+      "chunk": "0ed89dc89f3c048b",
+      "text": "Decisão sobre como a página com o mapa do entregador deve indicar uma posição desatualizada, para não parecer travada."
+    },
+    {
+      "chunk": "3ac15f4e708944a7",
+      "text": "Custo por mensagem de SMS cotado para o projeto de rastreamento de entregadores, informado na daily de 07/10."
+    },
+    {
+      "chunk": "58a837c3e5fd5365",
+      "text": "Tarefa de Igor em 07/10 para evitar que o Android 14 encerre a localização do app do entregador com a tela apagada."
+    },
+    {
+      "chunk": "c83c9d6deba90f10",
+      "text": "Tarefa de Helena para Igor adiantar o app Android: formato do endpoint de posições, prometido na manhã de 07/10."
+    }
+  ]
+}

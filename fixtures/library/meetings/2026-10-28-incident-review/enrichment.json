@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "retrospective",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "577d81ec09444112",
+      "text": "Linha do tempo e causa da parada das posições dos entregadores em 26/10 no ambiente de teste, a correção por expiração no Redis e a falta de alerta antes do piloto."
+    },
+    {
+      "chunk": "aee49143eb6d90a1",
+      "text": "Ações após o incidente das posições: alertas no Redis, armazenamento offline no aplicativo, impacto no piloto de 3 de novembro e responsável pelo relatório."
+    },
+    {
+      "chunk": "d10516c0ca3a5bdd",
+      "text": "Nota com data, horário e duração da parada na atualização das posições dos entregadores."
+    },
+    {
+      "chunk": "b8033a3caf1b7eb8",
+      "text": "Nota sobre por que a memória do Redis encheu e as posições dos entregadores pararam de atualizar em 26/10."
+    },
+    {
+      "chunk": "07075fc42c25c26d",
+      "text": "Nota sobre os dois monitoramentos que Helena vai criar para detectar falhas como a do incidente das posições antes do piloto."
+    },
+    {
+      "chunk": "7f4b7ee7e05f41e3",
+      "text": "Nota sobre a solução de Igor para não perder posições dos entregadores quando o servidor estiver fora do ar."
+    },
+    {
+      "chunk": "23826894fcf2550d",
+      "text": "Resumo geral da revisão do incidente das posições: causa, correções e efeito sobre a data do piloto."
+    },
+    {
+      "chunk": "bfab896cc1b07405",
+      "text": "Quando e por quanto tempo a atualização das posições dos entregadores ficou parada no incidente revisado."
+    },
+    {
+      "chunk": "8bb927f85cfcc093",
+      "text": "Origem do esgotamento de memória que interrompeu as posições dos entregadores no ambiente de teste."
+    },
+    {
+      "chunk": "3f3114e8f77d46cb",
+      "text": "Monitoramento planejado para que a equipe seja avisada de falhas nas posições, em vez de depender de alguém perceber."
+    },
+    {
+      "chunk": "3cd42fffe8d45f5e",
+      "text": "Como evitar que se percam as posições dos entregadores durante uma queda do servidor, como a de 26/10."
+    },
+    {
+      "chunk": "893eb25d646f6e9f",
+      "text": "Correção já aplicada no Redis para o incidente das posições: prazo de expiração das chaves."
+    },
+    {
+      "chunk": "507b9063645bae54",
+      "text": "O incidente das posições não mudou a data de início do piloto."
+    },
+    {
+      "chunk": "5062dbf5e409ad3d",
+      "text": "Tarefa de Helena, decorrente do incidente das posições, para implantar o monitoramento antes do piloto, até 29/10."
+    },
+    {
+      "chunk": "347d887c19ba302b",
+      "text": "Tarefa de Igor no aplicativo para não perder posições dos entregadores em quedas do servidor, até 30/10."
+    },
+    {
+      "chunk": "93c2e82dd64c0e21",
+      "text": "Tarefa de Helena de documentar o incidente das posições de 26/10 e compartilhar com a equipe até 30/10."
+    }
+  ]
+}

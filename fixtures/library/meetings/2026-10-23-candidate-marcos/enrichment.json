@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "interview",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "bb3222882b4691df",
+      "text": "Abertura da entrevista de Marcos Leal para a vaga de desenvolvedor mobile: experiência com app offline, conflitos de sincronização e testes, perguntada por Helena Duarte e Igor Tanaka."
+    },
+    {
+      "chunk": "fefc13024b847be9",
+      "text": "Fim da entrevista de Marcos Leal (início, remoto, próximas etapas) e avaliação de Helena e Igor, depois que ele sai, sobre avançá-lo no processo."
+    },
+    {
+      "chunk": "dea263523b0042c1",
+      "text": "Anotação sobre o projeto anterior que o candidato Marcos Leal apresentou na entrevista para dev mobile."
+    },
+    {
+      "chunk": "7e3e5f84c8f146bb",
+      "text": "Anotação da principal ressalva sobre o candidato Marcos Leal à vaga de desenvolvedor mobile, admitida por ele na entrevista."
+    },
+    {
+      "chunk": "b4beb389043716e0",
+      "text": "Anotação sobre disponibilidade, local e regime de trabalho do candidato Marcos Leal para começar na vaga mobile."
+    },
+    {
+      "chunk": "1ef36cc96753dcfe",
+      "text": "Anotação da avaliação de Igor Tanaka sobre Marcos Leal e do que observar na próxima etapa do processo seletivo."
+    },
+    {
+      "chunk": "d76b7ac7e9f2279f",
+      "text": "Resumo geral da entrevista de Marcos Leal: pontos fortes, fraqueza e a decisão de Helena Duarte e Igor Tanaka."
+    },
+    {
+      "chunk": "488f648b58bd6a99",
+      "text": "Resumo da experiência técnica do candidato Marcos Leal com sincronização offline, relevante para a vaga de dev mobile."
+    },
+    {
+      "chunk": "26066d2001564657",
+      "text": "Resumo da limitação de Marcos Leal em testes, discutida com Helena Duarte na entrevista para a vaga mobile."
+    },
+    {
+      "chunk": "54d3c48bbe6518e9",
+      "text": "Resumo das condições do candidato Marcos Leal para assumir a vaga de desenvolvedor mobile."
+    },
+    {
+      "chunk": "5577cdecb6caa5e9",
+      "text": "Resumo da opinião de Igor Tanaka, responsável pelo aplicativo, sobre o candidato Marcos Leal após a entrevista."
+    },
+    {
+      "chunk": "dd7fd7258fea077e",
+      "text": "Etapas seguintes do processo seletivo de Marcos Leal para dev mobile e prazo de resposta ao candidato, em outubro de 2026."
+    },
+    {
+      "chunk": "cd38ad5b7e006173",
+      "text": "Tarefa de Igor para a próxima etapa técnica do candidato Marcos Leal, com prazo na segunda-feira após 23/10/2026."
+    },
+    {
+      "chunk": "d9a1414f0c3b3602",
+      "text": "Tarefa de Helena: registrar para a gestora Renata a avaliação da entrevista de Marcos Leal, em 23/10/2026."
+    }
+  ]
+}

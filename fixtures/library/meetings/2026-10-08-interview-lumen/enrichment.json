@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "interview",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "27df5396f9514528",
+      "text": "Abertura da entrevista de Helena Duarte com Beatriz Fontes para staff backend na Lumen Saúde: apresentação da empresa, times, plantão, decisões técnicas e cultura de incidentes."
+    },
+    {
+      "chunk": "64d11c4c780ec90c",
+      "text": "Entrevista na Lumen Saúde: deploys, stack, o projeto de rastreamento de entregas de Helena, experiência de liderança no nível staff e trabalho remoto ou híbrido."
+    },
+    {
+      "chunk": "ed2685d6231423bc",
+      "text": "Etapas do processo seletivo de Helena para staff backend na Lumen Saúde após a conversa com Beatriz, com prazos e encerramento."
+    },
+    {
+      "chunk": "9de30302678e4e3d",
+      "text": "Porte e situação financeira da Lumen Saúde, anotados na entrevista para staff backend."
+    },
+    {
+      "chunk": "78df505806673637",
+      "text": "Como a engenharia da Lumen Saúde decide mudanças técnicas grandes."
+    },
+    {
+      "chunk": "88cf859f8afe5ccd",
+      "text": "Regime de trabalho presencial da vaga de staff backend no time de prontuário da Lumen Saúde."
+    },
+    {
+      "chunk": "6478ddadd463fc43",
+      "text": "Etapas restantes da seleção de Helena para staff backend na Lumen Saúde."
+    },
+    {
+      "chunk": "c2c77fcfdacb8586",
+      "text": "Visão geral da entrevista de Helena Duarte com a gerente de engenharia Beatriz Fontes."
+    },
+    {
+      "chunk": "866f44b10b1eab73",
+      "text": "Perfil da empresa contratante apresentado a Helena: produto, tamanho e lucratividade."
+    },
+    {
+      "chunk": "a9726f2c9632f7c4",
+      "text": "Processo de documento de desenho e autoria das decisões na engenharia da Lumen Saúde."
+    },
+    {
+      "chunk": "b75629a9f17a1882",
+      "text": "Exigência de dias no escritório para a vaga de staff backend da Lumen Saúde."
+    },
+    {
+      "chunk": "4e7eba26c9bdaa40",
+      "text": "O que Helena ainda precisa fazer e com quem vai conversar no processo seletivo da Lumen Saúde."
+    },
+    {
+      "chunk": "a5ba7b434d52618e",
+      "text": "Organização e responsabilidades das equipes de engenharia da Lumen Saúde."
+    },
+    {
+      "chunk": "881aeb55497f32b5",
+      "text": "Cultura sem culpados da Lumen Saúde quando um sistema cai."
+    },
+    {
+      "chunk": "59063b5f369c1c11",
+      "text": "Linguagem e banco de dados usados pela engenharia da Lumen Saúde e aprendizado para novos contratados."
+    },
+    {
+      "chunk": "d33f155b04e43de5",
+      "text": "Tarefa de Beatriz para iniciar a primeira etapa após a entrevista de Helena na Lumen Saúde."
+    },
+    {
+      "chunk": "97f5e7141a130523",
+      "text": "Compromisso de Helena sobre o prazo do caso da seleção para staff backend na Lumen Saúde."
+    }
+  ]
+}

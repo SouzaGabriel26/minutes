@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "kickoff",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "0bbcec7dd7780e11",
+      "text": "Kickoff do rastreamento ao vivo de entregas: origem da demanda no suporte, meta de redução de chamados, página para o cliente final e escolha do canal de aviso."
+    },
+    {
+      "chunk": "e638ae8100f900e1",
+      "text": "Rastreamento ao vivo: intervalo de envio da posição do entregador, comparação de fornecedores de mapa (GeoVia x MapaUm) e definição do piloto com a Harbor Foods."
+    },
+    {
+      "chunk": "0a48a45952478d1d",
+      "text": "Rastreamento ao vivo: risco no prazo do piloto da Harbor Foods, retenção do histórico de posições em aberto e divisão dos próximos passos entre o time."
+    },
+    {
+      "chunk": "767e96ae845f1e62",
+      "text": "Objetivo de negócio do rastreamento ao vivo, combinado com a diretoria para reduzir a carga do suporte."
+    },
+    {
+      "chunk": "bdd65b309e16c29c",
+      "text": "Canal escolhido no rastreamento ao vivo para enviar ao cliente final o link da página quando o pedido sai para entrega."
+    },
+    {
+      "chunk": "81b7c25b761bbc00",
+      "text": "Fornecedor de mapa escolhido para a página de rastreamento ao vivo, por causa do modelo de cobrança."
+    },
+    {
+      "chunk": "a5ced65c76def9e1",
+      "text": "Primeiro cliente e data-alvo do piloto do rastreamento ao vivo, distribuidora de Nova Jersey que entrega para restaurantes e mercadinhos."
+    },
+    {
+      "chunk": "186db27e772d31cb",
+      "text": "Visão geral das decisões do kickoff do rastreamento ao vivo: produto, meta, piloto, aviso, mapa e atualização de posição."
+    },
+    {
+      "chunk": "e460ddcad391da1d",
+      "text": "Por que o rastreamento ao vivo existe: volume atual de chamados ao suporte sobre localização do pedido e a redução esperada."
+    },
+    {
+      "chunk": "b9d82fc07ca6264b",
+      "text": "Como o cliente final acessa o rastreamento ao vivo, sem instalar aplicativo, e por que não por outro canal."
+    },
+    {
+      "chunk": "a93660baa46cae7b",
+      "text": "Decisão sobre o provedor de mapa da página de rastreamento ao vivo, considerando que o cliente a recarrega várias vezes."
+    },
+    {
+      "chunk": "240c33d27322eec6",
+      "text": "Prazo do piloto do rastreamento ao vivo e condição para adiá-lo, ligada ao envio de localização pelo app do entregador."
+    },
+    {
+      "chunk": "5d78a91aa8c27eb5",
+      "text": "Frequência de atualização da localização do entregador no rastreamento ao vivo e a preocupação com bateria do celular."
+    },
+    {
+      "chunk": "3cf4ed2807c64df4",
+      "text": "Pendência do rastreamento ao vivo sobre por quanto tempo armazenar as posições dos entregadores, o que afeta o desenho do banco."
+    },
+    {
+      "chunk": "849b0a11731d1ce4",
+      "text": "Tarefa de Helena no rastreamento ao vivo: desenho da API que recebe as posições dos entregadores, a apresentar ao time e ao Davi."
+    },
+    {
+      "chunk": "1afb6fd49e5734c7",
+      "text": "Tarefa de Sofia: protótipo da página web onde o cliente final vê o entregador no mapa."
+    },
+    {
+      "chunk": "fca36b80be388072",
+      "text": "Tarefa de Igor no app do entregador, atacando o maior risco do rastreamento ao vivo."
+    },
+    {
+      "chunk": "573cfc2190e5be7f",
+      "text": "Tarefa de Caio para levantar requisitos com o cliente do piloto, com Helena junto para as perguntas técnicas."
+    }
+  ]
+}

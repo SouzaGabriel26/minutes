@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "planning",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "c2c0c42199939dcb",
+      "text": "Planning da sprint 15: por que o piloto da Harbor foi para 3 de novembro e a decisão de avisar o cliente por WhatsApp em vez de SMS."
+    },
+    {
+      "chunk": "5d7eb4b27f2397de",
+      "text": "Prazos e responsáveis da sprint 15 do piloto da Harbor, pedidos do Tom e cortes de escopo, como a animação da entrega na página."
+    },
+    {
+      "chunk": "9aa420834df6bf5f",
+      "text": "Nota sobre a meta do planning de 19 de outubro, sprint que termina em 30 de outubro."
+    },
+    {
+      "chunk": "376b419d0bc61b9e",
+      "text": "Nota sobre o adiamento do início do piloto da Harbor, decidido por causa do congelamento de produção e do feriado."
+    },
+    {
+      "chunk": "3b055992fd4b3ede",
+      "text": "Nota sobre a troca do canal de aviso ao cliente no piloto da Harbor."
+    },
+    {
+      "chunk": "7c49345690ab8c4c",
+      "text": "Nota pessoal da Helena Duarte sobre seus prazos na sprint 15: webhook para o Tom e envio de mensagens do piloto da Harbor."
+    },
+    {
+      "chunk": "d7387596fb6b6cac",
+      "text": "Nota sobre o que ficou fora do escopo da sprint 15 do piloto da Harbor."
+    },
+    {
+      "chunk": "2707318380b09192",
+      "text": "Resumo geral do planning da sprint 15: período, meta, nova data do piloto e mudança no canal de aviso."
+    },
+    {
+      "chunk": "cd265f400f78aac3",
+      "text": "Resumo do prazo e da meta da sprint 15, iniciada em 19 de outubro."
+    },
+    {
+      "chunk": "83f57ddc071073fd",
+      "text": "Resumo de por que o piloto da Harbor, antes previsto para 19 de outubro, foi remarcado para novembro."
+    },
+    {
+      "chunk": "0fbce84583211771",
+      "text": "Resumo da decisão sobre como avisar o cliente no piloto da Harbor, tomada após a pesquisa da Priya sobre SMS."
+    },
+    {
+      "chunk": "37808cedc353e80a",
+      "text": "Resumo dos compromissos de outubro de Helena Duarte na sprint 15 para o piloto da Harbor."
+    },
+    {
+      "chunk": "7ab6ae96a81b69a0",
+      "text": "Resumo dos itens cortados da sprint 15, incluindo a exportação noturna pedida pelo Tom."
+    },
+    {
+      "chunk": "cc4a563a72756f78",
+      "text": "Simplificação de escopo proposta por Sofia Prado na sprint 15 para a animação do carrinho entre os pontos."
+    },
+    {
+      "chunk": "bbc3c0ba94c0b0f9",
+      "text": "Ação de Helena na sprint 15 do piloto da Harbor, com prazo em 23 de outubro de 2026."
+    },
+    {
+      "chunk": "8afb8c888ee38de8",
+      "text": "Ação de Helena para o aviso ao cliente do piloto da Harbor, com prazo em 28 de outubro de 2026."
+    },
+    {
+      "chunk": "38c6866f8d9f6818",
+      "text": "Ação de Igor na sprint 15 do piloto da Harbor sobre o segundo plano, com prazo em 22 de outubro de 2026."
+    },
+    {
+      "chunk": "6687cb8c5a3eb41f",
+      "text": "Ação de Igor na página do pedido do piloto da Harbor, a fazer depois do segundo plano."
+    },
+    {
+      "chunk": "2da0bf8bab213782",
+      "text": "Ação de Sofia no piloto da Harbor: textos das mensagens ao cliente, prometidos para 20 de outubro, e a tela de entrega concluída."
+    },
+    {
+      "chunk": "e5e0f2c159e97ca6",
+      "text": "Ação de Caio no piloto da Harbor, dependente do texto da Sofia; a aprovação leva cerca de dois dias."
+    }
+  ]
+}

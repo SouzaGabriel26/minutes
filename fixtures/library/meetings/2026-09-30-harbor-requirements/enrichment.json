@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "requirements gathering",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "86f6fdabe6a6fc19",
+      "text": "Harbor Foods requirements call opening: introductions of Priya and Tom, delivery operation scale, driver phones, and Tom's need for delivery status webhooks into their ERP."
+    },
+    {
+      "chunk": "a40d90555e942200",
+      "text": "Harbor Foods delivery project requirements on finance's CSV export, driver name privacy, location data retention, customer message languages, and the pilot date question."
+    },
+    {
+      "chunk": "a0799989a5ea3b61",
+      "text": "Scheduling for the Harbor Foods pilot: the October 19 target, its clash risk with Tom's warehouse system upgrade, follow-ups and weekly sync."
+    },
+    {
+      "chunk": "174ba240bd88bb00",
+      "text": "Size of Harbor Foods' delivery operation, to design the system for."
+    },
+    {
+      "chunk": "5d302175626e6fed",
+      "text": "Harbor Foods' integration requirement for how their ERP learns of delivery status changes."
+    },
+    {
+      "chunk": "2c842d57893eea5f",
+      "text": "Harbor Foods restriction on driver identity shown to their food delivery customers, still awaiting a decision."
+    },
+    {
+      "chunk": "d6e8fa3c63f7ddbc",
+      "text": "Data retention limit for Harbor Foods drivers' GPS tracking data."
+    },
+    {
+      "chunk": "2db444ef2c77b46f",
+      "text": "Overview of Harbor Foods' operation and requirements for the delivery system discussed with Caio and Helena."
+    },
+    {
+      "chunk": "b44f14a84ce0fd21",
+      "text": "Harbor Foods depot locations, driver count, daily delivery volume and busiest time."
+    },
+    {
+      "chunk": "b355ed3fbcda9a8c",
+      "text": "Harbor Foods' ERP integration: which delivery events Tom Becker wants pushed to their systems."
+    },
+    {
+      "chunk": "d5e97e24bd5c9adf",
+      "text": "Why Harbor Foods wants drivers' identities protected from customers, and Priya Nair's pending decision."
+    },
+    {
+      "chunk": "ff8f31c4054983a0",
+      "text": "Retention and deletion rule for Harbor Foods drivers' tracked positions."
+    },
+    {
+      "chunk": "2fd3ecb794dbe2c6",
+      "text": "Harbor Foods finance's end-of-day data file requested by Tom Becker, and whether it is part of the pilot."
+    },
+    {
+      "chunk": "524a8d3d933c7bf8",
+      "text": "Language requirement for notifications sent to Harbor Foods' restaurant customers."
+    },
+    {
+      "chunk": "7cc31d6e24ee14c4",
+      "text": "Device constraints for the Harbor Foods driver app: hardware, operating system and power consumption."
+    },
+    {
+      "chunk": "3bd9d9d8bdd229d0",
+      "text": "Recurring check-in meeting cadence agreed with Priya Nair for the Harbor Foods project."
+    },
+    {
+      "chunk": "262a5c70acc7c3ac",
+      "text": "Helena's follow-up to Harbor Foods on the data format for delivery status notifications, due Friday, October 2."
+    },
+    {
+      "chunk": "0f81c011765fdebb",
+      "text": "Tom's follow-up on timing of Harbor Foods' warehouse system change, so the pilot around October 19 avoids it."
+    },
+    {
+      "chunk": "436fd32734b8dd19",
+      "text": "Priya's open decision for Harbor Foods on driver name privacy; no name is shown meanwhile."
+    }
+  ]
+}

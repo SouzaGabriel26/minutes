@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "retrospective",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "3fc3bd8ebd7d375c",
+      "text": "Retro da sprint 14: balanço sobre a API da Helena, a arquitetura, o envio em segundo plano do aplicativo, o repasse de desenho da página e pedidos fora do escopo do Caio."
+    },
+    {
+      "chunk": "1b34a4375c22857f",
+      "text": "Fim da retro da sprint 14: novo formato das dailies, três ações de Igor, Sofia e Caio, e adiamento do piloto, ligado ao congelamento da Harbor."
+    },
+    {
+      "chunk": "014098a66fd7f38f",
+      "text": "Nota da retro da sprint 14 sobre o trabalho do Igor no envio em segundo plano, afetado pela economia de bateria de alguns fabricantes."
+    },
+    {
+      "chunk": "1d10ee8f632609e2",
+      "text": "Nota sobre a mudança nas dailies do time, decidida na retro da sprint 14 porque passavam de vinte e cinco minutos; vale a partir de segunda."
+    },
+    {
+      "chunk": "36e86ecf30d8af9b",
+      "text": "Nota sobre o adiamento do piloto: o dia 19 de outubro caiu porque a Harbor congelou a produção até dia 30."
+    },
+    {
+      "chunk": "7a710c0dd7d43914",
+      "text": "Resumo geral da retro da sprint 14, de 16 de outubro: entregas elogiadas, atraso no aplicativo e mudança nas reuniões diárias."
+    },
+    {
+      "chunk": "23946c251c474da7",
+      "text": "Por que o envio em segundo plano do aplicativo, a cargo do Igor, atrasou na sprint 14 e quanto tempo ainda falta."
+    },
+    {
+      "chunk": "58ae0950fb9113b8",
+      "text": "Decisão da retro da sprint 14 sobre duração e formato das reuniões diárias do time."
+    },
+    {
+      "chunk": "8571ae0552769109",
+      "text": "Situação do cronograma do piloto, discutida na retro da sprint 14: por que 19 de outubro não vale mais e quando sai outra data."
+    },
+    {
+      "chunk": "19c7065f3ccdf92a",
+      "text": "Ponto positivo da sprint 14: a entrega da API de posições feita pela Helena, já usada pela página."
+    },
+    {
+      "chunk": "b700caf016ffd6a6",
+      "text": "Problema apontado pela Sofia na retro da sprint 14: os desenhos da página chegaram tarde ao Igor."
+    },
+    {
+      "chunk": "8fcd7fd765271363",
+      "text": "Autocrítica do Caio Mendes na retro da sprint 14 sobre mudanças de escopo."
+    },
+    {
+      "chunk": "2e1c7c8dc1bf668c",
+      "text": "Ação do Igor para evitar descobrir caso a caso como os aparelhos de cada fabricante encerram o aplicativo em segundo plano."
+    },
+    {
+      "chunk": "34656308dad546d8",
+      "text": "Ação da Sofia para melhorar o repasse de design, depois de a página ter sido entregue no meio da planning."
+    },
+    {
+      "chunk": "b4038b20c67545e2",
+      "text": "Ação do Caio para conter pedidos fora do escopo; a lista será avaliada na planning."
+    }
+  ]
+}

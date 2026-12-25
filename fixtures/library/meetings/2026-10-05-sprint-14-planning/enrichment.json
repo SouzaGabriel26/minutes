@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "planning",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "72e25bceb02b94bd",
+      "text": "Abertura do planning da sprint 14: capacidade com o feriado de outubro e divisão do rastreamento de entregadores entre Helena, Igor e Sofia."
+    },
+    {
+      "chunk": "27fa7c4b8d7dd5d5",
+      "text": "Planning da sprint 14: corte de escopo, risco do piloto de 19 de outubro e preparativos de teste de bateria e cotação de SMS."
+    },
+    {
+      "chunk": "391c62612e9154cb",
+      "text": "Nota sobre a meta proposta por Caio no planning, ligada ao rastreamento da posição dos entregadores no aplicativo e na página."
+    },
+    {
+      "chunk": "fc5f8893b61a9cec",
+      "text": "Nota sobre o prazo de Helena Duarte na sprint 14 para o backend de rastreamento, do qual Igor e Sofia dependem."
+    },
+    {
+      "chunk": "3983aeb1c7106387",
+      "text": "Nota do planning da sprint 14 sobre os itens que Caio queria e que foram cortados para não atrasar a API de posições."
+    },
+    {
+      "chunk": "179237901c06e87c",
+      "text": "Resumo geral do planning da sprint 14 sobre o rastreamento de entregadores: período, meta, itens incluídos e cortados."
+    },
+    {
+      "chunk": "4c84a4ce85c87e43",
+      "text": "Meta de rastreamento ao vivo definida por Caio Mendes para a sprint iniciada em 5 de outubro de 2026."
+    },
+    {
+      "chunk": "98136023fd24e276",
+      "text": "Compromisso de Helena Duarte na sprint 14 com o backend que liga o aplicativo do entregador à página de rastreamento."
+    },
+    {
+      "chunk": "8a43895a48fa485d",
+      "text": "Decisão do planning da sprint 14 sobre notificação por mensagem de texto e avaliação com estrelas, pedidas por Caio Mendes."
+    },
+    {
+      "chunk": "9d3544647084a431",
+      "text": "Risco apontado por Igor Tanaka na sprint 14: o rastreamento pelo aplicativo do entregador pode não ficar pronto até 16 de outubro."
+    },
+    {
+      "chunk": "4021297a82bda451",
+      "text": "Discussão no planning da sprint 14 entre Caio e Renata sobre o piloto marcado logo após o fim da sprint."
+    },
+    {
+      "chunk": "201ef52f06dd2ef9",
+      "text": "Disponibilidade da equipe na sprint 14, de 5 a 16 de outubro, considerando feriado e a emenda de Igor Tanaka."
+    },
+    {
+      "chunk": "12fa08ae5c05d13b",
+      "text": "Tarefa de Helena na sprint 14, prevista para 14 de outubro: backend das posições dos entregadores."
+    },
+    {
+      "chunk": "bf4e89ab3a8d0a81",
+      "text": "Tarefa de Igor na sprint 14, até 16 de outubro: fazer o aplicativo Android do entregador transmitir a localização mesmo fechado ou minimizado."
+    },
+    {
+      "chunk": "fea050090fccd921",
+      "text": "Tarefa de Sofia na sprint 14: HTML e estilo do protótipo aprovado por Caio, que Igor ligará à API de Helena."
+    },
+    {
+      "chunk": "bc61a57a1b400027",
+      "text": "Tarefa de Renata no planning da sprint 14: celulares velhos, parecidos com os da Harbor, para os testes do Igor."
+    },
+    {
+      "chunk": "4f3ca170b13fd215",
+      "text": "Tarefa de Caio para deixar pronta a notificação por mensagem de texto, adiada para a sprint 15."
+    }
+  ]
+}

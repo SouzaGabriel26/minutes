@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "1:1",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "e61c316c62adf259",
+      "text": "1:1 entre Helena Duarte e Renata Vilar sobre compensar a conversa noturna com a Harbor, a ambição de Helena de ser tech lead, a revisão de arquitetura e suas atualizações escritas."
+    },
+    {
+      "chunk": "c6276b5a77bae2fe",
+      "text": "Helena e Renata tratam do plantão de Helena após o piloto, das férias de fim de ano e do próximo 1:1, dia 20, sobre a revisão de arquitetura."
+    },
+    {
+      "chunk": "5030fe3e55031a27",
+      "text": "Nota do 1:1 com Renata sobre o objetivo profissional de Helena Duarte."
+    },
+    {
+      "chunk": "cb077b9f0070615e",
+      "text": "Nota sobre a oportunidade dada por Renata para Helena demonstrar liderança técnica diante de pessoas mais seniores, como Davi."
+    },
+    {
+      "chunk": "71db05bf95c3cb59",
+      "text": "Nota sobre a crítica de Renata aos textos de status de Helena, dos quais Caio disse ler só o primeiro parágrafo."
+    },
+    {
+      "chunk": "622b2e97f7b8ebae",
+      "text": "Nota sobre a entrada de Helena Duarte na escala de plantão, paga à parte, discutida com Renata."
+    },
+    {
+      "chunk": "d598b8ce580d2ab3",
+      "text": "Resumo geral do 1:1 de Helena e Renata em 2 de outubro: carreira, revisão de arquitetura, plantão e férias."
+    },
+    {
+      "chunk": "41c739a096f212e3",
+      "text": "Resumo da conversa sobre o desenvolvimento profissional de Helena Duarte com sua interlocutora de 1:1, Renata Vilar."
+    },
+    {
+      "chunk": "7b29964a37825757",
+      "text": "Papel de Helena na revisão de arquitetura de outubro, teste para seu caminho de tech lead, com Renata sem intervir."
+    },
+    {
+      "chunk": "b83def04c7abd251",
+      "text": "Orientação de Renata a Helena sobre como escrever status, motivada pelo comentário de Caio."
+    },
+    {
+      "chunk": "f2424b901dcb1b50",
+      "text": "Escala de plantão de Helena Duarte, que começa logo depois do piloto e pode ser revista se ficar pesada."
+    },
+    {
+      "chunk": "5e4e4935cbff4abf",
+      "text": "Aprovação do descanso de fim de ano de 2026 pedido por Helena Duarte no 1:1."
+    },
+    {
+      "chunk": "2f577e565295b754",
+      "text": "Tarefa de Helena de registrar o período de 21 de dezembro a 4 de janeiro, já aprovado por Renata."
+    },
+    {
+      "chunk": "3b6d8f6bc7185afe",
+      "text": "Tarefa de Renata de confirmar o pedido de Helena para 21 de dezembro a 4 de janeiro, depois do lançamento."
+    }
+  ]
+}

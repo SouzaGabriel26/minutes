@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "client call",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "1ba7490e7ca329cc",
+      "text": "Harbor Foods weekly sync: Priya Nair narrows the delivery-message pilot to one depot, and Tom Becker raises duplicate webhook events with Helena Duarte."
+    },
+    {
+      "chunk": "18d3891fff8dd230",
+      "text": "Harbor Foods pilot preparation: driver training guide, handling customers' WhatsApp replies, and Tom Becker's nightly CSV export request."
+    },
+    {
+      "chunk": "91b66780690df608",
+      "text": "Caio's team note on Harbor Foods approving the delivery pilot's start date and the channel for sending customers the link."
+    },
+    {
+      "chunk": "227a067c986ab032",
+      "text": "Note on the Harbor Foods pilot's reduced rollout, as Priya Nair asked, and when the other depots would follow."
+    },
+    {
+      "chunk": "6fe543c89fa48f40",
+      "text": "Helena Duarte's personal to-do for the Harbor Foods integration, prompted by Tom Becker's sandbox testing."
+    },
+    {
+      "chunk": "67b5caa60e5d40a7",
+      "text": "Note on the Harbor Foods pilot: what happens when customers answer the WhatsApp delivery message, raised by Priya Nair."
+    },
+    {
+      "chunk": "5bda9d3212b5b977",
+      "text": "Summary of the Harbor Foods weekly sync on the pilot's launch date, channel and depot rollout plan."
+    },
+    {
+      "chunk": "382332a541641a1b",
+      "text": "Summary of the Harbor Foods decision on when the pilot begins and how customers receive their link."
+    },
+    {
+      "chunk": "422b1bc31a333c1b",
+      "text": "Summary of Priya Nair's request to phase the Harbor Foods pilot across depots."
+    },
+    {
+      "chunk": "5b4829f0c2d81c90",
+      "text": "Summary of the webhook issue Tom Becker found while testing the Harbor Foods integration in the sandbox."
+    },
+    {
+      "chunk": "f261db94dc0817b5",
+      "text": "Summary of how the Harbor Foods pilot will handle customers writing back, since nobody would otherwise read those messages."
+    },
+    {
+      "chunk": "632dd89833d0a165",
+      "text": "Summary of driver training plans and materials for the Harbor Foods pilot."
+    },
+    {
+      "chunk": "219bf4f486de84e6",
+      "text": "Summary of when Tom Becker's requested Harbor Foods data export will be worked on."
+    },
+    {
+      "chunk": "9d3c8ef8407faf12",
+      "text": "Harbor Foods action item to fix Tom Becker's problem of receiving retried webhook events twice."
+    },
+    {
+      "chunk": "e6b04c1fdbe766bc",
+      "text": "Harbor Foods action item for pilot training material, which designer Sofia will make for Priya Nair's Newark session."
+    },
+    {
+      "chunk": "d5166c2450a904a0",
+      "text": "Harbor Foods action item: the client runs driver training at the morning shift ahead of the November 3 pilot."
+    }
+  ]
+}

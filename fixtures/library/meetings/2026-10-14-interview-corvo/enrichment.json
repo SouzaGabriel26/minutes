@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "interview",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "c86e097856a2b74d",
+      "text": "Opening of Helena Duarte's first interview for Corvo Pay's senior platform engineer role, with head of platform Daniel Osei introducing the company, remote setup, team and main challenge."
+    },
+    {
+      "chunk": "98a0be2c24d822f2",
+      "text": "Later part of Helena's Corvo Pay interview: her delivery tracking architecture decision, the pay offered for the senior platform engineer role, and what follows with recruiter Hannah."
+    },
+    {
+      "chunk": "8dbc0d77e6a97735",
+      "text": "Note on Corvo Pay's company size and office setup, from the senior platform engineer interview with Daniel Osei."
+    },
+    {
+      "chunk": "c9f2380c986a6823",
+      "text": "Note on the work location and time zone requirement for the senior platform engineer role at Corvo Pay."
+    },
+    {
+      "chunk": "c2cb0dea5b7f434a",
+      "text": "Note on the Corvo Pay platform team's biggest problem and what the new senior platform engineer would work on first."
+    },
+    {
+      "chunk": "632b6770aadf0dcd",
+      "text": "Note on compensation for Corvo Pay's senior platform engineer position, as stated by Daniel Osei."
+    },
+    {
+      "chunk": "3951797834bb0194",
+      "text": "Note on what happens after Helena's Corvo Pay interview and who will contact her about the hiring process."
+    },
+    {
+      "chunk": "9f1aa59e79eaa73f",
+      "text": "Overall summary of Helena Duarte's Corvo Pay senior platform engineer interview: company, pay and follow-up."
+    },
+    {
+      "chunk": "c7ba9ff92e9ae557",
+      "text": "Summary of Corvo Pay's business and headcount, the company hiring for the senior platform engineer role."
+    },
+    {
+      "chunk": "783aa57dd028b9af",
+      "text": "Summary of the remote arrangement and required overlap hours for Corvo Pay's senior platform engineer role."
+    },
+    {
+      "chunk": "fd098d33fde6c503",
+      "text": "Summary of the Corvo Pay platform team's main difficulty, which the incoming senior platform engineer would tackle."
+    },
+    {
+      "chunk": "f777ba6b0fe16470",
+      "text": "Summary of the pay range Daniel Osei gave for the senior platform engineer role at Corvo Pay."
+    },
+    {
+      "chunk": "9bec95d7c94c2718",
+      "text": "Summary of how Helena will learn about the following stages of the Corvo Pay hiring process."
+    },
+    {
+      "chunk": "b2c53dab9718b832",
+      "text": "Summary of Corvo Pay's working culture, as Daniel Osei described it to candidate Helena Duarte."
+    },
+    {
+      "chunk": "69d1a977f0ad6e72",
+      "text": "Summary of the size and responsibilities of the Corvo Pay team the senior platform engineer would join."
+    },
+    {
+      "chunk": "a8eef3f5ef5ace03",
+      "text": "Daniel Osei's follow-up after interviewing Helena Duarte for Corvo Pay: passing his positive assessment to recruiter Hannah on 14 October 2026."
+    }
+  ]
+}

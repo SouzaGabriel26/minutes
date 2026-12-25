@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "client call",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "16e81d519c1f96a2",
+      "text": "Opening of the first Harbor Foods weekly sync: positions API progress, Priya's case for WhatsApp over SMS for customer messages, and Tom's warehouse upgrade freeze blocking the October 19 pilot."
+    },
+    {
+      "chunk": "c4fcee5b97b40cfd",
+      "text": "Harbor Foods sync on postponing the pilot, signing webhook calls to Tom's endpoint, showing the delivery driver's name to customers, and Priya reviewing Spanish messages."
+    },
+    {
+      "chunk": "d4c388e7462b2c1b",
+      "text": "Note on Harbor Foods' 50-customer survey supporting WhatsApp over text messages for delivery notifications."
+    },
+    {
+      "chunk": "efca5deb7fd8ae98",
+      "text": "Note on the Harbor Foods channel change for customer messages, pending Caio's check of WhatsApp template approval."
+    },
+    {
+      "chunk": "dd512f376c91f4ac",
+      "text": "Note on Harbor Foods' warehouse upgrade delaying the delivery-tracking pilot planned for October 19."
+    },
+    {
+      "chunk": "ff750566f61b8b10",
+      "text": "Helena's to-do from the Harbor Foods sync: documentation so Tom can verify that webhook requests come from her team."
+    },
+    {
+      "chunk": "b0e480765081d4ac",
+      "text": "Note on what Harbor Foods customers may see about their delivery driver, confirmed by Priya with the union representative."
+    },
+    {
+      "chunk": "b2a2dd98667e20d4",
+      "text": "Overall summary of the October 15 Harbor Foods weekly sync: messaging channel, pilot date and driver privacy."
+    },
+    {
+      "chunk": "4e5e06e88bc00783",
+      "text": "Harbor Foods survey results Priya presented to argue for changing the channel of customer delivery messages."
+    },
+    {
+      "chunk": "bfdaa36bf8644252",
+      "text": "Harbor Foods' request to replace SMS customer notifications, and Caio's follow-up on feasibility."
+    },
+    {
+      "chunk": "4deb49c9a9589d5d",
+      "text": "Why the Harbor Foods delivery-tracking pilot moved off October 19, according to Tom's warehouse upgrade schedule."
+    },
+    {
+      "chunk": "8300561d4991781a",
+      "text": "Security requirement for the webhook integration that sends requests to Harbor Foods' sandbox endpoint."
+    },
+    {
+      "chunk": "84634c319864ce27",
+      "text": "Privacy decision on identifying Harbor Foods delivery drivers in customer messages or tracking."
+    },
+    {
+      "chunk": "bd5365fcd637079a",
+      "text": "Progress update Helena gave Harbor Foods on driver location tracking ahead of showing it on a map."
+    },
+    {
+      "chunk": "740fa20ae8ab04f4",
+      "text": "Caio's follow-up on Priya's request to send Harbor Foods customer messages through WhatsApp instead of SMS."
+    },
+    {
+      "chunk": "5af80e8b5f97a981",
+      "text": "Helena's task for Harbor Foods' Tom so he can authenticate incoming webhook calls."
+    },
+    {
+      "chunk": "a37e81968b294ec6",
+      "text": "Priya's task to check the translated Harbor Foods customer delivery messages that Caio will send."
+    }
+  ]
+}

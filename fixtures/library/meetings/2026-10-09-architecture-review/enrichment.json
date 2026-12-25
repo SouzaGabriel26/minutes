@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "design review",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "f03a138b53d23343",
+      "text": "Abertura da revisão de arquitetura em que Helena Duarte apresenta a Davi Rocha a proposta da API de posições dos entregadores."
+    },
+    {
+      "chunk": "083517ad75ecbb63",
+      "text": "Proposta de Helena para a API de posições da Harbor: Redis, Postgres e fila, atendendo a página do cliente e o suporte."
+    },
+    {
+      "chunk": "2d2724d13ed48ffe",
+      "text": "Questão em aberto na API de posições: de quanto em quanto tempo o aplicativo do entregador deve enviar a localização."
+    },
+    {
+      "chunk": "8fa50b7a0c63021b",
+      "text": "Debate sobre volume de gravações e bateria dos aparelhos que leva à decisão sobre o intervalo de envio das posições."
+    },
+    {
+      "chunk": "96cbbfb9b11157bf",
+      "text": "Justificativa do Redis na API de posições e próximos passos de Helena, Davi e Igor, no encerramento da revisão."
+    },
+    {
+      "chunk": "3d29a18e828140f8",
+      "text": "Anotação do desenho de armazenamento proposto por Helena para as posições dos entregadores."
+    },
+    {
+      "chunk": "7b0b8eff824df49b",
+      "text": "Anotação sobre a reação de Davi Rocha à proposta de Helena para a API de posições, pensando no plano comercial."
+    },
+    {
+      "chunk": "e50bc5dd78ddcec5",
+      "text": "Anotação da medição de Igor sobre o consumo do aplicativo do entregador conforme o intervalo de envio de posições."
+    },
+    {
+      "chunk": "c3113dd647a9451f",
+      "text": "Anotação da decisão sobre a frequência com que o aplicativo do entregador envia sua posição."
+    },
+    {
+      "chunk": "7e5ce759ef2ce6ad",
+      "text": "Resumo geral da revisão de arquitetura da API de posições dos entregadores: desenho aprovado e mudança de frequência de envio."
+    },
+    {
+      "chunk": "bdd088e4033e14b0",
+      "text": "Resumo da proposta de armazenamento e retenção das posições dos entregadores apresentada por Helena."
+    },
+    {
+      "chunk": "b7fda5bd9a54f59a",
+      "text": "Resumo do parecer de Davi Rocha sobre a arquitetura de posições e o risco de escala no ano seguinte."
+    },
+    {
+      "chunk": "a213de544ae14f62",
+      "text": "Resumo do impacto do envio de posições na bateria dos celulares dos entregadores, argumento para mudar o intervalo."
+    },
+    {
+      "chunk": "e3c52aa0123e5239",
+      "text": "Resumo da decisão sobre a frequência de envio de posições e o efeito na página de acompanhamento do cliente."
+    },
+    {
+      "chunk": "b43bb07dcbbebd89",
+      "text": "Resumo de por que a API de posições usa Redis, pergunta levantada por Davi Rocha."
+    },
+    {
+      "chunk": "e145a0aac4e80371",
+      "text": "Tarefa de Helena de registrar no documento da proposta da API de posições as conclusões da revisão."
+    },
+    {
+      "chunk": "ab0967ffdb40741a",
+      "text": "Tarefa de Davi de revisar o script que apaga as partições diárias do histórico de posições no Postgres."
+    },
+    {
+      "chunk": "b272fa5e56e7b4b2",
+      "text": "Tarefa de Igor de ajustar para 30 segundos o envio de posições no aplicativo do entregador, após o feriado."
+    }
+  ]
+}

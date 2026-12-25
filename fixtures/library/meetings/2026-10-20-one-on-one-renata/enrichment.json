@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "type": {
+    "name": "1:1",
+    "source": "llm"
+  },
+  "contexts": [
+    {
+      "chunk": "178db4ef9f622f93",
+      "text": "1:1 de Renata com Helena: retorno sobre a revisão de arquitetura, proposta de Helena como tech lead do time de rastreamento, mentoria do Davi e início no plantão."
+    },
+    {
+      "chunk": "b474eb342d6743eb",
+      "text": "Helena e Renata acertam o mês de entrada no plantão, as férias de fim de ano, o orçamento para conferência e as atualizações escritas de Helena."
+    },
+    {
+      "chunk": "dbb00796f64469fe",
+      "text": "Nota de Helena sobre a avaliação da sua condução da revisão de arquitetura, no 1:1 com Renata."
+    },
+    {
+      "chunk": "a7e57517048727d7",
+      "text": "Nota sobre a proposta de Renata para Helena assumir como líder técnica, ainda confidencial."
+    },
+    {
+      "chunk": "5d6ca0b436b163b7",
+      "text": "Nota do compromisso de Helena de escrever para Renata como tocaria o time de rastreamento nos primeiros três meses."
+    },
+    {
+      "chunk": "c34c3e986145340f",
+      "text": "Nota sobre o adiamento da entrada de Helena na escala de plantão, para não coincidir com o piloto."
+    },
+    {
+      "chunk": "22dff63792220b77",
+      "text": "Nota sobre o orçamento de treinamento para Helena ir à conferência de sistemas distribuídos em Florianópolis."
+    },
+    {
+      "chunk": "8fb97c8a845f1baa",
+      "text": "Resumo geral do 1:1 entre Helena Duarte e Renata Vilar: revisão de arquitetura, promoção a tech lead e plantão."
+    },
+    {
+      "chunk": "588218f3a348d147",
+      "text": "Resumo do feedback de Renata a Helena sobre a revisão de arquitetura."
+    },
+    {
+      "chunk": "11d2474410a5a835",
+      "text": "Resumo sobre a possível promoção de Helena a tech lead."
+    },
+    {
+      "chunk": "4aa23b3ce1ed54d2",
+      "text": "Resumo do documento que Renata pediu a Helena como parte da candidatura a tech lead do rastreamento."
+    },
+    {
+      "chunk": "2bbf248ea8dd4320",
+      "text": "Resumo sobre quando Helena começa no plantão, em dezembro, antes das férias."
+    },
+    {
+      "chunk": "7b29919f6dd880f2",
+      "text": "Resumo sobre a aprovação para Helena participar do evento em Florianópolis."
+    },
+    {
+      "chunk": "ae797527504bfe79",
+      "text": "Resumo sobre o período de descanso de fim de ano de Helena."
+    },
+    {
+      "chunk": "471ccf0779d1bf2e",
+      "text": "Tarefa de Helena para apoiar a proposta de liderar o time de rastreamento."
+    },
+    {
+      "chunk": "803b72cb179e6980",
+      "text": "Tarefa de Renata: levar a promoção de Helena no time de rastreamento para aprovação."
+    },
+    {
+      "chunk": "31f48a634c4c425d",
+      "text": "Tarefa de Renata para dar apoio a Helena no começo como tech lead do rastreamento."
+    }
+  ]
+}
