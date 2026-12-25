@@ -162,6 +162,12 @@ final class MeetingStore: ObservableObject {
         run("summarize", on: meeting.folder, arguments: [])
     }
 
+    /// The last part of `summarize` by itself, for when only that part failed: the
+    /// meeting's type, the context of its passages and the search index.
+    func enrich(_ meeting: Meeting) {
+        run("enrich", on: meeting.folder, arguments: [])
+    }
+
     /// Removes a queued job, or stops a running one with everything it started.
     func cancel(_ meeting: Meeting) {
         let key = meeting.id

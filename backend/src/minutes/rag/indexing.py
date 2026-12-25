@@ -7,10 +7,12 @@ index until it is summarized again.
 """
 
 import hashlib
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
 from minutes.domain.chunk import MeetingChunk
+from minutes.domain.enrichment import Enrichment
 from minutes.formats.transcript_md import format_speaker_label
 from minutes.ports.embedder import Document, Embedder
 from minutes.ports.repository import (
@@ -20,8 +22,10 @@ from minutes.ports.repository import (
     StoredMeeting,
 )
 from minutes.ports.search_index import IndexedMeeting, SearchIndex
-from minutes.rag.chunking import MAX_CHUNK_TOKENS, chunk_meeting
+from minutes.rag.chunking import MAX_CHUNK_TOKENS, keyed_chunks, searched_text
 from minutes.summary.evidence import evidence_problems
+
+log = logging.getLogger(__name__)
 
 
 @dataclass(slots=True)
@@ -44,9 +48,11 @@ def refresh_index(
     embedder: Embedder,
     status: Callable[[str], None],
     max_tokens: int = MAX_CHUNK_TOKENS,
+    contexts: bool = True,
 ) -> IndexReport:
     """Raises `EmbedderError` or `SearchIndexError`. The meetings already done stay
-    indexed, so running it again goes on from there."""
+    indexed, so running it again goes on from there. `contexts` False leaves the LLM's
+    sentences out, to measure what they are worth."""
     report = IndexReport()
     known = index.meetings()
     entries = repo.list_meetings()
@@ -68,7 +74,7 @@ def refresh_index(
     for i, entry in enumerate(entries, 1):
         try:
             stored = repo.load(entry.id)
-            source, chunks = _read(repo, stored, max_tokens)
+            source, chunks = _read(repo, stored, max_tokens, contexts)
         except MeetingNotFoundError:  # deleted since it was listed
             take_out(entry.id)
             continue
@@ -90,7 +96,9 @@ def refresh_index(
             report.unchanged.append(entry.id)
         else:
             status(f"Indexing meetings ({i}/{len(entries)})")
-            vectors = embedder.embed_documents([Document(c.text, c.title) for c in chunks])
+            vectors = embedder.embed_documents(
+                [Document(searched_text(c), c.title) for c in chunks]
+            )
             index.replace(entry.id, source, chunks, vectors)
             report.indexed.append(entry.id)
             report.chunks += len(chunks)
@@ -98,21 +106,36 @@ def refresh_index(
 
 
 def _read(
-    repo: MeetingRepository, stored: StoredMeeting, max_tokens: int
+    repo: MeetingRepository, stored: StoredMeeting, max_tokens: int, contexts: bool
 ) -> tuple[IndexedMeeting, tuple[MeetingChunk, ...]]:
     turns = stored.transcript or ()
-    summary = repo.load_structured_summary(stored.id)
     # Plain text and not a repr: these two are compared across versions of Minutes, and a
     # new field in a dataclass must not make every meeting look transcribed again.
     said = "\n".join(f"{t.start_ms} {format_speaker_label(t.speaker)}: {t.text}" for t in turns)
     written = "" if stored.summary is None else stored.summary.markdown
     source = IndexedMeeting(_hash(said), summary_hash(written), None)
+    keyed = read_chunks(repo, stored, max_tokens)
+    if keyed is None:
+        return source, ()
+    known = saved_enrichment(repo, stored.id).contexts if contexts else {}
+    chunks = tuple(replace(chunk, context=known.get(key, "")) for key, chunk in keyed)
+    # The repr holds every field; if it changes with the code, the chunks are embedded again.
+    return replace(source, chunks=_hash(repr(chunks))), chunks
+
+
+def read_chunks(
+    repo: MeetingRepository, stored: StoredMeeting, max_tokens: int = MAX_CHUNK_TOKENS
+) -> tuple[tuple[str, MeetingChunk], ...] | None:
+    """The meeting's chunks with their keys, or None when its summary is about another
+    transcript. Raises ValueError or OSError for a file that cannot be read."""
+    turns = stored.transcript or ()
+    summary = repo.load_structured_summary(stored.id)
     # Every quote was in the transcript when the summary was saved. One that is not there
     # now means another transcript, also in a meeting this index never saw before.
     # Names are left out: they may quote a note, which the user can edit.
     if summary is not None and evidence_problems(replace(summary, speakers=()), turns):
-        return source, ()
-    chunks = chunk_meeting(
+        return None
+    return keyed_chunks(
         stored.id,
         stored.meeting,
         turns,
@@ -121,8 +144,16 @@ def _read(
         repo.load_speaker_names(stored.id),
         max_tokens,
     )
-    # The repr holds every field; if it changes with the code, the chunks are embedded again.
-    return replace(source, chunks=_hash(repr(chunks))), chunks
+
+
+def saved_enrichment(repo: MeetingRepository, meeting_id: MeetingId) -> Enrichment:
+    """The meeting's enrichment. An unreadable file only loses what it added: the
+    meeting is as searchable as before it was enriched."""
+    try:
+        return repo.load_enrichment(meeting_id)
+    except (ValueError, OSError, MeetingNotFoundError) as e:
+        log.warning("cannot read the enrichment of %s: %s", meeting_id, e)
+        return Enrichment()
 
 
 def summary_hash(markdown: str) -> str:

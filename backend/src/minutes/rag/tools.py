@@ -27,7 +27,7 @@ from minutes.ports.embedder import Embedder
 from minutes.ports.repository import MeetingId, MeetingNotFoundError, MeetingRepository
 from minutes.ports.search_index import SearchIndex
 from minutes.rag.chunking import USER_WORDS, name_matches
-from minutes.rag.indexing import summary_hash
+from minutes.rag.indexing import saved_enrichment, summary_hash
 from minutes.rag.search import search
 from minutes.text import normalize
 
@@ -333,6 +333,9 @@ class MeetingTools:
         parts = [f"[{number}] meeting “{meeting.title}”", self._when(meeting.started_at)]
         if not new:
             return " · ".join([*parts, f"id: {meeting_id}"])
+        kind = saved_enrichment(self._repo, meeting_id).type
+        if kind is not None:
+            parts.append(f"type: {kind.name}")
         if meeting.ended_at is not None:
             parts.append(
                 f"{round((meeting.ended_at - meeting.started_at) / timedelta(minutes=1))} min"

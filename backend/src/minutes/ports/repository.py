@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Protocol
 
 from minutes.domain.audio import AudioChunk
+from minutes.domain.enrichment import Enrichment
 from minutes.domain.meeting import Meeting
 from minutes.domain.speakers import SpeakerName
 from minutes.domain.summary import StructuredSummary, Summary
@@ -171,3 +172,9 @@ class MeetingRepository(Protocol):
         ...
 
     def save_speaker_names(self, meeting_id: MeetingId, names: tuple[SpeakerName, ...]) -> None: ...
+
+    def load_enrichment(self, meeting_id: MeetingId) -> Enrichment:
+        """enrichment.json; empty when there is none yet."""
+        ...
+
+    def save_enrichment(self, meeting_id: MeetingId, enrichment: Enrichment) -> None: ...

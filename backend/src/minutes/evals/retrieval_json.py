@@ -26,9 +26,12 @@ class RetrievalSetup:
     model: str  # a key of EMBEDDING_MODELS
     chunk_tokens: int
     mode: SearchMode
+    contexts: bool = True  # with the LLM's sentence about each chunk
 
     def __str__(self) -> str:
-        return f"{self.model}, chunks of {self.chunk_tokens} tokens, {self.mode.value}"
+        return f"{self.model}, chunks of {self.chunk_tokens} tokens, {self.mode.value}" + (
+            "" if self.contexts else ", no contexts"
+        )
 
 
 class _Model(BaseModel):
@@ -39,6 +42,7 @@ class SetupJson(_Model):
     model: str
     chunk_tokens: Positive
     mode: str
+    contexts: bool = False  # baselines from before the contexts have no key
 
 
 class ScoreJson(_Model):
@@ -75,7 +79,12 @@ def encode_retrieval(
     model = RetrievalJson(
         schema_version=SCHEMA_VERSION,
         created_at=format_iso(created_at),
-        setup=SetupJson(model=setup.model, chunk_tokens=setup.chunk_tokens, mode=setup.mode.value),
+        setup=SetupJson(
+            model=setup.model,
+            chunk_tokens=setup.chunk_tokens,
+            mode=setup.mode.value,
+            contexts=setup.contexts,
+        ),
         score=ScoreJson(
             facts=total.facts,
             recall={str(k): round(v, 3) for k, v in zip(CUTOFFS, total.recall, strict=True)},
@@ -99,7 +108,10 @@ def decode_retrieval(text: str) -> tuple[RetrievalSetup, tuple[QuestionResult, .
     """Raises ValueError on a malformed file."""
     model = RetrievalJson.model_validate_json(text)
     setup = RetrievalSetup(
-        model.setup.model, model.setup.chunk_tokens, SearchMode(model.setup.mode)
+        model.setup.model,
+        model.setup.chunk_tokens,
+        SearchMode(model.setup.mode),
+        model.setup.contexts,
     )
     return setup, tuple(
         QuestionResult(

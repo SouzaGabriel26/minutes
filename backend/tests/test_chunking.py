@@ -366,7 +366,11 @@ def test_nothing_of_a_fixture_is_lost(path: Path, max_tokens: int) -> None:
     chunks = chunk_meeting(script.id, meeting, said, notes, summary, max_tokens=max_tokens)
 
     speech = of_kind(chunks, ChunkKind.SPEECH)
-    assert all(len(c.text) <= max_tokens * CHARS_PER_TOKEN for c in speech)
+    # Sizes are measured with the labels, so names, which only make lines longer or
+    # shorter, cut the speech at the same places.
+    plain = chunk_meeting(script.id, replace(meeting, attendees=()), said, max_tokens=max_tokens)
+    assert all(len(c.text) <= max_tokens * CHARS_PER_TOKEN for c in plain)
+    assert [(c.start_ms, c.end_ms) for c in plain] == [(c.start_ms, c.end_ms) for c in speech]
     # Every turn's words, in order and once: only the "Name: " prefixes are added.
     spoken = [line.split(": ", 1)[1].split() for c in speech for line in c.text.splitlines()]
     assert [w for words in spoken for w in words] == [w for t in said for w in t.text.split()]

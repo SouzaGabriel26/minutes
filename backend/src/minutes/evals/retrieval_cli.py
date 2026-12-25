@@ -1,7 +1,7 @@
 """`minutes eval retrieval`: how well search finds the passages that answer the question
 dataset. No LLM call: it costs nothing and gives the same numbers every time on one machine.
 
-Every combination of `--model`, `--chunk-tokens` and `--mode` is measured, each on an
+Every combination of `--model`, `--chunk-tokens`, `--mode` and `--contexts` is measured, each on an
 index of its own in a temporary folder. With none of them it measures what search uses
 today, and compares it with the baseline.
 """
@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from enum import StrEnum
 from itertools import product
 from pathlib import Path
 from typing import Annotated
@@ -54,6 +55,11 @@ BASELINE = REPO / "evals" / "baselines" / "retrieval.json"
 TODAY = RetrievalSetup(DEFAULT_EMBEDDING_MODEL, MAX_CHUNK_TOKENS, DEFAULT_MODE)
 
 
+class Contexts(StrEnum):
+    ON = "on"
+    OFF = "off"
+
+
 def retrieval(
     model: Annotated[
         list[str] | None,
@@ -65,6 +71,13 @@ def retrieval(
     ] = None,
     mode: Annotated[
         list[SearchMode] | None, typer.Option(help="How to search. Repeat to compare.")
+    ] = None,
+    contexts: Annotated[
+        list[Contexts] | None,
+        typer.Option(
+            help="With the LLM's sentence about each chunk, or without. Repeat to compare. The "
+            "sentences were written for chunks of today's size."
+        ),
     ] = None,
     save: Annotated[
         bool, typer.Option(help="Write this run as the baseline. Only for what search uses today.")
@@ -79,6 +92,7 @@ def retrieval(
             dict.fromkeys(model or [TODAY.model]),
             dict.fromkeys(chunk_tokens or [TODAY.chunk_tokens]),
             dict.fromkeys(mode or [TODAY.mode]),
+            dict.fromkeys(c is Contexts.ON for c in contexts or [Contexts.ON]),
         )
     ]
     if unknown := {s.model for s in setups} - set(EMBEDDING_MODELS):
@@ -131,12 +145,13 @@ def measure(
     library with a meeting that cannot be indexed."""
     runs: dict[RetrievalSetup, RetrievalRun] = {}
     repo = LocalFolderRepository(meetings)
-    for model, tokens in dict.fromkeys((s.model, s.chunk_tokens) for s in setups):
+    indexes = dict.fromkeys((s.model, s.chunk_tokens, s.contexts) for s in setups)
+    for model, tokens, contexts in indexes:
         typer.echo(f"STATUS Measuring {model}, chunks of {tokens} tokens")
         with tempfile.TemporaryDirectory() as folder, embedder_for(model) as embedder:
             path = Path(folder) / INDEX_NAME
             with SqliteIndex.create_or_open(path, embedder.id, embedder.dimensions) as index:
-                report = refresh_index(repo, index, embedder, lambda _: None, tokens)
+                report = refresh_index(repo, index, embedder, lambda _: None, tokens, contexts)
                 # One meeting has no summary on purpose; these two mean a broken dataset, and
                 # its questions would look like misses of the search.
                 if broken := [*report.unreadable, *report.outdated]:
@@ -147,7 +162,11 @@ def measure(
                 everything = index.nearest(embedder.embed_query("a"), MAX_NEIGHBOURS, EVERYTHING)
                 missing = tuple(unreachable(library, [hit.chunk for hit in everything]))
                 for setup in setups:
-                    if (setup.model, setup.chunk_tokens) == (model, tokens):
+                    if (setup.model, setup.chunk_tokens, setup.contexts) == (
+                        model,
+                        tokens,
+                        contexts,
+                    ):
                         results = evaluate_retrieval(library, _searcher(index, embedder, setup))
                         runs[setup] = RetrievalRun(results, missing)
     return {s: runs[s] for s in setups}

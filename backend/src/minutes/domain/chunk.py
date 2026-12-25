@@ -50,6 +50,9 @@ class MeetingChunk:
     # or action item has one moment, so both are equal.
     start_ms: int | None
     end_ms: int | None
+    # A sentence by the LLM on what the chunk is about. Only search reads it: nobody in the
+    # meeting said or wrote it, so it is never quoted.
+    context: str = ""
 
     def __post_init__(self) -> None:
         if not self.text.strip():

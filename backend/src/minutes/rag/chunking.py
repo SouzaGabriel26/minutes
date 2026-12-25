@@ -6,6 +6,7 @@ chunk of its own, whatever its size: they are short, and joining them would blur
 what was said, what the user typed and what the LLM wrote.
 """
 
+import hashlib
 import re
 from collections.abc import Iterable, Sequence
 from datetime import timedelta
@@ -26,6 +27,8 @@ MAX_CHUNK_TOKENS = 300
 # embedding model does not move the chunks. 4 is the usual figure for English;
 # Portuguese runs slightly more tokens for the same text.
 CHARS_PER_TOKEN = 4
+# Hex digits of a chunk's key: only the chunks of one meeting have to differ.
+KEY_LENGTH = 16
 
 YOU = format_speaker_label(Speaker.you())
 # How the summary (asked for "Me"), old transcripts and an unset name in the app's
@@ -47,6 +50,22 @@ def chunk_meeting(
     `names` is speakers.json; speech names the user from the attendees and the others only
     as the app shows them. An action item keeps the owner the summary wrote when
     nothing better is known."""
+    keyed = keyed_chunks(meeting_id, meeting, turns, notes, summary, names, max_tokens)
+    return tuple(chunk for _, chunk in keyed)
+
+
+def keyed_chunks(
+    meeting_id: str,
+    meeting: Meeting,
+    turns: Sequence[Turn],
+    notes: Iterable[Note] = (),
+    summary: StructuredSummary | None = None,
+    names: Iterable[SpeakerName] = (),
+    max_tokens: int = MAX_CHUNK_TOKENS,
+) -> tuple[tuple[str, MeetingChunk], ...]:
+    """`chunk_meeting`'s chunks, each with a key: its kind, time and words before any name
+    is laid over them. Naming a voice keeps the key, and so the context written for it; an
+    edited note, another transcript or a new summary makes another one."""
     if max_tokens < 1:
         raise ValueError(f"max_tokens must be at least 1, not {max_tokens}")
     people = _People(meeting, names, () if summary is None else summary.speakers)
@@ -56,9 +75,12 @@ def chunk_meeting(
         text: str,
         span: tuple[int, int] | None,
         speakers: tuple[ChunkSpeaker, ...] = (),
-    ) -> MeetingChunk:
+        unnamed: str | None = None,
+    ) -> tuple[str, MeetingChunk]:
         start_ms, end_ms = span or (None, None)
-        return MeetingChunk(
+        written = f"{kind} {start_ms} {text if unnamed is None else unnamed}"
+        key = hashlib.sha256(written.encode()).hexdigest()[:KEY_LENGTH]
+        return key, MeetingChunk(
             kind=kind,
             text=text,
             meeting_id=meeting_id,
@@ -70,8 +92,10 @@ def chunk_meeting(
         )
 
     chunks = [
-        chunk(ChunkKind.SPEECH, text, span, speakers)
-        for text, span, speakers in _speech(turns, meeting, people, max_tokens * CHARS_PER_TOKEN)
+        chunk(ChunkKind.SPEECH, text, span, speakers, unnamed)
+        for text, unnamed, span, speakers in _speech(
+            turns, meeting, people, max_tokens * CHARS_PER_TOKEN
+        )
     ]
     chunks += [
         chunk(ChunkKind.NOTE, n.text.strip(), (n.at_ms, n.at_ms)) for n in notes if n.text.strip()
@@ -92,9 +116,20 @@ def chunk_meeting(
         owner = people.owner(a.owner) if a.owner.strip() else None
         at = (a.evidence.at_ms, a.evidence.at_ms)
         chunks.append(
-            chunk(ChunkKind.ACTION_ITEM, _action_text(a, owner), at, (owner,) if owner else ())
+            chunk(
+                ChunkKind.ACTION_ITEM,
+                _action_text(a, owner),
+                at,
+                (owner,) if owner else (),
+                f"{a.owner}: {a.task}",
+            )
         )
     return tuple(chunks)
+
+
+def searched_text(chunk: MeetingChunk) -> str:
+    """What is embedded and matched by words: the context, then the chunk itself."""
+    return f"{chunk.context}\n{chunk.text}" if chunk.context else chunk.text
 
 
 class _People:
@@ -175,10 +210,13 @@ def _action_text(item: ActionItem, owner: ChunkSpeaker | None) -> str:
 
 def _speech(
     turns: Sequence[Turn], meeting: Meeting, people: _People, max_chars: int
-) -> Iterable[tuple[str, tuple[int, int], tuple[ChunkSpeaker, ...]]]:
-    """(text, span, speakers) per speech chunk. A turn longer than `max_chars` is
-    split into chunks of its own, and is the only turn ever cut."""
+) -> Iterable[tuple[str, str, tuple[int, int], tuple[ChunkSpeaker, ...]]]:
+    """(text, the same with labels for names, span, speakers) per speech chunk. A turn
+    longer than `max_chars` is split into chunks of its own, and is the only turn ever cut.
+
+    Sizes count the label and not the name, so naming a voice never moves a boundary."""
     lines: list[str] = []
+    unnamed: list[str] = []
     speakers: list[ChunkSpeaker] = []
     start = end = 0
 
@@ -186,27 +224,32 @@ def _speech(
         if not turn.text.strip():
             continue
         speaker = people.labelled(format_speaker_label(turn.speaker))
-        prefix = f"{_shown(speaker)}: "
-        line = prefix + turn.text.strip()
+        name, label = f"{_shown(speaker)}: ", f"{speaker.label}: "
+        line = label + turn.text.strip()
         turn_end = _turn_end(turns, i, meeting)
 
-        if lines and len("\n".join([*lines, line])) > max_chars:
-            yield "\n".join(lines), (start, end), tuple(dict.fromkeys(speakers))
-            lines, speakers = [], []
+        if lines and len("\n".join([*unnamed, line])) > max_chars:
+            yield "\n".join(lines), "\n".join(unnamed), (start, end), _once(speakers)
+            lines, unnamed, speakers = [], [], []
         if len(line) > max_chars:
             # The transcript has no time inside a turn, so every piece has the turn's.
-            for piece in _split(turn.text.strip(), max(1, max_chars - len(prefix))):
-                yield prefix + piece, (turn.start_ms, turn_end), (speaker,)
+            for piece in _split(turn.text.strip(), max(1, max_chars - len(label))):
+                yield name + piece, label + piece, (turn.start_ms, turn_end), (speaker,)
             continue
         if not lines:
             start, end = turn.start_ms, turn_end
         start = min(start, turn.start_ms)  # a hand-edited transcript may be out of order
-        lines.append(line)
+        lines.append(name + turn.text.strip())
+        unnamed.append(line)
         speakers.append(speaker)
         end = max(end, turn_end)
 
     if lines:
-        yield "\n".join(lines), (start, end), tuple(dict.fromkeys(speakers))
+        yield "\n".join(lines), "\n".join(unnamed), (start, end), _once(speakers)
+
+
+def _once(speakers: Iterable[ChunkSpeaker]) -> tuple[ChunkSpeaker, ...]:
+    return tuple(dict.fromkeys(speakers))
 
 
 def _turn_end(turns: Sequence[Turn], i: int, meeting: Meeting) -> int:

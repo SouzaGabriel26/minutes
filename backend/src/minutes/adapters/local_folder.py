@@ -1,6 +1,7 @@
 """`MeetingRepository` over today's on-disk layout, one folder per meeting:
 
-    <root>/<id>/meta.json, notes.md, transcript.md, summary.md (+ summary.json), speakers.json
+    <root>/<id>/meta.json, notes.md, transcript.md, summary.md (+ summary.json), speakers.json,
+                enrichment.json
     <root>/<id>/audio/<me|them>.<offset-ms>.wav (+ .json from Whisper, or .wav.broken)
     <root>/<id>/audio/original/<me|them>.<offset-ms>.wav (recordings echo removal replaced)
     <root>/<id>/audio/speakers/turns.json, them.<offset-ms>.json (voice separation's cache)
@@ -16,11 +17,13 @@ from collections.abc import Callable
 from pathlib import Path
 
 from minutes.domain.audio import AudioChunk
+from minutes.domain.enrichment import Enrichment
 from minutes.domain.speakers import SpeakerName
 from minutes.domain.summary import StructuredSummary, Summary
 from minutes.domain.transcript import ChunkTranscript, Turn, VoiceTurn
 from minutes.domain.voices import ChunkVoices
 from minutes.formats.audio_names import chunk_sort_key, chunk_stem, parse_chunk_filename
+from minutes.formats.enrichment_json import decode_enrichment, encode_enrichment
 from minutes.formats.meta_json import decode_meta
 from minutes.formats.notes_md import decode_notes
 from minutes.formats.speaker_cache_json import decode_speaker_cache, encode_speaker_cache
@@ -40,6 +43,8 @@ SUMMARY = "summary.md"
 SUMMARY_JSON = "summary.json"
 # Names laid over the transcript's labels, by `minutes summarize` and the app.
 SPEAKER_NAMES = "speakers.json"
+# The meeting's type and its chunks' contexts, by `minutes enrich`.
+ENRICHMENT = "enrichment.json"
 AUDIO = "audio"
 ORIGINALS = "original"  # under audio/; the *.wav globs and `_scan_audio` skip folders
 SPEAKERS = Path(AUDIO, "speakers")  # outside the audio/*.json and *.wav globs
@@ -145,6 +150,13 @@ class LocalFolderRepository:
 
     def save_speaker_names(self, meeting_id: MeetingId, names: tuple[SpeakerName, ...]) -> None:
         write_atomically(self._folder(meeting_id) / SPEAKER_NAMES, encode_speaker_names(names))
+
+    def load_enrichment(self, meeting_id: MeetingId) -> Enrichment:
+        text = _read_optional(self._folder(meeting_id) / ENRICHMENT)
+        return Enrichment() if text is None else decode_enrichment(text)
+
+    def save_enrichment(self, meeting_id: MeetingId, enrichment: Enrichment) -> None:
+        write_atomically(self._folder(meeting_id) / ENRICHMENT, encode_enrichment(enrichment))
 
     def load_speaker_cache(self, meeting_id: MeetingId, chunk: AudioChunk) -> ChunkVoices | None:
         text = _read_optional(self._speaker_cache(meeting_id, chunk))

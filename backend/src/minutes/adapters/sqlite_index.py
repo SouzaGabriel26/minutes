@@ -22,13 +22,13 @@ from minutes.domain.chunk import ChunkKind, ChunkSpeaker, MeetingChunk
 from minutes.domain.search import SearchFilter, SearchHit
 from minutes.ports.repository import MeetingId
 from minutes.ports.search_index import IndexedMeeting, SearchIndexError
-from minutes.rag.chunking import USER_WORDS, YOU, name_matches
+from minutes.rag.chunking import USER_WORDS, YOU, name_matches, searched_text
 from minutes.text import normalize
 
 # In the recordings folder. Hidden, so neither the app nor `list_meetings` sees it.
 INDEX_NAME = ".search-index.sqlite3"
 # Raise it when the tables below change: an index of another version is made again.
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 BUSY_TIMEOUT_S = 30  # a search waits for the job that is writing, and the reverse
 MAX_NEIGHBOURS = 4096  # sqlite-vec's own limit
 
@@ -51,6 +51,7 @@ CREATE TABLE chunks (
     started_ts REAL NOT NULL,     -- the same moment in seconds, to compare
     start_ms INTEGER,
     end_ms INTEGER,
+    context TEXT NOT NULL,
     UNIQUE (meeting_id, position)
 );
 CREATE TABLE speakers (chunk_id INTEGER NOT NULL, label TEXT, name TEXT);
@@ -188,7 +189,7 @@ class SqliteIndex:
     ) -> None:
         added = self._db.execute(
             "INSERT INTO chunks (meeting_id, position, kind, text, title, started_at, started_ts,"
-            " start_ms, end_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " start_ms, end_ms, context) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 meeting_id,
                 position,
@@ -199,6 +200,7 @@ class SqliteIndex:
                 chunk.started_at.timestamp(),
                 chunk.start_ms,
                 chunk.end_ms,
+                chunk.context,
             ),
         )
         key = added.lastrowid
@@ -208,7 +210,7 @@ class SqliteIndex:
         )
         self._db.execute(
             "INSERT INTO words (rowid, title, text) VALUES (?, ?, ?)",
-            (key, chunk.title, chunk.text),
+            (key, chunk.title, searched_text(chunk)),
         )
         self._db.execute(
             "INSERT INTO vectors (rowid, embedding) VALUES (?, ?)",
@@ -258,11 +260,11 @@ class SqliteIndex:
 
     def _hit(self, key: int, score: float) -> SearchHit:
         row = self._db.execute(
-            "SELECT meeting_id, position, kind, text, title, started_at, start_ms, end_ms"
-            " FROM chunks WHERE id = ?",
+            "SELECT meeting_id, position, kind, text, title, started_at, start_ms, end_ms,"
+            " context FROM chunks WHERE id = ?",
             (key,),
         ).fetchone()
-        meeting_id, position, kind, text, title, started_at, start_ms, end_ms = row
+        meeting_id, position, kind, text, title, started_at, start_ms, end_ms, context = row
         speakers = self._db.execute(
             "SELECT label, name FROM speakers WHERE chunk_id = ? ORDER BY rowid", (key,)
         )
@@ -275,6 +277,7 @@ class SqliteIndex:
             speakers=tuple(ChunkSpeaker(label, name) for label, name in speakers),
             start_ms=start_ms,
             end_ms=end_ms,
+            context=context,
         )
         return SearchHit(chunk, position, score)
 
