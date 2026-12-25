@@ -178,6 +178,14 @@ def test_a_chunk_both_rankings_know_beats_the_first_of_only_one() -> None:
     assert [h.position for h in joined] == [2, 1, 3]
 
 
+def test_the_best_by_meaning_is_not_buried_by_chunks_halfway_down_both_rankings() -> None:
+    # The question shares no word with the right chunk, so only one ranking has it.
+    halfway = [hit(i) for i in range(10, 30)]
+    by_meaning = [hit(1), *(hit(i) for i in range(40, 50)), *halfway]
+    by_words = [*(hit(i) for i in range(60, 70)), *halfway]
+    assert join_rankings([by_meaning, by_words])[0].position == 1
+
+
 def test_a_blank_question_finds_nothing_and_words_need_no_model(
     root: Path, index: SqliteIndex, monkeypatch: pytest.MonkeyPatch
 ) -> None:
