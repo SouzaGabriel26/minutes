@@ -64,7 +64,6 @@ def chunk_meeting(
             meeting_id=meeting_id,
             title=meeting.title,
             started_at=meeting.started_at,
-            attendees=meeting.attendees,
             speakers=speakers,
             start_ms=start_ms,
             end_ms=end_ms,

@@ -51,7 +51,6 @@ def test_short_turns_are_joined_with_who_said_each() -> None:
         meeting_id="m1",
         title="Sync",
         started_at=START,
-        attendees=(),
         speakers=(ChunkSpeaker("You", None), ChunkSpeaker("Them", None)),
         start_ms=0,
         end_ms=20_000,
@@ -169,7 +168,6 @@ def test_names_come_from_the_attendees_and_the_shown_speaker_names() -> None:
     (chunk,) = chunk_meeting("m1", meeting, said, names=names)
     # Lucas is only a guess the app does not show, so the label stays.
     assert chunk.text == "Ana Souza: Hi.\nMarcus Webb: Hello.\nThem (Speaker 2): Hey."
-    assert chunk.attendees == ("Ana Souza", "Marcus Webb", "Lucas")
     assert chunk.speakers == (
         ChunkSpeaker("You", "Ana Souza"),
         ChunkSpeaker("Them (Speaker 1)", "Marcus Webb"),
@@ -389,4 +387,4 @@ def test_nothing_of_a_fixture_is_lost(path: Path, max_tokens: int) -> None:
     people = {p.id: p.name for p in script.participants}
     assert [c.speakers[0].name for c in actions] == [people[a.owner] for a in script.action_items]
     assert all(c.meeting_id == script.id and c.title == title for c in chunks)
-    assert all(c.attendees == meeting.attendees and c.started_at == started_at for c in chunks)
+    assert all(c.started_at == started_at for c in chunks)

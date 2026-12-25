@@ -25,7 +25,6 @@ def chunk(text: str, meeting: str = "m1", **changes: object) -> MeetingChunk:
         meeting_id=meeting,
         title="Sync",
         started_at=START,
-        attendees=("Bia", "Ana Souza"),
         speakers=(ChunkSpeaker("Them", "Ana Souza"),),
         start_ms=0,
         end_ms=1_000,

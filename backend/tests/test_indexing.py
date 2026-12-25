@@ -169,7 +169,7 @@ def test_a_failure_halfway_keeps_what_was_done(root: Path, index: SqliteIndex) -
 
 def hit(position: int) -> SearchHit:
     chunk = LocalFolderRepository(LIBRARY).load(KICKOFF).meeting
-    made = MeetingChunk(ChunkKind.NOTE, "x", "m", chunk.title, chunk.started_at, (), (), None, None)
+    made = MeetingChunk(ChunkKind.NOTE, "x", "m", chunk.title, chunk.started_at, (), None, None)
     return SearchHit(made, position, 0.5)
 
 
