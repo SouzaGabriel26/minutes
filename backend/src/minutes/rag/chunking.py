@@ -19,8 +19,8 @@ from minutes.domain.transcript import Note, Turn
 from minutes.formats.transcript_md import format_speaker_label
 from minutes.text import normalize
 
-# How much speech goes in one chunk: about a minute and a half of talk. A starting point,
-# for the retrieval eval to settle.
+# How much speech goes in one chunk: about a minute and a half of talk. In `minutes eval
+# retrieval`, 150 finds less, and 450 and 600 find the same but point at a longer stretch.
 MAX_CHUNK_TOKENS = 300
 # Tokens are estimated from characters, so chunking needs no model and a new
 # embedding model does not move the chunks. 4 is the usual figure for English;
