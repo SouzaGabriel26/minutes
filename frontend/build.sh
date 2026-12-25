@@ -3,7 +3,7 @@
 # it to ~/Applications, with the pinned copy of the backend its jobs run.
 # Runs from frontend/; backend/, scripts/ and recordings/ live at the repo root.
 #
-# The app runs `minutes transcribe|summarize|enrich` from a copy of backend/ taken from
+# The app runs `minutes transcribe|summarize|enrich|serve` from a copy of backend/ taken from
 # the committed HEAD, never from the live checkout: ROADMAP Decision Log, #21.
 # Set MINUTES_ALLOW_BRANCH=1 to build from a branch other than main on purpose.
 set -euo pipefail

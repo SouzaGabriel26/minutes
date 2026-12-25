@@ -4,6 +4,7 @@ import SwiftUI
 /// live meters, and the notes taken so far with a field to add more.
 struct RecorderView: View {
     @EnvironmentObject private var session: MeetingSession
+    @EnvironmentObject private var chats: ChatStore
     @EnvironmentObject private var health: SystemHealth
     @EnvironmentObject private var preferences: Preferences
     @ObservedObject var ui: ViewState
@@ -54,6 +55,13 @@ struct RecorderView: View {
                     .font(.callout.monospaced())
                     .foregroundStyle(.secondary)
             }
+            AskBar(text: $ui.question, prompt: "Ask anything about your meetings") {
+                guard let id = chats.ask(ui.question) else { return }
+                ui.question = ""
+                ui.conversation = id
+                ui.selection = .chats
+            }
+            .frame(maxWidth: 480)
             Spacer()
             Text("Your microphone is recorded as “You” and your computer's audio as “Them”, with the voices on the other side told apart in the transcript when possible. Notes you take while you talk guide the summary.")
                 .font(.callout)

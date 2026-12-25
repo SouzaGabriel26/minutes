@@ -5,6 +5,10 @@ import SwiftUI
 /// so blocks are parsed here and inline styles are left to AttributedString.
 struct MarkdownView: View {
     let markdown: String
+    /// The `[n]` in the text that are links, opened with `link(to:)`.
+    var citations: [Int] = []
+
+    static func link(to citation: Int) -> URL { URL(string: "minutes-citation:\(citation)")! }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -57,7 +61,15 @@ struct MarkdownView: View {
 
     private func inline(_ text: String) -> AttributedString {
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
+        var result = (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
+        for citation in citations {
+            var rest = result.startIndex
+            while let range = result[rest...].range(of: "[\(citation)]") {
+                result[range].link = Self.link(to: citation)
+                rest = range.upperBound
+            }
+        }
+        return result
     }
 
     static func parse(_ markdown: String) -> [Block] {

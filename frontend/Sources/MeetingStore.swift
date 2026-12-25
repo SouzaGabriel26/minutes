@@ -162,7 +162,7 @@ final class MeetingStore: ObservableObject {
     /// The last part of `summarize` by itself, for when only that part failed: the
     /// meeting's type and the search index.
     func enrich(_ meeting: Meeting) {
-        run("enrich", on: meeting.folder, arguments: [])
+        run("enrich", named: "Prepare for Questions", on: meeting.folder, arguments: [])
     }
 
     /// Removes a queued job, or stops a running one with everything it started.
@@ -321,7 +321,8 @@ final class MeetingStore: ObservableObject {
     }
 
     /// Runs `minutes <command> <folder> <arguments>` from the pinned backend copy.
-    private func run(_ command: String, on folder: URL, arguments: [String],
+    /// `name` is what the app calls it, when that is not the command.
+    private func run(_ command: String, named name: String? = nil, on folder: URL, arguments: [String],
                      completion: ((Bool) -> Void)? = nil) {
         let key = folder.path
         guard jobs[key] == nil else { return }
@@ -365,7 +366,7 @@ final class MeetingStore: ObservableObject {
                 self.processes[key] = nil
                 if !wasCancelled && !succeeded {
                     let lastLine = log.split(separator: "\n").last.map(String.init) ?? "unknown error"
-                    self.failures[key] = "\(command.capitalized) failed: \(lastLine)"
+                    self.failures[key] = "\(name ?? command.capitalized) failed: \(lastLine)"
                 }
                 self.refresh()
                 completion?(succeeded)

@@ -4,6 +4,7 @@ import SwiftUI
 struct MinutesApp: App {
     @StateObject private var store: MeetingStore
     @StateObject private var session: MeetingSession
+    @StateObject private var chats: ChatStore
     @StateObject private var health = SystemHealth()
     @StateObject private var preferences = Preferences.shared
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
@@ -11,10 +12,13 @@ struct MinutesApp: App {
     init() {
         let store = MeetingStore()
         let session = MeetingSession(store: store)
+        let chats = ChatStore()
         _store = StateObject(wrappedValue: store)
         _session = StateObject(wrappedValue: session)
+        _chats = StateObject(wrappedValue: chats)
         AppDelegate.session = session
         AppDelegate.store = store
+        AppDelegate.chats = chats
     }
 
     var body: some Scene {
@@ -22,6 +26,7 @@ struct MinutesApp: App {
             ContentView()
                 .environmentObject(store)
                 .environmentObject(session)
+                .environmentObject(chats)
                 .environmentObject(health)
                 .environmentObject(preferences)
                 .frame(minWidth: 720, minHeight: 480)
@@ -44,6 +49,7 @@ struct MinutesApp: App {
 
 enum SidebarItem: Hashable {
     case recorder
+    case chats
     case meeting(String)
 }
 
@@ -53,6 +59,25 @@ final class ViewState: ObservableObject {
     @Published var draft = ""
     @Published var search = ""
     @Published var healthExpanded = false
+    /// The question typed on the home screen.
+    @Published var question = ""
+    /// The conversation open in Chats; nil shows the list. Kept while a citation is
+    /// being read, so Chats goes back to it.
+    @Published var conversation: UUID?
+    /// The question typed in Chats, kept like the conversation is.
+    @Published var followUp = ""
+    /// The moment a citation opened its meeting at, until another item is selected.
+    @Published var moment: Moment?
+
+    struct Moment {
+        let meeting: String
+        let ms: Int
+    }
+
+    func open(_ meeting: Meeting, at ms: Int?) {
+        moment = ms.map { Moment(meeting: meeting.id, ms: $0) }
+        selection = .meeting(meeting.id)
+    }
 }
 
 struct ContentView: View {
@@ -70,13 +95,17 @@ struct ContentView: View {
             switch ui.selection {
             case .meeting(let id):
                 if let meeting = store.meetings.first(where: { $0.id == id }) {
-                    MeetingDetailView(meeting: meeting) { ui.selection = .recorder }
+                    // Checked here too: the moment is cleared only after the selection's update.
+                    MeetingDetailView(meeting: meeting,
+                                      moment: ui.moment.flatMap { $0.meeting == id ? $0.ms : nil }) { ui.selection = .recorder }
                         .id(meeting.id)
                 } else {
                     placeholder
                 }
             case .recorder:
                 RecorderView(ui: ui)
+            case .chats:
+                ChatsView(ui: ui)
             case nil:
                 placeholder
             }
@@ -106,6 +135,9 @@ struct ContentView: View {
         .onChange(of: session.isRecording) {
             if session.isRecording { ui.selection = .recorder }
         }
+        .onChange(of: ui.selection) {
+            if let moment = ui.moment, ui.selection != .meeting(moment.meeting) { ui.moment = nil }
+        }
         // Stop can come from the menu bar or the Dock too: open the meeting it saved.
         .onChange(of: store.recordingFolder) { stopped, now in
             if now == nil, let stopped, ui.selection == .recorder { ui.selection = .meeting(stopped) }
@@ -128,6 +160,12 @@ struct ContentView: View {
                     }
                 }
                 .tag(SidebarItem.recorder)
+                Label {
+                    Text("Chats")
+                } icon: {
+                    Image(systemName: "bubble.left.and.bubble.right.fill").foregroundStyle(Theme.accent)
+                }
+                .tag(SidebarItem.chats)
             }
             ForEach(groupedMeetings, id: \.title) { group in
                 Section(group.title) {
