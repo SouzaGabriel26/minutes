@@ -44,12 +44,13 @@ def refresh_index(
     embedder: Embedder,
     status: Callable[[str], None],
     max_tokens: int = MAX_CHUNK_TOKENS,
+    first: MeetingId | None = None,
 ) -> IndexReport:
-    """Raises `EmbedderError` or `SearchIndexError`. The meetings already done stay
-    indexed, so running it again goes on from there."""
+    """Raises `EmbedderError` or `SearchIndexError`. The meetings already done stay indexed,
+    so running it again goes on from there. `first` is the meeting somebody is waiting for."""
     report = IndexReport()
     known = index.meetings()
-    entries = repo.list_meetings()
+    entries = sorted(repo.list_meetings(), key=lambda e: e.id != first)
 
     def take_out(meeting_id: MeetingId, keep: IndexedMeeting | None = None) -> None:
         old = known.get(meeting_id)

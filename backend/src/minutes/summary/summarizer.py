@@ -171,7 +171,6 @@ def summarize_meeting(
     labels = remote_labels(stored.transcript)
     identities = () if summary.structured is None else summary.structured.speakers
     repo.save_speaker_names(meeting_id, name_speakers(labels, identities, meeting.attendees, user))
-    status("Done")
     return summary
 
 
