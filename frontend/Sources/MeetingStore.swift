@@ -157,9 +157,17 @@ final class MeetingStore: ObservableObject {
         startNextTranscription()
     }
 
-    /// Summaries run in Claude, not on this Mac, so they skip the queue.
+    /// Summaries run in Claude, so they skip the queue. Their last step, the search
+    /// index, does run on this Mac, but for
+    /// seconds, except the first time, when it goes through every older meeting.
     func summarize(_ meeting: Meeting) {
         run("summarize", on: meeting.folder, arguments: [])
+    }
+
+    /// The last part of `summarize` by itself, for when only that part failed: the
+    /// meeting's type and the search index.
+    func enrich(_ meeting: Meeting) {
+        run("enrich", on: meeting.folder, arguments: [])
     }
 
     /// Removes a queued job, or stops a running one with everything it started.

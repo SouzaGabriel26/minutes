@@ -259,6 +259,8 @@ struct MeetingDetailView: View {
                 Divider()
                 Button(meeting.hasSummary ? "Summarize Again" : "Summarize") { store.summarize(meeting) }
                     .disabled(job != nil || !meeting.hasTranscript)
+                Button("Prepare for Questions") { store.enrich(meeting) }
+                    .disabled(job != nil || !meeting.hasTranscript || !meeting.hasSummary)
                 Button(meeting.hasTranscript ? "Transcribe Again" : "Transcribe") { store.transcribe(meeting) }
                     .disabled(job != nil || isRecording || !meeting.hasAudio)
                 Divider()
