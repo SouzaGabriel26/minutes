@@ -8,12 +8,15 @@ from minutes.ports.embedder import Embedder
 from minutes.ports.search_index import SearchIndex
 
 DEFAULT_LIMIT = 10
+DEFAULT_MODE = SearchMode.HYBRID
 # How many chunks each ranking brings to the joined one: a chunk that is far down in
 # one can still win if the other has it near the top.
 CANDIDATES = 50
-# Reciprocal rank fusion's constant, from the paper that proposed it (Cormack, 2009): how
-# little the first places count over the next ones. For the retrieval eval to settle.
-RRF_K = 60
+# Reciprocal rank fusion's constant: the lower it is, the more the first places count. The
+# usual 60 is for joining long rankings. Here it let a chunk halfway down both rankings pass
+# one that is first by meaning and absent by words, as when the question is in Portuguese
+# and the meeting in English. Chosen with `minutes eval retrieval`.
+RRF_K = 5
 
 EVERYTHING = SearchFilter()
 
@@ -23,7 +26,7 @@ def search(
     embedder: Embedder,
     text: str,
     where: SearchFilter = EVERYTHING,
-    mode: SearchMode = SearchMode.HYBRID,
+    mode: SearchMode = DEFAULT_MODE,
     limit: int = DEFAULT_LIMIT,
 ) -> list[SearchHit]:
     """Best first. A blank question finds nothing. Raises `EmbedderError`, except by
