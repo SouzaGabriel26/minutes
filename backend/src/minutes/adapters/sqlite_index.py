@@ -28,7 +28,7 @@ from minutes.text import normalize
 # In the recordings folder. Hidden, so neither the app nor `list_meetings` sees it.
 INDEX_NAME = ".search-index.sqlite3"
 # Raise it when the tables below change: an index of another version is made again.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 BUSY_TIMEOUT_S = 30  # a search waits for the job that is writing, and the reverse
 MAX_NEIGHBOURS = 4096  # sqlite-vec's own limit
 
@@ -49,7 +49,6 @@ CREATE TABLE chunks (
     title TEXT NOT NULL,
     started_at TEXT NOT NULL,     -- ISO 8601, as in meta.json
     started_ts REAL NOT NULL,     -- the same moment in seconds, to compare
-    attendees TEXT NOT NULL,      -- JSON list
     start_ms INTEGER,
     end_ms INTEGER,
     UNIQUE (meeting_id, position)
@@ -189,7 +188,7 @@ class SqliteIndex:
     ) -> None:
         added = self._db.execute(
             "INSERT INTO chunks (meeting_id, position, kind, text, title, started_at, started_ts,"
-            " attendees, start_ms, end_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " start_ms, end_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 meeting_id,
                 position,
@@ -198,7 +197,6 @@ class SqliteIndex:
                 chunk.title,
                 chunk.started_at.isoformat(),
                 chunk.started_at.timestamp(),
-                json.dumps(chunk.attendees, ensure_ascii=False),
                 chunk.start_ms,
                 chunk.end_ms,
             ),
@@ -260,11 +258,11 @@ class SqliteIndex:
 
     def _hit(self, key: int, score: float) -> SearchHit:
         row = self._db.execute(
-            "SELECT meeting_id, position, kind, text, title, started_at, attendees, start_ms,"
-            " end_ms FROM chunks WHERE id = ?",
+            "SELECT meeting_id, position, kind, text, title, started_at, start_ms, end_ms"
+            " FROM chunks WHERE id = ?",
             (key,),
         ).fetchone()
-        meeting_id, position, kind, text, title, started_at, attendees, start_ms, end_ms = row
+        meeting_id, position, kind, text, title, started_at, start_ms, end_ms = row
         speakers = self._db.execute(
             "SELECT label, name FROM speakers WHERE chunk_id = ? ORDER BY rowid", (key,)
         )
@@ -274,7 +272,6 @@ class SqliteIndex:
             meeting_id=meeting_id,
             title=title,
             started_at=datetime.fromisoformat(started_at),
-            attendees=tuple(json.loads(attendees)),
             speakers=tuple(ChunkSpeaker(label, name) for label, name in speakers),
             start_ms=start_ms,
             end_ms=end_ms,
