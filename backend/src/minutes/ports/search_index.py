@@ -17,6 +17,10 @@ class SearchIndexError(RuntimeError):
     """There is no index, it was made with another model, or SQLite cannot open it."""
 
 
+class IndexNotMadeError(SearchIndexError):
+    """There is no index this version can search. Updating the index makes it."""
+
+
 @dataclass(frozen=True, slots=True)
 class IndexedMeeting:
     """What a meeting looked like when it was indexed, as hashes."""

@@ -1,0 +1,433 @@
+import SwiftUI
+
+final class ChatViewState: ObservableObject {
+    @Published var deleting: Conversation?
+}
+
+/// The field a question is typed in, on the home screen and under a conversation.
+struct AskBar: View {
+    @Binding var text: String
+    let prompt: String
+    /// Set while an answer is being written: the button stops it.
+    var onStop: (() -> Void)?
+    let onAsk: () -> Void
+
+    private var isEmpty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            TextField(prompt, text: $text, axis: .vertical)
+                .lineLimit(1...5)
+                .textFieldStyle(.plain)
+                .onSubmit(ask)
+            if let onStop {
+                Button(action: onStop) {
+                    Image(systemName: "stop.circle.fill").font(.title2)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.accent)
+                .keyboardShortcut(.cancelAction)
+                .help("Stop answering (Esc)")
+            } else {
+                Button(action: ask) {
+                    Image(systemName: "arrow.up.circle.fill").font(.title2)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Theme.accent))
+                .disabled(isEmpty)
+                .help("Ask (Enter)")
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.background, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.quaternary))
+    }
+
+    private func ask() {
+        if onStop == nil && !isEmpty { onAsk() }
+    }
+}
+
+/// The open conversation, or the list of all of them.
+struct ChatsView: View {
+    @EnvironmentObject private var chats: ChatStore
+    @EnvironmentObject private var preferences: Preferences
+    @ObservedObject var ui: ViewState
+    @StateObject private var state = ChatViewState()
+
+    private var open: Conversation? { chats.conversations.first { $0.id == ui.conversation } }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if let open {
+                header(open)
+                Divider()
+                ConversationView(conversation: open, ui: ui)
+                    .id(open.id)
+            } else {
+                list
+            }
+            AskBar(text: $ui.followUp, prompt: open == nil ? "Ask anything about your meetings" : "Ask a follow-up",
+                   onStop: open.flatMap { open in open.isAnswering ? { chats.stop(open.id) } : nil }) {
+                if let id = chats.ask(ui.followUp, in: open?.id) {
+                    ui.conversation = id
+                    ui.followUp = ""
+                }
+            }
+            .frame(maxWidth: 820)
+            .padding(12)
+        }
+        .onChange(of: ui.conversation) { ui.followUp = "" }  // it was meant for the other one
+        .navigationTitle(preferences.discreet ? "Minutes" : open?.title ?? "Chats")
+        .confirmationDialog("Delete this chat?", isPresented: isDeleting, presenting: state.deleting) { chat in
+            Button("Delete", role: .destructive) {
+                chats.delete(chat.id)
+                if ui.conversation == chat.id { ui.conversation = nil }
+            }
+        } message: { chat in
+            Text("“\(chat.title.prefix(80))” can't be recovered. The meetings are not touched.")
+        }
+    }
+
+    private var isDeleting: Binding<Bool> {
+        Binding(get: { state.deleting != nil }, set: { if !$0 { state.deleting = nil } })
+    }
+
+    private func header(_ open: Conversation) -> some View {
+        HStack(spacing: 12) {
+            Button {
+                ui.conversation = nil
+            } label: {
+                Label("Chats", systemImage: "chevron.left")
+            }
+            .help("All chats")
+            Text(open.title).font(.headline).lineLimit(1)
+            Spacer()
+            Button {
+                state.deleting = open
+            } label: {
+                Image(systemName: "trash")
+            }
+            .help("Delete this chat")
+        }
+        .buttonStyle(.borderless)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+    }
+
+    @ViewBuilder
+    private var list: some View {
+        if chats.conversations.isEmpty {
+            EmptyState(symbol: "bubble.left.and.bubble.right", title: "No chats yet",
+                       message: "Ask what was decided, who said what or what is left to do. Answers come from your summarized meetings, and show where each thing was said.")
+                .frame(maxHeight: .infinity)
+        } else {
+            List(chats.conversations) { chat in
+                Button {
+                    ui.conversation = chat.id
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(chat.title).lineLimit(1)
+                            Text(chat.lastAskedAt.formatted(date: .abbreviated, time: .shortened))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        if chat.isAnswering { ProgressView().controlSize(.small) }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.vertical, 4)
+                .contextMenu {
+                    Button("Delete…", role: .destructive) { state.deleting = chat }
+                }
+            }
+            .scrollContentBackground(.hidden)
+        }
+    }
+}
+
+struct ConversationView: View {
+    @EnvironmentObject private var chats: ChatStore
+    let conversation: Conversation
+    @ObservedObject var ui: ViewState
+
+    var body: some View {
+        GeometryReader { geometry in
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 28) {
+                        ForEach(conversation.exchanges) { exchange in
+                            let isLast = exchange.id == conversation.exchanges.last?.id
+                            ExchangeView(exchange: exchange, ui: ui,
+                                         onAskAgain: isLast ? { chats.askAgain(in: conversation.id) } : nil)
+                                // Tall enough for a new question to go to the top, with
+                                // its answer growing under it instead of moving the text.
+                                .frame(minHeight: isLast ? max(0, geometry.size.height - 44) : nil, alignment: .top)
+                        }
+                    }
+                    .padding(.horizontal, 28)
+                    .padding(.vertical, 22)
+                    .frame(maxWidth: 820)
+                    .frame(maxWidth: .infinity)
+                }
+                .onAppear { show(conversation.exchanges.last, proxy) }
+                .onChange(of: conversation.exchanges.last?.id) { show(conversation.exchanges.last, proxy) }
+            }
+        }
+    }
+
+    private func show(_ exchange: Exchange?, _ proxy: ScrollViewProxy) {
+        guard let exchange, conversation.exchanges.count > 1 else { return }
+        // Once it is laid out.
+        DispatchQueue.main.async { proxy.scrollTo(exchange.id, anchor: .top) }
+    }
+}
+
+/// A question, what the agent did, the answer and what it cites.
+struct ExchangeView: View {
+    @EnvironmentObject private var store: MeetingStore
+    let exchange: Exchange
+    @ObservedObject var ui: ViewState
+    /// Only the last question can be asked again.
+    let onAskAgain: (() -> Void)?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(exchange.question)
+                .textSelection(.enabled)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Theme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.leading, 60)
+            steps
+            if !exchange.text.isEmpty {
+                MarkdownView(markdown: exchange.text, citations: exchange.sources.map(\.number))
+                    .lineSpacing(3)
+                    .environment(\.openURL, OpenURLAction { url in
+                        // Only our own links: the text comes from what people said in
+                        // meetings, which must not be able to send the user anywhere.
+                        if let source = exchange.sources.first(where: { MarkdownView.link(to: $0.number) == url }) {
+                            open(source)
+                        }
+                        return .handled
+                    })
+            }
+            ending
+            if !exchange.sources.isEmpty { sources }
+            ForEach(unread) { meeting in
+                UnreadMeeting(meeting: meeting, askedAt: exchange.askedAt, wasNotIndexed: isNotIndexed(meeting),
+                              onAskAgain: onAskAgain)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var steps: some View {
+        if exchange.status == .answering && exchange.text.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                stepList(exchange.steps)
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text(exchange.steps.isEmpty ? "Thinking…" : "Working on it…")
+                }
+            }
+            .font(.callout)
+            .foregroundStyle(.secondary)
+        } else if !exchange.steps.isEmpty {
+            DisclosureGroup(exchange.steps.count == 1 ? "1 step" : "\(exchange.steps.count) steps") {
+                VStack(alignment: .leading, spacing: 6) { stepList(exchange.steps) }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 4)
+            }
+            .font(.callout)
+            .foregroundStyle(.secondary)
+        }
+    }
+
+    private func stepList(_ steps: [String]) -> some View {
+        ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
+            Label(step, systemImage: "checkmark").lineLimit(2)
+        }
+    }
+
+    @ViewBuilder
+    private var ending: some View {
+        if exchange.noIndex == true {
+            NoIndex(onAskAgain: onAskAgain)
+        } else if exchange.status == .failed || exchange.status == .stopped {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                if exchange.status == .failed {
+                    Label(exchange.error ?? "Something went wrong", systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                        .textSelection(.enabled)
+                } else {
+                    Text("Stopped").foregroundStyle(.secondary)
+                }
+                if let onAskAgain {
+                    Button("Try Again", action: onAskAgain).controlSize(.small)
+                }
+            }
+            .font(.callout)
+        }
+    }
+
+    // MARK: - Sources
+
+    private func meeting(_ source: ChatSource) -> Meeting? {
+        store.meetings.first { $0.folder.lastPathComponent == source.meetingId }
+    }
+
+    private func open(_ source: ChatSource) {
+        if let meeting = meeting(source) { ui.open(meeting, at: source.startMs) }
+    }
+
+    private var sources: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Sources").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            ForEach(exchange.sources) { source in
+                let meeting = meeting(source)
+                Button {
+                    open(source)
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("\(source.number)")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(Theme.accent)
+                            .frame(minWidth: 18)
+                            .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 5))
+                        Text(meeting?.title ?? source.title).lineLimit(1)
+                        Text(Self.detail(source, meeting)).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(meeting == nil)
+                .help(meeting == nil ? "This meeting was deleted" : String(source.text.prefix(400)))
+            }
+        }
+        .font(.callout)
+    }
+
+    /// "9 Oct · 00:12:40 · Note"
+    private static func detail(_ source: ChatSource, _ meeting: Meeting?) -> String {
+        var parts: [String] = []
+        if let date = meeting?.startedAt { parts.append(date.formatted(.dateTime.day().month(.abbreviated))) }
+        if let ms = source.startMs { parts.append(formatElapsed(Double(ms) / 1000)) }
+        switch source.kind {
+        case "note": parts.append("Note")
+        case "summary": parts.append("Summary")
+        case "action_item": parts.append("Action item")
+        default: break
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    /// The meetings that kept this question from being answered: they have no summary, or
+    /// one from before their transcript, or are not in the search index.
+    private var unread: [Meeting] {
+        guard exchange.outcome == "not_found" else { return [] }
+        var found: [Meeting] = []
+        for source in exchange.sources where source.state != "searchable" && source.state != "unreadable" {
+            if let meeting = meeting(source), !found.contains(meeting) { found.append(meeting) }
+        }
+        return found
+    }
+
+    private func isNotIndexed(_ meeting: Meeting) -> Bool {
+        exchange.sources.contains { $0.meetingId == meeting.folder.lastPathComponent && $0.state == "not_indexed" }
+    }
+}
+
+/// Nothing can be searched yet: preparing any summarized meeting makes the index for all.
+private struct NoIndex: View {
+    @EnvironmentObject private var store: MeetingStore
+    let onAskAgain: (() -> Void)?
+
+    var body: some View {
+        let meeting = store.meetings.first { $0.hasSummary && $0.hasTranscript }
+        VStack(alignment: .leading, spacing: 10) {
+            Text(meeting == nil ? "Only summarized meetings can be searched. Summarize one first."
+                                : "Your meetings are not ready for questions yet. Preparing them is needed only once.")
+            if let meeting, let job = store.jobs[meeting.id] {
+                JobProgress(label: job)
+            } else {
+                if let meeting, let failure = store.failures[meeting.id] {
+                    Text(failure).font(.caption).foregroundStyle(.orange).textSelection(.enabled)
+                }
+                HStack(spacing: 10) {
+                    if let meeting {
+                        Button("Prepare for Questions") { store.enrich(meeting) }
+                    }
+                    if let onAskAgain { Button("Try Again", action: onAskAgain) }
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+    }
+}
+
+/// What to do about a meeting the answer needed: Summarize it, which also puts it in the
+/// search index, then ask again.
+private struct UnreadMeeting: View {
+    @EnvironmentObject private var store: MeetingStore
+    let meeting: Meeting
+    let askedAt: Date
+    /// It had a good summary already, and only the index was missing it.
+    let wasNotIndexed: Bool
+    let onAskAgain: (() -> Void)?
+
+    /// Its summary was written after the question.
+    private var isReady: Bool {
+        let summary = meeting.folder.appendingPathComponent("summary.md").path
+        let written = (try? FileManager.default.attributesOfItem(atPath: summary))?[.modificationDate] as? Date
+        return written.map { $0 > askedAt } ?? false
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(meeting.title).lineLimit(1)
+                if let failure = store.failures[meeting.id] {
+                    Text(failure).font(.caption).foregroundStyle(.orange).textSelection(.enabled)
+                }
+            }
+            Spacer()
+            if let job = store.jobs[meeting.id] {
+                JobProgress(label: job)
+            } else if store.recordingFolder == meeting.id {
+                Text("Recording").foregroundStyle(.secondary)
+            } else if isReady || (wasNotIndexed && meeting.hasSummary) {
+                // Asking again is offered in each case: a failure may have been in finding
+                // the meeting's type only, which leaves it searchable.
+                if wasNotIndexed || store.failures[meeting.id] != nil {
+                    Button("Prepare for Questions") { store.enrich(meeting) }
+                }
+                if let onAskAgain {
+                    Button("Ask Again", action: onAskAgain).buttonStyle(.borderedProminent)
+                } else {
+                    Text("Summarized").foregroundStyle(.secondary)
+                }
+            } else if meeting.hasTranscript {
+                Button {
+                    store.summarize(meeting)
+                } label: {
+                    Label("Summarize", systemImage: "sparkles")
+                }
+                .buttonStyle(.borderedProminent)
+            } else if meeting.hasAudio {
+                Button("Transcribe & Summarize") { store.transcribe(meeting, thenSummarize: true) }
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(12)
+        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+    }
+}

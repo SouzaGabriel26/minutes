@@ -19,9 +19,14 @@ final class DetailState: ObservableObject {
     @Published var customName = ""
     /// The "voices without a name" bar was dismissed for this meeting.
     @Published var hideUnnamed = false
+    /// The transcript's turn that a chat's citation opened the meeting at.
+    let citedTurn: Int?
 
-    init(tab: Tab) {
-        self.tab = tab
+    init(meeting: Meeting, moment: Int?) {
+        tab = meeting.hasSummary && moment == nil ? .summary : .transcript
+        citedTurn = moment.flatMap { moment in
+            meeting.text("transcript.md").flatMap { TranscriptView.turn(at: moment, in: $0) }
+        }
     }
 }
 
@@ -33,10 +38,11 @@ struct MeetingDetailView: View {
     let meeting: Meeting
     let onDeleted: () -> Void
 
-    init(meeting: Meeting, onDeleted: @escaping () -> Void) {
+    /// With a `moment`, opens the transcript there.
+    init(meeting: Meeting, moment: Int? = nil, onDeleted: @escaping () -> Void) {
         self.meeting = meeting
         self.onDeleted = onDeleted
-        _state = StateObject(wrappedValue: DetailState(tab: meeting.hasSummary ? .summary : .transcript))
+        _state = StateObject(wrappedValue: DetailState(meeting: meeting, moment: moment))
     }
 
     private var job: String? { store.jobs[meeting.id] }
@@ -46,12 +52,19 @@ struct MeetingDetailView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            ScrollView {
-                content
-                    .padding(.horizontal, 28)
-                    .padding(.vertical, 22)
-                    .frame(maxWidth: 820, alignment: .leading)
-                    .frame(maxWidth: .infinity)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    content
+                        .padding(.horizontal, 28)
+                        .padding(.vertical, 22)
+                        .frame(maxWidth: 820, alignment: .leading)
+                        .frame(maxWidth: .infinity)
+                }
+                .onAppear {
+                    guard let turn = state.citedTurn else { return }
+                    // Once it is laid out.
+                    DispatchQueue.main.async { proxy.scrollTo(turn, anchor: .center) }
+                }
             }
         }
         // The window title shows in the Dock menu and Mission Control.
@@ -326,7 +339,7 @@ struct MeetingDetailView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     unnamedBar(transcript)
                     TranscriptView(markdown: transcript, search: $state.search, names: shownNames,
-                                   suggestions: suggestions, attendees: meeting.others,
+                                   suggestions: suggestions, attendees: meeting.others, highlighted: state.citedTurn,
                                    onName: { nameSpeaker($0, $1) }, onOther: { askName($0) })
                 }
             } else if let job {
@@ -438,6 +451,8 @@ struct TranscriptView: View {
     var names: [String: String] = [:]
     var suggestions: [String: String] = [:]
     var attendees: [String] = []
+    /// The id of the turn a citation points to.
+    var highlighted: Int?
     var onName: (String, String) -> Void = { _, _ in }
     var onOther: (String) -> Void = { _ in }
 
@@ -521,6 +536,19 @@ struct TranscriptView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .padding(8)
+        .background(turn.id == highlighted ? Theme.accent.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 8))
+        .padding(-8)
+    }
+
+    /// The id of the last turn that starts at `ms` or before it, or of the first turn.
+    static func turn(at ms: Int, in markdown: String) -> Int? {
+        let turns = parse(markdown)
+        let started = turns.last { turn in
+            let parts = turn.time.split(separator: ":").compactMap { Int($0) }
+            return parts.count == 3 && ((parts[0] * 60 + parts[1]) * 60 + parts[2]) * 1000 <= ms
+        }
+        return (started ?? turns.first)?.id
     }
 
     /// The "Them" labels, in order of first appearance.

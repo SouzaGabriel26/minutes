@@ -110,11 +110,6 @@ final class MeetingStore: ObservableObject {
             .appendingPathComponent("Documents/Minutes", isDirectory: true)
     }()
 
-    /// frontend/build.sh stores the pinned copy of backend/ it built for this app in
-    /// Info.plist; the jobs run its `minutes` command. Read once, at launch.
-    static let pipelineFolder: URL? = (Bundle.main.object(forInfoDictionaryKey: "MinutesPipelineFolder") as? String)
-        .map { URL(fileURLWithPath: $0, isDirectory: true) }
-
     init() {
         refresh()
     }
@@ -167,7 +162,7 @@ final class MeetingStore: ObservableObject {
     /// The last part of `summarize` by itself, for when only that part failed: the
     /// meeting's type and the search index.
     func enrich(_ meeting: Meeting) {
-        run("enrich", on: meeting.folder, arguments: [])
+        run("enrich", named: "Prepare for Questions", on: meeting.folder, arguments: [])
     }
 
     /// Removes a queued job, or stops a running one with everything it started.
@@ -181,15 +176,7 @@ final class MeetingStore: ObservableObject {
             // finished on its own and must not count as cancelled.
             cancelled.insert(key)
             jobs[key] = "Cancelling…"
-            // Jobs run in their own process group (see run), so this also stops
-            // whisper-cli, speech or claude, whatever the job started.
-            let pid = process.processIdentifier
-            if kill(-pid, SIGTERM) != 0 {
-                // The launcher hasn't created the group yet: stop it before it
-                // starts the job, and the group in case it just did.
-                process.terminate()
-                kill(-pid, SIGTERM)
-            }
+            Backend.stop(process)
         } else if processes[key] == nil {
             // Neither queued nor running: a stale label. Clear it rather than
             // leave a Cancel button that does nothing.
@@ -333,37 +320,25 @@ final class MeetingStore: ObservableObject {
         }
     }
 
-    /// Python puts the job in its own process group before running the command,
-    /// so cancel can stop the whole tree at once. Foundation's Process can't.
-    private static let launcher = "import os, sys; os.setpgid(0, 0); os.execv(sys.argv[1], sys.argv[1:])"
-
     /// Runs `minutes <command> <folder> <arguments>` from the pinned backend copy.
-    private func run(_ command: String, on folder: URL, arguments: [String],
+    /// `name` is what the app calls it, when that is not the command.
+    private func run(_ command: String, named name: String? = nil, on folder: URL, arguments: [String],
                      completion: ((Bool) -> Void)? = nil) {
         let key = folder.path
         guard jobs[key] == nil else { return }
-        guard let minutes = Self.pipelineFolder?.appendingPathComponent("backend/.venv/bin/minutes"),
-              FileManager.default.isExecutableFile(atPath: minutes.path) else {
-            // No key: built before the backend copy existed. A missing file: the copy
-            // was removed by a later build while this app kept running.
-            failures[key] = "The app's backend is missing: quit and reopen Minutes, or run frontend/build.sh"
+        let task: Process
+        do {
+            task = try Backend.process(
+                [command, folder.path] + arguments,
+                environment: ["MINUTES_KEEP_AUDIO": Preferences.shared.keepAudio ? "1" : "0"])
+        } catch {
+            failures[key] = error.localizedDescription
             completion?(false)
             return
         }
         failures[key] = nil
         jobs[key] = "Starting…"
 
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-        task.arguments = ["-I", "-c", Self.launcher, minutes.path, command, folder.path] + arguments
-        var environment = ProcessInfo.processInfo.environment
-        environment["MINUTES_KEEP_AUDIO"] = Preferences.shared.keepAudio ? "1" : "0"
-        // STATUS lines must reach the UI as they are printed, not when a pipe buffer fills.
-        environment["PYTHONUNBUFFERED"] = "1"
-        // The venv's Python runs without -I, so nothing from launchctl may redirect it.
-        environment["PYTHONPATH"] = nil
-        environment["PYTHONHOME"] = nil
-        task.environment = environment
         let pipe = Pipe()
         task.standardOutput = pipe
         task.standardError = pipe
@@ -391,7 +366,7 @@ final class MeetingStore: ObservableObject {
                 self.processes[key] = nil
                 if !wasCancelled && !succeeded {
                     let lastLine = log.split(separator: "\n").last.map(String.init) ?? "unknown error"
-                    self.failures[key] = "\(command.capitalized) failed: \(lastLine)"
+                    self.failures[key] = "\(name ?? command.capitalized) failed: \(lastLine)"
                 }
                 self.refresh()
                 completion?(succeeded)

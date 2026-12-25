@@ -438,7 +438,8 @@ The health bar at the bottom of the sidebar warns about conditions that make a M
 
 ### 6. Ask your meetings (Phase 5, in progress)
 
-Search and questions over your meetings. They work from the terminal, not in the app yet.
+Questions are asked on the app's home screen, or from the terminal. Only summarized meetings can be
+searched; **Summarize** also adds the meeting to the search index.
 
 - **`minutes index <recordings>`** splits each summarized meeting into chunks (speech, notes, summary
   topics, action items), turns each chunk into a vector with a local embedding model
@@ -506,9 +507,22 @@ meetings took 9 to 9.5 s to its first words and 11.5 s in all, and an off-topic 
 One limit for now: a citation points at the start of its passage, up to a minute or so before the
 sentence itself.
 
-`minutes serve <recordings>` gives the app the same answers over HTTP on `127.0.0.1`, with a token made
-for each run, and ends after 10 minutes without a question
-([docs/contracts.md](docs/contracts.md#chat)).
+**In the app**, type under the record button. The conversation opens, shows each step while the agent
+works, and the answer appears as it is written. **Stop** (Esc) ends it and the `claude` behind it. A
+citation, in the text or in the list of sources, opens that meeting's transcript at the moment (or just
+the meeting, when what it cites has no time, such as a summary's TL;DR), and **Chats** in the sidebar
+goes back to the conversation. When the question is about a meeting without a summary, the answer has a
+**Summarize** button and then **Ask Again**; for one that has a summary but is not in the search index, it
+has **Prepare for Questions**. If Claude Code is missing, signed out or at its limit, the answer says so
+and what to do. When no meeting is in the index yet, the answer offers the same button, which adds every
+summarized meeting at once.
+
+Conversations are saved as files in `recordings/.chats/` until you delete them from **Chats**. They quote
+your meetings, and deleting a meeting does not delete what a conversation says about it.
+
+The app gets its answers from `minutes serve <recordings>`, which it starts at the first question. It
+listens on `127.0.0.1` with a token made for each run, and ends when the app quits or after 10 minutes
+without a question ([docs/contracts.md](docs/contracts.md#chat)).
 
 ## Setup
 
@@ -527,7 +541,7 @@ The app is ad-hoc signed, so macOS may ask for permissions again after each rebu
 
 ## Usage
 
-The window has a sidebar with **New Meeting** at the top, then your meetings grouped by date (Today,
+The window has a sidebar with **New Meeting** and **Chats** at the top, then your meetings grouped by date (Today,
 Yesterday, Previous 7 Days, Previous 30 Days, then by month), with a search field for titles. An icon
 on each meeting shows how far it got: recording, not transcribed, waiting, transcribing, transcribed,
 summarized, or failed. The system health bar is at the bottom of the sidebar.
@@ -544,6 +558,9 @@ summarized, or failed. The system health bar is at the bottom of the sidebar.
    transcript, re-runs either step, opens the folder or VS Code, copies the folder's absolute path (to
    point an AI agent at the meeting), and deletes the audio or the meeting. Right-clicking a meeting in the
    sidebar also opens or copies its folder.
+
+To ask about your meetings, type in the field under the record button
+([Ask your meetings](#6-ask-your-meetings-phase-5-in-progress)).
 
 The window behaves like any other window. Use the pin button in the toolbar to keep it above other
 apps during a call. The setting is remembered. The gear button next to the pin opens Settings (also
@@ -754,10 +771,11 @@ and the other participants are.
   have their own rules too. Tell people you are recording, and don't record when they object.
 - **You are responsible for complying with the law** that applies to you, including recording,
   privacy and data protection laws. The maintainers can't tell you whether a recording is legal.
-- **Handle recordings with care.** Audio, transcripts, notes and summaries are stored unencrypted in
-  `recordings/` on your Mac. Transcription runs on your Mac (the voice-separation tool, `speech`,
+- **Handle recordings with care.** Audio, transcripts, notes, summaries and chats are stored unencrypted
+  in `recordings/` on your Mac. Transcription runs on your Mac (the voice-separation tool, `speech`,
   contacts the network when it starts, but the audio stays local), while **Summarize** sends the
-  transcript and your notes to Claude through the `claude` CLI, under that service's terms.
+  transcript and your notes to Claude through the `claude` CLI, under that service's terms. **Asking a
+  question** sends it the same way, with what was found for it: passages, notes, summaries, titles and names.
 - **No warranty.** Minutes is provided "as is", without warranty of any kind, as stated in the
   [license](LICENSE). Transcripts and summaries can be wrong or incomplete: check them before you
   rely on them.
@@ -798,6 +816,10 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `frontend/Sources/MarkdownView.swift` | Renders the Markdown summary and notes |
 | `frontend/Sources/MeetingSession.swift` | The meeting being recorded, notes, capture checks |
 | `frontend/Sources/MeetingStore.swift` | Saved meetings, the transcription queue and the summarize jobs |
+| `frontend/Sources/ChatView.swift` | The question field, the list of chats, a conversation with its citations |
+| `frontend/Sources/ChatStore.swift`, `frontend/Sources/Conversation.swift` | The saved conversations and the answers being written; their data and the lines of the stream |
+| `frontend/Sources/ChatServer.swift` | Starts `minutes serve` and reads its answers |
+| `frontend/Sources/Backend.swift` | Starts and stops the pinned backend's commands |
 | `frontend/Sources/MicRecorder.swift` | Microphone capture |
 | `frontend/Sources/SystemAudioRecorder.swift` | System audio via Core Audio process tap |
 | `frontend/Sources/AudioWriter.swift` | 16 kHz conversion, 5-minute files and live levels |
@@ -808,7 +830,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/` | Python 3.12 backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json`, `fixtures/library/` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; the question dataset for Phase 5's evals, a text-only library of 17 connected meetings with 48 questions, their answers and the passages that hold them (`library.py`, format in [docs/contracts.md](docs/contracts.md#question-dataset), also validated by `minutes fixtures check`); `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation (every call logged with its purpose, model, tokens, cost and latency), `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
 | `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt: one structured call (`summarizer.py`, schema in `formats/summary_json.py`), the quote check (`evidence.py`) and the Markdown rendering (`render.py`) |
-| `backend/src/minutes/rag/` | Search and questions over meetings (Phase 5, in progress; the app only prepares meetings for it): a meeting split into chunks of speech, notes, summary topics and action items, each with its metadata (`chunking.py`, `domain/chunk.py`); the meeting's type (`meeting_type.py`) and `minutes enrich` (`enrich_cli.py`), which `minutes summarize` ends with; `minutes index` (`indexing.py`) and `minutes search` (`search.py`, `domain/search.py`), both in `cli.py`; `ports/embedder.py` and `adapters/llama_server.py` run the local embedding model, `ports/search_index.py` and `adapters/sqlite_index.py` are the index file; `minutes ask` (`chat_cli.py`): the LangGraph agent (`agent.py`), its prompts (`prompts.py`), its read-only tools and their scope (`tools.py`), the citation check (`citations.py`) and the wiring (`chat.py`), with `domain/chat.py` and `formats/agent_json.py` |
+| `backend/src/minutes/rag/` | Search and questions over meetings (Phase 5, in progress): a meeting split into chunks of speech, notes, summary topics and action items, each with its metadata (`chunking.py`, `domain/chunk.py`); the meeting's type (`meeting_type.py`) and `minutes enrich` (`enrich_cli.py`), which `minutes summarize` ends with; `minutes index` (`indexing.py`) and `minutes search` (`search.py`, `domain/search.py`), both in `cli.py`; `ports/embedder.py` and `adapters/llama_server.py` run the local embedding model, `ports/search_index.py` and `adapters/sqlite_index.py` are the index file; `minutes ask` (`chat_cli.py`): the LangGraph agent (`agent.py`), its prompts (`prompts.py`), its read-only tools and their scope (`tools.py`), the citation check (`citations.py`) and the wiring (`chat.py`), with `domain/chat.py` and `formats/agent_json.py` |
 | `backend/src/minutes/api.py` | `minutes serve`: the same agent over a local HTTP stream, for the app (`formats/chat_json.py` is what goes over it) |
 | `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: transcription and summary, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread; `minutes eval retrieval`: search scored on the question dataset, with no LLM call (`retrieval.py`, `retrieval_cli.py`, `retrieval_json.py`). Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |

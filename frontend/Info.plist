@@ -22,6 +22,11 @@
 	<string>14.4</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Minutes records your microphone during meetings to transcribe what you say.</string>
 	<key>NSAudioCaptureUsageDescription</key>
