@@ -425,9 +425,9 @@ The health bar at the bottom of the sidebar warns about conditions that make a M
 | Bluetooth | The headset is in 16 kHz call mode (lower transcript quality) |
 | While recording | No computer audio for 90 s, the mic is silent, or system audio is recording at the wrong speed |
 
-### 6. Search (Phase 5, in progress)
+### 6. Ask your meetings (Phase 5, in progress)
 
-The base of the coming chat over your meetings. It works from the terminal, not in the app yet.
+Search and questions over your meetings. They work from the terminal, not in the app yet.
 
 - **`minutes index <recordings>`** splits each summarized meeting into chunks (speech, notes, summary
   topics, action items), turns each chunk into a vector with a local embedding model
@@ -440,7 +440,7 @@ The base of the coming chat over your meetings. It works from the terminal, not 
   words (`--mode words`, which helps with names and acronyms) or by both joined (`--mode hybrid`, the
   default), with filters by `--meeting`, `--person`, `--kind`, `--since` and `--until`.
 
-Nothing leaves the Mac. `llama-server` starts when a command needs it and stops with it, listens on
+Indexing and searching send nothing out of the Mac. `llama-server` starts when a command needs it and stops with it, listens on
 `127.0.0.1` with a key made for each run, and unloads the model after 5 minutes without use (also
 if the command is killed with `kill -9`, which leaves the server behind).
 
@@ -456,6 +456,47 @@ Measured on an M2 with 16 GB (2026-12-23), over the 43 minutes of the synthetic 
 
 Those meetings are 2 to 3 minutes long, so most of their chunks are notes and summary items. An
 hour-long meeting should make about 75 chunks, which puts a thousand hours near 450 MB (an estimate).
+
+**`minutes ask <recordings> "<question>"`** answers a question, and cites the meeting and the moment
+each thing comes from. `--meeting <folder>` asks inside one meeting, and then nothing else is read.
+
+```mermaid
+flowchart LR
+    Q([question]) --> D[decide<br/>one claude -p call]
+    D -->|tools to run| T[tools<br/>in code]
+    T --> D
+    D -->|enough, or no steps left| A[answer<br/>claude -p, streamed]
+    A --> C[check citations]
+    C --> R([answer and sources])
+```
+
+- **The agent** is a LangGraph graph (`rag/agent.py`). Each step is one `claude -p` call on your
+  subscription that picks the next tools, several at once when they do not depend on each other, for at
+  most 4 rounds. Then one more call writes the answer, which appears as it is written.
+  A question that takes over 2 minutes ends with an error.
+- **The tools** only read: list and count meetings, search passages, read what was said around one, and
+  read a summary with its action items. They are our own code; Claude Code's tools are off, so
+  something said in a meeting has nothing to act on. The tools also hold the scope: in a meeting's chat
+  they refuse any other meeting.
+- **What is refused:** general knowledge. When the meetings do not hold the answer, it says so. A
+  meeting that cannot be searched yet is named, with what to do about it; counting includes it.
+- **Citations** are numbers the tools gave to what they returned. One that no tool gave is removed
+  before it is shown, also in the forms a model may use instead of `[3]`, such as `[3, 5]` or
+  `[source 3]`.
+- **What leaves the Mac:** the question and what the tools found for it (passages, notes, summaries,
+  meeting titles and names) go to Claude, as the transcript does when you summarize. LangSmith, which
+  comes with LangGraph and can record every step in a cloud service, is turned off in code.
+
+Measured on an M2 with 16 GB (2026-12-23) with 24 of the synthetic library's questions, one run each:
+23 right answers, 1 partly right and none wrong, judged by hand. The instructions were then changed for
+the partly right one, which came out right both times it was asked again. Asked alone, a question about the
+meetings took 9 to 9.5 s to its first words and 11.5 s in all, and an off-topic one 4.7 and 5.7 s.
+Two limits for now: a citation points at the start of its passage, up to a minute or so before the
+sentence itself, and a meeting's type is told from its title and summary.
+
+`minutes serve <recordings>` gives the app the same answers over HTTP on `127.0.0.1`, with a token made
+for each run, and ends after 10 minutes without a question
+([docs/contracts.md](docs/contracts.md#chat)).
 
 ## Setup
 
@@ -576,7 +617,11 @@ cp -R fixtures/library/meetings /tmp/library
 uv run --directory backend minutes index /tmp/library
 uv run --directory backend minutes search /tmp/library "when does the pilot start?" --since 2026-10-15
 uv run --directory backend minutes search /tmp/library "Newark" --mode words --person Priya
+uv run --directory backend minutes ask /tmp/library "When does the pilot start?" --now 2026-10-30T18:00:00-0300 -v
 ```
+
+`--now` sets when the question is asked, since the library's "this week" is in October, and `-v` shows
+each call's tokens and time. `ask` spends your Claude subscription.
 
 **Measure a change.** The evals score every fixture and compare with
 `evals/baselines/`. Run them before and after a backend change:
@@ -726,7 +771,8 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/` | Python 3.12 backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json`, `fixtures/library/` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; the question dataset for Phase 5's evals, a text-only library of 17 connected meetings with 48 questions, their answers and the passages that hold them (`library.py`, format in [docs/contracts.md](docs/contracts.md#question-dataset), also validated by `minutes fixtures check`); `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation (every call logged with its purpose, model, tokens, cost and latency), `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
 | `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt: one structured call (`summarizer.py`, schema in `formats/summary_json.py`), the quote check (`evidence.py`) and the Markdown rendering (`render.py`) |
-| `backend/src/minutes/rag/` | Search over meetings (Phase 5, in progress, not used by the app yet): a meeting split into chunks of speech, notes, summary topics and action items, each with its metadata (`chunking.py`, `domain/chunk.py`); `minutes index` (`indexing.py`) and `minutes search` (`search.py`, `domain/search.py`), both in `cli.py`; `ports/embedder.py` and `adapters/llama_server.py` run the local embedding model, `ports/search_index.py` and `adapters/sqlite_index.py` are the index file |
+| `backend/src/minutes/rag/` | Search and questions over meetings (Phase 5, in progress, not used by the app yet): a meeting split into chunks of speech, notes, summary topics and action items, each with its metadata (`chunking.py`, `domain/chunk.py`); `minutes index` (`indexing.py`) and `minutes search` (`search.py`, `domain/search.py`), both in `cli.py`; `ports/embedder.py` and `adapters/llama_server.py` run the local embedding model, `ports/search_index.py` and `adapters/sqlite_index.py` are the index file; `minutes ask` (`chat_cli.py`): the LangGraph agent (`agent.py`), its prompts (`prompts.py`), its read-only tools and their scope (`tools.py`), the citation check (`citations.py`) and the wiring (`chat.py`), with `domain/chat.py` and `formats/agent_json.py` |
+| `backend/src/minutes/api.py` | `minutes serve`: the same agent over a local HTTP stream, for the app (`formats/chat_json.py` is what goes over it) |
 | `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: every eval below, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |

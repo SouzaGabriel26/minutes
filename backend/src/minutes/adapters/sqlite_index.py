@@ -219,6 +219,13 @@ class SqliteIndex:
 
     # --- searching ---
 
+    def read(self, meeting_id: MeetingId) -> tuple[MeetingChunk, ...]:
+        with _transaction(self._db, write=False):
+            keys = self._db.execute(
+                "SELECT id FROM chunks WHERE meeting_id = ? ORDER BY position", (meeting_id,)
+            ).fetchall()
+            return tuple(self._hit(key, 0.0).chunk for (key,) in keys)
+
     def nearest(self, vector: Sequence[float], limit: int, where: SearchFilter) -> list[SearchHit]:
         condition, values = _condition(where)
         return self._ranked(
@@ -313,7 +320,10 @@ def _is_person(asked: str, label: str | None, name: str | None) -> bool:
 
 def _connect(path: Path) -> sqlite3.Connection:
     # Autocommit: `_transaction` says where each transaction starts and ends.
-    db = sqlite3.connect(path, timeout=BUSY_TIMEOUT_S, isolation_level=None)
+    # LangGraph runs the agent's steps in threads of its own, one at a time.
+    db = sqlite3.connect(
+        path, timeout=BUSY_TIMEOUT_S, isolation_level=None, check_same_thread=False
+    )
     try:
         db.enable_load_extension(True)
         sqlite_vec.load(db)

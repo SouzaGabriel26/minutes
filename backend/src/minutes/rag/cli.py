@@ -46,12 +46,12 @@ def index(
     ] = False,
 ) -> None:
     """Index the summarized meetings for search, and drop the ones that are gone."""
-    _stop_on_sigterm()
-    folder = _folder(recordings)
+    stop_on_sigterm()
+    folder = recordings_folder(recordings)
     started = time.monotonic()
     try:
         with (
-            _embedder(model) as embedder,
+            local_embedder(model) as embedder,
             SqliteIndex.create_or_open(
                 folder / INDEX_NAME, embedder.id, embedder.dimensions, rebuild
             ) as search_index,
@@ -63,11 +63,11 @@ def index(
                 status=lambda text: typer.echo(f"STATUS {text}"),
             )
     except sqlite3.OperationalError as e:  # locked, or a full disk: the file may be fine
-        _fail(f"cannot write the search index: {e}")
+        fail(f"cannot write the search index: {e}")
     except sqlite3.DatabaseError as e:
-        _fail(f"the search index is damaged ({e}) — run minutes index --rebuild")
+        fail(f"the search index is damaged ({e}) — run minutes index --rebuild")
     except (EmbedderError, SearchIndexError, OSError) as e:
-        _fail(str(e))
+        fail(str(e))
     for meeting_id, reason in report.unreadable.items():
         typer.echo(f"skipped {meeting_id}: {reason}", err=True)
     for meeting_id in report.outdated:
@@ -109,8 +109,8 @@ def search(
     model: Model = DEFAULT_EMBEDDING_MODEL,
 ) -> None:
     """Search the indexed meetings from the terminal."""
-    _stop_on_sigterm()
-    folder = _folder(recordings)
+    stop_on_sigterm()
+    folder = recordings_folder(recordings)
     try:
         # The day after, before the time zone is set: a day is not always 24 hours.
         end = (until + timedelta(days=1)).astimezone() if until else None
@@ -125,16 +125,16 @@ def search(
     )
     try:
         with (
-            _embedder(model) as embedder,
+            local_embedder(model) as embedder,
             SqliteIndex.open(folder / INDEX_NAME, embedder.id) as search_index,
         ):
             hits = find(search_index, embedder, question, where, mode, limit)
     except sqlite3.Error as e:
         # SQLite gives a damaged word index the same error class as a locked file.
         hint = "" if "locked" in str(e) else " — run minutes index --rebuild"
-        _fail(f"cannot read the search index: {e}{hint}")
+        fail(f"cannot read the search index: {e}{hint}")
     except (EmbedderError, SearchIndexError) as e:
-        _fail(str(e))
+        fail(str(e))
     for i, hit in enumerate(hits, 1):
         typer.echo(_shown(i, hit))
     if not hits:
@@ -148,24 +148,24 @@ def _shown(place: int, hit: SearchHit) -> str:
     return f"{place}. [{chunk.kind}] {chunk.meeting_id}{at} (score {hit.score:.3f})\n   {text}\n"
 
 
-def _embedder(name: str) -> LlamaServer:
+def local_embedder(name: str) -> LlamaServer:
     if name not in EMBEDDING_MODELS:
-        _fail(f"unknown embedding model {name!r}: use {' or '.join(EMBEDDING_MODELS)}")
+        fail(f"unknown embedding model {name!r}: use {' or '.join(EMBEDDING_MODELS)}")
     return LlamaServer(EMBEDDING_MODELS[name])
 
 
-def _folder(recordings: Path) -> Path:
+def recordings_folder(recordings: Path) -> Path:
     # A mistyped folder would look like one with no meetings.
     if not recordings.is_dir():
-        _fail(f"{recordings} is not a folder")
+        fail(f"{recordings} is not a folder")
     return recordings.resolve()
 
 
-def _stop_on_sigterm() -> None:
+def stop_on_sigterm() -> None:
     # SystemExit unwinds the stack, so the model's server is stopped too.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
 
 
-def _fail(message: str) -> None:
+def fail(message: str) -> None:
     typer.echo(message)
     raise typer.Exit(1)

@@ -2,11 +2,16 @@
 the draft JSON an LLM would return for it."""
 
 import json
+import shutil
+from collections.abc import Iterator
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import pytest
 
+from chat_fakes import LIBRARY, index_folder
+from minutes.adapters.sqlite_index import INDEX_NAME, SqliteIndex
 from minutes.domain.script import (
     ActionItem,
     Decision,
@@ -98,3 +103,18 @@ def script() -> MeetingScript:
             ),
         ),
     )
+
+
+@pytest.fixture(scope="session")
+def library(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The question dataset's meetings, indexed. Read only."""
+    root = tmp_path_factory.mktemp("library") / "meetings"
+    shutil.copytree(LIBRARY, root)
+    index_folder(root)
+    return root
+
+
+@pytest.fixture
+def library_index(library: Path) -> Iterator[SqliteIndex]:
+    with SqliteIndex.open(library / INDEX_NAME, "fake") as opened:
+        yield opened
