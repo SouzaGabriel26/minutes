@@ -28,6 +28,7 @@ from minutes.ports.repository import MeetingId, MeetingNotFoundError, MeetingRep
 from minutes.ports.search_index import SearchIndex
 from minutes.rag.chunking import USER_WORDS, name_matches
 from minutes.rag.indexing import summary_hash
+from minutes.rag.meeting_type import saved_type
 from minutes.rag.search import search
 from minutes.text import normalize
 
@@ -333,6 +334,9 @@ class MeetingTools:
         parts = [f"[{number}] meeting “{meeting.title}”", self._when(meeting.started_at)]
         if not new:
             return " · ".join([*parts, f"id: {meeting_id}"])
+        kind = saved_type(self._repo, meeting_id)
+        if kind is not None:
+            parts.append(f"type: {kind.name}")
         if meeting.ended_at is not None:
             parts.append(
                 f"{round((meeting.ended_at - meeting.started_at) / timedelta(minutes=1))} min"

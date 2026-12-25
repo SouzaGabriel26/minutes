@@ -10,7 +10,7 @@ from typing import Any
 from minutes.adapters.local_folder import LocalFolderRepository
 from minutes.adapters.sqlite_index import INDEX_NAME, SqliteIndex
 from minutes.ports.embedder import Document
-from minutes.ports.llm import LLMRequest, LLMResponse
+from minutes.ports.llm import LLMError, LLMRequest, LLMResponse
 from minutes.rag.indexing import refresh_index
 from minutes.rag.tools import MeetingTools
 
@@ -75,6 +75,26 @@ class ScriptedLLM:
         for i in range(0, len(text), 3):
             on_text(text[i : i + 3])
         return _response(text)
+
+
+class TypingLLM:
+    """Answers with this type; None fails the call."""
+
+    def __init__(
+        self, type: str | None = "kickoff", before_answer: Callable[[], None] = lambda: None
+    ) -> None:
+        self.type, self.before_answer = type, before_answer
+        self.requests: list[LLMRequest] = []
+
+    def complete(self, request: LLMRequest) -> LLMResponse:
+        self.requests.append(request)
+        self.before_answer()
+        if self.type is None:
+            raise LLMError("claude -p failed: not signed in")
+        return LLMResponse(json.dumps({"type": self.type}), "fake", 1)
+
+    def stream(self, request: LLMRequest, on_text: Callable[[str], None]) -> LLMResponse:
+        raise AssertionError("not streamed")
 
 
 def _response(text: str) -> LLMResponse:
