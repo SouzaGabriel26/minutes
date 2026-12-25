@@ -623,15 +623,34 @@ uv run --directory backend minutes ask /tmp/library "When does the pilot start?"
 `--now` sets when the question is asked, since the library's "this week" is in October, and `-v` shows
 each call's tokens and time. `ask` spends your Claude subscription.
 
+**Measure search.** `minutes eval retrieval` asks the library's questions and looks for the passages
+that answer them. It makes no LLM call and takes under a minute:
+
+```bash
+uv run --directory backend minutes eval retrieval                # what search uses today, against the baseline
+uv run --directory backend minutes eval retrieval --mode vector --mode words --chunk-tokens 150 --chunk-tokens 300
+uv run --directory backend minutes eval retrieval --save         # a new baseline, on purpose
+```
+
+A question has one or more facts, and a fact is found at the place of the first chunk that holds one
+of its passages. The report has, by kind of question and by language, the share of facts in the
+first 5, 8 (what the agent reads per search) and 10 chunks, the share found within 1,000 tokens of
+reading, the mean of 1 / place (MRR), and every fact that is not in the first 10. Only the 29
+questions with facts count; the others are about counting, listing or refusing. `--model
+qwen3-embedding-0.6b` compares the other model, once [its
+file](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF) (`Qwen3-Embedding-0.6B-Q8_0.gguf`) is
+next to the other models. It is reported, not gated.
+
 **Measure a change.** The evals score every fixture and compare with
 `evals/baselines/`. Run them before and after a backend change:
 
 ```bash
 uv run --directory backend minutes fixtures render              # once: all fixtures, both variants
-uv run --directory backend minutes eval --repeats 2             # all of the below, gated on evals/thresholds.toml
+uv run --directory backend minutes eval --repeats 2             # transcription and summary, gated on evals/thresholds.toml
 uv run --directory backend minutes eval transcription           # WER and speaker accuracy, 3 runs each
 uv run --directory backend minutes eval summary --repeats 2     # action items, gated by quote and owner
 uv run --directory backend minutes eval summary --repeats 2 --transcripts fixtures/rendered/eval/headset  # on the real transcripts
+uv run --directory backend minutes eval retrieval               # search: right passages found, no LLM
 uv run --directory backend pytest -m e2e                         # opt-in end-to-end tests (minutes)
 ```
 
@@ -645,6 +664,7 @@ Today's baselines:
 | Summary action items, on ideal transcripts | judge 0.95 / 1.00 (56 / 56); by quote and owner 0.85 / 0.91 |
 | Summary action items, on real headset transcripts | judge 0.96 / 0.96 (54 / 56); by quote and owner 0.90 / 0.89 |
 | Speaker names, on real headset transcripts | accuracy 0.97, precision 1.00 (28 / 29 labels) |
+| Search, facts in the first 5 / 8 / 10 chunks (70 facts, measured on Linux) | 0.89 / 0.93 / 0.97 |
 
 `minutes eval` runs the transcription eval, then the summary eval on ideal transcripts and on the
 headset transcripts it just made, and checks every metric in `evals/thresholds.toml` against its
@@ -773,7 +793,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt: one structured call (`summarizer.py`, schema in `formats/summary_json.py`), the quote check (`evidence.py`) and the Markdown rendering (`render.py`) |
 | `backend/src/minutes/rag/` | Search and questions over meetings (Phase 5, in progress, not used by the app yet): a meeting split into chunks of speech, notes, summary topics and action items, each with its metadata (`chunking.py`, `domain/chunk.py`); `minutes index` (`indexing.py`) and `minutes search` (`search.py`, `domain/search.py`), both in `cli.py`; `ports/embedder.py` and `adapters/llama_server.py` run the local embedding model, `ports/search_index.py` and `adapters/sqlite_index.py` are the index file; `minutes ask` (`chat_cli.py`): the LangGraph agent (`agent.py`), its prompts (`prompts.py`), its read-only tools and their scope (`tools.py`), the citation check (`citations.py`) and the wiring (`chat.py`), with `domain/chat.py` and `formats/agent_json.py` |
 | `backend/src/minutes/api.py` | `minutes serve`: the same agent over a local HTTP stream, for the app (`formats/chat_json.py` is what goes over it) |
-| `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: every eval below, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread. Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
+| `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: transcription and summary, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread; `minutes eval retrieval`: search scored on the question dataset, with no LLM call (`retrieval.py`, `retrieval_cli.py`, `retrieval_json.py`). Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
 | `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`), the clustering of voices across files (`linking.py`) and the second look at each line's voice (`check.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |
