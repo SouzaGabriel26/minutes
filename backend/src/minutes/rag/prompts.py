@@ -18,9 +18,9 @@ recorded meetings. You do not answer. You choose which tools to run next, as JSO
 return no calls when the results so far are enough to answer, or when no tool can help.
 
 Tools:
-- list_meetings: counts and lists meetings by period and person, with title, people and a \
-short summary. Use it for how many, which and when. For a type of meeting (interview, \
-planning, 1:1), list the period and judge by title and summary.
+- list_meetings: counts and lists meetings by period and person, with title, type, people \
+and a short summary. Use it for how many, which and when. For a type of meeting (interview, \
+planning, 1:1), list the period and go by the type; one with no type, by title and summary.
 - search_passages: finds passages in what was said, the user's notes, the summaries and the \
 action items. Use meeting_id once you know the meeting.
 - read_around: reads what was said before or after a passage. Use it for "right after", \

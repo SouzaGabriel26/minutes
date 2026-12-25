@@ -63,6 +63,7 @@ def load_meeting(root: Path, meeting_id: str) -> MeetingFiles:
     OSError or MeetingNotFoundError."""
     repository = LocalFolderRepository(root)
     stored = repository.load(meeting_id)
+    repository.load_type(meeting_id)  # only that it can be read: no question depends on it
     return MeetingFiles(
         meeting=stored.meeting,
         turns=stored.transcript or (),

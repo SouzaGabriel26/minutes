@@ -248,6 +248,17 @@ outside the meeting folder. Only text goes to Claude, never audio. The job reads
 through the meeting-folder repository, writes `summary.json` and `summary.md` atomically, and
 logs each call's model, tokens, cost and latency, and how many quotes were found, to `process.log`.
 
+**Ready for questions.** With the summary saved, the same job makes the meeting searchable
+(see [Ask your meetings](#6-ask-your-meetings-phase-5-in-progress)):
+
+1. A small Claude call reads the title, the attendees and the summary and says what type of meeting it was ("planning", "1:1"). It
+   sees the types your other meetings have and reuses one, or makes a new one when none fits. The type
+   goes to `type.json`, and summarizing again keeps it.
+2. The search index is brought up to date, on the Mac.
+
+If this part fails, the summary stays and the app says what went wrong. **⋯ → Prepare for Questions**
+(`minutes enrich <folder>`) tries it again without paying for another summary.
+
 #### Measuring summary quality (`minutes eval summary`)
 
 Scores `minutes summarize`'s summary against the action items of the fixture meetings
@@ -433,9 +444,10 @@ Search and questions over your meetings. They work from the terminal, not in the
   topics, action items), turns each chunk into a vector with a local embedding model
   ([EmbeddingGemma 2](https://ai.google.dev/gemma/docs/embeddinggemma/model_card_2), run by
   llama.cpp's `llama-server`), and stores both in one hidden SQLite file in the recordings folder,
-  `.search-index.sqlite3`. There is no Docker and no database server. Run it again after a change:
-  only what changed is embedded, and deleted meetings go away. A meeting without a summary, or
-  transcribed again after it, is not searchable until you summarize it.
+  `.search-index.sqlite3`. There is no Docker and no database server. Summarize already does this.
+  Run it yourself after another change, such as a deleted meeting or a voice you named: only what
+  changed is embedded, and deleted meetings go away. A meeting without a summary, or transcribed
+  again after it, is not searchable until you summarize it.
 - **`minutes search <recordings> "<question>"`** finds chunks by meaning (`--mode vector`), by exact
   words (`--mode words`, which helps with names and acronyms) or by both joined (`--mode hybrid`, the
   default), with filters by `--meeting`, `--person`, `--kind`, `--since` and `--until`.
@@ -491,8 +503,8 @@ Measured on an M2 with 16 GB (2026-12-23) with 24 of the synthetic library's que
 23 right answers, 1 partly right and none wrong, judged by hand. The instructions were then changed for
 the partly right one, which came out right both times it was asked again. Asked alone, a question about the
 meetings took 9 to 9.5 s to its first words and 11.5 s in all, and an off-topic one 4.7 and 5.7 s.
-Two limits for now: a citation points at the start of its passage, up to a minute or so before the
-sentence itself, and a meeting's type is told from its title and summary.
+One limit for now: a citation points at the start of its passage, up to a minute or so before the
+sentence itself.
 
 `minutes serve <recordings>` gives the app the same answers over HTTP on `127.0.0.1`, with a token made
 for each run, and ends after 10 minutes without a question
@@ -562,6 +574,7 @@ recordings/2026-11-05 14h00 Launch sync/
 ├── summary.md      Claude's summary (after Summarize)
 ├── summary.json    what summary.md is rendered from: each item with a transcript quote
 ├── speakers.json   the name over each Them label, with its score and whether it is shown
+├── type.json       what kind of meeting it was, such as "planning" (after Summarize)
 ├── meta.json       title, start and end time, language, attendees
 ├── process.log     output of transcription/summary runs
 └── audio/          Whisper JSON, capture.log, speakers/ (who spoke when; voice embeddings until the audio is deleted)
@@ -575,6 +588,9 @@ To run the steps by hand:
 MINUTES_KEEP_AUDIO=1 uv run --directory backend minutes transcribe "$PWD/recordings/<meeting>" pt
 uv run --directory backend minutes summarize "$PWD/recordings/<meeting>"
 ```
+
+Summarize also updates `.search-index.sqlite3` in the folder that holds the meeting's folder. It has the
+meetings' text, so delete it too when you try this on a copy somewhere else.
 
 ## Development
 
@@ -610,7 +626,7 @@ The result is in `fixtures/rendered/run/<variant>/daily-en/` (`transcript.md`, `
 gates on.
 
 **Search the synthetic library.** `fixtures/library/meetings/` holds 17 connected meetings. Index a
-copy and search it (the app does not use this yet, see [Search](#6-search-phase-5-in-progress)):
+copy and search it (see [Ask your meetings](#6-ask-your-meetings-phase-5-in-progress)):
 
 ```bash
 cp -R fixtures/library/meetings /tmp/library
@@ -762,6 +778,7 @@ This section is general information, not legal advice.
                         ◄─ STATUS lines, exit code ──    audio_prep ─► transcription ─► voices ─► merge
                         ── Cancel: SIGTERM ──────────►  minutes summarize <folder>
                                                           summary ─► LLMProvider (claude -p)
+                                                          meeting type, search index
  Sidebar, tabs ◄── reads ── recordings/<meeting>/ ◄─── MeetingRepository (the meeting folder)
 
  Every external tool sits behind a port (backend/src/minutes/ports/) with one adapter
@@ -791,7 +808,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/` | Python 3.12 backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json`, `fixtures/library/` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; the question dataset for Phase 5's evals, a text-only library of 17 connected meetings with 48 questions, their answers and the passages that hold them (`library.py`, format in [docs/contracts.md](docs/contracts.md#question-dataset), also validated by `minutes fixtures check`); `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation (every call logged with its purpose, model, tokens, cost and latency), `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
 | `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt: one structured call (`summarizer.py`, schema in `formats/summary_json.py`), the quote check (`evidence.py`) and the Markdown rendering (`render.py`) |
-| `backend/src/minutes/rag/` | Search and questions over meetings (Phase 5, in progress, not used by the app yet): a meeting split into chunks of speech, notes, summary topics and action items, each with its metadata (`chunking.py`, `domain/chunk.py`); `minutes index` (`indexing.py`) and `minutes search` (`search.py`, `domain/search.py`), both in `cli.py`; `ports/embedder.py` and `adapters/llama_server.py` run the local embedding model, `ports/search_index.py` and `adapters/sqlite_index.py` are the index file; `minutes ask` (`chat_cli.py`): the LangGraph agent (`agent.py`), its prompts (`prompts.py`), its read-only tools and their scope (`tools.py`), the citation check (`citations.py`) and the wiring (`chat.py`), with `domain/chat.py` and `formats/agent_json.py` |
+| `backend/src/minutes/rag/` | Search and questions over meetings (Phase 5, in progress; the app only prepares meetings for it): a meeting split into chunks of speech, notes, summary topics and action items, each with its metadata (`chunking.py`, `domain/chunk.py`); the meeting's type (`meeting_type.py`) and `minutes enrich` (`enrich_cli.py`), which `minutes summarize` ends with; `minutes index` (`indexing.py`) and `minutes search` (`search.py`, `domain/search.py`), both in `cli.py`; `ports/embedder.py` and `adapters/llama_server.py` run the local embedding model, `ports/search_index.py` and `adapters/sqlite_index.py` are the index file; `minutes ask` (`chat_cli.py`): the LangGraph agent (`agent.py`), its prompts (`prompts.py`), its read-only tools and their scope (`tools.py`), the citation check (`citations.py`) and the wiring (`chat.py`), with `domain/chat.py` and `formats/agent_json.py` |
 | `backend/src/minutes/api.py` | `minutes serve`: the same agent over a local HTTP stream, for the app (`formats/chat_json.py` is what goes over it) |
 | `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: transcription and summary, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread; `minutes eval retrieval`: search scored on the question dataset, with no LLM call (`retrieval.py`, `retrieval_cli.py`, `retrieval_json.py`). Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
