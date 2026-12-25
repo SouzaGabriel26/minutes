@@ -1,0 +1,504 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-25T15:12:09Z",
+  "setup": {
+    "model": "embeddinggemma-2",
+    "chunk_tokens": 300,
+    "mode": "hybrid"
+  },
+  "score": {
+    "facts": 70,
+    "recall": {
+      "5": 0.886,
+      "8": 0.929,
+      "10": 0.971
+    },
+    "budget_recall": 0.943,
+    "mrr": 0.625
+  },
+  "questions": [
+    {
+      "id": "lumen-next-steps",
+      "kind": "find_then_search",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 2,
+          "tokens": 79
+        }
+      ]
+    },
+    {
+      "id": "corvo-next-steps",
+      "kind": "find_then_search",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 3,
+          "tokens": 105
+        }
+      ]
+    },
+    {
+      "id": "corvo-salary",
+      "kind": "find_then_search",
+      "language": "en",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 8
+        }
+      ]
+    },
+    {
+      "id": "kickoff-map-provider",
+      "kind": "find_then_search",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 32
+        },
+        {
+          "rank": 1,
+          "tokens": 32
+        }
+      ]
+    },
+    {
+      "id": "harbor-drivers-size",
+      "kind": "find_then_search",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 42
+        },
+        {
+          "rank": 1,
+          "tokens": 42
+        }
+      ]
+    },
+    {
+      "id": "incident-cause",
+      "kind": "find_then_search",
+      "language": "en",
+      "facts": [
+        {
+          "rank": 10,
+          "tokens": 1024
+        },
+        {
+          "rank": 10,
+          "tokens": 1024
+        }
+      ]
+    },
+    {
+      "id": "webhook-duplicates",
+      "kind": "find_then_search",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 3,
+          "tokens": 45
+        },
+        {
+          "rank": 3,
+          "tokens": 45
+        },
+        {
+          "rank": 8,
+          "tokens": 604
+        }
+      ]
+    },
+    {
+      "id": "arch-reaction-davi",
+      "kind": "read_after",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 16
+        },
+        {
+          "rank": 1,
+          "tokens": 16
+        }
+      ]
+    },
+    {
+      "id": "candidate-after-left",
+      "kind": "read_after",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 23
+        },
+        {
+          "rank": 1,
+          "tokens": 23
+        },
+        {
+          "rank": 2,
+          "tokens": 279
+        }
+      ]
+    },
+    {
+      "id": "freeze-reaction-priya",
+      "kind": "read_after",
+      "language": "en",
+      "facts": [
+        {
+          "rank": 9,
+          "tokens": 916
+        }
+      ]
+    },
+    {
+      "id": "lumen-after-battery-answer",
+      "kind": "read_after",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 294
+        }
+      ]
+    },
+    {
+      "id": "lumen-culture",
+      "kind": "by_speaker",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 2,
+          "tokens": 358
+        },
+        {
+          "rank": 2,
+          "tokens": 358
+        },
+        {
+          "rank": 2,
+          "tokens": 358
+        },
+        {
+          "rank": 2,
+          "tokens": 358
+        },
+        {
+          "rank": 3,
+          "tokens": 652
+        }
+      ]
+    },
+    {
+      "id": "igor-battery",
+      "kind": "by_speaker",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 28
+        }
+      ]
+    },
+    {
+      "id": "tom-requirements",
+      "kind": "by_speaker",
+      "language": "en",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 280
+        },
+        {
+          "rank": 4,
+          "tokens": 612
+        },
+        {
+          "rank": 4,
+          "tokens": 612
+        }
+      ]
+    },
+    {
+      "id": "priya-sms-opinion",
+      "kind": "by_speaker",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 16
+        },
+        {
+          "rank": 1,
+          "tokens": 16
+        },
+        {
+          "rank": 2,
+          "tokens": 33
+        }
+      ]
+    },
+    {
+      "id": "renata-feedback-updates",
+      "kind": "by_speaker",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 31
+        },
+        {
+          "rank": 1,
+          "tokens": 31
+        },
+        {
+          "rank": 6,
+          "tokens": 833
+        }
+      ]
+    },
+    {
+      "id": "sprint-15-scope-mine",
+      "kind": "action_items",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 276
+        },
+        {
+          "rank": 1,
+          "tokens": 276
+        },
+        {
+          "rank": 1,
+          "tokens": 276
+        },
+        {
+          "rank": 1,
+          "tokens": 276
+        }
+      ]
+    },
+    {
+      "id": "incident-my-tasks",
+      "kind": "action_items",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 215
+        },
+        {
+          "rank": 1,
+          "tokens": 215
+        }
+      ]
+    },
+    {
+      "id": "renata-one-on-one-tasks",
+      "kind": "action_items",
+      "language": "en",
+      "facts": [
+        {
+          "rank": 2,
+          "tokens": 449
+        },
+        {
+          "rank": 2,
+          "tokens": 449
+        }
+      ]
+    },
+    {
+      "id": "igor-tasks-retro",
+      "kind": "action_items",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 3,
+          "tokens": 338
+        }
+      ]
+    },
+    {
+      "id": "pilot-date",
+      "kind": "decision",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 3,
+          "tokens": 78
+        },
+        {
+          "rank": 1,
+          "tokens": 7
+        },
+        {
+          "rank": 3,
+          "tokens": 78
+        }
+      ]
+    },
+    {
+      "id": "notification-channel",
+      "kind": "decision",
+      "language": "en",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 280
+        },
+        {
+          "rank": null,
+          "tokens": null
+        },
+        {
+          "rank": 3,
+          "tokens": 612
+        }
+      ]
+    },
+    {
+      "id": "interval-change",
+      "kind": "decision",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 2,
+          "tokens": 89
+        },
+        {
+          "rank": 2,
+          "tokens": 89
+        },
+        {
+          "rank": 4,
+          "tokens": 642
+        },
+        {
+          "rank": 4,
+          "tokens": 642
+        }
+      ]
+    },
+    {
+      "id": "on-call-start",
+      "kind": "decision",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 4,
+          "tokens": 252
+        },
+        {
+          "rank": 1,
+          "tokens": 25
+        }
+      ]
+    },
+    {
+      "id": "history-retention",
+      "kind": "decision",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 3,
+          "tokens": 548
+        },
+        {
+          "rank": 3,
+          "tokens": 548
+        }
+      ]
+    },
+    {
+      "id": "driver-name-shown",
+      "kind": "decision",
+      "language": "en",
+      "facts": [
+        {
+          "rank": 2,
+          "tokens": 44
+        }
+      ]
+    },
+    {
+      "id": "pilot-depots",
+      "kind": "decision",
+      "language": "en",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 280
+        },
+        {
+          "rank": 1,
+          "tokens": 280
+        }
+      ]
+    },
+    {
+      "id": "follow-up-email-harbor",
+      "kind": "task",
+      "language": "en",
+      "facts": [
+        {
+          "rank": 3,
+          "tokens": 488
+        },
+        {
+          "rank": 3,
+          "tokens": 488
+        },
+        {
+          "rank": 3,
+          "tokens": 488
+        },
+        {
+          "rank": 1,
+          "tokens": 184
+        },
+        {
+          "rank": 3,
+          "tokens": 488
+        },
+        {
+          "rank": 1,
+          "tokens": 184
+        },
+        {
+          "rank": 1,
+          "tokens": 184
+        }
+      ]
+    },
+    {
+      "id": "compare-interviews",
+      "kind": "task",
+      "language": "pt",
+      "facts": [
+        {
+          "rank": 1,
+          "tokens": 31
+        },
+        {
+          "rank": 7,
+          "tokens": 181
+        },
+        {
+          "rank": 18,
+          "tokens": 1068
+        }
+      ]
+    }
+  ]
+}
