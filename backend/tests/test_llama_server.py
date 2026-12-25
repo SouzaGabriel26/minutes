@@ -1,8 +1,10 @@
 """The embedding adapter against a fake llama-server: a real process, no model."""
 
 import os
+import signal
 import stat
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -15,13 +17,14 @@ MODEL = EmbeddingModel("fake", "fake.gguf", 2, "mean", "ask {text}", "{title}: {
 
 # Tokens are the text's characters. A vector is (length, 0). Answers come in reverse order.
 FAKE = """#!{python}
-import json, os, sys
+import json, os, sys, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 args = sys.argv[1:]
 with open({log!r}, "a") as f:
     f.write(json.dumps([os.getpid(), args]) + "\\n")
 if os.environ.get("FAKE_FAIL"):
     sys.exit("error: unknown model architecture")
+time.sleep(float(os.environ.get("FAKE_SLOW", "0")))
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def answer(self, status, data):
@@ -49,6 +52,11 @@ def server(tmp_path: Path) -> LlamaServer:
     return LlamaServer(MODEL, tmp_path, str(tool))
 
 
+def pid(tmp_path: Path) -> int:
+    """Of the last one that started."""
+    return int((tmp_path / "log").read_text().splitlines()[-1].split(",")[0].strip("["))
+
+
 def runs(tmp_path: Path) -> int:
     log = tmp_path / "log"
     return len(log.read_text().splitlines()) if log.exists() else 0
@@ -73,17 +81,51 @@ def test_a_text_over_the_limit_is_cut(server: LlamaServer) -> None:
         assert server.embed_documents([Document("é" * 1_500)]) == [[1_506, 0]]
 
 
-def test_closing_stops_the_process_and_the_next_text_starts_another(
-    tmp_path: Path, server: LlamaServer
-) -> None:
-    server.embed_query("a")
-    pid = int((tmp_path / "log").read_text().split(",")[0].strip("["))
-    server.close()
-    with pytest.raises(ProcessLookupError):
-        os.kill(pid, 0)
+def test_a_server_that_died_is_started_again(tmp_path: Path, server: LlamaServer) -> None:
     with server:
         server.embed_query("a")
+        os.kill(pid(tmp_path), signal.SIGKILL)
+        deadline = time.monotonic() + 5
+        while server._process is not None and server._process.poll() is None:
+            assert time.monotonic() < deadline
+        server.embed_query("a")
     assert runs(tmp_path) == 2
+
+
+def test_closing_stops_the_process_for_good(tmp_path: Path, server: LlamaServer) -> None:
+    server.embed_query("a")
+    server.close()
+    with pytest.raises(ProcessLookupError):
+        os.kill(pid(tmp_path), 0)
+    with pytest.raises(EmbedderError, match="closed"):
+        server.embed_query("a")
+    assert runs(tmp_path) == 1
+
+
+def test_closing_while_it_loads_fails_the_texts_that_wait(
+    tmp_path: Path, server: LlamaServer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("FAKE_SLOW", "30")
+    failed: list[str] = []
+
+    def embed() -> None:
+        try:
+            server.embed_query("a")
+        except EmbedderError as e:
+            failed.append(str(e))
+
+    threads = [threading.Thread(target=embed) for _ in range(3)]
+    for thread in threads:
+        thread.start()
+    deadline = time.monotonic() + 10
+    while runs(tmp_path) == 0:
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    server.close()
+    for thread in threads:
+        thread.join(10)
+    assert len(failed) == 3
+    assert runs(tmp_path) == 1  # none of the waiting ones started another
 
 
 def test_the_reason_it_did_not_start_is_the_error(
