@@ -139,3 +139,80 @@ def test_a_summarized_meeting_with_no_speech_does_not_fail(
     transcript.write_text(header, encoding="utf-8")
     result = CliRunner().invoke(app, ["enrich", str(root / KICKOFF)])
     assert result.exit_code == 0, result.output
+
+
+@pytest.mark.usefixtures("embedder")
+def test_prepare_types_and_indexes_every_summarized_meeting(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    llm = TypingLLM()
+    monkeypatch.setattr(enrich_cli, "type_llm", lambda model: llm)
+    repo = LocalFolderRepository(root)
+    repo.save_type(RENATA, MeetingType("1:1", "user"))
+    shutil.copytree(root / KICKOFF, root / "another")
+    result = CliRunner().invoke(app, ["prepare", str(root)])
+    assert result.exit_code == 0, result.output
+    lines = result.stdout.splitlines()
+    assert lines[:2] == [f"STATUS Finding meeting types with Claude ({i}/2)" for i in (1, 2)]
+    assert lines[-1] == "STATUS Done"
+    assert searchable(root) == {KICKOFF, RENATA, "another"}
+    assert repo.load_type(KICKOFF) == MeetingType("kickoff", "llm")
+    assert repo.load_type(RENATA) == MeetingType("1:1", "user")
+    assert repo.load_type(NO_SUMMARY) is None
+    assert CliRunner().invoke(app, ["prepare", str(root)]).exit_code == 0
+    assert len(llm.requests) == 2
+
+
+@pytest.mark.usefixtures("embedder")
+@pytest.mark.parametrize(("answer", "calls"), [(None, 2), ("  ", 3)])
+def test_prepare_stops_calling_an_llm_that_keeps_failing_and_still_indexes(
+    root: Path, monkeypatch: pytest.MonkeyPatch, answer: str | None, calls: int
+) -> None:
+    llm = TypingLLM(answer)
+    monkeypatch.setattr(enrich_cli, "type_llm", lambda model: llm)
+    shutil.copytree(root / KICKOFF, root / "another")
+    result = CliRunner().invoke(app, ["prepare", str(root)])
+    assert result.exit_code == 1
+    assert result.output.splitlines()[-1].startswith("3 meetings have no type yet: ")
+    assert len(llm.requests) == calls
+    assert searchable(root) == {KICKOFF, RENATA, "another"}
+
+
+@pytest.mark.usefixtures("embedder")
+def test_prepare_says_which_meeting_it_cannot_read_and_types_the_others(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(enrich_cli, "type_llm", lambda model: TypingLLM())
+    (root / RENATA / "meta.json").write_text("{", encoding="utf-8")
+    result = CliRunner().invoke(app, ["prepare", str(root)])
+    last = result.output.splitlines()[-1]
+    assert result.exit_code == 1 and last.startswith("1 meeting has no type yet: ")
+    assert f"{RENATA} cannot be read" in last
+    assert (root / KICKOFF / TYPE).exists()
+
+
+@pytest.mark.usefixtures("embedder")
+def test_prepare_fails_on_a_wrong_model_before_any_call(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    llm = TypingLLM()
+    monkeypatch.setattr(enrich_cli, "type_llm", lambda model: llm)
+    result = CliRunner().invoke(app, ["prepare", str(root), "--model", "typo"])
+    assert result.exit_code == 1 and "'typo'" in result.output.splitlines()[-1]
+    assert llm.requests == []
+
+
+@pytest.mark.usefixtures("embedder")
+def test_prepare_pays_for_no_more_calls_when_a_type_cannot_be_saved(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    llm = TypingLLM()
+    monkeypatch.setattr(enrich_cli, "type_llm", lambda model: llm)
+
+    def full(*_: object) -> None:
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(LocalFolderRepository, "save_type", full)
+    result = CliRunner().invoke(app, ["prepare", str(root)])
+    assert result.exit_code == 1 and "No space left" in result.output.splitlines()[-1]
+    assert len(llm.requests) == 1

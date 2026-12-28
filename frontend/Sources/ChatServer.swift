@@ -54,7 +54,7 @@ final class ChatServer {
         let process = try Backend.process(["serve", MeetingStore.rootFolder.path])
         let output = Pipe()
         process.standardOutput = output  // the READY line, or why it could not start
-        process.standardError = Self.log()
+        process.standardError = Backend.log(at: Self.logFile)
         try process.run()
         // Or the read below would not see the end of a process that failed.
         try? output.fileHandleForWriting.close()
@@ -88,17 +88,7 @@ final class ChatServer {
         }
     }
 
-    private nonisolated static let logFile = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Application Support/Minutes/chat.log")
-
-    /// The server's log, from its last start only. Errors in it can quote a meeting, so
-    /// only the user can read it.
-    private static func log() -> FileHandle {
-        try? FileManager.default.createDirectory(at: logFile.deletingLastPathComponent(),
-                                                 withIntermediateDirectories: true)
-        FileManager.default.createFile(atPath: logFile.path, contents: nil, attributes: [.posixPermissions: 0o600])
-        return (try? FileHandle(forWritingTo: logFile)) ?? .nullDevice
-    }
+    private nonisolated static let logFile = Backend.support.appendingPathComponent("chat.log")
 
     // MARK: - The stream
 

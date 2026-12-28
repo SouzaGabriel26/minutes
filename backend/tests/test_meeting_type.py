@@ -57,6 +57,12 @@ def test_the_types_in_use_are_offered_and_kept_as_they_are_spelled(root: Path) -
     assert types_in_use(repo) == ["Kick-off"]
 
 
+def test_a_long_type_the_user_made_can_be_reused(root: Path) -> None:
+    long = "Quarterly planning with the whole logistics team"
+    LocalFolderRepository(root).save_type(RENATA, MeetingType(long, "user"))
+    assert find(root, TypingLLM(long)) == MeetingType(long, "llm")
+
+
 def test_a_type_the_user_set_wins_also_while_the_llm_works(root: Path) -> None:
     repo = LocalFolderRepository(root)
     mine = MeetingType("start", "user")

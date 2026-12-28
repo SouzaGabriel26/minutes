@@ -35,7 +35,7 @@ The installed app is the user's real recorder. Every step keeps it pointed at th
 
    So build, then check everything right before the quit:
    ```bash
-   job() { pgrep -f 'pipeline/[^/]+/backend/\.venv/bin/minutes (transcribe|summarize|enrich)' >/dev/null; }
+   job() { pgrep -f 'pipeline/[^/]+/backend/\.venv/bin/minutes (transcribe|summarize|enrich|index|prepare)' >/dev/null; }
    recording() { [ -n "$(find "$PWD/recordings" -name '*.wav' -mmin -1 2>/dev/null)" ]; }
    if ! ./frontend/build.sh; then echo "BUILD FAILED"
    elif job || recording; then echo "BUSY: built, not relaunched"
@@ -47,7 +47,7 @@ The installed app is the user's real recorder. Every step keeps it pointed at th
    ```
    (Prefix `./frontend/build.sh` with `MINUTES_ALLOW_BRANCH=1` for a branch, as in step 3.)
    - A WAV written in the last minute means a recording is in progress.
-   - A `…/pipeline/<commit>/backend/.venv/bin/minutes transcribe`, `summarize` or `enrich` process means a job is running.
+   - A `…/pipeline/<commit>/backend/.venv/bin/minutes transcribe`, `summarize`, `enrich`, `index` or `prepare` process means a job is running.
    - The first build of a commit runs `uv sync`, which needs the network and takes a little longer; later builds of the same commit reuse the copy.
 
    On `BUSY: built, not relaunched`:

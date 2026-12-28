@@ -25,6 +25,7 @@ struct MinutesApp: App {
         Window("Minutes", id: "main") {
             ContentView()
                 .environmentObject(store)
+                .environmentObject(store.search)
                 .environmentObject(session)
                 .environmentObject(chats)
                 .environmentObject(health)
@@ -36,7 +37,9 @@ struct MinutesApp: App {
         .defaultSize(width: 980, height: 660)
 
         Settings {
-            SettingsView().environmentObject(preferences)
+            SettingsView()
+                .environmentObject(preferences)
+                .environmentObject(store)
         }
 
         MenuBarExtra(isInserted: Binding(get: { !preferences.discreet }, set: { _ in })) {
@@ -317,8 +320,19 @@ struct SidebarRow: View {
 
 struct SettingsView: View {
     @EnvironmentObject private var preferences: Preferences
+    @EnvironmentObject private var store: MeetingStore
 
     var body: some View {
+        VStack(spacing: 0) {
+            general
+            if !store.types.isEmpty {
+                Divider()
+                MeetingTypesView()
+            }
+        }
+    }
+
+    private var general: some View {
         Form {
             Toggle("Keep audio after transcribing", isOn: $preferences.keepAudio)
             Text("Off by default: audio is deleted once the transcript exists (~230 MB per hour). Keep it if you want to transcribe again later.")
@@ -333,5 +347,99 @@ struct SettingsView: View {
         }
         .padding(20)
         .frame(width: 420)
+    }
+}
+
+final class MeetingTypesState: ObservableObject {
+    @Published var renaming: String?
+    @Published var newName = ""
+    @Published var merging: Merge?
+
+    struct Merge {
+        let from: String
+        let into: String
+    }
+}
+
+/// The types the meetings have, to rename or merge.
+struct MeetingTypesView: View {
+    @EnvironmentObject private var store: MeetingStore
+    @StateObject private var state = MeetingTypesState()
+
+    var body: some View {
+        let types = store.types
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Meeting types").font(.headline)
+            Text("Summarize finds each meeting's type and reuses these. Merge the ones that mean the same.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            ScrollView {
+                VStack(spacing: 0) {
+                    ForEach(types, id: \.name) { type in
+                        row(type.name, count: type.count, others: types.map(\.name).filter { $0 != type.name })
+                    }
+                }
+            }
+            // A scroll view takes all the height it is offered.
+            .frame(height: min(CGFloat(types.count) * Self.rowHeight, 7.5 * Self.rowHeight))
+        }
+        .padding(20)
+        .frame(width: 420, alignment: .leading)
+        .onAppear { store.refresh() }
+        .alert("Rename “\(state.renaming ?? "")”", isPresented: isPresented(\.renaming),
+               presenting: state.renaming) { old in
+            TextField("Name", text: $state.newName)
+            Button("Rename") { rename(old) }
+            Button("Cancel", role: .cancel) {}
+        }
+        .confirmationDialog("Merge “\(state.merging?.from ?? "")” into “\(state.merging?.into ?? "")”?",
+                            isPresented: isPresented(\.merging), presenting: state.merging) { merge in
+            Button("Merge") { store.renameType(merge.from, to: merge.into) }
+        } message: { merge in
+            Text("Every “\(merge.from)” meeting becomes “\(merge.into)”. They can't be told apart again afterwards.")
+        }
+    }
+
+    private static let rowHeight: CGFloat = 28
+
+    private func row(_ name: String, count: Int, others: [String]) -> some View {
+        HStack {
+            Text(name).lineLimit(1)
+            Spacer()
+            Text(count == 1 ? "1 meeting" : "\(count) meetings").foregroundStyle(.secondary)
+            Menu {
+                Button("Rename…") {
+                    state.newName = name
+                    state.renaming = name
+                }
+                Menu("Merge Into") {
+                    ForEach(others, id: \.self) { other in
+                        Button(other) { state.merging = .init(from: name, into: other) }
+                    }
+                }
+                .disabled(others.isEmpty)
+            } label: {
+                Image(systemName: "ellipsis.circle")
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("Rename or merge")
+        }
+        .frame(height: Self.rowHeight)
+    }
+
+    private func rename(_ old: String) {
+        let name = MeetingType.tidy(state.newName)
+        if let other = store.types.first(where: { $0.name != old && MeetingType.isSame($0.name, name) })?.name {
+            // Once the alert is gone: one dialog can't open over another that is closing.
+            DispatchQueue.main.async { state.merging = .init(from: old, into: other) }
+        } else {
+            store.renameType(old, to: name)
+        }
+    }
+
+    private func isPresented<Value>(_ value: ReferenceWritableKeyPath<MeetingTypesState, Value?>) -> Binding<Bool> {
+        Binding(get: { state[keyPath: value] != nil }, set: { if !$0 { state[keyPath: value] = nil } })
     }
 }
