@@ -60,8 +60,8 @@ def encode_event(event: ChatEvent) -> str:
             return _line({"type": "text", "text": event.text})
 
 
-def encode_error(message: str) -> str:
-    return _line({"type": "error", "message": message})
+def encode_error(message: str, no_index: bool = False) -> str:
+    return _line({"type": "error", "message": message, "no_index": no_index})
 
 
 def _source(source: Source) -> dict[str, Any]:

@@ -49,9 +49,24 @@ def test_missing_usage_is_none() -> None:
     assert (r.model, r.input_tokens, r.output_tokens, r.cost_usd) == (None, None, None, None)
 
 
-def test_error_envelope_raises_with_its_message() -> None:
-    env = {"is_error": True, "result": "Not logged in · Please run /login"}
-    with pytest.raises(LLMError, match="Not logged in"):
+@pytest.mark.parametrize(
+    ("result", "message"),
+    [
+        ("Not logged in · Please run /login", "^Claude Code is not signed in"),
+        ("OAuth token revoked · Please run /login", "^Claude Code is not signed in"),
+        (
+            "You've hit your session limit · resets 3pm",
+            "^Claude Code's limit was reached: .* resets 3pm$",
+        ),
+        (
+            "Server is temporarily limiting requests (not your usage limit)",
+            "^claude -p failed: Server is temporarily",
+        ),
+    ],
+)
+def test_error_envelope_says_what_to_do(result: str, message: str) -> None:
+    env = {"is_error": True, "result": result}
+    with pytest.raises(LLMError, match=message):
         parse_envelope(json.dumps(env), "", 1, latency_ms=1)
 
 
@@ -96,7 +111,7 @@ def test_missing_executable_raises_llm_error() -> None:
     def run(*args: Any, **kwargs: Any) -> subprocess.CompletedProcess[str]:
         raise FileNotFoundError("claude")
 
-    with pytest.raises(LLMError, match="not found"):
+    with pytest.raises(LLMError, match="Claude Code was not found"):
         ClaudeCLI(executable="claude", run=run).complete(LLMRequest(prompt="p"))
 
 
@@ -140,6 +155,20 @@ def test_find_executable_looks_beyond_a_short_path(
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("PATH", "/usr/bin:/bin")  # launchd's PATH, as the app runs jobs
     assert find_executable() == str(claude)
+
+
+def test_finds_a_claude_installed_after_the_first_call(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("PATH", str(tmp_path / "bin"))
+    llm = ClaudeCLI()
+    llm.command(LLMRequest(prompt="p"))
+    claude = tmp_path / "bin" / "claude"
+    claude.parent.mkdir()
+    claude.write_text("#!/bin/sh\n")
+    claude.chmod(0o755)
+    assert llm.command(LLMRequest(prompt="p"))[0] == str(claude)
 
 
 def test_find_executable_falls_back_to_the_bare_name(

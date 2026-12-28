@@ -25,6 +25,7 @@ from fastapi.responses import StreamingResponse
 
 from minutes.formats.chat_json import AskJson, encode_error, encode_event
 from minutes.ports.llm import LLMCancelled
+from minutes.ports.search_index import IndexNotMadeError
 from minutes.rag.chat import Answerer, error_message
 
 log = logging.getLogger(__name__)
@@ -106,7 +107,7 @@ async def _lines(answer: Answerer, body: AskJson, activity: Activity) -> AsyncIt
             if message is None:
                 log.exception("the question failed")
                 message = "Something went wrong while answering"
-            put(encode_error(message))
+            put(encode_error(message, isinstance(e, IndexNotMadeError)))
         finally:
             put(None)
 

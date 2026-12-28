@@ -15,6 +15,7 @@ import json
 import logging
 import os
 import queue
+import re
 import shutil
 import subprocess
 import tempfile
@@ -33,6 +34,18 @@ DEFAULT_TIMEOUT_S = 600
 # Where Claude Code's installers put `claude`. The app starts jobs with launchd's
 # short PATH, which has none of these, as summarize.sh did.
 EXTRA_PATH = ("/opt/homebrew/bin", "/usr/local/bin", "~/.local/bin")
+
+NOT_INSTALLED = (
+    "Claude Code was not found. Install it from https://claude.com/claude-code, run claude in "
+    "Terminal to sign in, then try again"
+)
+NOT_SIGNED_IN = "Claude Code is not signed in. Run claude in Terminal, sign in, then try again"
+# How the CLI words them (2.1.358): "Not logged in · Please run /login", "Login expired · ...",
+# "OAuth token revoked · ...", and "You've hit your session limit · resets 3pm".
+_SIGNED_OUT = re.compile(r"\brun /login\b|\binvalid api key\b", re.I)
+_LIMIT = re.compile(
+    r"\bhit your\b.*\blimit\b|\busage limit reached\b|\bout of (?:extra )?usage\b", re.I
+)
 
 Runner = Callable[..., subprocess.CompletedProcess[str]]
 
@@ -62,7 +75,7 @@ class ClaudeCLI:
         safe_mode: bool = False,
     ) -> None:
         self._model = model
-        self._executable = executable or find_executable()
+        self._executable = executable
         self._timeout_s = timeout_s
         self._run = run or run_process
         self._effort = effort
@@ -72,7 +85,8 @@ class ClaudeCLI:
         # No tools and no MCP servers: this is a plain completion, not an agent.
         # Session persistence off so fixture runs don't fill the user's history.
         cmd = [
-            self._executable,
+            # Looked for each time: the chat's server outlives an install.
+            self._executable or find_executable(),
             "-p",
             "--output-format",
             *(["stream-json", "--verbose", "--include-partial-messages"] if stream else ["json"]),
@@ -157,7 +171,7 @@ class ClaudeCLI:
                     on_line=on_line,
                 )
             except FileNotFoundError as e:
-                raise LLMError(f"{self._executable} not found: install Claude Code") from e
+                raise LLMError(NOT_INSTALLED) from e
             except subprocess.TimeoutExpired as e:
                 raise LLMError(f"claude -p timed out after {timeout_s:.0f} s") from e
         stdout = proc.stdout if on_line is None else _last_result(proc.stdout)
@@ -286,10 +300,10 @@ def parse_envelope(stdout: str, stderr: str, returncode: int, latency_ms: int) -
         envelope = None
     if not isinstance(envelope, dict):
         detail = _last_line(stderr) or _last_line(stdout) or f"exit code {returncode}"
-        raise LLMError(f"claude -p failed: {detail}")
+        raise LLMError(_explained(detail))
     if envelope.get("is_error") or returncode != 0:
         detail = envelope.get("result") or _last_line(stderr) or f"exit code {returncode}"
-        raise LLMError(f"claude -p failed: {detail}")
+        raise LLMError(_explained(str(detail)))
 
     structured = envelope.get("structured_output")
     text = json.dumps(structured, ensure_ascii=False) if structured is not None else None
@@ -309,6 +323,15 @@ def parse_envelope(stdout: str, stderr: str, returncode: int, latency_ms: int) -
         output_tokens=_int(usage.get("output_tokens")),
         cost_usd=float(cost) if isinstance(cost, int | float) else None,
     )
+
+
+def _explained(detail: str) -> str:
+    """The app shows this as it is, so what the user can fix says how."""
+    if _SIGNED_OUT.search(detail):
+        return NOT_SIGNED_IN
+    if _LIMIT.search(detail):
+        return f"Claude Code's limit was reached: {detail}"  # it says when the limit resets
+    return f"claude -p failed: {detail}"
 
 
 def _input_tokens(usage: dict[str, Any]) -> int | None:
