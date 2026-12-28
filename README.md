@@ -523,6 +523,12 @@ summarized meeting at once. Under the question field, the home screen says when 
 ready for questions, when search could not be brought up to date, and which meetings had their
 transcript changed after their summary: those are out of search until you click **Summarize Again**.
 
+**Inside a meeting**, the **Ask** button opens a chat next to the summary, transcript and notes, or over them
+when the window is too narrow for both. It reads only that meeting, and a citation scrolls the transcript to
+the moment. When the answer is not there, **Ask all your meetings** opens the home screen with the question in
+its field (or **Chats**, while a meeting is being recorded), for you to send or change. A meeting without a summary, or transcribed again after it, has a
+**Summarize** button in place of the field. Each meeting has one conversation, which is not listed in **Chats**.
+
 **Long conversations** are remembered from the start. Each question goes to Claude with every message before
 it, whole, until they pass about 10,000 tokens (some 60 short questions and answers, fewer with long ones).
 Then, after an answer and in the background, one more `claude -p` call writes notes that stand for the older
@@ -535,9 +541,9 @@ Under the question field, an open conversation shows how much of it goes to Clau
 out of those 10,000 tokens, and how many tokens it has used in all. The first is an estimate; the second is
 what Claude Code reports, searches included.
 
-Conversations are saved as files in `recordings/.chats/` until you delete them from **Chats**. They quote
-your meetings, and deleting a meeting does not delete what a conversation says about it. The backend writes
-them, and the app sends it only the conversation's id with each question.
+Conversations are saved as files in `recordings/.chats/` until you delete them. The chat inside a meeting is
+deleted with the meeting, but one from the home screen keeps what it says about it. The backend writes
+the files, and the app sends it only the conversation's id with each question, and the meeting's inside one.
 
 The app gets its answers from `minutes serve <recordings>`, which it starts at the first question. It
 listens on `127.0.0.1` with a token made for each run, and ends when the app quits or after 10 minutes
@@ -580,7 +586,7 @@ summarized, or failed. The system health bar is at the bottom of the sidebar.
 6. Under the title, say who took part, and pick the meeting's type or make a new one. Settings renames and
    merges types.
 
-To ask about your meetings, type in the field under the record button
+To ask about your meetings, type in the field under the record button, or click **Ask** in a meeting to ask only about it
 ([Ask your meetings](#6-ask-your-meetings-phase-5-in-progress)).
 
 The window behaves like any other window. Use the pin button in the toolbar to keep it above other
@@ -891,6 +897,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `frontend/Sources/MeetingStore.swift` | Saved meetings, the transcription queue and the summarize jobs |
 | `frontend/Sources/SearchUpdater.swift` | Updates the search index after a change in the app, and gets older meetings ready for questions |
 | `frontend/Sources/ChatView.swift` | The question field, the list of chats, a conversation with its citations |
+| `frontend/Sources/MeetingChatView.swift` | The chat next to a meeting |
 | `frontend/Sources/ChatStore.swift`, `frontend/Sources/Conversation.swift` | The conversations, read from their files, and the answers being written; their data and the lines of the stream |
 | `frontend/Sources/ChatServer.swift` | Starts `minutes serve` and reads its answers |
 | `frontend/Sources/Backend.swift` | Starts and stops the pinned backend's commands |
