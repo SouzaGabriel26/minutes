@@ -51,8 +51,9 @@ struct Glimpse: Sendable {
     /// The text under the first section's heading, which is the TL;DR in any language.
     private static func firstParagraph(_ summary: String) -> String? {
         let lines = summary.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }
-        let text = lines.first { !$0.isEmpty && !$0.hasPrefix("#") && $0 != "---" }
-        return text?.replacingOccurrences(of: "**", with: "")
+            .drop { $0.isEmpty || $0.hasPrefix("#") || $0 == "---" }
+            .prefix { !$0.isEmpty && !$0.hasPrefix("#") }
+        return lines.isEmpty ? nil : lines.joined(separator: " ").replacingOccurrences(of: "**", with: "")
     }
 }
 

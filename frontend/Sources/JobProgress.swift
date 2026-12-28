@@ -63,12 +63,13 @@ struct JobProgress: View {
 struct WorkingView: View {
     let status: String
     let duration: TimeInterval?
+    let isTranscribed: Bool
 
     var body: some View {
         let step = JobStep(status: status)
         VStack(alignment: .leading, spacing: 0) {
             Text(title).font(.sectionTitle)
-            Text(step?.index == nil || step?.names.count == 5
+            Text(!isTranscribed
                 ? "The transcript is made on this Mac. You can close the window and keep working."
                 : "Claude writes it from the transcript, around your notes.")
                 .foregroundStyle(.secondary)

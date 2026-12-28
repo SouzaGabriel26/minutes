@@ -70,7 +70,8 @@ struct CapsuleBar: View {
             }
         }
         .onChange(of: session.isRecording) {
-            if session.isRecording { focused = .note }
+            // Once the field is there.
+            if session.isRecording { DispatchQueue.main.async { focused = .note } }
         }
     }
 
