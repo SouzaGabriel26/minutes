@@ -27,12 +27,24 @@ final class DetailState: ObservableObject {
     /// Not published: what the page reads while it is drawn.
     let files: MeetingFiles
 
-    init(meeting: Meeting, moment: Int?) {
-        // Without a summary, that tab has the next step.
-        tab = moment == nil ? .summary : .transcript
-        let files = MeetingFiles(folder: meeting.folder)
-        self.files = files
-        turn = moment.flatMap { moment in files.turns.flatMap { Transcript.turn(at: moment, in: $0) } }
+    init(meeting: Meeting, moment: ViewState.Moment?) {
+        tab = .summary  // without a summary, it has the next step
+        files = MeetingFiles(folder: meeting.folder)
+        if let moment { show(moment) }
+    }
+
+    /// Opens what a citation points to.
+    func show(_ moment: ViewState.Moment) {
+        if let ms = moment.ms { show(ms: ms) } else { tab = .summary }
+    }
+
+    /// Opens the transcript at a moment.
+    func show(ms: Int) {
+        guard let turns = files.turns else { return }
+        search = ""  // it may hide the turn
+        tab = .transcript
+        turn = Transcript.turn(at: ms, in: turns)
+        jumps += 1
     }
 }
 
@@ -66,18 +78,28 @@ final class MeetingFiles {
     }
 }
 
-/// One meeting: header with actions, then its summary, transcript or notes.
+/// One meeting: header with actions, then its summary, transcript or notes, with its chat
+/// next to them.
 struct MeetingDetailView: View {
     @EnvironmentObject private var store: MeetingStore
     @EnvironmentObject private var preferences: Preferences
     @EnvironmentObject private var glimpses: Glimpses
     @StateObject private var state: DetailState
     let meeting: Meeting
+    /// What a citation points to, also when it changes with the meeting already open.
+    let moment: ViewState.Moment?
+    /// For the chat. Not observed, and neither is `ChatStore`: each word of an answer would
+    /// draw the whole transcript again.
+    let ui: ViewState
+    @Binding var isChatOpen: Bool
     let onDeleted: () -> Void
 
-    /// With a `moment`, opens the transcript there.
-    init(meeting: Meeting, moment: Int? = nil, onDeleted: @escaping () -> Void) {
+    init(meeting: Meeting, moment: ViewState.Moment?, ui: ViewState, isChatOpen: Binding<Bool>,
+         onDeleted: @escaping () -> Void) {
         self.meeting = meeting
+        self.moment = moment
+        self.ui = ui
+        _isChatOpen = isChatOpen
         self.onDeleted = onDeleted
         _state = StateObject(wrappedValue: DetailState(meeting: meeting, moment: moment))
     }
@@ -85,20 +107,30 @@ struct MeetingDetailView: View {
     private var job: String? { store.jobs[meeting.id] }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    header
-                    content.padding(.top, 26)
+        GeometryReader { space in
+            let chatWidth = MeetingChatView.width(in: space.size.width)
+            let isCovered = isChatOpen && chatWidth == space.size.width
+            ZStack(alignment: .trailing) {
+                page
+                    .padding(.trailing, isChatOpen && !isCovered ? chatWidth : 0)
+                    .accessibilityHidden(isCovered)
+                if isChatOpen {
+                    MeetingChatView(meeting: meeting, ui: ui, isCovering: isCovered) { isChatOpen = false }
+                        .frame(width: chatWidth)
                 }
-                .frame(maxWidth: Theme.pageWidth, alignment: .leading)
-                .padding(.horizontal, 40)
-                .padding(.top, 20)
-                .padding(.bottom, Theme.capsuleClearance)
-                .frame(maxWidth: .infinity)
             }
-            .onAppear { show(state.turn, proxy) }
-            .onChange(of: state.jumps) { show(state.turn, proxy) }
+            .onAppear {
+                if isCovered && moment != nil { isChatOpen = false }
+            }
+            .onChange(of: state.tab) {
+                if isCovered { isChatOpen = false }  // or the tab would seem to do nothing
+            }
+            .onChange(of: moment) {
+                guard let moment else { return }
+                state.show(moment)
+                // The chat is over what was asked to be seen. Its button brings it back.
+                if isCovered { isChatOpen = false }
+            }
         }
         .toolbar { toolbar }
         .task(id: [job == nil, meeting.hasTranscript, meeting.hasSummary]) { await glimpses.load(meeting) }
@@ -122,6 +154,27 @@ struct MeetingDetailView: View {
                 store.delete(meeting)
                 onDeleted()
             }
+        } message: {
+            Text("A chat inside this meeting is deleted for good.")
+        }
+    }
+
+    private var page: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    header
+                    content.padding(.top, 26)
+                }
+                .frame(maxWidth: Theme.pageWidth, alignment: .leading)
+                .padding(.horizontal, 40)
+                .padding(.top, 20)
+                .padding(.bottom, Theme.capsuleClearance)
+                .frame(maxWidth: .infinity)
+            }
+            .clearToolbarEdge()
+            .onAppear { show(state.turn, proxy) }
+            .onChange(of: state.jumps) { show(state.turn, proxy) }
         }
     }
 
@@ -129,16 +182,6 @@ struct MeetingDetailView: View {
         guard let turn else { return }
         // Once it is laid out.
         DispatchQueue.main.async { proxy.scrollTo(turn, anchor: .center) }
-    }
-
-    /// Opens the transcript at a moment.
-    private func jump(to seconds: Double) {
-        guard let turns = state.files.turns else { return }
-        let turn = Transcript.turn(at: Int(seconds * 1000), in: turns)
-        state.search = ""
-        state.tab = .transcript
-        state.turn = turn
-        state.jumps += 1
     }
 
     // MARK: - Header
@@ -155,8 +198,8 @@ struct MeetingDetailView: View {
                 typeMenu
             }
             if let failure = store.failures[meeting.id] { failed(failure) }
-            // The capsule shows it, except while it records another meeting.
-            if let job, store.recordingFolder != nil {
+            // The capsule shows it, except while it records another meeting or asks this one.
+            if let job, store.recordingFolder != nil || (isChatOpen && store.reasonNotToAsk(meeting) == nil) {
                 HStack(spacing: 12) {
                     JobProgress(label: job)
                     Button("Cancel") { store.cancel(meeting) }.buttonStyle(PillButtonStyle(height: 26))
@@ -183,6 +226,17 @@ struct MeetingDetailView: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             .fixedSize()
+        }
+        ToolbarItem(placement: .primaryAction) {
+            Toggle(isOn: Binding(get: { isChatOpen }, set: { isOpen in
+                isChatOpen = isOpen
+                if isOpen { ui.focusQuestion() }
+            })) {
+                Label("Ask", systemImage: "bubble.left")
+            }
+            .toggleStyle(.button)
+            .labelStyle(.titleAndIcon)  // a symbol alone would not say that the meeting can be asked
+            .help(isChatOpen ? "Close this meeting's chat" : "Ask about this meeting")
         }
         ToolbarItemGroup(placement: .primaryAction) {
             Button(action: copyTab) {
@@ -450,7 +504,7 @@ struct MeetingDetailView: View {
             VoiceStrip(bars: glimpse.bars, barWidth: 3, gap: 2.5)
                 .contentShape(Rectangle())
                 .onTapGesture { point in
-                    jump(to: Double(point.x / max(1, space.size.width)) * glimpse.seconds)
+                    state.show(ms: Int(Double(point.x / max(1, space.size.width)) * glimpse.seconds * 1000))
                 }
         }
         .frame(height: 52)
@@ -485,7 +539,7 @@ struct MeetingDetailView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 14) {
                     if let time = note.time {
                         Button {
-                            if let seconds = Transcript.seconds(time) { jump(to: Double(seconds)) }
+                            if let seconds = Transcript.seconds(time) { state.show(ms: seconds * 1000) }
                         } label: {
                             TimeChip(time: shortTime(time))
                         }

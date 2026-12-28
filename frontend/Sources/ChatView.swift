@@ -31,7 +31,7 @@ struct UsageLine: View {
     }
 }
 
-/// The open conversation, or the list of all of them.
+/// The open conversation with every meeting, or the list of all of them.
 struct ChatsView: View {
     @EnvironmentObject private var chats: ChatStore
     @EnvironmentObject private var preferences: Preferences
@@ -91,8 +91,8 @@ struct ChatsView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 6)
                     .padding(.bottom, 24)
-                if chats.conversations.isEmpty { examples }
-                ForEach(chats.conversations) { chat in
+                if chats.home.isEmpty { examples }
+                ForEach(chats.home) { chat in
                     Button { ui.conversation = chat.id } label: { row(chat) }
                         .buttonStyle(RowButtonStyle())
                         .contextMenu {
@@ -121,18 +121,31 @@ struct ChatsView: View {
         .padding(.vertical, 12)
     }
 
-    /// Written in the field, not asked: a question spends the user's plan.
     private var examples: some View {
+        ExampleQuestions(questions: ["What did I say I would do this week?", "What was decided in my last meeting?",
+                                     "Which meetings talked about the launch date?"]) {
+            ui.followUp.text = $0
+            ui.focusQuestion()
+        }
+        .padding(.horizontal, 16)
+    }
+}
+
+/// Questions to start from. A click writes one in the field and does not ask it: a question
+/// spends the user's plan.
+struct ExampleQuestions: View {
+    let questions: [String]
+    let onPick: (String) -> Void
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ForEach(["What did I say I would do this week?", "What was decided in my last meeting?",
-                     "Which meetings talked about the launch date?"], id: \.self) { question in
-                Button { ui.followUp.text = question } label: {
+            ForEach(questions, id: \.self) { question in
+                Button { onPick(question) } label: {
                     Text(question).font(.reading).padding(.horizontal, 16).padding(.vertical, 12)
                 }
                 .buttonStyle(RowButtonStyle(fill: Theme.fill))
             }
         }
-        .padding(.horizontal, 16)
     }
 }
 
@@ -141,6 +154,9 @@ struct ConversationView: View {
     let conversation: Conversation
     @ObservedObject var ui: ViewState
 
+    /// Next to a meeting, where there is less room and no need to name it.
+    private var isInMeeting: Bool { conversation.meetingId != nil }
+
     var body: some View {
         GeometryReader { geometry in
             ScrollViewReader { proxy in
@@ -148,7 +164,7 @@ struct ConversationView: View {
                     VStack(alignment: .leading, spacing: 28) {
                         ForEach(conversation.exchanges) { exchange in
                             let isLast = exchange.id == conversation.exchanges.last?.id
-                            ExchangeView(exchange: exchange, ui: ui,
+                            ExchangeView(exchange: exchange, ui: ui, isInMeeting: isInMeeting,
                                          onAskAgain: isLast ? { chats.askAgain(in: conversation.id) } : nil)
                                 // Tall enough for a new question to go to the top, with
                                 // its answer growing under it instead of moving the text.
@@ -157,7 +173,7 @@ struct ConversationView: View {
                         }
                     }
                     .frame(maxWidth: Theme.pageWidth)
-                    .padding(.horizontal, 40)
+                    .padding(.horizontal, isInMeeting ? 20 : 40)
                     .padding(.top, 20)
                     .padding(.bottom, Theme.capsuleClearance)
                     .frame(maxWidth: .infinity)
@@ -180,6 +196,8 @@ struct ExchangeView: View {
     @EnvironmentObject private var store: MeetingStore
     let exchange: Exchange
     @ObservedObject var ui: ViewState
+    /// It was asked in a meeting's chat.
+    let isInMeeting: Bool
     /// Only the last question can be asked again.
     let onAskAgain: (() -> Void)?
 
@@ -190,11 +208,12 @@ struct ExchangeView: View {
                 .lineSpacing(3)
                 .foregroundStyle(Theme.onFill)
                 .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)  // or the last one is cut to one line
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .background(Theme.accent, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.leading, 90)
+                .padding(.leading, isInMeeting ? 32 : 90)
             steps
             if !exchange.text.isEmpty {
                 MarkdownView(markdown: exchange.text, citations: exchange.sources.map(\.number))
@@ -211,8 +230,11 @@ struct ExchangeView: View {
             if !exchange.sources.isEmpty { sources }
             ForEach(unread) { meeting in
                 UnreadMeeting(meeting: meeting, askedAt: exchange.askedAt, wasNotIndexed: isNotIndexed(meeting),
-                              onAskAgain: onAskAgain)
+                              isInMeeting: isInMeeting, onAskAgain: onAskAgain)
             }
+            // Not when the meeting could not be read: it may hold the answer.
+            if isInMeeting && exchange.outcome == "not_found"
+                && !exchange.sources.contains(where: { $0.state != "searchable" }) { askEveryMeeting }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -273,6 +295,13 @@ struct ExchangeView: View {
         }
     }
 
+    /// The answer may be in another meeting, which this chat never reads.
+    private var askEveryMeeting: some View {
+        Button("Ask all your meetings") { ui.takeToAsk(exchange.question) }
+            .buttonStyle(PillButtonStyle())
+            .help("Opens Ask with this question, for you to send")
+    }
+
     // MARK: - Sources
 
     private func meeting(_ source: ChatSource) -> Meeting? {
@@ -301,29 +330,38 @@ struct ExchangeView: View {
     }
 
     private func card(_ source: ChatSource, _ meeting: Meeting?) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        // In a meeting's chat every source is that meeting, so its place is the title.
+        let place = Self.place(source)
+        return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Text("\(source.number)")
                     .font(.system(size: 11, weight: .semibold).monospacedDigit())
                     .foregroundStyle(Theme.accent)
                     .frame(minWidth: 20, minHeight: 20)
                     .background(Theme.selection, in: Capsule())
-                Text(meeting?.title ?? source.title).fontWeight(.semibold).lineLimit(1)
+                Text(isInMeeting ? (place.isEmpty ? "This meeting" : place) : meeting?.title ?? source.title)
+                    .fontWeight(.semibold)
+                    .lineLimit(1)
             }
             Text(source.text)
                 .foregroundStyle(.secondary)
                 .lineLimit(3)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(Self.detail(source, meeting)).font(.detail).foregroundStyle(.secondary).lineLimit(1)
+            if !isInMeeting {
+                let date = meeting?.startedAt?.formatted(.dateTime.day().month(.abbreviated))
+                Text([date, place].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(.detail)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
         }
         .padding(12)
     }
 
-    /// "9 Oct · 00:12:40 · Note"
-    private static func detail(_ source: ChatSource, _ meeting: Meeting?) -> String {
+    /// "12:40 · Note"
+    private static func place(_ source: ChatSource) -> String {
         var parts: [String] = []
-        if let date = meeting?.startedAt { parts.append(date.formatted(.dateTime.day().month(.abbreviated))) }
         if let ms = source.startMs { parts.append(shortTime(formatElapsed(Double(ms) / 1000))) }
         switch source.kind {
         case "note": parts.append("Note")
@@ -410,6 +448,7 @@ private struct UnreadMeeting: View {
     let askedAt: Date
     /// It had a good summary already, and only the index was missing it.
     let wasNotIndexed: Bool
+    let isInMeeting: Bool
     let onAskAgain: (() -> Void)?
 
     /// What was missing was written after the question: its summary, or the index.
@@ -419,14 +458,15 @@ private struct UnreadMeeting: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
+        let layout = isInMeeting ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(meeting.title).lineLimit(1)
                 if let failure = store.failures[meeting.id] {
                     Text(failure).font(.caption).foregroundStyle(Theme.warning).textSelection(.enabled)
                 }
             }
-            Spacer()
+            if !isInMeeting { Spacer() }
             if let job = store.jobs[meeting.id] {
                 JobProgress(label: job)
             } else if store.recordingFolder == meeting.id {

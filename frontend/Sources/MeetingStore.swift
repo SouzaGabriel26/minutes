@@ -199,6 +199,22 @@ final class MeetingStore: ObservableObject {
 
     /// Told of every change that search has to follow.
     let search = SearchUpdater()
+    /// A meeting was moved to the Trash.
+    var onDeleted: () -> Void = {}
+
+    /// Why this meeting can't be asked about. nil when it can.
+    func reasonNotToAsk(_ meeting: Meeting) -> String? {
+        if recordingFolder == meeting.id { return "You can ask about this meeting once it is recorded and summarized." }
+        if !meeting.hasTranscript {
+            return meeting.hasAudio ? "Questions need the transcript and the summary."
+                                    : "This meeting has no transcript to answer from."
+        }
+        if !meeting.hasSummary { return "Questions need the summary. Summarize this meeting first." }
+        if search.outdated.contains(meeting.folder.lastPathComponent) {
+            return "The transcript changed after the summary. Summarize again to ask about it."
+        }
+        return nil
+    }
 
     init() {
         refresh()
@@ -397,6 +413,7 @@ final class MeetingStore: ObservableObject {
         try? FileManager.default.trashItem(at: meeting.folder, resultingItemURL: nil)
         refresh()
         search.update()
+        onDeleted()
     }
 
     func openFolder(_ meeting: Meeting) {
