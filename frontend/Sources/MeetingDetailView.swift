@@ -17,6 +17,9 @@ final class DetailState: ObservableObject {
     /// The label being named by hand ("Other…"), and the name typed so far.
     @Published var naming: String?
     @Published var customName = ""
+    /// Typing a type that no meeting has yet, and the text so far.
+    @Published var addingType = false
+    @Published var newType = ""
     /// The "voices without a name" bar was dismissed for this meeting.
     @Published var hideUnnamed = false
     /// The transcript's turn that a chat's citation opened the meeting at.
@@ -77,6 +80,11 @@ struct MeetingDetailView: View {
             }
             Button("Cancel", role: .cancel) { state.naming = nil }
         }
+        .alert("What type of meeting was it?", isPresented: $state.addingType) {
+            TextField("Such as “planning” or “1:1”", text: $state.newType)
+            Button("Save") { store.setType(meeting, name: state.newType) }
+            Button("Cancel", role: .cancel) {}
+        }
         .confirmationDialog("Move “\(meeting.title)” to the Trash?", isPresented: $state.confirmingDelete) {
             Button("Move to Trash", role: .destructive) {
                 store.delete(meeting)
@@ -100,7 +108,10 @@ struct MeetingDetailView: View {
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
-                    peopleButton
+                    HStack(spacing: 14) {
+                        peopleButton
+                        typeMenu
+                    }
                 }
                 Spacer()
                 actions
@@ -123,6 +134,31 @@ struct MeetingDetailView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
+    }
+
+    // MARK: - Type
+
+    /// What kind of meeting it was: Summarize finds it, and the user can change it.
+    private var typeMenu: some View {
+        Menu {
+            ForEach(store.types, id: \.name) { type in
+                Toggle(type.name, isOn: Binding(get: { meeting.type?.name == type.name },
+                                                set: { _ in store.setType(meeting, name: type.name) }))
+            }
+            Divider()
+            Button("New Type…") {
+                state.newType = ""
+                state.addingType = true
+            }
+        } label: {
+            Label(meeting.type?.name ?? "Add a type", systemImage: "tag")
+                .font(.callout)
+                .foregroundStyle(meeting.type == nil ? Color.accentColor : Color.secondary)
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("The type of meeting, for questions such as “which planning meetings did I have?”. Rename and merge types in Settings.")
     }
 
     // MARK: - People

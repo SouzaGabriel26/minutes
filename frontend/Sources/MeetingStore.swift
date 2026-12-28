@@ -36,6 +36,55 @@ struct Meeting: Identifiable, Hashable {
               let list = file["speakers"] as? [[String: Any]] else { return [] }
         return list.compactMap { SpeakerName($0) }
     }
+
+    /// type.json, read like the names. nil when the meeting has no type yet.
+    let type: MeetingType?
+}
+
+/// What kind of meeting it was ("planning", "1:1"): free text, chosen by the LLM or by
+/// the user (docs/contracts.md).
+struct MeetingType: Hashable {
+    let name: String
+    let source: String  // "llm" or "user"
+
+    init(name: String, source: String) {
+        self.name = name
+        self.source = source
+    }
+
+    init?(in folder: URL) {
+        guard let data = try? Data(contentsOf: folder.appendingPathComponent("type.json")),
+              let file = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              // As strict as the backend, which would find the type again.
+              file["schema_version"] as? Int == 1,
+              let name = file["name"] as? String, !Self.tidy(name).isEmpty,
+              let source = file["source"] as? String, ["llm", "user"].contains(source) else { return nil }
+        self.init(name: name, source: source)
+    }
+
+    func save(in folder: URL) {
+        let file: [String: Any] = ["schema_version": 1, "name": name, "source": source]
+        if let data = try? JSONSerialization.data(withJSONObject: file, options: [.prettyPrinted, .sortedKeys]) {
+            try? data.write(to: folder.appendingPathComponent("type.json"), options: .atomic)
+        }
+    }
+
+    /// One line, with no spaces around it.
+    static func tidy(_ name: String) -> String {
+        name.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    /// "Kick-off" and "kick off" are one type, as they are for the backend (`text.py`).
+    static func isSame(_ a: String, _ b: String) -> Bool {
+        words(a) == words(b)
+    }
+
+    private static func words(_ name: String) -> [String] {
+        let words = name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .split { !$0.isLetter && !$0.isNumber && $0 != "_" }
+            .map(String.init)
+        return words.isEmpty ? [name] : words
+    }
 }
 
 /// One entry of speakers.json. `shown` names replace the label in the app; the
@@ -133,7 +182,8 @@ final class MeetingStore: ObservableObject {
                 hasAudio: ((try? fm.contentsOfDirectory(atPath: folder.appendingPathComponent("audio").path)) ?? [])
                     .contains { $0.hasSuffix(".wav") || $0.hasSuffix(".caf") },
                 attendees: meta["attendees"] as? [String] ?? [],
-                speakerNames: Meeting.readSpeakerNames(in: folder))
+                speakerNames: Meeting.readSpeakerNames(in: folder),
+                type: MeetingType(in: folder))
         }
         .sorted { ($0.startedAt ?? .distantPast) > ($1.startedAt ?? .distantPast) }
     }
@@ -259,6 +309,23 @@ final class MeetingStore: ObservableObject {
         if let data = try? JSONSerialization.data(withJSONObject: file, options: [.prettyPrinted, .sortedKeys]) {
             try? data.write(to: meeting.folder.appendingPathComponent("speakers.json"), options: .atomic)
         }
+        refresh()
+    }
+
+    /// The types the meetings have and how many have each, the most used first.
+    var types: [(name: String, count: Int)] {
+        Dictionary(grouping: meetings.compactMap(\.type?.name)) { $0 }
+            .map { (name: $0.key, count: $0.value.count) }
+            .sorted { ($1.count, $0.name) < ($0.count, $1.name) }
+    }
+
+    /// The user says what kind of meeting it was. It stays when the meeting is summarized
+    /// again. A type already in use keeps its spelling.
+    func setType(_ meeting: Meeting, name: String) {
+        let typed = MeetingType.tidy(name)
+        guard !typed.isEmpty else { return }
+        let known = types.first { MeetingType.isSame($0.name, typed) }?.name
+        MeetingType(name: known ?? typed, source: "user").save(in: meeting.folder)
         refresh()
     }
 
