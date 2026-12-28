@@ -202,6 +202,11 @@ struct SettingsView: View {
     private var general: some View {
         Form {
             Section {
+                Picker("Appearance", selection: $preferences.appearance) {
+                    ForEach(Appearance.allCases) { Text($0.label).tag($0) }
+                }
+            }
+            Section {
                 Toggle("Keep audio after transcribing", isOn: $preferences.keepAudio)
                 Text("Off by default: audio is deleted once the transcript exists (~230 MB per hour). Keep it if you want to transcribe again later.")
                     .font(.detail)

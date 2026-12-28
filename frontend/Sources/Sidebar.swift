@@ -104,6 +104,7 @@ struct SidebarRow: View {
 struct HealthBar: View {
     @EnvironmentObject private var health: SystemHealth
     @EnvironmentObject private var session: MeetingSession
+    @EnvironmentObject private var preferences: Preferences
     @Binding var expanded: Bool
 
     var body: some View {
@@ -139,6 +140,19 @@ struct HealthBar: View {
                 }
                 .buttonStyle(.plain)
                 .help(expanded ? "Hide details" : "Show details")
+                Menu {
+                    Picker("Appearance", selection: $preferences.appearance) {
+                        ForEach(Appearance.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                } label: {
+                    Label("Appearance", systemImage: preferences.appearance.symbol)
+                }
+                .menuStyle(.button)
+                .buttonStyle(IconButtonStyle(size: 28))
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("Appearance: \(preferences.appearance.label)")
                 SettingsLink {
                     Label("Settings", systemImage: "gearshape")
                 }
