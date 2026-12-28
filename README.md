@@ -730,11 +730,12 @@ conversation began. The conversation is the baseline's 48 questions and answers,
 the real Claude writes its notes, at 6,000 tokens because this conversation does not reach the chat's
 10,000. Then come 10 questions that point back to its start (`fixtures/library/follow-ups.json`), each asked
 with the notes and with only the last 8 messages, which is what the chat read before. **It spends your
-Claude subscription:** about 450,000 tokens a round. It only reports, and starts over when it is stopped.
+Claude subscription:** about 520,000 tokens a round. It only reports, and starts over when it is stopped.
 The answers and the notes are in `evals/runs/memory/`.
 
 ```bash
 uv run --directory backend minutes eval memory --judge-model claude-opus-5-5
+uv run --directory backend minutes eval memory first-three-questions   # a few questions, by id
 ```
 
 **Measure a change.** The evals score every fixture and compare with
