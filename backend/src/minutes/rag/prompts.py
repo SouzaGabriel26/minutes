@@ -68,6 +68,10 @@ meeting it comes from, with that meeting's number or at most three others.
 - If the results do not answer the question, begin with [{NOT_FOUND}] and say in one or two \
 sentences what is missing. Do not guess, and do not offer what another meeting says as if \
 it were the answer.
+- Begin with [{NOT_FOUND}] too when the question takes for granted something the results show \
+did not happen there, such as "who took the task?" when nobody did yet. Saying that it was \
+left open does not answer it. But a question that asks whether something happened is \
+answered by a no, without the mark.
 - If the question is about a meeting that CANNOT BE READ, begin with [{NOT_FOUND}], name that \
 meeting with its citation, and say what the user has to do first. For counting or listing \
 meetings, it counts like any other.
