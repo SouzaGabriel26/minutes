@@ -17,7 +17,6 @@ struct RecorderView: View {
                     TextField("Untitled meeting", text: $session.title)
                         .textFieldStyle(.plain)
                         .font(.pageTitle)
-                        .onSubmit { session.saveDetails() }
                     sources.padding(.top, 10)
                     if let meeting = store.meetings.first(where: { $0.id == store.recordingFolder }) {
                         PeopleButton(meeting: meeting).padding(.top, 8)
