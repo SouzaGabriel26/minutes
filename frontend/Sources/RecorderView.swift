@@ -31,7 +31,17 @@ struct RecorderView: View {
 
     // MARK: - Idle
 
+    /// Centered, and scrolls when a notice doesn't fit in a small window.
     private var idle: some View {
+        GeometryReader { space in
+            ScrollView {
+                idleContent.frame(minHeight: space.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private var idleContent: some View {
         VStack(spacing: 22) {
             Spacer()
             TextField("Untitled Meeting", text: $session.title)
@@ -63,10 +73,11 @@ struct RecorderView: View {
                 return true
             }
             .frame(maxWidth: 480)
-            SearchStatus()
+            SearchStatus(ui: ui)
                 .frame(maxWidth: 480)
             Spacer()
             Text("Your microphone is recorded as “You” and your computer's audio as “Them”, with the voices on the other side told apart in the transcript when possible. Notes you take while you talk guide the summary.")
+                .fixedSize(horizontal: false, vertical: true)
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -74,7 +85,7 @@ struct RecorderView: View {
                 .padding(.bottom, 24)
         }
         .padding(.horizontal, 24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
         // macOS focuses the first text field, and a centered field shows its
         // cursor in the middle of the placeholder. Start unfocused; a click edits.
         .onAppear {

@@ -8,6 +8,9 @@ import Foundation
 final class SearchUpdater: ObservableObject {
     /// Why the last update failed: search may still show what the user deleted.
     @Published private(set) var updateFailure: String?
+    /// Folder names of the meetings that are out of search because they were transcribed again
+    /// after their summary (or their transcript was edited), as the last command that worked saw them.
+    @Published private(set) var outdated: Set<String> = []
     /// The current step of getting the meetings ready, from the click until it ends.
     @Published private(set) var preparing: String?
     @Published private(set) var prepareFailure: String?
@@ -20,6 +23,8 @@ final class SearchUpdater: ObservableObject {
     private static let log = Backend.support.appendingPathComponent("index.log")
 
     private var isRunning = false
+    /// The running command may have read them before their new summary.
+    private var summarizedMeanwhile: Set<String> = []
     private var needsUpdate = false
     private var needsPrepare = false
     /// The `minutes prepare` that is running.
@@ -33,6 +38,7 @@ final class SearchUpdater: ObservableObject {
         // Nothing to correct. The first Summarize makes it.
         guard FileManager.default.fileExists(atPath: Self.index.path) else {
             updateFailure = nil
+            outdated = []
             return
         }
         delay?.cancel()
@@ -75,8 +81,16 @@ final class SearchUpdater: ObservableObject {
         cancelPrepare()
     }
 
+    /// Its summary is about its transcript again. Said at once, so that nobody pays for
+    /// another one while the update that follows is still running.
+    func summarized(_ folder: URL) {
+        outdated.remove(folder.lastPathComponent)
+        if isRunning { summarizedMeanwhile.insert(folder.lastPathComponent) }
+    }
+
     private func startNext() {
         guard !isRunning else { return }
+        summarizedMeanwhile = []
         if needsUpdate {
             // Cleared before it starts: it may have already gone past a change made while
             // it runs, so that one needs another update.
@@ -133,7 +147,12 @@ final class SearchUpdater: ObservableObject {
             var last = ""
             for try await line in output.fileHandleForReading.bytes.lines {
                 last = line
-                if line.hasPrefix("STATUS ") { onStatus(String(line.dropFirst(7))) }
+                if line.hasPrefix("STATUS ") {
+                    onStatus(String(line.dropFirst(7)))
+                } else if line.hasPrefix("OUTDATED "),
+                          let folders = try? JSONDecoder().decode([String].self, from: Data(line.dropFirst(9).utf8)) {
+                    outdated = Set(folders).subtracting(summarizedMeanwhile)
+                }
             }
             for await status in ended where status != 0 {
                 // It ends with the reason, unless it was killed or crashed.
