@@ -21,6 +21,7 @@ from minutes.evals.baseline_json import (
 )
 from minutes.evals.ideal_transcript import ideal_files
 from minutes.evals.judge import Judge, JudgeError, LLMJudge
+from minutes.evals.memory import memory
 from minutes.evals.report import report_lines
 from minutes.evals.retrieval_cli import retrieval
 from minutes.evals.summary import (
@@ -65,6 +66,7 @@ app = typer.Typer(
 app.command()(transcription)
 app.command()(retrieval)
 app.command()(answers)
+app.command()(memory)
 
 
 @app.command()

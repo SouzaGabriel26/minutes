@@ -112,7 +112,7 @@ def read_library() -> Library:
     return decode_library((DEFAULT_LIBRARY / LIBRARY).read_text(encoding="utf-8"))
 
 
-def _embedder() -> LlamaServer:
+def embedder() -> LlamaServer:
     return LlamaServer(EMBEDDING_MODELS[DEFAULT_EMBEDDING_MODEL])
 
 
@@ -162,7 +162,7 @@ def run_answers(
         chat_llm(llm),
         LLMAnswerJudge,
         ClaudeCLI(model=judge_model, safe_mode=True),
-        _embedder(),
+        embedder(),
         done,
         save,
         max_tokens,
