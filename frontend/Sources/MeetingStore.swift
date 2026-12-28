@@ -329,6 +329,19 @@ final class MeetingStore: ObservableObject {
         refresh()
     }
 
+    /// Gives every meeting of a type another name. The name of another type merges the two.
+    /// Who chose the type stays as it was: only what it is called changed.
+    func renameType(_ old: String, to new: String) {
+        let name = MeetingType.tidy(new)
+        guard !name.isEmpty, name != old else { return }
+        refresh()  // a job may have given the type to another meeting
+        for meeting in meetings {
+            guard let type = meeting.type, type.name == old else { continue }
+            MeetingType(name: name, source: type.source).save(in: meeting.folder)
+        }
+        refresh()
+    }
+
     /// Moves the whole meeting folder to the Trash.
     func delete(_ meeting: Meeting) {
         try? FileManager.default.trashItem(at: meeting.folder, resultingItemURL: nil)
