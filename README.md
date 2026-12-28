@@ -599,7 +599,7 @@ To ask about your meetings, type in the capsule. On a meeting's page it asks onl
 
 The window behaves like any other window. Use the pin button in the toolbar to keep it above other
 apps during a call. The setting is remembered. The gear at the bottom of the sidebar opens Settings
-(also ⌘,).
+(also ⌘,). The button next to it makes the app light, dark, or the same as the Mac.
 
 You can also start and stop without the window: from the "m" icon in the menu bar (white on red
 while recording), or from the Dock icon's menu (right-click). While recording, the Dock icon shows a

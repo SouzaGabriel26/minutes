@@ -117,6 +117,36 @@ struct SpeakerName: Hashable {
     }
 }
 
+/// Light, dark, or whatever the Mac is in.
+enum Appearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .system: "Match the Mac"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .system: "circle.lefthalf.filled"
+        case .light: "sun.max"
+        case .dark: "moon"
+        }
+    }
+
+    /// For every window of the app, the ones opened later too.
+    @MainActor
+    func apply() {
+        switch self {
+        case .system: NSApp.appearance = nil
+        case .light: NSApp.appearance = NSAppearance(named: .aqua)
+        case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
+        }
+    }
+}
+
 /// Settings that persist across launches.
 @MainActor
 final class Preferences: ObservableObject {
@@ -133,6 +163,12 @@ final class Preferences: ObservableObject {
     /// Keep the window above other apps.
     @Published var pinned = UserDefaults.standard.bool(forKey: "pinned") {
         didSet { UserDefaults.standard.set(pinned, forKey: "pinned") }
+    }
+    @Published var appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .system {
+        didSet {
+            UserDefaults.standard.set(appearance.rawValue, forKey: "appearance")
+            appearance.apply()
+        }
     }
     /// For sharing the screen: no menu bar icon, no Dock badge, the window hides
     /// when recording starts, and Start/Stop move to the Dock icon's menu.

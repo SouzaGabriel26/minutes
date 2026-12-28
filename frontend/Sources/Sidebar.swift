@@ -3,12 +3,16 @@ import SwiftUI
 /// Home, Ask, and the meetings, with how the Mac is doing at the bottom.
 struct Sidebar: View {
     @EnvironmentObject private var store: MeetingStore
+    @EnvironmentObject private var preferences: Preferences
     @ObservedObject var ui: ViewState
 
     var body: some View {
         let groups = MeetingGroup.make(found)
         VStack(spacing: 0) {
             list(groups)
+                // Made again with each choice: going between "Dark" and "Match the Mac" while the
+                // Mac is dark leaves the search field with a text too faint to read.
+                .id(preferences.appearance)
             // Under the list, not over it: the sidebar's glass would show both.
             HealthBar(expanded: $ui.healthExpanded)
         }
@@ -104,6 +108,7 @@ struct SidebarRow: View {
 struct HealthBar: View {
     @EnvironmentObject private var health: SystemHealth
     @EnvironmentObject private var session: MeetingSession
+    @EnvironmentObject private var preferences: Preferences
     @Binding var expanded: Bool
 
     var body: some View {
@@ -139,6 +144,19 @@ struct HealthBar: View {
                 }
                 .buttonStyle(.plain)
                 .help(expanded ? "Hide details" : "Show details")
+                Menu {
+                    Picker("Appearance", selection: $preferences.appearance) {
+                        ForEach(Appearance.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                } label: {
+                    Label("Appearance", systemImage: preferences.appearance.symbol)
+                }
+                .menuStyle(.button)
+                .buttonStyle(IconButtonStyle(size: 28))
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("Appearance: \(preferences.appearance.label)")
                 SettingsLink {
                     Label("Settings", systemImage: "gearshape")
                 }
