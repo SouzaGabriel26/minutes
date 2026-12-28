@@ -5,6 +5,8 @@
 #   - transcription.<all | headset | speakers>.<metric of evals/transcription.py>
 #   - summary.<source>.<judge_precision | judge_recall | quote_precision | quote_recall
 #                       | names_accuracy | names_precision>
+#   - retrieval.all.<recall_at_5 | recall_at_8 | recall_at_10 | mrr>
+#   - answers.all.<metric of evals/answers.py>
 #
 # A gated metric fails the run when it is past its absolute floor (`min` when
 # higher is better, `max` when lower is better), or worse than its committed
@@ -126,3 +128,81 @@ tolerance = 0.02
 id = "summary.headset.judge_precision"
 gate = false
 tolerance = 0.02
+
+# --- Search --------------------------------------------------------------------
+# The share of the question dataset's 70 facts found in the first 5, 8 and 10
+# passages. The tolerance is one fact. The agent reads 8 passages per search, so
+# that is the one gated.
+
+[[metric]]
+id = "retrieval.all.recall_at_8"
+min = 0.85
+
+[[metric]]
+id = "retrieval.all.recall_at_5"
+gate = false
+
+[[metric]]
+id = "retrieval.all.recall_at_10"
+gate = false
+
+[[metric]]
+id = "retrieval.all.mrr"
+gate = false
+
+# --- The chat's answers --------------------------------------------------------
+# The tolerance is the distance between the baseline's rounds, and never less than
+# one question (for "facts", the one with the most). "correct" and "evidence" allow
+# two of the 29 questions about facts, since the baseline is at or near 100% and the
+# model does not answer the same way twice.
+
+[[metric]]
+id = "answers.all.correct"
+min = 0.85
+tolerance = 0.07
+
+[[metric]]
+id = "answers.all.facts"
+min = 0.85
+
+[[metric]]
+id = "answers.all.counts"
+min = 0.75
+
+[[metric]]
+# Three questions: one answered instead of refused is already past the floor.
+id = "answers.all.refusals"
+min = 1.0
+
+[[metric]]
+id = "answers.all.not_found"
+min = 0.70
+
+[[metric]]
+# The chat hides a citation that points at nothing, so this is the model, not what
+# the person sees.
+id = "answers.all.citations"
+min = 0.95
+tolerance = 0.03
+
+[[metric]]
+id = "answers.all.evidence"
+min = 0.85
+tolerance = 0.07
+
+[[metric]]
+# What an answer costs depends on the machine, the plan and the model: reported.
+id = "answers.all.searches"
+gate = false
+
+[[metric]]
+id = "answers.all.first_words_seconds"
+gate = false
+
+[[metric]]
+id = "answers.all.seconds"
+gate = false
+
+[[metric]]
+id = "answers.all.tokens"
+gate = false

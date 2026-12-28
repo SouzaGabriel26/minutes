@@ -9,6 +9,7 @@ from minutes.evals.gate import (
     answer_measurements,
     check,
     check_all,
+    failed,
     retrieval_measurements,
     summary_measurements,
     transcription_measurements,
@@ -167,6 +168,16 @@ def test_the_gate_allows_one_question_and_the_spread_of_the_baseline() -> None:
     fewer = run_of((True, True))
     assert answer_measurements(now, fewer)["answers.all.correct"].baseline is None
     assert not answer_measurements(now, None)["answers.all.tokens"].higher_is_better
+
+
+def test_no_question_about_facts_fails_the_gate_alone() -> None:
+    gates = decode_thresholds((REPO / "evals" / "thresholds.toml").read_text(encoding="utf-8"))
+    gated = [t for t in gates.metrics if t.id in ("answers.all.correct", "answers.all.facts")]
+    baseline = run_of((True,) * 29)
+    assert len(baseline.rows) == 29
+    for wrong in range(29):
+        now = run_of(tuple(n != wrong for n in range(29)))
+        assert not failed(check_all(gated, answer_measurements(now, baseline), {"answers"}))
 
 
 def test_search_is_allowed_to_move_one_fact() -> None:
