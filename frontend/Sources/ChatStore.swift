@@ -5,7 +5,8 @@ import Foundation
 /// is a file in `.chats`, next to the meetings and as private as they are. `minutes serve`
 /// writes them, since it answers with what was said before; the app reads them when it
 /// starts and deletes them, and shows the answers as they come. After an answer it reads
-/// only the usage again.
+/// only the usage again. A meeting has at most one conversation of its own, which goes away
+/// with it.
 @MainActor
 final class ChatStore: ObservableObject {
     /// The last one asked in comes first.
@@ -30,10 +31,26 @@ final class ChatStore: ObservableObject {
             return conversation
         }
         .sorted { $0.lastAskedAt > $1.lastAskedAt }
+        // A meeting may have been deleted in Finder.
+        deleteChatsOfDeletedMeetings()
     }
 
-    /// Asks in a conversation, or starts one, and returns its id. nil when there is
-    /// nothing to ask, or the conversation is still waiting for an answer.
+    /// The conversations with every meeting, which Chats lists.
+    var home: [Conversation] { conversations.filter { $0.meetingId == nil } }
+
+    /// The conversation inside a meeting.
+    func conversation(in meeting: Meeting) -> Conversation? {
+        conversations.first { $0.meetingId == meeting.folder.lastPathComponent }
+    }
+
+    /// Asks inside a meeting, in its conversation. False when nothing was asked, as below.
+    func ask(_ text: String, inside meeting: Meeting) -> Bool {
+        if let open = conversation(in: meeting) { return ask(text, in: open.id) != nil }
+        return ask(text, in: nil, replacing: [], meetingId: meeting.folder.lastPathComponent) != nil
+    }
+
+    /// Asks in a conversation, or starts one with every meeting, and returns its id. nil when
+    /// there is nothing to ask, or the conversation is still waiting for an answer.
     @discardableResult
     func ask(_ text: String, in id: UUID? = nil) -> UUID? {
         // An answer that was asked again may still be in the file, when its question never got
@@ -42,10 +59,11 @@ final class ChatStore: ObservableObject {
         return ask(text, in: id, replacing: last?.replaces ?? [])
     }
 
-    private func ask(_ text: String, in id: UUID?, replacing: [UUID]) -> UUID? {
+    /// `meetingId` is for a new conversation: one that exists stays where it was started.
+    private func ask(_ text: String, in id: UUID?, replacing: [UUID], meetingId: String? = nil) -> UUID? {
         let question = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !question.isEmpty else { return nil }
-        var conversation = Conversation(exchanges: [])
+        var conversation = Conversation(exchanges: [], meetingId: meetingId)
         if let id {
             guard let index = conversations.firstIndex(where: { $0.id == id }),
                   !conversations[index].isAnswering else { return nil }
@@ -54,7 +72,7 @@ final class ChatStore: ObservableObject {
         var exchange = Exchange(question: question)
         exchange.replaces = replacing
         let request = ChatRequest(conversationId: conversation.id, exchangeId: exchange.id,
-                                  question: question, replaces: replacing)
+                                  question: question, meetingId: conversation.meetingId, replaces: replacing)
         conversation.exchanges.append(exchange)
         conversations.insert(conversation, at: 0)
 
@@ -96,6 +114,16 @@ final class ChatStore: ObservableObject {
         usageReads.removeValue(forKey: id)?.cancel()
         conversations.removeAll { $0.id == id }
         try? FileManager.default.removeItem(at: Self.file(id))
+    }
+
+    /// Looks at the folders: a meeting that could not be moved to the Trash keeps its chat.
+    func deleteChatsOfDeletedMeetings() {
+        for conversation in conversations {
+            guard let meeting = conversation.meetingId,
+                  !FileManager.default.fileExists(atPath: MeetingStore.rootFolder.appendingPathComponent(meeting).path)
+            else { continue }
+            delete(conversation.id)
+        }
     }
 
     /// Called as the app quits.

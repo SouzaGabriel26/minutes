@@ -13,6 +13,7 @@ struct MinutesApp: App {
         let store = MeetingStore()
         let session = MeetingSession(store: store)
         let chats = ChatStore()
+        store.onDeleted = { [weak chats] in chats?.deleteChatsOfDeletedMeetings() }
         _store = StateObject(wrappedValue: store)
         _session = StateObject(wrappedValue: session)
         _chats = StateObject(wrappedValue: chats)
@@ -73,15 +74,34 @@ final class ViewState: ObservableObject {
     @Published var followUp = ""
     /// The moment a citation opened its meeting at, until another item is selected.
     @Published var moment: Moment?
+    /// The chat next to a meeting. It stays open from one meeting to the next.
+    @Published var isMeetingChatOpen = false
+    /// The question typed in each meeting's chat. Not published: only its field shows it, and
+    /// drawing the meeting again at each letter would read its transcript again.
+    var meetingQuestions: [String: String] = [:]
 
-    struct Moment {
+    struct Moment: Equatable {
+        let id = UUID()  // the same citation can be clicked twice
         let meeting: String
-        let ms: Int
+        /// nil when what is cited has no single moment, such as the summary's TL;DR.
+        let ms: Int?
     }
 
     func open(_ meeting: Meeting, at ms: Int?) {
-        moment = ms.map { Moment(meeting: meeting.id, ms: $0) }
+        moment = Moment(meeting: meeting.id, ms: ms)
         selection = .meeting(meeting.id)
+    }
+
+    /// Takes a question to the home chat, without asking it: there it may need other words.
+    func takeToHomeChat(_ question: String, isRecording: Bool) {
+        if isRecording {  // the home screen is the recording, with no question field
+            conversation = nil
+            followUp = question
+            selection = .chats
+        } else {
+            self.question = question
+            selection = .recorder
+        }
     }
 }
 
@@ -101,8 +121,8 @@ struct ContentView: View {
             case .meeting(let id):
                 if let meeting = store.meetings.first(where: { $0.id == id }) {
                     // Checked here too: the moment is cleared only after the selection's update.
-                    MeetingDetailView(meeting: meeting,
-                                      moment: ui.moment.flatMap { $0.meeting == id ? $0.ms : nil }) { ui.selection = .recorder }
+                    MeetingDetailView(meeting: meeting, moment: ui.moment.flatMap { $0.meeting == id ? $0 : nil },
+                                      ui: ui, isChatOpen: $ui.isMeetingChatOpen) { ui.selection = .recorder }
                         .id(meeting.id)
                 } else {
                     placeholder

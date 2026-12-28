@@ -10,8 +10,11 @@ struct AskBar: View {
     let prompt: String
     /// Set while an answer is being written: the button stops it.
     var onStop: (() -> Void)?
+    /// It came with a question to send.
+    var startsFocused = false
     /// Asks what is typed. False when nothing was asked: it is empty, or an answer is being written.
     let onAsk: () -> Bool
+    @FocusState private var isFocused: Bool
 
     private var isEmpty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -20,7 +23,15 @@ struct AskBar: View {
             TextField(prompt, text: $text, axis: .vertical)
                 .lineLimit(1...5)
                 .textFieldStyle(.plain)
+                .focused($isFocused)
                 .onSubmit(ask)
+                .onAppear {
+                    guard startsFocused else { return }
+                    DispatchQueue.main.async {
+                        isFocused = true
+                        moveToEnd()
+                    }
+                }
             if let onStop {
                 Button(action: onStop) {
                     Image(systemName: "stop.circle.fill").font(.title2)
@@ -49,7 +60,11 @@ struct AskBar: View {
         // `onStop` can't decide this: the field may still hold the `ask` of an earlier update,
         // from when the answer was being written.
         if onAsk() { return }
-        // Enter selects the whole field, so the next letter would erase what is there.
+        moveToEnd()
+    }
+
+    /// Enter and focus select the whole field, so the next letter would erase what is there.
+    private func moveToEnd() {
         DispatchQueue.main.async {
             (NSApp.keyWindow?.firstResponder as? NSTextView)?.moveToEndOfDocument(nil)
         }
@@ -57,24 +72,35 @@ struct AskBar: View {
 }
 
 /// Under the question field: how much of the conversation Claude reads, and what it spent.
-private struct UsageLine: View {
+struct UsageLine: View {
     let usage: ChatUsage
 
     var body: some View {
+        // Next to a meeting there is no room for the bar.
+        ViewThatFits(in: .horizontal) {
+            line(hasBar: true)
+            line(hasBar: false)
+        }
+        .font(.caption)
+        .monospacedDigit()
+        .foregroundStyle(.secondary)
+    }
+
+    private func line(hasBar: Bool) -> some View {
         HStack(spacing: 8) {
-            ProgressView(value: Double(min(usage.contextTokens, usage.contextLimit)), total: Double(usage.contextLimit))
-                .progressViewStyle(.linear)
-                .controlSize(.mini)
-                .frame(width: 70)
+            if hasBar {
+                ProgressView(value: Double(min(usage.contextTokens, usage.contextLimit)), total: Double(usage.contextLimit))
+                    .progressViewStyle(.linear)
+                    .controlSize(.mini)
+                    .frame(width: 70)
+            }
             Text("Context \(Self.short(usage.contextTokens)) of \(Self.short(usage.contextLimit)) tokens")
                 .help("About how much of this chat goes to Claude with your next question. Past \(Self.short(usage.contextLimit)), older messages are summarized for Claude, all but the last 3 questions and answers. You still see everything.")
             Spacer()
             Text("\(Self.short(usage.spentTokens)) tokens used")
                 .help("Everything Claude read and wrote for this chat, searches included, as Claude Code counts it: \(usage.spentTokens.formatted()) tokens. Answers that were stopped or failed count only in part.")
         }
-        .font(.caption)
-        .monospacedDigit()
-        .foregroundStyle(.secondary)
+        .lineLimit(1)
     }
 
     /// "4.1K"
@@ -83,7 +109,7 @@ private struct UsageLine: View {
     }
 }
 
-/// The open conversation, or the list of all of them.
+/// The open conversation with every meeting, or the list of all of them.
 struct ChatsView: View {
     @EnvironmentObject private var chats: ChatStore
     @EnvironmentObject private var preferences: Preferences
@@ -103,7 +129,8 @@ struct ChatsView: View {
                 list
             }
             AskBar(text: $ui.followUp, prompt: open == nil ? "Ask anything about your meetings" : "Ask a follow-up",
-                   onStop: open.flatMap { open in open.isAnswering ? { chats.stop(open.id) } : nil }) {
+                   onStop: open.flatMap { open in open.isAnswering ? { chats.stop(open.id) } : nil },
+                   startsFocused: !ui.followUp.isEmpty) {
                 guard let id = chats.ask(ui.followUp, in: open?.id) else { return false }
                 ui.conversation = id
                 ui.followUp = ""
@@ -163,12 +190,12 @@ struct ChatsView: View {
 
     @ViewBuilder
     private var list: some View {
-        if chats.conversations.isEmpty {
+        if chats.home.isEmpty {
             EmptyState(symbol: "bubble.left.and.bubble.right", title: "No chats yet",
                        message: "Ask what was decided, who said what or what is left to do. Answers come from your summarized meetings, and show where each thing was said.")
                 .frame(maxHeight: .infinity)
         } else {
-            List(chats.conversations) { chat in
+            List(chats.home) { chat in
                 Button {
                     ui.conversation = chat.id
                 } label: {
@@ -200,6 +227,9 @@ struct ConversationView: View {
     let conversation: Conversation
     @ObservedObject var ui: ViewState
 
+    /// Next to a meeting, where there is less room and no need to name it.
+    private var isInMeeting: Bool { conversation.meetingId != nil }
+
     var body: some View {
         GeometryReader { geometry in
             ScrollViewReader { proxy in
@@ -207,14 +237,14 @@ struct ConversationView: View {
                     VStack(alignment: .leading, spacing: 28) {
                         ForEach(conversation.exchanges) { exchange in
                             let isLast = exchange.id == conversation.exchanges.last?.id
-                            ExchangeView(exchange: exchange, ui: ui,
+                            ExchangeView(exchange: exchange, ui: ui, isInMeeting: isInMeeting,
                                          onAskAgain: isLast ? { chats.askAgain(in: conversation.id) } : nil)
                                 // Tall enough for a new question to go to the top, with
                                 // its answer growing under it instead of moving the text.
                                 .frame(minHeight: isLast ? max(0, geometry.size.height - 44) : nil, alignment: .top)
                         }
                     }
-                    .padding(.horizontal, 28)
+                    .padding(.horizontal, isInMeeting ? 16 : 28)
                     .padding(.vertical, 22)
                     .frame(maxWidth: 820)
                     .frame(maxWidth: .infinity)
@@ -237,6 +267,8 @@ struct ExchangeView: View {
     @EnvironmentObject private var store: MeetingStore
     let exchange: Exchange
     @ObservedObject var ui: ViewState
+    /// It was asked in a meeting's chat.
+    let isInMeeting: Bool
     /// Only the last question can be asked again.
     let onAskAgain: (() -> Void)?
 
@@ -248,7 +280,7 @@ struct ExchangeView: View {
                 .padding(.vertical, 8)
                 .background(Theme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.leading, 60)
+                .padding(.leading, isInMeeting ? 24 : 60)
             steps
             if !exchange.text.isEmpty {
                 MarkdownView(markdown: exchange.text, citations: exchange.sources.map(\.number))
@@ -266,8 +298,11 @@ struct ExchangeView: View {
             if !exchange.sources.isEmpty { sources }
             ForEach(unread) { meeting in
                 UnreadMeeting(meeting: meeting, askedAt: exchange.askedAt, wasNotIndexed: isNotIndexed(meeting),
-                              onAskAgain: onAskAgain)
+                              isInMeeting: isInMeeting, onAskAgain: onAskAgain)
             }
+            // Not when the meeting could not be read: it may hold the answer.
+            if isInMeeting && exchange.outcome == "not_found"
+                && !exchange.sources.contains(where: { $0.state != "searchable" }) { homeChatLink }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -322,6 +357,18 @@ struct ExchangeView: View {
         }
     }
 
+    /// The answer may be in another meeting, which this chat never reads.
+    private var homeChatLink: some View {
+        Button {
+            ui.takeToHomeChat(exchange.question, isRecording: store.recordingFolder != nil)
+        } label: {
+            Label("Ask all your meetings", systemImage: "arrow.right")
+        }
+        .buttonStyle(.link)
+        .font(.callout)
+        .help("Opens the home chat with this question, for you to send")
+    }
+
     // MARK: - Sources
 
     private func meeting(_ source: ChatSource) -> Meeting? {
@@ -346,8 +393,15 @@ struct ExchangeView: View {
                             .foregroundStyle(Theme.accent)
                             .frame(minWidth: 18)
                             .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 5))
-                        Text(meeting?.title ?? source.title).lineLimit(1)
-                        Text(Self.detail(source, meeting)).foregroundStyle(.secondary).lineLimit(1)
+                        if isInMeeting {
+                            // Every source is this meeting.
+                            let place = Self.place(source)
+                            Text(place.isEmpty ? "This meeting" : place).lineLimit(1).layoutPriority(1)
+                            Text(source.text.prefix(120).replacing("\n", with: " ")).foregroundStyle(.secondary).lineLimit(1)
+                        } else {
+                            Text(meeting?.title ?? source.title).lineLimit(1)
+                            Text(Self.detail(source, meeting)).foregroundStyle(.secondary).lineLimit(1)
+                        }
                     }
                     .contentShape(Rectangle())
                 }
@@ -361,8 +415,13 @@ struct ExchangeView: View {
 
     /// "9 Oct · 00:12:40 · Note"
     private static func detail(_ source: ChatSource, _ meeting: Meeting?) -> String {
+        let date = meeting?.startedAt?.formatted(.dateTime.day().month(.abbreviated))
+        return [date, place(source)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// "00:12:40 · Note"
+    private static func place(_ source: ChatSource) -> String {
         var parts: [String] = []
-        if let date = meeting?.startedAt { parts.append(date.formatted(.dateTime.day().month(.abbreviated))) }
         if let ms = source.startMs { parts.append(formatElapsed(Double(ms) / 1000)) }
         switch source.kind {
         case "note": parts.append("Note")
@@ -451,6 +510,7 @@ private struct UnreadMeeting: View {
     let askedAt: Date
     /// It had a good summary already, and only the index was missing it.
     let wasNotIndexed: Bool
+    let isInMeeting: Bool
     let onAskAgain: (() -> Void)?
 
     /// What was missing was written after the question: its summary, or the index.
@@ -460,14 +520,15 @@ private struct UnreadMeeting: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
+        let layout = isInMeeting ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(meeting.title).lineLimit(1)
                 if let failure = store.failures[meeting.id] {
                     Text(failure).font(.caption).foregroundStyle(.orange).textSelection(.enabled)
                 }
             }
-            Spacer()
+            if !isInMeeting { Spacer() }
             if let job = store.jobs[meeting.id] {
                 JobProgress(label: job)
             } else if store.recordingFolder == meeting.id {
@@ -496,6 +557,7 @@ private struct UnreadMeeting: View {
             }
         }
         .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
     }
 }

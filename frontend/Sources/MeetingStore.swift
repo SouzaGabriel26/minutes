@@ -161,6 +161,8 @@ final class MeetingStore: ObservableObject {
 
     /// Told of every change that search has to follow.
     let search = SearchUpdater()
+    /// A meeting was moved to the Trash.
+    var onDeleted: () -> Void = {}
 
     init() {
         refresh()
@@ -356,6 +358,7 @@ final class MeetingStore: ObservableObject {
         try? FileManager.default.trashItem(at: meeting.folder, resultingItemURL: nil)
         refresh()
         search.update()
+        onDeleted()
     }
 
     func openFolder(_ meeting: Meeting) {
