@@ -165,6 +165,7 @@ CRITICAL: dict[str, tuple[str, ...]] = {
                 "retrieval_cli",
             )
         ),
+        "evals/baselines/answers.json",
     ),
 }
 
