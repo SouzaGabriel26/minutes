@@ -15,6 +15,7 @@ struct MinutesApp: App {
         let store = MeetingStore()
         let session = MeetingSession(store: store)
         let chats = ChatStore()
+        store.onDeleted = { [weak chats] in chats?.deleteChatsOfDeletedMeetings() }
         _store = StateObject(wrappedValue: store)
         _session = StateObject(wrappedValue: session)
         _chats = StateObject(wrappedValue: chats)
@@ -67,7 +68,7 @@ final class ViewState: ObservableObject {
     @Published var selection: SidebarItem? = .home
     @Published var search = ""
     @Published var healthExpanded = false
-    /// The question typed anywhere but in Chats.
+    /// The question typed on Home.
     let question = Draft()
     /// The conversation open in Chats; nil shows the list. Kept while a citation is
     /// being read, so Chats goes back to it.
@@ -78,15 +79,41 @@ final class ViewState: ObservableObject {
     let followUp = Draft()
     /// The moment a citation opened its meeting at, until another item is selected.
     @Published var moment: Moment?
+    /// The chat next to a meeting. It stays open from one meeting to the next.
+    @Published var isMeetingChatOpen = false
+    /// The question typed on each meeting, by its id.
+    private var meetingQuestions: [String: Draft] = [:]
+    /// Counts the times something put the user in front of the question field, to focus it.
+    @Published private(set) var questionFocuses = 0
 
-    struct Moment {
+    struct Moment: Equatable {
+        let id = UUID()  // the same citation can be clicked twice
         let meeting: String
-        let ms: Int
+        /// nil when what is cited has no single moment, such as the summary's TL;DR.
+        let ms: Int?
     }
 
     func open(_ meeting: Meeting, at ms: Int?) {
-        moment = ms.map { Moment(meeting: meeting.id, ms: $0) }
+        moment = Moment(meeting: meeting.id, ms: ms)
         selection = .meeting(meeting.id)
+    }
+
+    func question(in meeting: Meeting) -> Draft {
+        if let draft = meetingQuestions[meeting.id] { return draft }
+        let draft = Draft()
+        meetingQuestions[meeting.id] = draft
+        return draft
+    }
+
+    func focusQuestion() { questionFocuses += 1 }
+
+    /// Takes a question to the chat with every meeting, without asking it: there it may need
+    /// other words.
+    func takeToAsk(_ question: String) {
+        conversation = nil
+        followUp.text = question
+        selection = .chats
+        focusQuestion()
     }
 }
 
@@ -151,8 +178,8 @@ struct ContentView: View {
         case .meeting(let id):
             if let meeting = store.meetings.first(where: { $0.id == id }) {
                 // Checked here too: the moment is cleared only after the selection's update.
-                MeetingDetailView(meeting: meeting,
-                                  moment: ui.moment.flatMap { $0.meeting == id ? $0.ms : nil }) { ui.selection = .home }
+                MeetingDetailView(meeting: meeting, moment: ui.moment.flatMap { $0.meeting == id ? $0 : nil },
+                                  ui: ui, isChatOpen: $ui.isMeetingChatOpen) { ui.selection = .home }
                     .id(meeting.id)
             } else {
                 HomeView(ui: ui)

@@ -8,9 +8,10 @@ A native Mac app with one thing of its own: **the capsule** (`CapsuleBar.swift`)
 
 | When | The capsule is |
 |---|---|
-| Nothing is running | Record, and a field to ask the meetings |
-| Recording | Stop, the clock, both channels live, and the note field. In Ask, the question stays instead of the notes |
+| Nothing is running | Record, and a field to ask the meetings. On a meeting's page, it asks that meeting |
+| Recording | Stop, the clock, both channels live, and the note field |
 | The open meeting has a job | The step, how far it is, and Cancel |
+| A chat is open, in Ask or next to a meeting | The question, also in the two cases above |
 
 So the main action is never looked for, and pages have no big buttons of their own. Everything else stays quiet: the system's sidebar, toolbar, text and separators, and white (or dark) pages.
 

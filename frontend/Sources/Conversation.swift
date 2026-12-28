@@ -83,6 +83,9 @@ struct Conversation: Decodable, Identifiable {
     var schemaVersion = 1
     var id = UUID()
     var exchanges: [Exchange]
+    /// The folder name of the meeting whose chat this is. nil for the home chat, which reads
+    /// every meeting.
+    var meetingId: String?
     /// nil until an answer ends.
     var usage: ChatUsage?
 
@@ -96,6 +99,8 @@ struct ChatRequest: Encodable {
     let conversationId: UUID
     let exchangeId: UUID
     let question: String
+    /// Left out for the home chat. With it, the server reads no other meeting.
+    let meetingId: String?
     let replaces: [UUID]
 }
 

@@ -1,12 +1,14 @@
 import SwiftUI
 
 /// The one control that floats over every page, always in the same place. It records and
-/// asks; while recording it is the timer, the levels and the note field, except in Ask, which
-/// keeps the question; on a meeting with a running job it is the progress.
+/// asks: the open meeting on its page, every meeting anywhere else. While recording it is the
+/// timer, the levels and the note field; on a meeting with a running job it is the progress.
+/// Where a chat is open, it keeps the question instead.
 struct CapsuleBar: View {
     @EnvironmentObject private var session: MeetingSession
     @EnvironmentObject private var store: MeetingStore
     @EnvironmentObject private var chats: ChatStore
+    @EnvironmentObject private var search: SearchUpdater  // decides if a meeting can be asked about
     @EnvironmentObject private var preferences: Preferences
     @ObservedObject var ui: ViewState
     @FocusState private var focused: Field?
@@ -27,20 +29,31 @@ struct CapsuleBar: View {
     /// The recording's own page, which has a glow there instead.
     private var isRecorderOpen: Bool { session.isRecording && meeting?.id == store.recordingFolder }
 
-    private var shape: Shape { session.isRecording ? .recording : job != nil ? .working : .asking }
+    /// The meeting that a question is about. nil when it is about every meeting.
+    private var asked: Meeting? { isRecorderOpen ? nil : meeting }
+
+    /// A chat is on screen and can be asked, which is then what the capsule is for.
+    private var isChatting: Bool {
+        if ui.selection == .chats { return true }
+        guard let asked, ui.isMeetingChatOpen else { return false }
+        // An answer being written keeps its Stop button.
+        return store.reasonNotToAsk(asked) == nil || conversation?.isAnswering == true
+    }
+
+    private var shape: Shape { session.isRecording ? .recording : job != nil && !isChatting ? .working : .asking }
 
     var body: some View {
         HStack(spacing: 12) {
             recordButton
             if case .recording(let since) = session.state {
                 RecordingClock(since: since).font(.system(size: 17, weight: .semibold))
-                if ui.selection == .chats {
+                if isChatting {
                     Divider().frame(height: 24)
                     asking
                 } else {
                     recording
                 }
-            } else if let job {
+            } else if let job, !isChatting {
                 working(job.meeting, job.status)
             } else {
                 asking
@@ -54,7 +67,7 @@ struct CapsuleBar: View {
         .padding(.bottom, 20)
         // In the space under the capsule, which stays where it is on every page.
         .overlay(alignment: .bottom) {
-            if let usage = conversation?.usage {
+            if isChatting, let usage = conversation?.usage {
                 UsageLine(usage: usage).padding(.horizontal, 26).padding(.bottom, 3)
             }
         }
@@ -73,13 +86,19 @@ struct CapsuleBar: View {
             // Once the field is there.
             if session.isRecording { DispatchQueue.main.async { focused = .note } }
         }
+        .onChange(of: ui.questionFocuses) {
+            DispatchQueue.main.async {
+                focused = .question
+                moveToEnd()
+            }
+        }
     }
 
     // MARK: - Record
 
     private var recordButton: some View {
         // A word where recording is the point of the page, a dot where asking is.
-        let isWide = ui.selection != .chats && (session.isRecording || job == nil)
+        let isWide = !isChatting && (session.isRecording || job == nil)
         return Button {
             if session.isRecording {
                 session.stop()
@@ -140,30 +159,51 @@ struct CapsuleBar: View {
 
     // MARK: - Ask
 
-    /// In Chats the open conversation goes on; everywhere else a new one starts.
+    /// The one that a question goes on with: the meeting's own, or the one open in Ask.
+    /// Anywhere else a new one starts.
     private var conversation: Conversation? {
+        if let asked { return chats.conversation(in: asked) }
         guard ui.selection == .chats else { return nil }
         return chats.conversations.first { $0.id == ui.conversation }
     }
 
-    private var question: Draft { ui.selection == .chats ? ui.followUp : ui.question }
+    private var question: Draft {
+        if let asked { return ui.question(in: asked) }
+        return ui.selection == .chats ? ui.followUp : ui.question
+    }
+
+    private var prompt: String {
+        if isChatting && conversation != nil { return "Ask a follow-up" }
+        return asked == nil ? "Ask anything about your meetings" : "Ask about this meeting"
+    }
 
     private var asking: some View {
-        AskField(draft: question, prompt: conversation == nil ? "Ask anything about your meetings" : "Ask a follow-up",
-                 focus: $focused, onAsk: ask,
+        AskField(draft: question, prompt: prompt, focus: $focused, onAsk: ask,
                  onStop: conversation.flatMap { open in open.isAnswering ? { chats.stop(open.id) } : nil })
     }
 
     private func ask() {
-        // `ask` decides whether it can be asked: this view may still be the one of an earlier
-        // update, from when the answer was being written.
-        if let id = chats.ask(question.text, in: conversation?.id) {
+        // The chats decide whether it can be asked: this view may still be the one of an
+        // earlier update, from when the answer was being written.
+        if let asked {
+            guard !question.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+            // Also when it can't be asked: the chat says why, and what to do.
+            ui.isMeetingChatOpen = true
+            if store.reasonNotToAsk(asked) == nil, chats.ask(question.text, inside: asked) {
+                question.text = ""
+                return
+            }
+        } else if let id = chats.ask(question.text, in: conversation?.id) {
             question.text = ""
             ui.conversation = id
             ui.selection = .chats
             return
         }
-        // Enter selects the whole field, so the next letter would erase what is there.
+        moveToEnd()
+    }
+
+    /// Enter and focus select the whole field, so the next letter would erase what is there.
+    private func moveToEnd() {
         DispatchQueue.main.async {
             (NSApp.keyWindow?.firstResponder as? NSTextView)?.moveToEndOfDocument(nil)
         }
