@@ -6,40 +6,33 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from minutes.domain.chat import Answer, Ask, ChatEvent, ChatTurn, Moment, Role, Source, Step
+from minutes.domain.chat import Answer, ChatEvent, Question, Source, Step
 from minutes.formats.timestamps import format_iso
 
 MAX_QUESTION_CHARS = 10_000
+
+# A UUID: it names the conversation's file.
+Id = Annotated[str, Field(pattern=r"^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$")]
 
 
 class _Model(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class MomentJson(_Model):
-    meeting_id: str
-    start_ms: Annotated[int | None, Field(ge=0)] = None
-
-
-class TurnJson(_Model):
-    role: Role
-    text: str
-    sources: list[MomentJson] = []
-
-
 class AskJson(_Model):
+    conversation_id: Id
+    exchange_id: Id
     question: Annotated[str, Field(min_length=1, max_length=MAX_QUESTION_CHARS)]
     meeting_id: str | None = None
-    history: list[TurnJson] = []
+    replaces: list[Id] = []
 
-    def ask(self) -> Ask:
-        return Ask(
+    def to_question(self) -> Question:
+        return Question(
+            self.conversation_id,
+            self.exchange_id,
             self.question,
             self.meeting_id,
-            tuple(
-                ChatTurn(t.role, t.text, tuple(Moment(s.meeting_id, s.start_ms) for s in t.sources))
-                for t in self.history
-            ),
+            frozenset(self.replaces),
         )
 
 

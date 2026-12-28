@@ -2,7 +2,9 @@ import Combine
 import Foundation
 
 /// The conversations with the meetings, and the answers being written. Each conversation
-/// is a file in `.chats`, next to the meetings and as private as they are.
+/// is a file in `.chats`, next to the meetings and as private as they are. `minutes serve`
+/// writes them, since it answers with what was said before; the app reads them when it
+/// starts and deletes them, and shows the answers as they come.
 @MainActor
 final class ChatStore: ObservableObject {
     /// The last one asked in comes first.
@@ -18,7 +20,7 @@ final class ChatStore: ObservableObject {
         conversations = files.filter { $0.pathExtension == "json" }.compactMap { file in
             guard let data = try? Data(contentsOf: file),
                   var conversation = try? JSONDecoder.chat.decode(Conversation.self, from: data) else { return nil }
-            // The app ended while it was being answered.
+            // The server ended while it was being answered.
             for i in conversation.exchanges.indices where conversation.exchanges[i].status == .answering {
                 conversation.exchanges[i].status = .stopped
             }
@@ -31,6 +33,13 @@ final class ChatStore: ObservableObject {
     /// nothing to ask, or the conversation is still waiting for an answer.
     @discardableResult
     func ask(_ text: String, in id: UUID? = nil) -> UUID? {
+        // An answer that was asked again may still be in the file, when its question never got
+        // to the server. The server looks only at the last one there.
+        let last = conversations.first { $0.id == id }?.exchanges.last
+        return ask(text, in: id, replacing: last?.replaces ?? [])
+    }
+
+    private func ask(_ text: String, in id: UUID?, replacing: [UUID]) -> UUID? {
         let question = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !question.isEmpty else { return nil }
         var conversation = Conversation(exchanges: [])
@@ -39,11 +48,12 @@ final class ChatStore: ObservableObject {
                   !conversations[index].isAnswering else { return nil }
             conversation = conversations.remove(at: index)
         }
-        let request = ChatRequest(question: question, earlier: conversation.exchanges)
-        let exchange = Exchange(question: question)
+        var exchange = Exchange(question: question)
+        exchange.replaces = replacing
+        let request = ChatRequest(conversationId: conversation.id, exchangeId: exchange.id,
+                                  question: question, replaces: replacing)
         conversation.exchanges.append(exchange)
         conversations.insert(conversation, at: 0)
-        save(conversation)
 
         answers[exchange.id] = Task {
             var failure: String?
@@ -68,7 +78,8 @@ final class ChatStore: ObservableObject {
         guard let index = conversations.firstIndex(where: { $0.id == id }),
               !conversations[index].isAnswering,
               let last = conversations[index].exchanges.popLast() else { return }
-        ask(last.question, in: id)
+        // The ones it replaced too: this one is in the file only if its question got there.
+        _ = ask(last.question, in: id, replacing: (last.replaces ?? []) + [last.id])
     }
 
     /// Stops the answer being written and keeps what there is of it.
@@ -112,24 +123,22 @@ final class ChatStore: ObservableObject {
     }
 
     /// Only while it is being answered, so nothing that comes after Stop changes it.
-    @discardableResult
-    private func update(_ exchange: UUID, _ change: (inout Exchange) -> Void) -> Conversation? {
+    private func update(_ exchange: UUID, _ change: (inout Exchange) -> Void) {
         for c in conversations.indices {
             guard let e = conversations[c].exchanges.lastIndex(where: { $0.id == exchange }) else { continue }
-            guard conversations[c].exchanges[e].status == .answering else { return nil }
+            guard conversations[c].exchanges[e].status == .answering else { return }
             change(&conversations[c].exchanges[e])
-            return conversations[c]
+            return
         }
-        return nil
     }
 
     private func finish(_ exchange: UUID, _ change: (inout Exchange) -> Void) {
-        let conversation = update(exchange) {
+        update(exchange) {
             change(&$0)
             // The sources come with the last line, so in a cut answer the `[n]` name nothing.
+            // The server saves it the same way.
             if $0.status != .done { $0.text = $0.text.replacing(#/ ?\[\d{1,3}\]/#, with: "") }
         }
-        if let conversation { save(conversation) }
         answers.removeValue(forKey: exchange)?.cancel()
     }
 
@@ -137,14 +146,5 @@ final class ChatStore: ObservableObject {
 
     private static func file(_ id: UUID) -> URL {
         folder.appendingPathComponent("\(id.uuidString).json")
-    }
-
-    private func save(_ conversation: Conversation) {
-        do {
-            try FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
-            try JSONEncoder.chat.encode(conversation).write(to: Self.file(conversation.id), options: .atomic)
-        } catch {
-            NSLog("Minutes could not save a chat: %@", error.localizedDescription)
-        }
     }
 }

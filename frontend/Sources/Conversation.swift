@@ -4,7 +4,7 @@ import Foundation
 /// conversations saved in the recordings folder. Keys are snake_case in both.
 
 /// Something an answer cites: a moment of a meeting, or the meeting as a whole.
-struct ChatSource: Codable, Hashable, Identifiable {
+struct ChatSource: Decodable, Hashable, Identifiable {
     let number: Int
     let meetingId: String  // the meeting's folder name
     let title: String
@@ -47,8 +47,8 @@ enum ChatEvent {
 }
 
 /// A question and its answer.
-struct Exchange: Codable, Identifiable {
-    enum Status: String, Codable {
+struct Exchange: Decodable, Identifiable {
+    enum Status: String, Decodable {
         case answering, done, stopped, failed
     }
 
@@ -65,9 +65,11 @@ struct Exchange: Codable, Identifiable {
     var error: String?
     /// It failed because the meetings are not in a search index yet.
     var noIndex: Bool?
+    /// The ones it was asked again in place of. Only in memory: it is not in the file.
+    var replaces: [UUID]?
 }
 
-struct Conversation: Codable, Identifiable {
+struct Conversation: Decodable, Identifiable {
     var schemaVersion = 1
     var id = UUID()
     var exchanges: [Exchange]
@@ -77,31 +79,12 @@ struct Conversation: Codable, Identifiable {
     var isAnswering: Bool { exchanges.last?.status == .answering }
 }
 
-/// The body of `POST /ask`.
+/// The body of `POST /ask`. What was said before is with the server, by conversation.
 struct ChatRequest: Encodable {
-    struct Moment: Encodable {
-        let meetingId: String
-        let startMs: Int?
-    }
-
-    struct Turn: Encodable {
-        let role: String
-        let text: String
-        var sources: [Moment] = []
-    }
-
+    let conversationId: UUID
+    let exchangeId: UUID
     let question: String
-    let history: [Turn]
-
-    /// `earlier` is the conversation so far. A question that got no answer is left out.
-    init(question: String, earlier: [Exchange]) {
-        self.question = question
-        history = earlier.filter { !$0.text.isEmpty }.flatMap { exchange in
-            [Turn(role: "user", text: exchange.question),
-             Turn(role: "assistant", text: exchange.text,
-                  sources: exchange.sources.map { Moment(meetingId: $0.meetingId, startMs: $0.startMs) })]
-        }
-    }
+    let replaces: [UUID]
 }
 
 extension JSONDecoder {
@@ -117,8 +100,6 @@ extension JSONEncoder {
     static var chat: JSONEncoder {
         let encoder = JSONEncoder()
         encoder.keyEncodingStrategy = .convertToSnakeCase
-        encoder.dateEncodingStrategy = .iso8601
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return encoder
     }
 }

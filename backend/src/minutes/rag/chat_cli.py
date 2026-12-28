@@ -99,15 +99,19 @@ def serve(
     ] = IDLE_S,
 ) -> None:
     """Answer questions over HTTP on this computer only, for the app."""
+    from minutes.adapters.chats_folder import ChatsFolder
     from minutes.api import run_server
     from minutes.rag.chat import answerer, chat_llm
+    from minutes.rag.conversations import Conversations
 
     # The server ends by itself on SIGTERM and then passes it on: this stops the model.
     stop_on_sigterm()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     folder = recordings_folder(recordings)
     with local_embedder(model) as embedder:
-        run_server(answerer(folder, embedder, chat_llm(llm)), idle)
+        model_of_chat = chat_llm(llm)
+        answer = answerer(folder, embedder, model_of_chat)
+        run_server(Conversations(ChatsFolder(folder), answer, model_of_chat), idle)
 
 
 def _ending(answer: Answer) -> str:

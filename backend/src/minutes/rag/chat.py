@@ -11,6 +11,7 @@ from minutes.adapters.claude_cli import ClaudeCLI
 from minutes.adapters.local_folder import LocalFolderRepository
 from minutes.adapters.sqlite_index import INDEX_NAME, SqliteIndex
 from minutes.domain.chat import Ask, ChatEvent
+from minutes.ports.conversations import ConversationError
 from minutes.ports.embedder import Embedder, EmbedderError
 from minutes.ports.llm import LLMError, LLMProvider
 from minutes.ports.repository import MeetingNotFoundError
@@ -59,7 +60,12 @@ def error_message(error: Exception) -> str | None:
             # SQLite gives a damaged word index the same error class as a locked file.
             hint = "" if "locked" in str(error) else " — run minutes index --rebuild"
             return f"cannot read the search index: {error}{hint}"
-        case AgentError() | LLMError() | EmbedderError() | SearchIndexError():
+        case AgentError() | ConversationError() | LLMError() | EmbedderError() | SearchIndexError():
             return str(error)
         case _:
             return None
+
+
+def shown_error(error: Exception) -> str:
+    """`error_message`, with words for an error nobody expected."""
+    return error_message(error) or "Something went wrong while answering"

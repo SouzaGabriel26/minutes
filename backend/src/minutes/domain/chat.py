@@ -51,6 +51,18 @@ class Ask:
     left_out: bool = False  # messages before `history` are in neither
 
 
+@dataclass(frozen=True, slots=True)
+class Question:
+    """What is asked of a saved conversation, which has what was said before."""
+
+    conversation_id: str  # one that does not exist yet starts with this question
+    exchange_id: str
+    text: str
+    meeting_id: str | None = None
+    # Exchanges this one takes the place of, when one of them is the last: asking again.
+    replaces: frozenset[str] = frozenset()
+
+
 # --- the tools the agent can call. Dates are days where the user is, both included ---
 
 
