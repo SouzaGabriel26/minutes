@@ -136,14 +136,16 @@ enum Appearance: String, CaseIterable, Identifiable {
         }
     }
 
-    /// For every window of the app, the ones opened later too.
+    /// For every window of the app, the ones opened later too. Nothing is set when the app
+    /// already looks right: setting the same look again leaves the search field's text too
+    /// faint to read. So it has to be applied again when the Mac's own look changes.
     @MainActor
     func apply() {
-        switch self {
-        case .system: NSApp.appearance = nil
-        case .light: NSApp.appearance = NSAppearance(named: .aqua)
-        case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
-        }
+        let isMacDark = UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark"
+        let isDark = self == .dark || (self == .system && isMacDark)
+        let wanted: NSAppearance.Name = isDark ? .darkAqua : .aqua
+        guard NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) != wanted else { return }
+        NSApp.appearance = self == .system ? nil : NSAppearance(named: wanted)
     }
 }
 

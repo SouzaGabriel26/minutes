@@ -3,16 +3,12 @@ import SwiftUI
 /// Home, Ask, and the meetings, with how the Mac is doing at the bottom.
 struct Sidebar: View {
     @EnvironmentObject private var store: MeetingStore
-    @EnvironmentObject private var preferences: Preferences
     @ObservedObject var ui: ViewState
 
     var body: some View {
         let groups = MeetingGroup.make(found)
         VStack(spacing: 0) {
             list(groups)
-                // Made again with each choice: going between "Dark" and "Match the Mac" while the
-                // Mac is dark leaves the search field with a text too faint to read.
-                .id(preferences.appearance)
             // Under the list, not over it: the sidebar's glass would show both.
             HealthBar(expanded: $ui.healthExpanded)
         }
