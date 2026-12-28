@@ -34,10 +34,21 @@ class ChatTurn:
 
 
 @dataclass(frozen=True, slots=True)
+class Digest:
+    """What stands for the older messages of a long conversation. `[n]` in the text is
+    `sources[n - 1]`, so each fact can be looked up again where it was said."""
+
+    text: str
+    sources: tuple[Moment, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class Ask:
     question: str
     meeting_id: str | None = None  # the meeting whose chat it is asked in; None: every meeting
-    history: tuple[ChatTurn, ...] = ()  # oldest first
+    history: tuple[ChatTurn, ...] = ()  # oldest first, after what the digest covers
+    digest: Digest | None = None
+    left_out: bool = False  # messages before `history` are in neither
 
 
 # --- the tools the agent can call. Dates are days where the user is, both included ---
