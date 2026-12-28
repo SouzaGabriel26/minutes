@@ -18,9 +18,14 @@ struct RecorderView: View {
                         .textFieldStyle(.plain)
                         .font(.pageTitle)
                     sources.padding(.top, 10)
-                    if let meeting = store.meetings.first(where: { $0.id == store.recordingFolder }) {
-                        PeopleButton(meeting: meeting).padding(.top, 8)
+                    HStack(spacing: 16) {
+                        if let meeting = store.meetings.first(where: { $0.id == store.recordingFolder }) {
+                            PeopleButton(meeting: meeting)
+                        }
+                        // Here and not above, where the smallest window has no room left.
+                        if let label = health.pressureLabel { pressure(label).lineLimit(1).fixedSize() }
                     }
+                    .padding(.top, 8)
                     notes.padding(.top, 28)
                 }
                 .frame(maxWidth: Theme.pageWidth, alignment: .leading)
@@ -63,7 +68,6 @@ struct RecorderView: View {
             .buttonStyle(.plain)
             .fixedSize()
             .help("The language spoken in the meeting. Auto detects it from the audio.")
-            if let label = health.pressureLabel { pressure(label) }
         }
         .foregroundStyle(.secondary)
         .lineLimit(1)
