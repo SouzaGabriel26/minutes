@@ -1,6 +1,8 @@
 """`minutes enrich <folder>`: makes a summarized meeting ready for questions: finds its
 type and brings the search index up to date. The last part of `minutes summarize`, and the
 way to try only that part again.
+
+`minutes prepare <recordings>` does it for every summarized meeting at once.
 """
 
 import logging
@@ -18,9 +20,17 @@ from minutes.ports.embedder import EmbedderError
 from minutes.ports.llm import LLMProvider
 from minutes.ports.repository import MeetingNotFoundError
 from minutes.ports.search_index import SearchIndexError
-from minutes.rag.cli import Model, fail, local_embedder, stop_on_sigterm
+from minutes.rag.cli import (
+    Model,
+    Recordings,
+    fail,
+    index,
+    local_embedder,
+    recordings_folder,
+    stop_on_sigterm,
+)
 from minutes.rag.indexing import refresh_index
-from minutes.rag.meeting_type import MeetingTypeError, find_type
+from minutes.rag.meeting_type import MeetingTypeError, find_missing_types, find_type
 
 # Choosing a label is a small job: the chat's model, at its lowest effort.
 TYPE_MODEL = "sonnet"
@@ -52,6 +62,28 @@ def enrich(
     typer.echo("STATUS Done")
 
 
+def prepare(
+    recordings: Recordings,
+    llm: Annotated[str, typer.Option("--llm", help="Claude model to use.")] = TYPE_MODEL,
+    model: Model = DEFAULT_EMBEDDING_MODEL,
+) -> None:
+    """Get every summarized meeting ready for questions: the missing types and the index."""
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    stop_on_sigterm()
+    folder = recordings_folder(recordings)
+    if model not in EMBEDDING_MODELS:  # before paying for any call
+        fail(f"unknown embedding model {model!r}: use {' or '.join(EMBEDDING_MODELS)}")
+    types = find_missing_types(LocalFolderRepository(folder), type_llm(llm), _status)
+    # Without the LLM too: search does not need the types.
+    index(folder, model)
+    if types.missing:
+        logging.shutdown()
+        count = (
+            "1 meeting has" if len(types.missing) == 1 else f"{len(types.missing)} meetings have"
+        )
+        fail(one_line(f"{count} no type yet: {types.problem}"))
+
+
 def make_ready(folder: Path, llm: str = TYPE_MODEL, model: str = DEFAULT_EMBEDDING_MODEL) -> None:
     """Raises `NotReadyError`, and what `repo.load` raises. When only the LLM fails, the
     meeting is indexed all the same."""
@@ -70,11 +102,11 @@ def make_ready(folder: Path, llm: str = TYPE_MODEL, model: str = DEFAULT_EMBEDDI
             local_embedder(model) as embedder,
             SqliteIndex.create_or_open(
                 folder.parent / INDEX_NAME, embedder.id, embedder.dimensions
-            ) as index,
+            ) as search_index,
         ):
             # Every meeting is looked at, but only what changed is embedded: this also takes
             # out the ones deleted or transcribed again since the last time.
-            report = refresh_index(repo, index, embedder, _status, first=folder.name)
+            report = refresh_index(repo, search_index, embedder, _status, first=folder.name)
     except (EmbedderError, SearchIndexError, sqlite3.Error, OSError) as e:
         damaged = isinstance(e, sqlite3.DatabaseError) and not isinstance(
             e, sqlite3.OperationalError
@@ -96,7 +128,7 @@ def make_ready(folder: Path, llm: str = TYPE_MODEL, model: str = DEFAULT_EMBEDDI
         raise NotReadyError(f"the meeting type was not found: {problem}")
 
 
-def one_line(error: Exception) -> str:
+def one_line(error: Exception | str) -> str:
     """The app shows only the last line of the output, and some errors have several."""
     return " ".join(str(error).split())
 

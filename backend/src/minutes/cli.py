@@ -11,7 +11,7 @@ from minutes.evals.run_cli import run
 from minutes.fixtures.cli import app as fixtures_app
 from minutes.rag.chat_cli import ask, serve
 from minutes.rag.cli import index, search
-from minutes.rag.enrich_cli import enrich
+from minutes.rag.enrich_cli import enrich, prepare
 from minutes.summary.cli import summarize
 from minutes.transcription.cli import transcribe
 
@@ -33,6 +33,7 @@ app.command()(transcribe)
 app.command()(summarize)
 app.command()(run)
 app.command()(enrich)
+app.command()(prepare)
 app.command()(index)
 app.command()(search)
 app.command()(ask)
