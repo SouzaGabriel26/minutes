@@ -57,6 +57,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         false
     }
 
+    /// The Dock icon opens the window, also from the small recorder, which macOS counts as one.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        MiniRecorder.shared.expand()
+        return true
+    }
+
     /// Quitting mid-meeting (⌘Q, logging out) stops like the Stop button:
     /// the open files are closed, and the notes and end time are saved.
     func applicationWillTerminate(_ notification: Notification) {

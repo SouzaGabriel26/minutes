@@ -261,6 +261,9 @@ final class MeetingStore: ObservableObject {
         }
     }
 
+    /// Where the last recording was saved: Stop can rename its folder.
+    var lastRecorded: String?
+
     /// Removes the recordings but keeps the transcript, notes and summary.
     func deleteAudio(_ meeting: Meeting) {
         let audio = meeting.folder.appendingPathComponent("audio")
