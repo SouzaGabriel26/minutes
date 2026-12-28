@@ -115,12 +115,15 @@ struct MeetingDetailView: View {
                     .padding(.trailing, isChatOpen && !isCovered ? chatWidth : 0)
                     .accessibilityHidden(isCovered)
                 if isChatOpen {
-                    MeetingChatView(meeting: meeting, ui: ui) { isChatOpen = false }
+                    MeetingChatView(meeting: meeting, ui: ui, isCovering: isCovered) { isChatOpen = false }
                         .frame(width: chatWidth)
                 }
             }
             .onAppear {
                 if isCovered && moment != nil { isChatOpen = false }
+            }
+            .onChange(of: state.tab) {
+                if isCovered { isChatOpen = false }  // or the tab would seem to do nothing
             }
             .onChange(of: moment) {
                 guard let moment else { return }
@@ -169,6 +172,7 @@ struct MeetingDetailView: View {
                 .padding(.bottom, Theme.capsuleClearance)
                 .frame(maxWidth: .infinity)
             }
+            .clearToolbarEdge()
             .onAppear { show(state.turn, proxy) }
             .onChange(of: state.jumps) { show(state.turn, proxy) }
         }

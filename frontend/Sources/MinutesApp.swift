@@ -113,7 +113,8 @@ final class ViewState: ObservableObject {
         conversation = nil
         followUp.text = question
         selection = .chats
-        focusQuestion()
+        // Once Ask is on screen: the change of page takes the focus from the field.
+        DispatchQueue.main.async { self.focusQuestion() }
     }
 }
 

@@ -14,6 +14,8 @@ struct MeetingChatView: View {
     @StateObject private var state = MeetingChatState()
     let meeting: Meeting
     let ui: ViewState
+    /// Over the whole page, which can't show its job then.
+    let isCovering: Bool
     let onClose: () -> Void
 
     /// Of a page this wide. All of it when the transcript would be left too narrow to read,
@@ -29,6 +31,14 @@ struct MeetingChatView: View {
             header(conversation)
             if let reason, conversation?.isAnswering != true {
                 notReady(reason)
+            } else if isCovering, let job = store.jobs[meeting.id] {
+                HStack(spacing: 12) {
+                    JobProgress(label: job)
+                    Spacer(minLength: 0)
+                    Button("Cancel") { store.cancel(meeting) }.buttonStyle(PillButtonStyle(height: 26))
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 12)
             }
             if let conversation {
                 ConversationView(conversation: conversation, ui: ui)

@@ -208,6 +208,7 @@ struct ExchangeView: View {
                 .lineSpacing(3)
                 .foregroundStyle(Theme.onFill)
                 .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)  // or the last one is cut to one line
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .background(Theme.accent, in: RoundedRectangle(cornerRadius: 20, style: .continuous))

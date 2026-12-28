@@ -273,6 +273,21 @@ extension View {
             .background(Theme.fill, in: RoundedRectangle(cornerRadius: 14))
     }
 
+    /// Keeps the text that scrolls under the toolbar from mixing with what is on it. Before
+    /// macOS 26 the toolbar does it by itself.
+    @ViewBuilder
+    func clearToolbarEdge() -> some View {
+        #if compiler(>=6.2)
+        if #available(macOS 26, *) {
+            scrollEdgeEffectStyle(.hard, for: .top)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+
     /// The material of what floats over the page. Liquid Glass where macOS has it.
     @ViewBuilder
     func glass(cornerRadius: CGFloat, shadow: Bool = true) -> some View {
