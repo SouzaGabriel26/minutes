@@ -46,7 +46,8 @@ final class DetailState: ObservableObject {
     }
 }
 
-/// One meeting: header with actions, then its summary, transcript or notes.
+/// One meeting: header with actions, then its summary, transcript or notes, with its chat
+/// next to them.
 struct MeetingDetailView: View {
     @EnvironmentObject private var store: MeetingStore
     @EnvironmentObject private var preferences: Preferences
@@ -54,11 +55,18 @@ struct MeetingDetailView: View {
     let meeting: Meeting
     /// What a citation points to, also when it changes with the meeting already open.
     let moment: ViewState.Moment?
+    /// For the chat. Not observed, and neither is `ChatStore`: each letter of a question or
+    /// of an answer would draw the whole transcript again.
+    let ui: ViewState
+    @Binding var isChatOpen: Bool
     let onDeleted: () -> Void
 
-    init(meeting: Meeting, moment: ViewState.Moment?, onDeleted: @escaping () -> Void) {
+    init(meeting: Meeting, moment: ViewState.Moment?, ui: ViewState, isChatOpen: Binding<Bool>,
+         onDeleted: @escaping () -> Void) {
         self.meeting = meeting
         self.moment = moment
+        self.ui = ui
+        _isChatOpen = isChatOpen
         self.onDeleted = onDeleted
         _state = StateObject(wrappedValue: DetailState(meeting: meeting, moment: moment))
     }
@@ -70,10 +78,28 @@ struct MeetingDetailView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            page
-        }
-        .onChange(of: moment) {
-            if let moment { state.show(moment, of: meeting) }
+            GeometryReader { space in
+                let chatWidth = MeetingChatView.width(in: space.size.width)
+                let isCovered = isChatOpen && chatWidth == space.size.width
+                ZStack(alignment: .trailing) {
+                    page
+                        .padding(.trailing, isChatOpen && !isCovered ? chatWidth : 0)
+                        .accessibilityHidden(isCovered)
+                    if isChatOpen {
+                        MeetingChatView(meeting: meeting, ui: ui) { isChatOpen = false }
+                            .frame(width: chatWidth)
+                    }
+                }
+                .onAppear {
+                    if isCovered && moment != nil { isChatOpen = false }
+                }
+                .onChange(of: moment) {
+                    guard let moment else { return }
+                    state.show(moment, of: meeting)
+                    // The chat is over what was asked to be seen. Its button brings it back.
+                    if isCovered { isChatOpen = false }
+                }
+            }
         }
         // The window title shows in the Dock menu and Mission Control.
         .navigationTitle(preferences.discreet ? "Minutes" : meeting.title)
@@ -95,6 +121,8 @@ struct MeetingDetailView: View {
                 store.delete(meeting)
                 onDeleted()
             }
+        } message: {
+            Text("A chat inside this meeting is deleted for good.")
         }
     }
 
@@ -150,12 +178,20 @@ struct MeetingDetailView: View {
                     .lineLimit(3)
                     .textSelection(.enabled)
             }
-            Picker("View", selection: $state.tab.animation(.easeInOut(duration: 0.15))) {
-                ForEach(DetailState.Tab.allCases) { Text($0.rawValue).tag($0) }
+            HStack {
+                Picker("View", selection: $state.tab.animation(.easeInOut(duration: 0.15))) {
+                    ForEach(DetailState.Tab.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                Spacer()
+                Toggle(isOn: $isChatOpen) {
+                    Label("Ask", systemImage: "bubble.left.and.bubble.right")
+                }
+                .toggleStyle(.button)
+                .help(isChatOpen ? "Close this meeting's chat" : "Ask about this meeting")
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 16)

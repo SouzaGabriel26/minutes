@@ -74,6 +74,11 @@ final class ViewState: ObservableObject {
     @Published var followUp = ""
     /// The moment a citation opened its meeting at, until another item is selected.
     @Published var moment: Moment?
+    /// The chat next to a meeting. It stays open from one meeting to the next.
+    @Published var isMeetingChatOpen = false
+    /// The question typed in each meeting's chat. Not published: only its field shows it, and
+    /// drawing the meeting again at each letter would read its transcript again.
+    var meetingQuestions: [String: String] = [:]
 
     struct Moment: Equatable {
         let id = UUID()  // the same citation can be clicked twice
@@ -104,7 +109,8 @@ struct ContentView: View {
             case .meeting(let id):
                 if let meeting = store.meetings.first(where: { $0.id == id }) {
                     // Checked here too: the moment is cleared only after the selection's update.
-                    MeetingDetailView(meeting: meeting, moment: ui.moment.flatMap { $0.meeting == id ? $0 : nil }) { ui.selection = .recorder }
+                    MeetingDetailView(meeting: meeting, moment: ui.moment.flatMap { $0.meeting == id ? $0 : nil },
+                                      ui: ui, isChatOpen: $ui.isMeetingChatOpen) { ui.selection = .recorder }
                         .id(meeting.id)
                 } else {
                     placeholder
