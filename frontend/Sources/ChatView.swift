@@ -465,10 +465,12 @@ private struct UnreadMeeting: View {
 struct SearchStatus: View {
     @EnvironmentObject private var store: MeetingStore
     @EnvironmentObject private var search: SearchUpdater
+    @ObservedObject var ui: ViewState
 
     var body: some View {
         VStack(spacing: 10) {
             updateFailure
+            outdated
             if let step = search.preparing {
                 HStack(spacing: 10) {
                     JobProgress(label: step)
@@ -476,6 +478,57 @@ struct SearchStatus: View {
                 }
             } else {
                 offer
+            }
+        }
+    }
+
+    /// The meetings transcribed again after their summary, which are out of search.
+    @ViewBuilder
+    private var outdated: some View {
+        let meetings = store.meetings.filter { search.outdated.contains($0.folder.lastPathComponent) }
+        if !meetings.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(meetings.count == 1
+                    ? "This meeting's transcript changed after its summary. Questions can't find it until you summarize it again."
+                    : "The transcripts of these meetings changed after their summaries. Questions can't find them until you summarize them again.")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)  // or it is cut to one line
+                ForEach(meetings.prefix(Self.outdatedShown)) { outdatedRow($0) }
+                if meetings.count > Self.outdatedShown {
+                    Text("and \(meetings.count - Self.outdatedShown) more")
+                        .foregroundStyle(.secondary)
+                        .help(meetings.dropFirst(Self.outdatedShown).map(\.title).joined(separator: "\n"))
+                }
+            }
+            .font(.callout)
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+        }
+    }
+
+    /// So that they don't push the record button away.
+    private static let outdatedShown = 3
+
+    private func outdatedRow(_ meeting: Meeting) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Button {
+                    ui.open(meeting, at: nil)
+                } label: {
+                    Text(meeting.title).lineLimit(1)
+                }
+                .buttonStyle(.plain)
+                .help("Open this meeting")
+                if let failure = store.failures[meeting.id] {
+                    Text(failure).font(.caption).foregroundStyle(.orange).lineLimit(2).textSelection(.enabled)
+                }
+            }
+            Spacer()
+            if let job = store.jobs[meeting.id] {
+                JobProgress(label: job)
+            } else {
+                Button("Summarize Again") { store.summarize(meeting) }.controlSize(.small)
             }
         }
     }
@@ -497,6 +550,7 @@ struct SearchStatus: View {
                 if untyped > 0 {
                     Text("Claude finds the type of \(Self.count(untyped, "meeting")), with one short call each. This uses your plan.")
                         .font(.caption)
+                        .fixedSize(horizontal: false, vertical: true)
                         .foregroundStyle(.secondary)
                 }
                 if let failure = search.prepareFailure {

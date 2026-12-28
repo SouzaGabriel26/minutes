@@ -5,6 +5,7 @@ a non-zero exit with the error on the last output line, and an index that is
 consistent when the job is killed at any point.
 """
 
+import json
 import signal
 import sqlite3
 import sys
@@ -72,6 +73,8 @@ def index(
         typer.echo(f"skipped {meeting_id}: {reason}", err=True)
     for meeting_id in report.outdated:
         typer.echo(f"not searchable, transcribed again after its summary: {meeting_id}", err=True)
+    # For the app, which shows them (docs/contracts.md).
+    typer.echo(f"OUTDATED {json.dumps(sorted(report.outdated))}")
     size = (folder / INDEX_NAME).stat().st_size / 1_000_000
     typer.echo(
         f"{len(report.indexed)} indexed ({report.chunks} chunks), "

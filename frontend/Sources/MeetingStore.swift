@@ -454,8 +454,12 @@ final class MeetingStore: ObservableObject {
                 Self.appendLog(log + (wasCancelled ? "== cancelled\n" : ""), to: folder)
                 self.jobs[key] = nil
                 self.processes[key] = nil
+                let lastLine = log.split(separator: "\n").last.map(String.init) ?? "unknown error"
+                // Its last steps can fail with the summary written (docs/contracts.md).
+                if command == "summarize", succeeded || lastLine.hasPrefix("the summary is saved, but") {
+                    self.search.summarized(folder)
+                }
                 if !wasCancelled && !succeeded {
-                    let lastLine = log.split(separator: "\n").last.map(String.init) ?? "unknown error"
                     self.failures[key] = "\(name ?? command.capitalized) failed: \(lastLine)"
                 }
                 self.refresh()

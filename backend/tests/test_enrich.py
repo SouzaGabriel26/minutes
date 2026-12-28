@@ -154,7 +154,7 @@ def test_prepare_types_and_indexes_every_summarized_meeting(
     assert result.exit_code == 0, result.output
     lines = result.stdout.splitlines()
     assert lines[:2] == [f"STATUS Finding meeting types with Claude ({i}/2)" for i in (1, 2)]
-    assert lines[-1] == "STATUS Done"
+    assert lines[-1] == "STATUS Done" and "OUTDATED []" in lines
     assert searchable(root) == {KICKOFF, RENATA, "another"}
     assert repo.load_type(KICKOFF) == MeetingType("kickoff", "llm")
     assert repo.load_type(RENATA) == MeetingType("1:1", "user")
