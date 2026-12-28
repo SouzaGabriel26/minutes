@@ -5,8 +5,9 @@ name: Evals
 # requests into a release branch keep only CI's fast Linux checks.
 #
 # CI runs no eval. Whisper on a GitHub runner is more than 20x slower than on a Mac
-# (#87), and the summary's `claude -p` runs on the owner's Claude subscription, with
-# no API key to put here. So both evals run on a Mac (`minutes eval --record`), and
+# (#87), and the `claude -p` of the summary and of the chat's answers runs on the owner's
+# Claude subscription, with no API key to put here. So they run on a Mac, with search, which
+# needs its embedding model (`minutes eval --record`), and
 # CI checks, for each eval whose critical files changed, that the committed result
 # passed on the code as it is now. Nothing here spends money or needs a secret.
 on:
@@ -35,6 +36,8 @@ jobs:
     outputs:
       transcription: ${{ steps.affected.outputs.transcription }}
       summary: ${{ steps.affected.outputs.summary }}
+      retrieval: ${{ steps.affected.outputs.retrieval }}
+      answers: ${{ steps.affected.outputs.answers }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -67,3 +70,23 @@ jobs:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
       - run: uv run --directory backend minutes eval check-recorded --eval summary
+
+  retrieval:
+    name: Search (recorded Mac run)
+    needs: affected
+    if: needs.affected.outputs.retrieval == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run --directory backend minutes eval check-recorded --eval retrieval
+
+  answers:
+    name: The chat's answers (recorded Mac run)
+    needs: affected
+    if: needs.affected.outputs.answers == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run --directory backend minutes eval check-recorded --eval answers

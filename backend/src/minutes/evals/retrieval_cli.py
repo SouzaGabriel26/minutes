@@ -71,7 +71,7 @@ def retrieval(
     ] = False,
 ) -> None:
     """Score search on the question dataset: recall and rank of the right passages, by kind
-    of question and language. Reported, not gated."""
+    of question and language. Reported; `minutes eval` is what gates them."""
     stop_on_sigterm()
     setups = [
         RetrievalSetup(*s)
@@ -111,14 +111,26 @@ def retrieval(
         typer.echo(f"\nwrote {BASELINE}")
 
 
-def _embedder(name: str) -> LlamaServer:
-    return LlamaServer(EMBEDDING_MODELS[name])
-
-
 @dataclass(frozen=True, slots=True)
 class RetrievalRun:
     results: tuple[QuestionResult, ...]
     unreachable: tuple[str, ...]  # facts that no chunk holds whole
+
+
+def measure_today(library: Library) -> RetrievalRun:
+    """What search uses today. Raises what `measure` does."""
+    return measure(library, DEFAULT_LIBRARY / MEETINGS, [TODAY], _embedder)[TODAY]
+
+
+def load_baseline() -> tuple[QuestionResult, ...] | None:
+    """None when there is none. Raises OSError or ValueError."""
+    if not BASELINE.exists():
+        return None
+    return decode_retrieval(BASELINE.read_text(encoding="utf-8"))[1]
+
+
+def _embedder(name: str) -> LlamaServer:
+    return LlamaServer(EMBEDDING_MODELS[name])
 
 
 def measure(
@@ -174,18 +186,22 @@ def report_lines(setup: RetrievalSetup, run: RetrievalRun) -> list[str]:
     """One setup: the scores by group, then every fact a default search does not show."""
     lines = [str(setup), f"{'':<18}{HEADER}"]
     lines += [f"{name:<18}{_row(score(rs))}" for name, rs in groups(run.results).items()]
-    misses = [
-        f"  {r.id} #{i}: " + (f"not in the first {DEPTH}" if f.rank is None else f"place {f.rank}")
-        for r in run.results
-        for i, f in enumerate(r.facts, 1)
-        if f.rank is None or f.rank > DEFAULT_LIMIT
-    ]
-    if misses:
-        lines += [f"Not in the first {DEFAULT_LIMIT} chunks:", *misses]
+    if misses := miss_lines(run):
+        lines += [f"Not in the first {DEFAULT_LIMIT} chunks:", *(f"  {m}" for m in misses)]
     if run.unreachable:
         lines += ["In no chunk, so no search can find them:"]
         lines += [f"  {fact}" for fact in run.unreachable]
     return lines
+
+
+def miss_lines(run: RetrievalRun) -> list[str]:
+    """Every fact a default search does not show."""
+    return [
+        f"{r.id} #{i}: " + (f"not in the first {DEPTH}" if f.rank is None else f"place {f.rank}")
+        for r in run.results
+        for i, f in enumerate(r.facts, 1)
+        if f.rank is None or f.rank > DEFAULT_LIMIT
+    ]
 
 
 def comparison_lines(runs: Mapping[RetrievalSetup, RetrievalRun]) -> list[str]:

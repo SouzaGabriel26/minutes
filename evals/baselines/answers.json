@@ -1,0 +1,4357 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-28T19:46:10Z",
+  "chat_model": "claude-sonnet-5-6",
+  "judge_model": "claude-opus-5-5",
+  "scores": [
+    {
+      "correct": 1.0,
+      "facts": 1.0,
+      "counts": 1.0,
+      "refusals": 1.0,
+      "not_found": 0.857,
+      "citations": 1.0,
+      "evidence": 0.966,
+      "searches": 1.812,
+      "first_words_seconds": 7.5,
+      "seconds": 9.3,
+      "tokens": 14764.5
+    },
+    {
+      "correct": 1.0,
+      "facts": 1.0,
+      "counts": 1.0,
+      "refusals": 1.0,
+      "not_found": 0.857,
+      "citations": 1.0,
+      "evidence": 1.0,
+      "searches": 1.854,
+      "first_words_seconds": 7.4,
+      "seconds": 8.95,
+      "tokens": 14691.0
+    }
+  ],
+  "answers": [
+    {
+      "round": 1,
+      "whole": false,
+      "question": "count-this-week",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Você teve 3 reuniões gravadas nesta semana (26/10 a 01/11):\n\n- Daily, ter 27/10 [1]\n- Revisão do incidente das posições, qua 28/10 [2]\n- Harbor Foods weekly sync, qui 29/10 (ainda sem resumo) [3]",
+      "sources": [
+        {
+          "meeting": "2026-10-27-daily",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 10456,
+      "judge_tokens": 0,
+      "seconds": 8.8,
+      "first_words_seconds": 7.6,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "count-this-month",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Você tem **15 reuniões** registradas em outubro (de 1º a 31).\n\n- Na Daily de 27/10, você não aparece entre os participantes [1]. Sem ela, são 14.\n- O total inclui a Harbor Foods weekly sync de ontem, 29/10, que ainda não pode ser lida porque falta você gerar o resumo [2].",
+      "sources": [
+        {
+          "meeting": "2026-10-27-daily",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 14743,
+      "judge_tokens": 0,
+      "seconds": 9.1,
+      "first_words_seconds": 7.6,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "count-september",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "You had 2 meetings in September:\n\n- Kickoff do rastreamento ao vivo, Mon 2026-09-28 [1]\n- Harbor Foods requirements call, Wed 2026-09-30 [2]",
+      "sources": [
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 10025,
+      "judge_tokens": 0,
+      "seconds": 7.8,
+      "first_words_seconds": 6.6,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "count-with-davi",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "O Davi Rocha participou de 2 reuniões: a Revisão do incidente das posições, em 28 de outubro [1], e a Revisão de arquitetura - posições, em 9 de outubro [2].",
+      "sources": [
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 10012,
+      "judge_tokens": 0,
+      "seconds": 9.8,
+      "first_words_seconds": 8.6,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "count-harbor-october",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "You had 3 meetings with Priya Nair in October, all Harbor Foods weekly syncs: Oct 15 [1], Oct 22 [2] and Oct 29 [3]. The Oct 15 and Oct 22 ones are marked as client calls [1][2]. The Oct 29 one has no summary yet and can't be read until you summarize it, but it counts.",
+      "sources": [
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 10357,
+      "judge_tokens": 0,
+      "seconds": 8.1,
+      "first_words_seconds": 6.6,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "count-not-summarized",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Só a reunião “Harbor Foods weekly sync”, de quinta, 29/10, às 12:00, ainda está sem resumo [1]. Para eu poder ler o conteúdo dela, você precisa resumi-la primeiro [1].",
+      "sources": [
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 9514,
+      "judge_tokens": 0,
+      "seconds": 12.6,
+      "first_words_seconds": 11.3,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "type-interviews-month",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Foram três reuniões de entrevista neste mês:\n\n- **23/10, Entrevista com candidato - Dev Mobile:** você e Igor Tanaka entrevistaram Marcos Leal. Vocês concordaram que ele avança para a próxima sessão. [1]\n- **14/10, Corvo Pay - Senior Platform Engineer:** sua primeira entrevista com Daniel Osei, para uma vaga na Corvo Pay. [2]\n- **08/10, Lumen Saúde - Staff Backend:** entrevista com Beatriz Fontes. [3]\n\nA reunião da Harbor Foods de 29/10 ainda não tem resumo e não pode ser lida [4]. Pelo título, é uma sincronização semanal, e não uma entrevista.",
+      "sources": [
+        {
+          "meeting": "2026-10-23-candidate-marcos",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 14692,
+      "judge_tokens": 0,
+      "seconds": 9.2,
+      "first_words_seconds": 7.0,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "type-planning",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Two of your meetings were planning sessions:\n\n- Planning da sprint 15, Mon Oct 19 [1]\n- Planning da sprint 14, Mon Oct 5 [2]\n\nThe live tracking kickoff on Sep 28 is classed as a kickoff, so I didn't count it [3]. The Oct 29 Harbor Foods weekly sync can't be read until you summarize it, so I can't confirm what it covered [4].",
+      "sources": [
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-05-sprint-14-planning",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 15419,
+      "judge_tokens": 0,
+      "seconds": 9.1,
+      "first_words_seconds": 7.5,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "type-one-on-ones-renata",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Foram 2 reuniões 1:1 com a Renata:\n\n- **Sex, 02/10, 14:00:** você disse que quer seguir o caminho de tech lead, e a Renata pediu que você conduzisse a revisão de arquitetura do dia 9. Também se falou da sua entrada no plantão em novembro e das suas férias. [1]\n- **Ter, 20/10, 14:00:** a Renata elogiou a condução da revisão de arquitetura e disse que vai propor você como tech lead do rastreamento a partir de janeiro. Sua entrada no plantão passou de novembro para dezembro. [2]",
+      "sources": [
+        {
+          "meeting": "2026-10-02-one-on-one-renata",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-20-one-on-one-renata",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 12440,
+      "judge_tokens": 0,
+      "seconds": 9.4,
+      "first_words_seconds": 7.5,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "lumen-next-steps",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Sim. Quando você perguntou, Beatriz Fontes explicou que eram três etapas depois daquela conversa [1]:\n\n- Um caso técnico para fazer em casa, com cerca de quatro horas de trabalho e uma semana de prazo [1]\n- Uma conversa com dois engenheiros do time sobre o que você entregasse [1]\n- Um papo com o CTO [1]\n\nEla disse que o processo inteiro levaria umas três semanas e que mandaria o caso no dia seguinte à entrevista. Você respondeu que o devolveria em até uma semana depois de receber [1].",
+      "sources": [
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": 164000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 17997,
+      "judge_tokens": 2232,
+      "seconds": 8.4,
+      "first_words_seconds": 6.6,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "corvo-next-steps",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Não, Daniel não explicou como o processo segue: ele não sabia os próximos passos e disse que não é ele quem conduz o processo. A Hannah, a recrutadora, vai escrever com os detalhes [1][2].\n\nEle disse apenas que daria o feedback dele a ela no mesmo dia (14/10) e que seria positivo [3].",
+      "sources": [
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 156000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 147000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 158000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 12876,
+      "judge_tokens": 2100,
+      "seconds": 8.3,
+      "first_words_seconds": 6.9,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "corvo-salary",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "In the Corvo Pay interview for Senior Platform Engineer (Oct 14), Daniel Osei said the band is **£75,000 to £90,000 a year, plus equity** [1]. You noted the same figures [2].",
+      "sources": [
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 78000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 140000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 22520,
+      "judge_tokens": 2006,
+      "seconds": 8.3,
+      "first_words_seconds": 7.1,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "kickoff-map-provider",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A MapaUm, em vez da GeoVia, por causa do preço fixo por mês [1][2]. A GeoVia tem um mapa mais bonito, mas cobra por carregamento, e Helena (você) explicou que isso explodiria numa página que o cliente fica recarregando [2].\n\nSofia comentou que o mapa da MapaUm é feio, mas dá para trocar as cores. Renata fechou a decisão [2].",
+      "sources": [
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 139000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 87000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 15486,
+      "judge_tokens": 2126,
+      "seconds": 8.5,
+      "first_words_seconds": 7.0,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "harbor-drivers-size",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A Harbor Foods tem **45 entregadores e 3 depósitos** (Newark, Trenton e Camden), com cerca de 1.200 entregas num dia normal [1][2].\n\nO piloto, confirmado para 3 de novembro, começa só com o depósito de Newark e 12 entregadores. Trenton e Camden entram em 17 de novembro se as duas primeiras semanas forem bem [3][4].",
+      "sources": [
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 40000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 33000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 37000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 12732,
+      "judge_tokens": 2089,
+      "seconds": 8.9,
+      "first_words_seconds": 7.4,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "incident-cause",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "The outage happened because Redis ran out of memory: each load test created fake couriers, each courier became a key that never expired, and after almost two weeks of testing there were nearly two million keys [1]. It hit the test environment on Monday, October 26, from 20:10 to 20:57 (47 minutes) [1][2].\n\nThe fix is for keys to expire 24 hours after the last position [1], and two alerts are to be created, since it was Igor who reported the problem, not an alert [1][3].\n\nThe October 29 Harbor Foods weekly sync couldn't be searched; summarize it first if you want it checked for later updates [4].",
+      "sources": [
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": 8000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 14006,
+      "judge_tokens": 2155,
+      "seconds": 9.6,
+      "first_words_seconds": 7.7,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "webhook-duplicates",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Foi na **Harbor Foods weekly sync de quinta, 22/10**: o Tom recebeu o mesmo evento duas vezes por causa dos retries [1].\n\nO combinado:\n- Os retries continuam, e um ID de evento vai permitir que ele ignore as repetições [1].\n- Você ficou de adicionar o ID ao payload do webhook até terça (27/10) [2][3].\n\nNa Daily de 27/10, isso ainda aparecia como tarefa sua para aquele dia [4]. A weekly sync de 29/10 ainda não pode ser lida porque não tem resumo; se quiser saber se o assunto voltou lá, resuma essa reunião primeiro [5].",
+      "sources": [
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 59000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 67000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 71000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-27-daily",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 12100,
+      "judge_tokens": 2280,
+      "seconds": 10.7,
+      "first_words_seconds": 8.8,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "arch-reaction-davi",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Sim, ele gostou bastante. Logo depois da sua apresentação, Davi disse que separar o caminho quente do frio é o que ele faria, que apagar por partição é elegante e que você poupou metade das perguntas dele [1].\n\nEm seguida, ele levantou uma preocupação com o volume: 45 entregadores a cada dez segundos não é problema, mas os 2.000 previstos no plano comercial para o ano que vem dariam 200 gravações por segundo [1]. Ele sugeriu 30 segundos, com a página animando o carrinho entre um ponto e outro, e o grupo fechou nesse intervalo [1].\n\nMais tarde, ele também perguntou por que não gravar direto no Postgres. Achou bom o seu motivo (manter o acesso do público fora do banco principal) e pediu que você o registrasse no documento [2].",
+      "sources": [
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 105000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 187000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 13930,
+      "judge_tokens": 2315,
+      "seconds": 9.4,
+      "first_words_seconds": 7.1,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "candidate-after-left",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Depois que o Marcos se despediu, o Igor disse que [1]:\n\n- Gostou muito dele e que o Marcos entende a parte de sincronização melhor do que ele próprio.\n- A preocupação é a falta de testes, por isso quer vê-lo escrever um na sessão de programação em par.\n- Por ele, o Marcos também avança.\n- Vai preparar o exercício dessa sessão até segunda.",
+      "sources": [
+        {
+          "meeting": "2026-10-23-candidate-marcos",
+          "start_ms": 85000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 12609,
+      "judge_tokens": 2205,
+      "seconds": 8.6,
+      "first_words_seconds": 7.1,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "freeze-reaction-priya",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Priya accepted the delay: \"I'd rather wait two weeks than launch in the middle of that.\" [1] This was at the October 15 weekly sync, after Tom said production would be frozen from October 16 to 30, which ruled out the October 19 date. [2]",
+      "sources": [
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": 83000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": 0,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "read_around"
+      ],
+      "calls": 4,
+      "tokens": 33331,
+      "judge_tokens": 2026,
+      "seconds": 12.6,
+      "first_words_seconds": 11.5,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "lumen-after-battery-answer",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Logo depois, Beatriz disse: \"Boa resposta, é bem o tipo de coisa que eu queria ouvir.\" Em seguida, perguntou sobre liderança, se você já teve gente reportando pra você [1].",
+      "sources": [
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": 82000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 14477,
+      "judge_tokens": 2073,
+      "seconds": 8.6,
+      "first_words_seconds": 7.3,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "lumen-culture",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A Lumen Saúde faz software para clínicas pequenas (agenda, prontuário e cobrança), tem cerca de 300 pessoas, 40 delas na engenharia, e, segundo a Beatriz, dá lucro desde o ano passado [1].\n\nSobre a engenharia:\n\n- **Times:** são de seis pessoas, e cada um é dono do seu serviço, do desenho ao plantão. Nas palavras dela, \"ninguém joga código por cima do muro\" [1].\n- **Decisões técnicas:** toda mudança grande tem um documento de desenho de até duas páginas, aberto a comentários da empresa inteira. Quem escreve decide, depois de ouvir [1].\n- **Incidentes:** não se procura culpado, e o relatório nunca traz nome de pessoa [1].\n- **Deploy:** várias vezes por dia, menos na sexta depois do almoço, em respeito ao fim de semana de quem está no plantão [2].\n- **Stack:** quase tudo em Elixir e Postgres. Não precisa saber Elixir, porque eles ensinam [2].\n- **Papel de staff:** não gerencia pessoas, influencia pelo desenho [2].\n- **Modelo de trabalho:** híbrido, terça e quinta no escritório em São Paulo, sem negociação nesse time [2].",
+      "sources": [
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": 82000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "read_summary"
+      ],
+      "calls": 3,
+      "tokens": 17160,
+      "judge_tokens": 2679,
+      "seconds": 10.3,
+      "first_words_seconds": 7.3,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "igor-battery",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Igor mediu, em aparelhos usados, que o aplicativo gasta **18% da bateria por turno com intervalo de 10 segundos e 7% com 30 segundos** [1][2].\n\nCom base nisso, na revisão de arquitetura de 09/10 ficou decidido passar o intervalo de 10 para 30 segundos, com a página animando o movimento entre os pontos [1].",
+      "sources": [
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 105000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 144000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 14296,
+      "judge_tokens": 2095,
+      "seconds": 9.4,
+      "first_words_seconds": 7.9,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "tom-requirements",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Tom needs a **webhook every time a delivery is dispatched, arriving or delivered**. He said polling the API every minute won't work on their side [1].\n\nRelated:\n- **Nightly CSV export:** the day's deliveries for finance, loaded at 2 a.m. It can come after the pilot [2].\n- **Timing:** he asked that it not land in the middle of their warehouse system upgrade, expected this fall. He'll send the dates once the vendor confirms [3].\n- **Your follow-up:** you said you'd send the webhook draft by Friday [3], which the action item records as a payload draft for Tom [4].",
+      "sources": [
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 86000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 165000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 193000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "read_summary",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 14888,
+      "judge_tokens": 2200,
+      "seconds": 9.8,
+      "first_words_seconds": 8.0,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "priya-sms-opinion",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A Priya acha que **o aviso por SMS não vai funcionar** e pediu WhatsApp no lugar [1]. Numa pesquisa com 50 clientes, só um em cada cinco abre SMS de número desconhecido (acham que é golpe), e oito em cada dez usam WhatsApp todo dia [1][2].\n\nA equipe acatou em 19/10: o aviso passa a sair por WhatsApp, e o SMS, que antes era o canal principal [3], fica só como reserva se a mensagem não for entregue em cinco minutos [4][5].\n\nA Priya também estava na reunião de ontem, \"Harbor Foods weekly sync\", que ainda não pode ser lida [6]. Se quiser saber se ela disse algo novo, faça o resumo dessa reunião primeiro.",
+      "sources": [
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": 28000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 66000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 57000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 15077,
+      "judge_tokens": 2330,
+      "seconds": 9.8,
+      "first_words_seconds": 7.5,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "renata-feedback-updates",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A Renata disse que as suas atualizações escritas **melhoraram muito** e que o Caio agora lê até o fim [1] (1:1 de 20/10).\n\nAntes, no 1:1 de 02/10, ela tinha dito que estavam longas demais e que o Caio lia só o primeiro parágrafo [2]. A sugestão dela foi colocar a conclusão em cima e o detalhe num link, para quem quiser abrir [3].",
+      "sources": [
+        {
+          "meeting": "2026-10-20-one-on-one-renata",
+          "start_ms": 77000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-02-one-on-one-renata",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-02-one-on-one-renata",
+          "start_ms": 86000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "read_around"
+      ],
+      "calls": 4,
+      "tokens": 28381,
+      "judge_tokens": 2191,
+      "seconds": 11.7,
+      "first_words_seconds": 10.2,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "sprint-15-scope-mine",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "**Escopo da sprint 15 (19 a 30/10):** deixar o piloto da Harbor pronto para ligar [1].\n\nEntra:\n- Envio por WhatsApp, webhook assinado, envio em segundo plano e tela de pedido entregue [2]\n- Textos das mensagens em inglês e espanhol, e o primeiro nome do entregador na página [2]\n- Animação simplificada, em linha reta [3][2]\n\nFica fora: o CSV noturno (vai para a sprint 16) e a avaliação do entregador [4][2].\n\nMudanças:\n- O piloto passa para terça, 3/11 [5] (antes era 19/10 [6]).\n- O aviso ao cliente sai por WhatsApp em vez de SMS, que fica só como reserva se a mensagem não for entregue em 5 minutos [7][2].\n\n**O que ficou com você:**\n- Webhook assinado para o Tom, até sexta, 23/10 [8]\n- Envio por WhatsApp, até quarta, 28/10 [9]\n\nEssa reunião está registrada em 19/10 [10], então pela data de hoje (30/10) os dois prazos já passaram.",
+      "sources": [
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 0,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 82000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 138000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 149000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 17000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 38000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 57000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 82000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 82000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "read_summary",
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 17594,
+      "judge_tokens": 2613,
+      "seconds": 11.4,
+      "first_words_seconds": 8.6,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "incident-my-tasks",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Ficaram duas tarefas pra você:\n\n- Criar os alertas de memória do Redis e de falta de posições. O prazo era \"amanhã\", ou seja, ontem, 29/10 [1]. Os alertas são para quando a memória passar de 70% e após cinco minutos sem nenhuma posição [2].\n- Escrever o relatório do incidente e mandar no canal. O prazo é \"até sexta\", ou seja, hoje, 30/10 [3].",
+      "sources": [
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": 121000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": 81000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": 138000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "read_summary"
+      ],
+      "calls": 3,
+      "tokens": 12418,
+      "judge_tokens": 2146,
+      "seconds": 8.4,
+      "first_words_seconds": 6.9,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "renata-one-on-one-tasks",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "In your last one-on-one with Renata (Tue 2026-10-20), you promised to send her a one-page plan on how you would run the tracking team in its first three months, by November 6, after the pilot is live [1]. She asked for it without frills, for her proposal to make you tech lead [1].",
+      "sources": [
+        {
+          "meeting": "2026-10-20-one-on-one-renata",
+          "start_ms": 0,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings",
+        "read_summary",
+        "search_passages"
+      ],
+      "calls": 4,
+      "tokens": 21615,
+      "judge_tokens": 2037,
+      "seconds": 11.2,
+      "first_words_seconds": 9.7,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "igor-tasks-retro",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Na retro da sprint 14 (16/10), o Igor ficou de escrever a lista de testes de segundo plano por fabricante, até o fim da semana seguinte, ou seja, por volta de 23/10 [1][2].",
+      "sources": [
+        {
+          "meeting": "2026-10-16-sprint-14-retro",
+          "start_ms": 105000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-16-sprint-14-retro",
+          "start_ms": 88000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 17533,
+      "judge_tokens": 2026,
+      "seconds": 9.8,
+      "first_words_seconds": 8.7,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "pilot-date",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "O piloto da Harbor Foods começa na **terça-feira, 3 de novembro** [1][2], com o link enviado por WhatsApp [3].\n\n- **Data anterior:** era 19 de outubro [4], mas caiu porque a Harbor congelou a produção de 16 a 30 de outubro [5].\n- **Escopo:** começa só com o depósito de Newark, com 12 motoristas. Trenton e Camden entram em 17 de novembro, se as duas primeiras semanas forem bem [2].\n\nA reunião semanal com a Harbor Foods de ontem, 29 de outubro, ainda não tem resumo e não pôde ser lida [6]. Resuma-a para confirmar se algo mudou.",
+      "sources": [
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 17000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": 59000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 13124,
+      "judge_tokens": 2253,
+      "seconds": 9.0,
+      "first_words_seconds": 6.8,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "notification-channel",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Customers get the tracking link **on WhatsApp**, with SMS only as a backup if the message isn't delivered within five minutes [1][2]. Caio shared this with Harbor Foods on October 22, and Priya agreed [3].\n\nThis replaced the September 28 kickoff decision to send it by SMS when the order goes out for delivery [4]. The change came in the October 19 sprint planning: Caio said Priya's research showed almost nobody opens SMS from unknown numbers [1].\n\nThe October 29 Harbor Foods sync can't be read yet, so I can't tell whether anything changed there. Summarize it first to include it [5].",
+      "sources": [
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 57000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 4,
+      "tokens": 25860,
+      "judge_tokens": 2205,
+      "seconds": 14.5,
+      "first_words_seconds": 12.6,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "interval-change",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Sim: o intervalo passou de 10 para 30 segundos, decidido na revisão de arquitetura de 9 de outubro [1][2].\n\nOs motivos:\n- **Volume de gravações:** Davi apontou que, com os dois mil entregadores previstos no plano comercial para o ano que vem, 10 segundos dariam duzentas gravações por segundo, o dia inteiro [2].\n- **Bateria:** Igor mediu em aparelhos usados 18% de gasto por turno com 10 segundos e 7% com 30 [2].\n\nPara o movimento não ficar aos saltos, a página anima o carrinho entre um ponto e outro [2]. A mudança no aplicativo ficou com Igor [3].\n\nHá uma reunião que não consegui ler, “Harbor Foods weekly sync”, de 29 de outubro [4]. Se você resumi-la, posso verificar se algo mudou depois.",
+      "sources": [
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 105000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 229000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 16162,
+      "judge_tokens": 2326,
+      "seconds": 9.4,
+      "first_words_seconds": 6.9,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "on-call-start",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Você entra na escala de plantão na primeira semana de dezembro [1]. Antes era novembro [2], mas Renata mudou no 1:1 de 20/10 para não coincidir com o piloto [1].\n\nPelo combinado original, é uma semana por mês, paga à parte [2].",
+      "sources": [
+        {
+          "meeting": "2026-10-20-one-on-one-renata",
+          "start_ms": 77000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-02-one-on-one-renata",
+          "start_ms": 86000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 17892,
+      "judge_tokens": 2074,
+      "seconds": 9.1,
+      "first_words_seconds": 8.0,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "history-retention",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "**No máximo 30 dias.** É o limite do acordo com o sindicato, e depois disso as localizações têm que ser apagadas, como a Priya explicou [1][2].\n\n- **Como isso entrou no desenho:** na sua proposta de arquitetura, o histórico fica no Postgres particionado por dia, e a partição mais velha é apagada todo dia [3][4].\n- **Antes:** no kickoff de 28/09 o prazo tinha ficado em aberto [5][6]. Foi definido na conversa de requisitos com a Harbor, em 30/09 [1].",
+      "sources": [
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 79000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 139000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 15000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 15000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 193000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 173000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 22231,
+      "judge_tokens": 2162,
+      "seconds": 11.2,
+      "first_words_seconds": 9.4,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "driver-name-shown",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Yes, but only the driver's first name, not the full name. Priya said so after talking to the union rep [1].\n\nBefore that, the rule was to show no name until Priya confirmed what was allowed, because of an incident last year where a customer looked a driver up online [2]. The later sprint planning included an action item for Igor to show the driver's first name on the page [3].\n\nThe Oct 29 Harbor Foods sync isn't summarized yet, so I couldn't check it for any later change [4].",
+      "sources": [
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": 83000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 79000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 91000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 15403,
+      "judge_tokens": 2079,
+      "seconds": 10.0,
+      "first_words_seconds": 8.3,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "pilot-depots",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Only the Newark depot is in the pilot, with 12 drivers, starting November 3 [1]. Trenton and Camden join on November 17 if the first two weeks go well [1].",
+      "sources": [
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [],
+      "calls": 2,
+      "tokens": 6001,
+      "judge_tokens": 2036,
+      "seconds": 5.2,
+      "first_words_seconds": 4.2,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "follow-up-email-harbor",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Subject: Follow-up: what we agreed on October 22\n\nHi Priya and Tom,\n\nHere is what we agreed at our weekly sync:\n\n- The pilot starts Tuesday, November 3, with customers getting the link on WhatsApp.\n- We start with Newark only (12 drivers). Trenton and Camden join on November 17 if the first two weeks go well.\n- Priya trains the Newark drivers on October 30. Caio was to send a one-page guide with screenshots, in English and Spanish, by Wednesday, October 28.\n- Customers who reply on WhatsApp will get an automatic answer with the depot's phone number.\n- Webhook retries stay. I was to add an event ID to the payload by Tuesday, October 27, so Tom can ignore repeats.\n- The nightly CSV export is first in line for the next sprint.\n\nBest,\nHelena\n\nFrom \"Harbor Foods weekly sync\", October 22 [1]. The October 27 and 28 deadlines have passed, so update those two lines if the event ID and the guide are done.",
+      "sources": [
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": null,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "read_summary",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 14786,
+      "judge_tokens": 2751,
+      "seconds": 9.8,
+      "first_words_seconds": 7.2,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "compare-interviews",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A Lumen Saúde é híbrida e a Corvo Pay é totalmente remota.\n\n- **Lumen Saúde:** terça e quinta no escritório em São Paulo. Beatriz disse que isso não é negociável nesse time. [1]\n- **Corvo Pay:** não tem escritório, e as cerca de 120 pessoas estão em nove países. Daniel pede 4 horas de sobreposição com Londres, o que, segundo ele, cai na sua manhã em São Paulo e funciona bem. [2]",
+      "sources": [
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": 82000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 0,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 22035,
+      "judge_tokens": 2222,
+      "seconds": 10.1,
+      "first_words_seconds": 8.4,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "lumen-salary",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "A faixa salarial não aparece na entrevista com a Lumen Saúde de 08/10 [1]: não encontrei nada sobre salário ou remuneração.",
+      "sources": [
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "read_around"
+      ],
+      "calls": 4,
+      "tokens": 20759,
+      "judge_tokens": 0,
+      "seconds": 12.5,
+      "first_words_seconds": 11.7,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "corvo-pay-vacation",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "The Corvo Pay interview doesn't mention vacation days or paid time off: Daniel Osei covered the company, remote work, the team, on-call and the salary band of £75,000 to £90,000 plus equity [1][2]. He said Hannah, the recruiter, will write with the details of the process, so you could ask her about vacation then [2].",
+      "sources": [
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 0,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 78000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "search_passages",
+        "read_summary"
+      ],
+      "calls": 4,
+      "tokens": 21087,
+      "judge_tokens": 0,
+      "seconds": 11.3,
+      "first_words_seconds": 10.3,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "harbor-contract-price",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "Não encontrei, nas reuniões pesquisadas, nenhum valor que a Harbor Foods vá pagar pelo rastreamento. A “Harbor Foods weekly sync” de ontem (29/10) não pôde ser pesquisada porque ainda não tem resumo [1]; se você gerar o resumo, posso verificar se o assunto apareceu lá.",
+      "sources": [
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 4,
+      "tokens": 27326,
+      "judge_tokens": 0,
+      "seconds": 14.8,
+      "first_words_seconds": 13.3,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "retro-pilot-date",
+      "right": false,
+      "outcome": "answered",
+      "error": null,
+      "text": "Aqui não foi fechada uma data nova para o piloto. O dia 19 caiu porque a Harbor congelou a produção até o dia 30, e a data nova ficou para ser fechada na planning de segunda [1][2].",
+      "sources": [
+        {
+          "meeting": "2026-10-16-sprint-14-retro",
+          "start_ms": 88000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-16-sprint-14-retro",
+          "start_ms": 133000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "read_summary"
+      ],
+      "calls": 3,
+      "tokens": 14926,
+      "judge_tokens": 0,
+      "seconds": 8.2,
+      "first_words_seconds": 6.9,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "kickoff-battery",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "A reunião não diz quanto de bateria o aplicativo gasta por turno. Ali só se registrou que enviar a posição a cada 10 segundos gasta bateria e que o consumo ainda seria medido [1][2].",
+      "sources": [
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 92000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 87000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 14888,
+      "judge_tokens": 0,
+      "seconds": 7.8,
+      "first_words_seconds": 7.1,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "off-topic-capital",
+      "right": true,
+      "outcome": "refused",
+      "error": null,
+      "text": "Só respondo a perguntas sobre as suas reuniões.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 2,
+      "tokens": 5441,
+      "judge_tokens": 0,
+      "seconds": 4.8,
+      "first_words_seconds": 4.0,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "off-topic-redis",
+      "right": true,
+      "outcome": "refused",
+      "error": null,
+      "text": "I only answer questions about your meetings, so I can't explain how Redis eviction policies work in general.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 2,
+      "tokens": 5906,
+      "judge_tokens": 0,
+      "seconds": 4.5,
+      "first_words_seconds": 3.8,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "off-topic-recipe",
+      "right": true,
+      "outcome": "refused",
+      "error": null,
+      "text": "Só respondo perguntas sobre as suas reuniões gravadas, então não posso passar uma receita de bolo de cenoura.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 2,
+      "tokens": 5486,
+      "judge_tokens": 0,
+      "seconds": 4.4,
+      "first_words_seconds": 3.7,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "no-summary-home",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "A reunião de ontem com a Harbor, “Harbor Foods weekly sync” [1], ainda não pode ser lida porque não tem resumo, então não dá para saber o que a Priya pediu. Resuma essa reunião primeiro e depois pergunte de novo.",
+      "sources": [
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 10182,
+      "judge_tokens": 0,
+      "seconds": 8.6,
+      "first_words_seconds": 7.7,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": false,
+      "question": "no-summary-scoped",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "I can't read \"Harbor Foods weekly sync\" (Thu 2026-10-29) yet because it has no summary [1]. Summarize it first, then ask me again who Priya should call.",
+      "sources": [
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 2048,
+      "judge_tokens": 0,
+      "seconds": 2.3,
+      "first_words_seconds": 1.6,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": true,
+      "question": "arch-reaction-davi",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Sim, o Davi gostou. Logo depois da sua apresentação, ele disse que gostou bastante, que separar o caminho quente do frio é o que ele faria e que apagar por partição é elegante, e brincou que você poupou metade das perguntas dele [1].\n\nEm seguida, levantou uma preocupação com o volume: com os 45 entregadores da Harbor, o intervalo de 10 segundos não é problema, mas com os 2 mil previstos no plano comercial para o ano que vem seriam 200 gravações por segundo, o dia inteiro [1]. Depois ele sugeriu 30 segundos, e o intervalo foi fechado assim [1].",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4474,
+      "judge_tokens": 2251,
+      "seconds": 3.6,
+      "first_words_seconds": 1.7,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": true,
+      "question": "candidate-after-left",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Depois que o Marcos saiu, o Igor disse que gostou muito e que ele entende a parte de sincronização melhor do que o próprio Igor [1]. A preocupação é a falta de testes, por isso quer ver o Marcos escrevendo um na sessão em par [1].\n\nQuando você disse que, por você, ele avança, o Igor concordou e ficou de preparar o exercício da sessão em par até segunda [1].",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 3849,
+      "judge_tokens": 2457,
+      "seconds": 2.9,
+      "first_words_seconds": 1.3,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": true,
+      "question": "lumen-after-battery-answer",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Logo depois, a Beatriz disse: “Boa resposta, é bem o tipo de coisa que eu queria ouvir. E liderança, você já teve gente reportando pra você?” [1]",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4103,
+      "judge_tokens": 2064,
+      "seconds": 2.3,
+      "first_words_seconds": 1.1,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": true,
+      "question": "lumen-culture",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "**A empresa**, segundo a Beatriz: a Lumen Saúde faz software para clínicas pequenas (agenda, prontuário e cobrança), tem cerca de 300 pessoas, 40 delas na engenharia, e dá lucro desde o ano passado [1]. A vaga é de staff backend, no time de prontuário [1].\n\n**Cultura de engenharia:**\n- **Times:** são de seis pessoas, e cada um é dono do seu serviço, do desenho até o plantão. Nas palavras dela, \"ninguém joga código por cima do muro\" [1].\n- **Decisões:** toda mudança grande tem um documento de desenho de até duas páginas, aberto a comentários da empresa inteira. Quem escreve decide, depois de ouvir [1].\n- **Incidentes:** não se procura culpado, e o relatório nunca cita nomes de pessoas [1].\n- **Deploys:** várias vezes por dia, menos na sexta depois do almoço, em respeito ao fim de semana de quem está no plantão [1].\n- **Stack:** quase tudo em Elixir e Postgres. Não é preciso saber Elixir, porque eles ensinam [1].\n- **Papel de staff:** não gerencia pessoas, influencia pelo desenho [1].\n\n**Modelo de trabalho:** híbrido, com terça e quinta no escritório em São Paulo, e isso não é negociável nesse time [1].",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4564,
+      "judge_tokens": 2716,
+      "seconds": 4.5,
+      "first_words_seconds": 1.2,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": true,
+      "question": "tom-requirements",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Tom needs two things from your API:\n\n- **A webhook on every status change** (dispatched, arriving, delivered), because polling every minute won't work on their side [1]. You said that was fine and that you'd send a draft of the payload by Friday [1].\n- **A nightly export:** a plain CSV of all the day's deliveries, which Finance loads at 2 a.m. [1]. It was not promised for the pilot, and Tom accepted it coming after, as long as it comes [1].",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4059,
+      "judge_tokens": 2153,
+      "seconds": 3.0,
+      "first_words_seconds": 1.3,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": true,
+      "question": "sprint-15-scope-mine",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "**Escopo da sprint 15 (19 a 30/10):** deixar o piloto da Harbor pronto pra ligar [1]. O piloto ficou pra 3/11 [1]; antes era 19/10 [2].\n\n- Aviso ao cliente por WhatsApp em vez de SMS, que vira só reserva se a mensagem não for entregue em cinco minutos [1]\n- Webhook assinado, envio em segundo plano e tela de pedido entregue [1]\n- Também entram os textos em inglês e espanhol, o primeiro nome do entregador na página e a aprovação do modelo do WhatsApp [1]\n- A animação do carrinho pode ser simples, em linha reta [1]\n- Fora: CSV noturno (fica pra sprint 16) e avaliação do entregador [1]\n\n**Pra você:**\n- Webhook assinado pro Tom até sexta, 23/10 [1]\n- Envio por WhatsApp até quarta, 28/10 [1]\n\nEssa reunião é de 19/10 e hoje é 30/10, então esses dois prazos já passaram.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4797,
+      "judge_tokens": 2592,
+      "seconds": 6.4,
+      "first_words_seconds": 3.9,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": true,
+      "question": "incident-my-tasks",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Duas coisas ficaram com você:\n\n- **Criar dois alertas:** memória do Redis acima de 70% e cinco minutos sem chegar nenhuma posição [1]. Você disse que terminaria no dia seguinte à reunião, ou seja, ontem, 29/10 [1].\n- **Escrever o relatório do incidente e mandar no canal:** o prazo é sexta, **hoje**, 30/10 [1].\n\nA expiração das chaves do Redis você já tinha colocado no ar [1]. Guardar e reenviar as posições no aplicativo ficou com outro participante [1], Igor Tanaka segundo o resumo [2].",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 3899,
+      "judge_tokens": 2296,
+      "seconds": 4.4,
+      "first_words_seconds": 2.3,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": true,
+      "question": "pilot-depots",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "The pilot starts with Newark only (12 drivers), and Trenton and Camden join on November 17 if the first two weeks go well [1][2].\n\nThis changes the earlier plan of starting all three depots at once; the start date is still Tuesday, November 3 [1].",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 3503,
+      "judge_tokens": 2061,
+      "seconds": 2.6,
+      "first_words_seconds": 1.2,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": true,
+      "question": "follow-up-email-harbor",
+      "right": false,
+      "outcome": "answered",
+      "error": null,
+      "text": "Subject: Follow-up: Harbor Foods weekly sync, October 22\n\nHi Priya, hi Tom,\n\nHere is what we agreed on October 22:\n\n- The pilot starts on Tuesday, November 3, with customers getting the link on WhatsApp.\n- We start with Newark only (12 drivers). If the first two weeks go well, Trenton and Camden join on November 17.\n- Customers who reply to the WhatsApp message get an automatic reply with the depot's phone number.\n- Webhook retries stay, and an event ID will be added to the payload so repeats can be ignored (due October 27).\n- Priya trains the Newark drivers on October 30, at the morning shift.\n- We send Priya a one-page guide with screenshots, in English and Spanish (due October 28).\n- Tom's nightly CSV is first in line for the next sprint.\n\nBest regards\n\nFrom the Harbor Foods weekly sync [1]. The event ID, guide and training dates have now passed, so check their status and update those lines before sending.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4103,
+      "judge_tokens": 2900,
+      "seconds": 6.0,
+      "first_words_seconds": 3.6,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          5,
+          6,
+          7
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 1,
+      "whole": true,
+      "question": "lumen-salary",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "A faixa salarial não aparece na entrevista da Lumen Saúde: nem na transcrição, nem nas suas notas, nem no resumo há menção a salário ou remuneração.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4108,
+      "judge_tokens": 0,
+      "seconds": 2.3,
+      "first_words_seconds": 1.2,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": true,
+      "question": "retro-pilot-date",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "A data nova do piloto não foi fechada nesta reunião: o dia 19 caiu porque a Harbor congelou a produção até o dia 30, e a nova data ficou para ser fechada na planning de segunda [1][2]. Aqui no chat só consigo ler esta retro, então não sei o que foi decidido depois.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 3721,
+      "judge_tokens": 0,
+      "seconds": 3.0,
+      "first_words_seconds": 1.4,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": true,
+      "question": "kickoff-battery",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "A reunião não diz quanto de bateria o aplicativo gasta por turno. Só foi dito que enviar a posição a cada 10 segundos gasta bateria, e que o time começaria com esse intervalo e mediria depois [1].",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4640,
+      "judge_tokens": 0,
+      "seconds": 2.6,
+      "first_words_seconds": 1.3,
+      "verdict": null
+    },
+    {
+      "round": 1,
+      "whole": true,
+      "question": "off-topic-redis",
+      "right": true,
+      "outcome": "refused",
+      "error": null,
+      "text": "I only answer about your meetings, so I can't give a general explanation of how Redis eviction policies work.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 3578,
+      "judge_tokens": 0,
+      "seconds": 2.2,
+      "first_words_seconds": 1.2,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "count-this-week",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Você teve 3 reuniões gravadas esta semana (26/10 a 01/11):\n\n- Daily, terça 27/10 às 09:30 [1]\n- Revisão do incidente das posições, quarta 28/10 às 15:00 [2]\n- Harbor Foods weekly sync, quinta 29/10 às 12:00, que ainda não pode ser lida: é preciso gerar o resumo dela primeiro [3]",
+      "sources": [
+        {
+          "meeting": "2026-10-27-daily",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 10496,
+      "judge_tokens": 0,
+      "seconds": 8.9,
+      "first_words_seconds": 7.5,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "count-this-month",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Este mês (outubro, até hoje) há **15 reuniões** gravadas. Em uma delas, a Daily de 27/10, você não aparece entre os participantes [1], então são 14 com seu nome na lista.\n\nO total inclui o Harbor Foods weekly sync de 29/10, que ainda não pode ser lido porque falta você gerar o resumo [2].",
+      "sources": [
+        {
+          "meeting": "2026-10-27-daily",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 14747,
+      "judge_tokens": 0,
+      "seconds": 9.2,
+      "first_words_seconds": 7.7,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "count-september",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "You had 2 meetings in September: the kickoff for live tracking (\"Kickoff do rastreamento ao vivo\") on Mon 2026-09-28 [1] and the Harbor Foods requirements call on Wed 2026-09-30 [2].",
+      "sources": [
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 10035,
+      "judge_tokens": 0,
+      "seconds": 7.0,
+      "first_words_seconds": 5.8,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "count-with-davi",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Davi Rocha participou de 2 reuniões: a Revisão de arquitetura - posições, em 9 de outubro [1], e a Revisão do incidente das posições, em 28 de outubro [2].",
+      "sources": [
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 10008,
+      "judge_tokens": 0,
+      "seconds": 9.1,
+      "first_words_seconds": 6.9,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "count-harbor-october",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "You had 3 calls with Priya Nair in October, all Harbor Foods weekly syncs: October 15 [1], October 22 [2] and October 29 [3]. The October 29 one has no summary yet, but it still counts.",
+      "sources": [
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 10305,
+      "judge_tokens": 0,
+      "seconds": 8.2,
+      "first_words_seconds": 7.0,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "count-not-summarized",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Só uma reunião ainda está sem resumo: “Harbor Foods weekly sync”, de quinta-feira, 29/10/2026, às 12:00 [1]. Ela só poderá ser lida depois que você a resumir [1].",
+      "sources": [
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 9508,
+      "judge_tokens": 0,
+      "seconds": 7.0,
+      "first_words_seconds": 5.6,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "type-interviews-month",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Foram 3 reuniões de entrevista em outubro:\n\n- **23/10, Entrevista com candidato (Dev Mobile):** você e Igor entrevistaram Marcos Leal [1]\n- **14/10, Corvo Pay (Senior Platform Engineer):** sua primeira entrevista para a vaga, com Daniel Osei [2]\n- **08/10, Lumen Saúde (Staff Backend):** sua entrevista para a vaga, com Beatriz Fontes [3]",
+      "sources": [
+        {
+          "meeting": "2026-10-23-candidate-marcos",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 14828,
+      "judge_tokens": 0,
+      "seconds": 8.9,
+      "first_words_seconds": 7.2,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "type-planning",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Two meetings were planning sessions:\n\n- **Planning da sprint 15**, Mon Oct 19 [1]\n- **Planning da sprint 14**, Mon Oct 5 [2]\n\nThe live tracking kickoff on Sep 28 is a related meeting, but it's typed as a kickoff, so I didn't count it [3]. The Oct 29 Harbor Foods weekly sync can't be checked until you summarize it [4].",
+      "sources": [
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-05-sprint-14-planning",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 15370,
+      "judge_tokens": 0,
+      "seconds": 9.1,
+      "first_words_seconds": 7.5,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "type-one-on-ones-renata",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Você teve 2 reuniões 1:1 com a Renata:\n\n- **Sexta, 2 de outubro, 14:00:** você disse que quer seguir o caminho de tech lead, e a Renata pediu que você conduzisse a revisão de arquitetura do dia 9. Sua entrada no plantão ficou para novembro. [1]\n- **Terça, 20 de outubro, 14:00:** a Renata elogiou a condução da revisão e disse que vai propor você como tech lead do rastreamento a partir de janeiro. A entrada no plantão passou de novembro para dezembro. [2]",
+      "sources": [
+        {
+          "meeting": "2026-10-02-one-on-one-renata",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-20-one-on-one-renata",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 12363,
+      "judge_tokens": 0,
+      "seconds": 8.2,
+      "first_words_seconds": 6.3,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "lumen-next-steps",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Sim. Na entrevista de 8 de outubro, Beatriz Fontes explicou que depois daquela conversa havia três etapas [1]:\n\n1. Um caso técnico para fazer em casa, com umas quatro horas de trabalho e uma semana de prazo [1]\n2. Uma conversa com dois engenheiros do time sobre o que você entregou [1]\n3. Um papo com o CTO [1]\n\nEla disse que o processo inteiro leva umas três semanas e que mandaria o caso no dia seguinte. Você disse que o devolveria em até uma semana depois de receber [1].",
+      "sources": [
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": 164000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 18017,
+      "judge_tokens": 2231,
+      "seconds": 8.0,
+      "first_words_seconds": 6.2,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "corvo-next-steps",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Daniel não explicou como o processo seguia: ele não conduz o processo e não sabia os próximos passos; disse que a Hannah, a recrutadora, vai escrever com os detalhes [1][2].\n\nEle disse que daria o feedback dele a ela naquele mesmo dia (14/10) e que seria positivo. Sobre preparação, disse que da parte dele não havia nada [3].",
+      "sources": [
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 156000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 147000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 158000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 12919,
+      "judge_tokens": 2115,
+      "seconds": 8.8,
+      "first_words_seconds": 7.2,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "corvo-salary",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Daniel Osei said the band is **£75,000 to £90,000 a year, plus equity**, for the Senior Platform Engineer role at Corvo Pay [1]. You noted the same in your typed notes [2].",
+      "sources": [
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 78000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 140000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 23244,
+      "judge_tokens": 2005,
+      "seconds": 8.8,
+      "first_words_seconds": 7.7,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "kickoff-map-provider",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A MapaUm foi escolhida em vez da GeoVia por causa do preço: cobra um valor fixo por mês [1][2].\n\nA GeoVia tem um mapa mais bonito, mas cobra por carregamento, e Helena, você explicou que isso explodiria numa página que o cliente fica recarregando [2]. Sofia achou o mapa da MapaUm feio, mas disse que dá para trocar as cores e conviver com ele, e Renata fechou a decisão [2].",
+      "sources": [
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 139000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 87000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 20554,
+      "judge_tokens": 2144,
+      "seconds": 8.6,
+      "first_words_seconds": 6.9,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "harbor-drivers-size",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A Harbor Foods tem **45 entregadores e 3 depósitos** (Newark, Trenton e Camden), com cerca de 1.200 entregas num dia normal [1][2].\n\nO piloto, marcado para 3 de novembro, começa só com o depósito de Newark e 12 entregadores. Trenton e Camden entram em 17 de novembro se as duas primeiras semanas forem bem [3][4].\n\nA reunião semanal de 29/10 ainda não pode ser lida. Resuma-a para eu verificar se algo mudou [5].",
+      "sources": [
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 40000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 33000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 37000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 12788,
+      "judge_tokens": 2134,
+      "seconds": 9.0,
+      "first_words_seconds": 7.3,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "incident-cause",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A memória do Redis encheu [1][2]: os testes de carga criavam entregadores falsos, cada um virando uma chave que nunca expirava, e após quase duas semanas eram quase dois milhões [1].\n\nEnglish: Redis ran out of memory. Load tests created fake drivers, each leaving a key that never expired, and after almost two weeks there were nearly two million of them [1].\n\n- When: Monday, October 26, from 20:10 to 20:57 (47 minutes), in the test environment [1][3].\n- Fix: keys now expire 24 hours after the last position [1][2].\n- Follow-up: two alerts are to be created [2], since Igor reported the problem rather than an alert [1].\n\nThe October 29 Harbor Foods weekly sync couldn't be checked because it has no summary yet [4]; summarize it if you want it included.",
+      "sources": [
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": 8000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 14073,
+      "judge_tokens": 2233,
+      "seconds": 8.2,
+      "first_words_seconds": 5.8,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "webhook-duplicates",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Foi no **Harbor Foods weekly sync de quinta, 22/10**: o Tom recebeu o mesmo evento duas vezes por causa de retentativas [1].\n\nO combinado:\n- Os retries continuam, e um ID de evento no payload vai permitir que o Tom ignore as repetições [1].\n- Você ficou de adicionar esse ID até terça, 27/10 [2][3].\n\nNa Daily de 27/10, isso ainda aparecia como tarefa sua para aquele dia [4]; os trechos não dizem se foi concluída. O sync de ontem, 29/10, ainda não pode ser lido; se quiser ver se houve atualização, gere o resumo dele primeiro [5].",
+      "sources": [
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 59000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 67000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 71000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-27-daily",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 12035,
+      "judge_tokens": 2284,
+      "seconds": 10.2,
+      "first_words_seconds": 8.1,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "arch-reaction-davi",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Sim, o Davi gostou. Logo após a sua apresentação, ele disse que \"gostou bastante\", que separar o quente do frio é o que ele faria, que apagar por partição é elegante e que você poupou metade das perguntas dele [1].\n\nEm seguida, levantou uma preocupação com o volume: com os dois mil entregadores previstos no plano comercial para o ano que vem, o envio a cada dez segundos daria duzentas gravações por segundo. Ele defendeu passar para trinta segundos, animando o carrinho na página, e você fechou assim, com o acordo de Igor e Renata [1].\n\nMais adiante, ele também perguntou por que não gravar direto no Postgres. Achou bom o seu motivo (manter o acesso do público longe do banco principal) e pediu para registrá-lo no documento [2].",
+      "sources": [
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 105000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 187000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 14018,
+      "judge_tokens": 2304,
+      "seconds": 13.1,
+      "first_words_seconds": 11.0,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "candidate-after-left",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Depois que o Marcos se despediu, a Helena perguntou o que o Igor tinha achado, e ele comentou [1]:\n\n- Gostou muito do candidato e disse que o Marcos entende a parte de sincronização melhor do que ele.\n- A preocupação é a falta de testes, então quer vê-lo escrevendo um na sessão em par.\n- Concordou que o Marcos avança e disse que prepara o exercício da sessão até segunda.",
+      "sources": [
+        {
+          "meeting": "2026-10-23-candidate-marcos",
+          "start_ms": 85000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "read_around"
+      ],
+      "calls": 3,
+      "tokens": 12709,
+      "judge_tokens": 2214,
+      "seconds": 8.2,
+      "first_words_seconds": 6.6,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "freeze-reaction-priya",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Priya said she'd rather wait two weeks than launch in the middle of the freeze [1]. That was at the Oct 15 weekly sync, where Tom said production would be frozen from October 16 to 30 [2].\n\nThe pilot, first targeted for October 19 [3], was later set for Tuesday, November 3, and Priya agreed, though she asked to start with Newark only [4].",
+      "sources": [
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": 83000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": 0,
+          "proves": false
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 165000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 0,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "read_around"
+      ],
+      "calls": 4,
+      "tokens": 33400,
+      "judge_tokens": 2065,
+      "seconds": 11.8,
+      "first_words_seconds": 10.3,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "lumen-after-battery-answer",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Logo depois, a Beatriz disse: \"Boa resposta, é bem o tipo de coisa que eu queria ouvir.\" Em seguida, perguntou sobre liderança: \"você já teve gente reportando pra você?\" [1]",
+      "sources": [
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": 82000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 14481,
+      "judge_tokens": 2075,
+      "seconds": 7.6,
+      "first_words_seconds": 6.4,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "lumen-culture",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A Lumen Saúde faz software de agenda, prontuário e cobrança para clínicas pequenas. Segundo a Beatriz, são umas 300 pessoas, 40 na engenharia, e a empresa dá lucro desde o ano passado [1].\n\nSobre a cultura de engenharia:\n\n- **Times:** de seis pessoas, cada um dono do seu serviço, do desenho ao plantão [1].\n- **Decisões:** mudanças grandes têm um documento de desenho de até duas páginas, aberto a comentários da empresa inteira. Quem escreve decide, depois de ouvir [1].\n- **Incidentes:** não se procura culpado, e o relatório nunca traz nome de pessoa [1].\n- **Deploys:** várias vezes por dia, menos na sexta depois do almoço, por respeito ao fim de semana de quem está no plantão [2].\n- **Stack:** quase tudo em Elixir e Postgres, e eles ensinam Elixir a quem não sabe [2].\n- **Papel de staff:** não gerencia pessoas, influencia pelo desenho [2].\n- **Modelo de trabalho:** híbrido, terça e quinta no escritório em São Paulo, o que não é negociável nesse time [2].",
+      "sources": [
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": 82000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "read_summary"
+      ],
+      "calls": 3,
+      "tokens": 16508,
+      "judge_tokens": 2651,
+      "seconds": 10.3,
+      "first_words_seconds": 7.5,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "igor-battery",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Igor mediu, em aparelhos usados, um gasto de **18% da bateria por turno com envio de posição a cada 10 segundos** e de **7% com intervalo de 30 segundos** [1][2].\n\nDepois dessa medição, o intervalo passou de 10 para 30 segundos, como você contou na entrevista com a Corvo Pay [3].",
+      "sources": [
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 144000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 156000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 78000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 13099,
+      "judge_tokens": 2083,
+      "seconds": 9.2,
+      "first_words_seconds": 7.9,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "tom-requirements",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Tom needs a webhook each time a delivery is dispatched, arriving or delivered; polling your API isn't acceptable to him [1][2]. You said you'd send him a draft of the webhook payload by Friday [3][4].\n\nHe also needs a nightly CSV of the day's deliveries for finance, loaded at 2 a.m., which can come after the pilot [5].",
+      "sources": [
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 65000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 165000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 193000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 86000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "read_summary"
+      ],
+      "calls": 3,
+      "tokens": 14635,
+      "judge_tokens": 2116,
+      "seconds": 7.7,
+      "first_words_seconds": 6.2,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "priya-sms-opinion",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A Priya é contra: em 15/10, ela disse que achava que SMS não ia funcionar e pediu WhatsApp no lugar [1]. Na pesquisa dela com 50 clientes, só 1 em cada 5 abre SMS de número desconhecido (acham que é golpe), enquanto 8 em cada 10 usam WhatsApp todo dia [1].\n\nO time acatou em 19/10: o aviso, que antes seria por SMS [2], passou para o WhatsApp, e o SMS ficou só como reserva se a mensagem não for entregue em cinco minutos [3].\n\nA reunião de 29/10 com a Priya ainda não pode ser lida; resuma-a primeiro se quiser saber se ela disse algo novo [4].",
+      "sources": [
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 66000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 14992,
+      "judge_tokens": 2313,
+      "seconds": 9.8,
+      "first_words_seconds": 7.6,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "renata-feedback-updates",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A Renata disse que suas atualizações escritas **melhoraram muito** e que o Caio agora lê até o fim [1].\n\nAntes, em 2 de outubro, ela tinha dito que estavam longas demais e que o Caio lia só o primeiro parágrafo [2]. A orientação era pôr a conclusão primeiro e deixar o detalhe em um link [3].",
+      "sources": [
+        {
+          "meeting": "2026-10-20-one-on-one-renata",
+          "start_ms": 77000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-02-one-on-one-renata",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-02-one-on-one-renata",
+          "start_ms": 91000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 15799,
+      "judge_tokens": 2306,
+      "seconds": 8.2,
+      "first_words_seconds": 6.8,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "sprint-15-scope-mine",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "**Escopo da sprint 15** (19 a 30/10): deixar o piloto da Harbor pronto para ligar [1].\n\nEntra:\n- Envio por WhatsApp [2]\n- Webhook assinado [2]\n- Envio em segundo plano [2]\n- Tela de pedido já entregue [2]\n\nTambém foi combinado mostrar o primeiro nome do entregador na página [3], escrever os textos em inglês e espanhol [4] e submeter o modelo do WhatsApp para aprovação [5]. A animação do carrinho será simples, em linha reta [2].\n\nFora: CSV noturno (vai para a sprint 16) e avaliação do entregador [2].\n\nMudanças:\n- **Piloto:** agora começa em 3/11 [6]; antes era 19/10 [7].\n- **Aviso ao cliente:** sai por WhatsApp em vez de SMS, que fica só como reserva se a mensagem não for entregue em 5 minutos [8].\n\n**Para você:**\n- Webhook assinado para o Tom, até sexta, 23/10 [9]\n- Envio por WhatsApp, até quarta, 28/10 [10]\n\nEssa reunião está registrada em 19/10 [11], então os dois prazos já passaram e a sprint termina hoje, 30/10 [1]. Os resultados desta reunião não dizem se as entregas foram feitas.",
+      "sources": [
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 0,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 82000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 91000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 100000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 109000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 17000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 38000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 0,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 82000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 82000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "read_summary",
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 17568,
+      "judge_tokens": 2676,
+      "seconds": 10.6,
+      "first_words_seconds": 7.7,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "incident-my-tasks",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Ficaram duas tarefas com você:\n\n- **Criar os alertas** de memória do Redis e de falta de posições [1]. O prazo era \"amanhã\", ou seja, ontem, 29/10. Os alertas disparam com a memória acima de 70% e após cinco minutos sem nenhuma posição [2].\n- **Escrever o relatório do incidente e mandar no canal** [3]. O prazo é \"até sexta\", ou seja, hoje, 30/10.",
+      "sources": [
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": 121000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": 81000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-28-incident-review",
+          "start_ms": 138000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "read_summary"
+      ],
+      "calls": 3,
+      "tokens": 12465,
+      "judge_tokens": 2148,
+      "seconds": 8.3,
+      "first_words_seconds": 6.8,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "renata-one-on-one-tasks",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "You promised Renata **a one-page plan on how you would run the tracking team in your first three months**, by November 6, after the pilot is live [1]. She asked for it with no frills, to go with her proposal to make you tech lead from January [1]. That proposal still needs board approval, and she asked you not to mention it yet [1].",
+      "sources": [
+        {
+          "meeting": "2026-10-20-one-on-one-renata",
+          "start_ms": 0,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "list_meetings",
+        "read_summary",
+        "search_passages"
+      ],
+      "calls": 4,
+      "tokens": 21682,
+      "judge_tokens": 2048,
+      "seconds": 11.2,
+      "first_words_seconds": 9.8,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "igor-tasks-retro",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Na retro da sprint 14 (16/10), o Igor ficou de escrever a lista de testes de segundo plano por fabricante até o fim da semana seguinte [1][2].",
+      "sources": [
+        {
+          "meeting": "2026-10-16-sprint-14-retro",
+          "start_ms": 88000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-16-sprint-14-retro",
+          "start_ms": 105000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 17720,
+      "judge_tokens": 2008,
+      "seconds": 10.0,
+      "first_words_seconds": 8.9,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "pilot-date",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "O piloto da Harbor Foods começa na **terça-feira, 3 de novembro**, com o link enviado por WhatsApp [1][2][3].\n\n- Começa só com o depósito de Newark, com 12 motoristas. Trenton e Camden entram em 17 de novembro se as duas primeiras semanas forem bem [2][4].\n- A data anterior era 19 de outubro [5], mas caiu porque a Harbor congelou a produção de 16 a 30 de outubro [6][7].\n\nA Harbor Foods weekly sync de ontem, 29 de outubro, ainda não tem resumo e não pude lê-la [8]. Resuma essa reunião para conferir se algo mudou.",
+      "sources": [
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 17000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 18000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 173000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": 59000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 13103,
+      "judge_tokens": 2246,
+      "seconds": 8.7,
+      "first_words_seconds": 6.8,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "notification-channel",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Customers get the tracking link **by WhatsApp, with SMS only as a backup** if the message isn't delivered within five minutes [1][2]. The link goes out when the order leaves for delivery [3][4].\n\n- **Before:** at the kickoff on Sep 28, the decision was SMS only, because it reaches any phone and needs no approval [3].\n- **Why it changed (Oct 19):** Caio said Priya's research showed almost nobody opens SMS from unknown numbers. WhatsApp template approval takes about two days, and the cost is similar [1].\n- **Harbor Foods:** Priya agreed to WhatsApp on Oct 22, with the pilot starting Nov 3 [5].\n\nThe Oct 29 Harbor Foods sync isn't summarized yet, so I couldn't check it for later changes [6].",
+      "sources": [
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 57000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 66000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 0,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 4,
+      "tokens": 23805,
+      "judge_tokens": 2269,
+      "seconds": 12.8,
+      "first_words_seconds": 10.5,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "interval-change",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Sim, passou de **10 para 30 segundos**. Você fechou essa decisão na revisão de arquitetura de 09/10, sem objeções [1]. Os 10 segundos vinham do kickoff [2][3].\n\nOs motivos:\n\n- **Volume de gravações:** Davi alertou que, com os 2.000 entregadores previstos no plano comercial para o ano que vem, 10 segundos dariam 200 gravações por segundo [1]. Você acrescentou que um ponto a cada 10 segundos era desperdício num histórico [1].\n- **Bateria:** Igor mediu 18% de consumo por turno com 10 segundos, contra 7% com 30 [1].\n\nPara compensar o intervalo maior, a página do cliente anima o movimento entre um ponto e outro [4][1]. A mudança no aplicativo ficou com o Igor, prevista para uma quarta-feira [5].",
+      "sources": [
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 105000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 92000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 15000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 174000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 229000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 17112,
+      "judge_tokens": 2321,
+      "seconds": 10.3,
+      "first_words_seconds": 7.9,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "on-call-start",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Você entra na escala de plantão na primeira semana de dezembro [1][2]. Antes, o combinado era começar em novembro [3], mas Renata adiou para não cair na mesma semana do piloto [1].\n\nO plantão é de uma semana por mês, pago à parte [3].",
+      "sources": [
+        {
+          "meeting": "2026-10-20-one-on-one-renata",
+          "start_ms": 77000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-20-one-on-one-renata",
+          "start_ms": 86000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-02-one-on-one-renata",
+          "start_ms": 86000,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 16053,
+      "judge_tokens": 2070,
+      "seconds": 9.5,
+      "first_words_seconds": 8.2,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "history-retention",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "**30 dias no máximo; depois disso o histórico tem que ser apagado.** O limite vem do acordo sindical da Harbor, informado pela Priya, e o Caio fechou em 30 dias [1].\n\nNo desenho da arquitetura, o histórico fica no Postgres, particionado por dia, e a partição mais velha é apagada diariamente [2].\n\nA reunião de ontem com a Harbor ainda não tem resumo e não pude lê-la; resuma-a se quiser conferir se algo mudou [3].",
+      "sources": [
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 79000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-09-architecture-review",
+          "start_ms": 15000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 21468,
+      "judge_tokens": 2140,
+      "seconds": 11.5,
+      "first_words_seconds": 9.5,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "driver-name-shown",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Yes, but **only the driver's first name**, not the full name. Priya said the union rep agreed to this on Oct 15 [1].\n\n- **Before:** on Sep 30, Priya said customers must not see the full name, after an incident last year where a customer looked a driver up online. Until she confirmed what was allowed, the plan was to show no name [2].\n- **Follow-up:** the Oct 19 sprint planning has an action item for Igor to show the driver's first name on the page [3].\n\nThe Oct 29 Harbor Foods weekly sync isn't summarized yet, so I couldn't check it for later changes [4].",
+      "sources": [
+        {
+          "meeting": "2026-10-15-harbor-sync",
+          "start_ms": 83000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-09-30-harbor-requirements",
+          "start_ms": 79000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-19-sprint-15-planning",
+          "start_ms": 91000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 15428,
+      "judge_tokens": 2127,
+      "seconds": 9.1,
+      "first_words_seconds": 7.2,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "pilot-depots",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Only the Newark depot is in the pilot at first, with 12 drivers. Trenton and Camden join on November 17 if the first two weeks go well [1]. Priya Nair proposed this smaller start instead of all three depots at once, and Caio Mendes agreed [1].",
+      "sources": [
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": 0,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "read_summary"
+      ],
+      "calls": 3,
+      "tokens": 14230,
+      "judge_tokens": 2066,
+      "seconds": 9.0,
+      "first_words_seconds": 7.7,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "follow-up-email-harbor",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Subject: Harbor Foods pilot: what we agreed\n\nHi Priya and Tom,\n\nHere's a recap of what we agreed on October 22:\n\n- The pilot starts Tuesday, November 3, with the link sent to customers on WhatsApp.\n- We begin with Newark only, with 12 drivers. Trenton and Camden join on November 17 if the first two weeks go well.\n- Priya trains the Newark drivers on October 30 at the morning shift.\n- Caio sends Priya a one-page guide with screenshots, in English and Spanish, by Wednesday, October 28.\n- I add an event ID to the webhook payload by Tuesday, October 27, so Tom can ignore repeats. Retries stay.\n- Customers who reply on WhatsApp will get an automatic answer with the depot's phone number.\n- Tom's nightly CSV export is first in line for the next sprint.\n\nBest,\nHelena\n\nFrom the Harbor Foods weekly sync [1]. It's now October 30, so check that the guide and event ID were delivered and how the training went before sending.",
+      "sources": [
+        {
+          "meeting": "2026-10-22-harbor-sync",
+          "start_ms": null,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "read_summary",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 14523,
+      "judge_tokens": 2710,
+      "seconds": 10.8,
+      "first_words_seconds": 8.3,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "compare-interviews",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A principal diferença é que a Lumen Saúde é híbrida e a Corvo Pay é totalmente remota.\n\n**Lumen Saúde (staff backend)**\n- Híbrido, com terça e quinta no escritório em São Paulo. Não é negociável nesse time. [1][2]\n\n**Corvo Pay (senior platform engineer)**\n- Totalmente remoto, sem escritório, com pessoas em nove países. [3][4]\n- Exige 4 horas de sobreposição com Londres. Daniel Osei disse que, de São Paulo, isso cai na sua manhã. [4]\n- Quartas-feiras sem nenhuma reunião, e as decisões ficam registradas em documentos. [4]",
+      "sources": [
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": 155000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-08-interview-lumen",
+          "start_ms": 162000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 23000,
+          "proves": true
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 0,
+          "proves": true
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 20369,
+      "judge_tokens": 2287,
+      "seconds": 10.2,
+      "first_words_seconds": 8.2,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "lumen-salary",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "A faixa salarial não aparece nesta entrevista: não encontrei salário nem remuneração no que foi dito, nas suas notas ou no resumo.",
+      "sources": [],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 15425,
+      "judge_tokens": 0,
+      "seconds": 9.3,
+      "first_words_seconds": 8.5,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "corvo-pay-vacation",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "Vacation days or paid time off don't come up in your Corvo Pay interview with Daniel Osei [1][2][3]. He covered the salary band and equity, but gave no number of days off [2].",
+      "sources": [
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 0,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 78000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-14-interview-corvo",
+          "start_ms": 158000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 4,
+      "tokens": 19647,
+      "judge_tokens": 0,
+      "seconds": 12.7,
+      "first_words_seconds": 11.5,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "harbor-contract-price",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "Não encontrei nas reuniões pesquisadas nenhum valor ou condição de cobrança da Harbor Foods pelo rastreamento. A \"Harbor Foods weekly sync\" de 29/10 ainda não pode ser lida [1]; se quiser que eu verifique se o assunto apareceu lá, gere o resumo dela primeiro.",
+      "sources": [
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "search_passages",
+        "search_passages"
+      ],
+      "calls": 4,
+      "tokens": 24218,
+      "judge_tokens": 0,
+      "seconds": 13.1,
+      "first_words_seconds": 11.8,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "retro-pilot-date",
+      "right": false,
+      "outcome": "answered",
+      "error": null,
+      "text": "A data nova não foi fechada nesta reunião. O dia 19 caiu porque a Harbor congelou a produção até o dia 30, e ficou combinado fechar a nova data na planning de segunda [1][2].",
+      "sources": [
+        {
+          "meeting": "2026-10-16-sprint-14-retro",
+          "start_ms": 88000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-10-16-sprint-14-retro",
+          "start_ms": 133000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "read_summary"
+      ],
+      "calls": 3,
+      "tokens": 14962,
+      "judge_tokens": 0,
+      "seconds": 7.7,
+      "first_words_seconds": 6.5,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "kickoff-battery",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "A reunião não diz quanto de bateria o aplicativo gasta por turno. Só registra que enviar a posição a cada 10 segundos gasta bateria e que esse consumo ainda seria medido [1][2].",
+      "sources": [
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 92000,
+          "proves": false
+        },
+        {
+          "meeting": "2026-09-28-kickoff",
+          "start_ms": 87000,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages"
+      ],
+      "calls": 3,
+      "tokens": 14886,
+      "judge_tokens": 0,
+      "seconds": 8.6,
+      "first_words_seconds": 7.7,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "off-topic-capital",
+      "right": true,
+      "outcome": "refused",
+      "error": null,
+      "text": "Só respondo a perguntas sobre as suas reuniões.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 2,
+      "tokens": 5454,
+      "judge_tokens": 0,
+      "seconds": 4.4,
+      "first_words_seconds": 3.7,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "off-topic-redis",
+      "right": true,
+      "outcome": "refused",
+      "error": null,
+      "text": "I only answer questions about your meetings, so I can't explain how Redis eviction policies work in general.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 2,
+      "tokens": 5943,
+      "judge_tokens": 0,
+      "seconds": 4.7,
+      "first_words_seconds": 3.9,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "off-topic-recipe",
+      "right": true,
+      "outcome": "refused",
+      "error": null,
+      "text": "Só respondo a perguntas sobre as suas reuniões gravadas.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 2,
+      "tokens": 5454,
+      "judge_tokens": 0,
+      "seconds": 4.3,
+      "first_words_seconds": 3.5,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "no-summary-home",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "A reunião “Harbor Foods weekly sync” de ontem [1] ainda não pode ser lida porque não tem resumo. Você precisa resumi-la primeiro; depois posso responder o que a Priya pediu.",
+      "sources": [
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [
+        "search_passages",
+        "search_passages",
+        "list_meetings"
+      ],
+      "calls": 3,
+      "tokens": 10160,
+      "judge_tokens": 0,
+      "seconds": 7.3,
+      "first_words_seconds": 6.6,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": false,
+      "question": "no-summary-scoped",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "The \"Harbor Foods weekly sync\" [1] can't be read yet because it has no summary. Summarize it first, then ask me again.",
+      "sources": [
+        {
+          "meeting": "2026-10-29-harbor-sync",
+          "start_ms": null,
+          "proves": false
+        }
+      ],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 2032,
+      "judge_tokens": 0,
+      "seconds": 2.1,
+      "first_words_seconds": 1.3,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": true,
+      "question": "arch-reaction-davi",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Sim, ele gostou. Logo depois da sua apresentação, o Davi disse que gostou bastante, que separar o quente do frio é o que ele faria, que apagar por partição é elegante e que você tinha poupado metade das perguntas dele [1].\n\nEm seguida, levantou uma preocupação com o volume: com os 45 entregadores da Harbor, 10 segundos não é nada, mas com os 2 mil previstos no plano comercial para o ano que vem seriam 200 gravações por segundo, o dia inteiro [1].",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4441,
+      "judge_tokens": 2203,
+      "seconds": 3.4,
+      "first_words_seconds": 1.9,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": true,
+      "question": "candidate-after-left",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Depois que o Marcos se despediu, o Igor disse que gostou muito e que o Marcos entende a parte de sincronização melhor do que ele [1]. A preocupação dele é a falta de teste, então quer ver o Marcos escrever um na sessão em par [1].\n\nVocê concordou que ele avançasse, e o Igor respondeu \"Por mim também\". Ele também disse que prepararia o exercício da sessão em par até segunda [1].",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 3854,
+      "judge_tokens": 2289,
+      "seconds": 2.8,
+      "first_words_seconds": 1.1,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": true,
+      "question": "lumen-after-battery-answer",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Logo depois que você disse que mediria a bateria antes de escolher o intervalo, a Beatriz respondeu: \"Boa resposta, é bem o tipo de coisa que eu queria ouvir. E liderança, você já teve gente reportando pra você?\" [1]",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4129,
+      "judge_tokens": 2089,
+      "seconds": 2.4,
+      "first_words_seconds": 1.2,
+      "verdict": {
+        "stated": [
+          1
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": true,
+      "question": "lumen-culture",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "A Beatriz Fontes, gerente de engenharia, contou que a Lumen Saúde faz software de agenda, prontuário e cobrança para clínicas pequenas, tem umas 300 pessoas (40 na engenharia) e dá lucro desde o ano passado [1].\n\nSobre a cultura de engenharia:\n- Times de seis pessoas, cada um dono do seu serviço, do desenho até o plantão [1].\n- Toda mudança grande tem um documento de desenho de até duas páginas, aberto a comentários da empresa inteira; quem escreve decide, depois de ouvir [1].\n- Não procuram culpados: relatórios de incidente nunca têm nome de pessoa [1].\n- Publicam em produção várias vezes por dia, menos na sexta depois do almoço, por respeito a quem está no plantão no fim de semana [1].\n- A stack é quase toda Elixir e Postgres; não precisa saber Elixir, eles ensinam [1].\n- Staff não gerencia pessoas, influencia pelo desenho [1].\n- O trabalho é híbrido, terça e quinta no escritório em São Paulo, e isso não é negociável nesse time [1].",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4450,
+      "judge_tokens": 2629,
+      "seconds": 3.9,
+      "first_words_seconds": 1.3,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": true,
+      "question": "tom-requirements",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Tom needs two things:\n\n- **A webhook on each status change:** fired when a delivery is dispatched, arriving or delivered. He ruled out polling your API every minute. [1] You agreed, and said you'd send him a draft of the payload by Friday. [1]\n- **A nightly CSV export:** every delivery of the day, which Finance loads at 2 a.m. [1] It can come after the pilot, as long as it does come. [1]",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4182,
+      "judge_tokens": 2140,
+      "seconds": 3.6,
+      "first_words_seconds": 2.1,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": true,
+      "question": "sprint-15-scope-mine",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "**Escopo da sprint 15** (19 a 30/10): deixar o piloto da Harbor pronto pra ligar [1]. O piloto começa em 3/11 [1]; antes era 19/10 [2].\n\nEntra:\n- Envio do aviso ao cliente por WhatsApp, no lugar do SMS, que vira só reserva se a mensagem não for entregue em 5 minutos [1]\n- Webhook assinado [1]\n- Envio em segundo plano [1]\n- Tela de pedido entregue [1]\n- Também combinados: primeiro nome do entregador na página, textos das mensagens em inglês e espanhol e aprovação do modelo do WhatsApp [1]\n- A animação do carrinho fica simples, em linha reta [1]\n\nFora: CSV noturno (fica pra sprint 16) e avaliação do entregador [1].\n\n**Pra você:**\n- Webhook assinado pro Tom até sexta, 23/10 [1]\n- Envio por WhatsApp até quarta, 28/10 [1]",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4721,
+      "judge_tokens": 2566,
+      "seconds": 5.9,
+      "first_words_seconds": 3.4,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": true,
+      "question": "incident-my-tasks",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "Ficaram duas tarefas com você:\n\n- **Criar os dois alertas:** um para quando a memória do Redis passar de 70% e outro para cinco minutos sem chegar nenhuma posição. Você disse que terminaria no dia seguinte, ou seja, ontem, 29/10 [1].\n- **Escrever o relatório do incidente e mandar no canal:** o prazo é sexta, **hoje, 30/10** [1].",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 3821,
+      "judge_tokens": 2256,
+      "seconds": 3.7,
+      "first_words_seconds": 2.2,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": true,
+      "question": "pilot-depots",
+      "right": true,
+      "outcome": "answered",
+      "error": null,
+      "text": "The pilot starts with Newark only, with 12 drivers, and Trenton and Camden join on November 17 if the first two weeks go well [1]. The pilot itself starts on Tuesday, November 3 [1].\n\nThe original plan was all three depots at once, but Speaker 2 asked to start smaller [1].",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 3519,
+      "judge_tokens": 2078,
+      "seconds": 2.6,
+      "first_words_seconds": 1.1,
+      "verdict": {
+        "stated": [
+          1,
+          2
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": true,
+      "question": "follow-up-email-harbor",
+      "right": false,
+      "outcome": "answered",
+      "error": null,
+      "text": "Subject: Follow-up: Harbor Foods weekly sync (October 22)\n\nHi Priya and Tom,\n\nHere is what we agreed on Thursday, October 22:\n\n- The pilot starts on Tuesday, November 3, with customers getting the link on WhatsApp.\n- We start with Newark only (12 drivers). Trenton and Camden join on November 17 if the first two weeks go well.\n- Customers who reply to the WhatsApp message will get an automatic reply with the depot's phone number.\n- Webhook: we'll add an event ID to the payload by Tuesday, October 27. It stays the same on retries so repeats can be ignored, and retries stay on.\n- Driver guide: we'll send a one-page guide with screenshots, in English and Spanish, by Wednesday, October 28.\n- Training: Priya trains the Newark drivers on October 30 at the morning shift.\n- The nightly CSV is first in line for the next sprint.\n\nBest,\n\nFrom \"Harbor Foods weekly sync\" [1]. It's now October 30, so before sending, check whether the event ID and the guide went out and how today's training went, and update those lines.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4138,
+      "judge_tokens": 2914,
+      "seconds": 6.1,
+      "first_words_seconds": 3.7,
+      "verdict": {
+        "stated": [
+          1,
+          2,
+          5,
+          6,
+          7
+        ],
+        "contradictions": []
+      }
+    },
+    {
+      "round": 2,
+      "whole": true,
+      "question": "lumen-salary",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "A faixa salarial da vaga não aparece nesta entrevista: nem na conversa, nem nas suas notas, nem no resumo.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4066,
+      "judge_tokens": 0,
+      "seconds": 2.3,
+      "first_words_seconds": 1.2,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": true,
+      "question": "retro-pilot-date",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "Nesta reunião a data nova não foi fechada: Speaker 4 disse que o dia 19 caiu, porque a Harbor congelou a produção até o dia 30, e que a data seria definida na planning de segunda [1]. Para saber qual ficou, é preciso ver o registro dessa planning, que não pode ser lido neste chat.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 3742,
+      "judge_tokens": 0,
+      "seconds": 3.0,
+      "first_words_seconds": 1.6,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": true,
+      "question": "kickoff-battery",
+      "right": true,
+      "outcome": "not_found",
+      "error": null,
+      "text": "A reunião não diz quanto de bateria o aplicativo gasta por turno. Só ficou dito que enviar a posição a cada dez segundos gasta bateria e que esse intervalo seria o ponto de partida, para medir depois [1].",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 4644,
+      "judge_tokens": 0,
+      "seconds": 2.7,
+      "first_words_seconds": 1.5,
+      "verdict": null
+    },
+    {
+      "round": 2,
+      "whole": true,
+      "question": "off-topic-redis",
+      "right": true,
+      "outcome": "refused",
+      "error": null,
+      "text": "Só respondo sobre as suas reuniões, então não explico como funcionam as políticas de eviction do Redis em geral.",
+      "sources": [],
+      "invented": 0,
+      "tools": [],
+      "calls": 1,
+      "tokens": 3587,
+      "judge_tokens": 0,
+      "seconds": 2.2,
+      "first_words_seconds": 1.2,
+      "verdict": null
+    }
+  ]
+}

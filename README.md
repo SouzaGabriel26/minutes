@@ -679,18 +679,50 @@ reading, the mean of 1 / place (MRR), and every fact that is not in the first 10
 questions with facts count; the others are about counting, listing or refusing. `--model
 qwen3-embedding-0.6b` compares the other model, once [its
 file](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF) (`Qwen3-Embedding-0.6B-Q8_0.gguf`) is
-next to the other models. It is reported, not gated.
+next to the other models. On its own it only reports; `minutes eval` gates it.
+
+**Measure the chat's answers.** `minutes eval answers` asks the real chat the library's 48
+questions, one at a time, and scores what it says. **It spends your Claude subscription:** about 200
+calls and 860,000 tokens a round.
+
+```bash
+uv run --directory backend minutes eval answers pilot-date corvo-salary       # a few questions, by id
+uv run --directory backend minutes eval answers --max-tokens 1000000          # every question once, with a limit
+uv run --directory backend minutes eval answers --rounds 2 --judge-model claude-opus-5-5 --save   # a new baseline
+```
+
+A run that stops (the plan's limit, `--max-tokens`, Ctrl-C) goes on from where it was when it is
+started again with the same code and models; `--restart` forgets it. `--max-tokens` limits what one
+start spends, so the same command again spends up to as much again. The scores:
+
+| Score | What it is | Checked by |
+|---|---|---|
+| right | answers about facts with every expected fact and nothing against them | an LLM judge, which gets the expected facts and never the meetings |
+| facts | expected facts said, of all of them | the same judge |
+| counts | "how many" with the exact number (the meetings cited, when it says none); "which" with the right meetings cited, and others only when it gives the right total, since it may cite one to say it does not count | code |
+| refused | off-topic questions refused | code |
+| not found | questions the meetings do not answer, and said so; when the meeting has no summary yet, citing it too | code |
+| cit. valid | citations the model wrote that point at something a tool returned (the chat hides the others) | code |
+| cit. proves | answers about facts with a citation that opens a passage proving one (for a text to write, one of the right meeting) | code |
+
+The tools used per question (mean), and the seconds to the first words, the seconds to the end and
+the tokens (medians) are reported next to them. The questions asked inside a meeting are also
+answered with the whole meeting in the prompt and no search, to compare. The judge does not see the
+meetings, so it cannot tell whether an extra detail is invented, only whether it goes against the
+expected answer.
 
 **Measure a change.** The evals score every fixture and compare with
 `evals/baselines/`. Run them before and after a backend change:
 
 ```bash
 uv run --directory backend minutes fixtures render              # once: all fixtures, both variants
-uv run --directory backend minutes eval --repeats 2             # transcription and summary, gated on evals/thresholds.toml
+uv run --directory backend minutes eval --repeats 2             # everything, gated on evals/thresholds.toml
+uv run --directory backend minutes eval --no-chat --repeats 2   # only transcription and summary
 uv run --directory backend minutes eval transcription           # WER and speaker accuracy, 3 runs each
 uv run --directory backend minutes eval summary --repeats 2     # action items, gated by quote and owner
 uv run --directory backend minutes eval summary --repeats 2 --transcripts fixtures/rendered/eval/headset  # on the real transcripts
 uv run --directory backend minutes eval retrieval               # search: right passages found, no LLM
+uv run --directory backend minutes eval answers                 # the chat: about 860,000 tokens
 uv run --directory backend pytest -m e2e                         # opt-in end-to-end tests (minutes)
 ```
 
@@ -705,27 +737,31 @@ Today's baselines:
 | Summary action items, on real headset transcripts | judge 0.96 / 0.96 (54 / 56); by quote and owner 0.90 / 0.89 |
 | Speaker names, on real headset transcripts | accuracy 0.97, precision 1.00 (28 / 29 labels) |
 | Search, facts in the first 5 / 8 / 10 chunks (70 facts, measured on Linux) | 0.89 / 0.93 / 0.97 |
+| The chat's answers (48 questions, 2 rounds, Sonnet, judged by Opus) | right 100%, counts 100%, refused 100%, not found 86%, citations valid 100% |
+| The chat's cost per question (medians) | 7.5 s to the first words, 9 s in all, 14,700 tokens |
 
 `minutes eval` runs the transcription eval, then the summary eval on ideal transcripts and on the
-headset transcripts it just made, and checks every metric in `evals/thresholds.toml` against its
-baseline (within the measured tolerance) and an absolute floor. It writes
-`evals/runs/eval/report.md` (a table of metric, baseline, now, change and status, then the failures
-per case) and `results.json`, prints the report, and exits 1 when a gated metric fails or a step
-fails. The summary is gated on the match by quote and owner; the LLM judge and the time are
-reported, not gated. It never writes a baseline: re-baseline with the parts' `--save`.
-`--no-summary` skips the summary eval (no `claude -p` calls).
+headset transcripts it just made, then search and the chat's answers. It checks every metric in
+`evals/thresholds.toml` against its baseline (within the measured tolerance) and an absolute floor,
+and writes `evals/runs/eval/report.md` (a table of metric, baseline, now, change and status, then
+the failures per case) and `results.json`, prints the report, and exits 1 when a gated metric fails
+or a step fails. The summary is gated on the match by quote and owner; the LLM judge and the time
+are reported, not gated. It never writes a baseline: re-baseline with the parts' `--save`.
+`--no-summary` skips the summary eval and `--no-chat` search and the answers; with both, nothing
+calls `claude -p`.
 
 **The gate in CI** (`.github/workflows/evals.yml`) runs on pull requests from `release/*` into
 `main`, on a pull request with the `eval` label (from its next push: adding the label starts no
 run), and by hand (Actions > Evals > Run workflow, on any branch). CI runs no eval: Whisper on a
-GitHub runner is more than 20x slower than on a Mac, and the summary's `claude -p` runs on your
-Claude subscription, with no API key and no secret in the repository. So both evals run on a Mac
-with `minutes eval --record`, and CI only checks the committed result, in seconds and for free.
-For each eval whose critical files the pull request changed (`minutes eval affected`, with the
-critical paths of each eval in `backend/src/minutes/evals/critical.py`; a transcription change counts for the summary too, which reads its transcripts), `minutes eval
-check-recorded --eval transcription|summary` passes only if `evals/results/latest.json` holds a
-passing run of that eval on those files as they are now (it compares a fingerprint of their
-content). To make one, on a Mac with the changes committed:
+GitHub runner is more than 20x slower than on a Mac, and the `claude -p` of the summary and of the
+chat runs on your Claude subscription, with no API key and no secret in the repository. So the evals
+run on a Mac with `minutes eval --record`, and CI only checks the committed result, in seconds and
+for free. For each eval whose critical files the pull request changed (`minutes eval affected`, with
+the critical paths of each eval in `backend/src/minutes/evals/critical.py`; a transcription change
+counts for the summary too, which reads its transcripts), `minutes eval check-recorded --eval
+transcription|summary|retrieval|answers` passes only if `evals/results/latest.json` holds a passing
+run of that eval on those files as they are now (it compares a fingerprint of their content). To
+make one, on a Mac with the changes committed:
 
 ```bash
 export ANTHROPIC_MODEL=claude-opus-5-5   # the model the summary baselines were saved with
@@ -733,13 +769,15 @@ uv run --directory backend minutes eval --record --repeats 2 --judge-model claud
 git add evals/results/latest.json evals/transcripts && git commit -m "chore: record the eval run"
 ```
 
-`--record` runs both evals in full (about an hour for the transcription, plus 2 summaries per
-fixture and source), records a verdict per eval, and refuses a run it could not vouch for: critical
-files not committed or changed during the run, renderings that are not the committed fixtures, or
-a non-default `--rendered`, `--thresholds` or `--report-dir`. Save summary baselines with the same
-`ANTHROPIC_MODEL`, since the gate reads another model as a quality change. It also keeps the
-headset transcripts it made in `evals/transcripts/`: `minutes eval --no-transcription` summarizes
-those instead of transcribing, a quicker local loop while working on the summary (it cannot be
+`--record` runs every eval in full: about an hour for the transcription, 2 summaries per fixture and
+source, and a round of the chat. To record only what a change needs, add `--no-chat`, or
+`--no-transcription --no-summary` for a change to search or the chat: the evals left out keep the
+result they had. It records a verdict per eval, and refuses a run it could not vouch for: critical
+files not committed or changed during the run, renderings that are not the committed fixtures, or a
+non-default `--rendered`, `--thresholds` or `--report-dir`. Save summary baselines with the same
+`ANTHROPIC_MODEL`, since the gate reads another model as a quality change. It also keeps the headset
+transcripts it made in `evals/transcripts/`: `minutes eval --no-transcription` summarizes those
+instead of transcribing, a quicker local loop while working on the summary (that summary cannot be
 recorded). The git history of `latest.json` is the eval history: `minutes eval history` shows the
 gated metrics of the last recorded runs, one column per run.
 
@@ -841,7 +879,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt: one structured call (`summarizer.py`, schema in `formats/summary_json.py`), the quote check (`evidence.py`) and the Markdown rendering (`render.py`) |
 | `backend/src/minutes/rag/` | Search and questions over meetings (Phase 5, in progress): a meeting split into chunks of speech, notes, summary topics and action items, each with its metadata (`chunking.py`, `domain/chunk.py`); the meeting's type (`meeting_type.py`) and `minutes enrich` (`enrich_cli.py`), which `minutes summarize` ends with, and `minutes prepare`, which does it for every meeting; `minutes index` (`indexing.py`) and `minutes search` (`search.py`, `domain/search.py`), both in `cli.py`; `ports/embedder.py` and `adapters/llama_server.py` run the local embedding model, `ports/search_index.py` and `adapters/sqlite_index.py` are the index file; `minutes ask` (`chat_cli.py`): the LangGraph agent (`agent.py`), its prompts (`prompts.py`), its read-only tools and their scope (`tools.py`), the citation check (`citations.py`) and the wiring (`chat.py`), with `domain/chat.py` and `formats/agent_json.py` |
 | `backend/src/minutes/api.py` | `minutes serve`: the same agent over a local HTTP stream, for the app (`formats/chat_json.py` is what goes over it) |
-| `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: transcription and summary, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread; `minutes eval retrieval`: search scored on the question dataset, with no LLM call (`retrieval.py`, `retrieval_cli.py`, `retrieval_json.py`). Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
+| `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: transcription, summary, search and the chat's answers, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread; `minutes eval retrieval`: search scored on the question dataset, with no LLM call (`retrieval.py`, `retrieval_cli.py`, `retrieval_json.py`); `minutes eval answers`: the real chat asked the question dataset (`answers_run.py`), judged (`answer_judge.py`) and scored (`answers.py`, `answers_cli.py`, `answers_json.py`). Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
 | `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`), the clustering of voices across files (`linking.py`) and the second look at each line's voice (`check.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |

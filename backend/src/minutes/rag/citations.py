@@ -11,6 +11,8 @@ is, for the app to act on, and are not text.
 import re
 from collections.abc import Container
 
+from minutes.domain.chat import Outcome
+
 NOT_FOUND = "not_found"
 OFF_TOPIC = "off_topic"
 MARKS = frozenset({NOT_FOUND, OFF_TOPIC})
@@ -69,6 +71,12 @@ class CitationFilter:
             out.append(self._waiting[:opened])
             self._waiting = inside
         return self._shown("".join(out))
+
+    @property
+    def outcome(self) -> Outcome:
+        if OFF_TOPIC in self.marks:
+            return Outcome.REFUSED
+        return Outcome.NOT_FOUND if NOT_FOUND in self.marks else Outcome.ANSWERED
 
     def finish(self) -> str:
         """What was still waiting when the answer ended."""
