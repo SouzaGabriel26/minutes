@@ -276,7 +276,12 @@ struct ExchangeView: View {
     // MARK: - Sources
 
     private func meeting(_ source: ChatSource) -> Meeting? {
-        store.meetings.first { $0.folder.lastPathComponent == source.meetingId }
+        if let meeting = store.meetings.first(where: { $0.folder.lastPathComponent == source.meetingId }) { return meeting }
+        // Cited while it was recording: Stop then put the title in the folder's name, after
+        // the "2026-11-05 14h00" it starts with.
+        guard source.meetingId.wholeMatch(of: #/\d{4}-\d\d-\d\d \d\dh\d\d Meeting( \d+)?/#) != nil else { return nil }
+        let sameMinute = store.meetings.filter { $0.folder.lastPathComponent.hasPrefix(source.meetingId.prefix(16)) }
+        return sameMinute.count == 1 ? sameMinute[0] : nil
     }
 
     private func open(_ source: ChatSource) {
