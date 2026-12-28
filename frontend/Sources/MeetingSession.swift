@@ -33,7 +33,9 @@ final class MeetingSession: ObservableObject {
         case failed(String)
     }
 
-    @Published var title = ""
+    @Published var title = "" {
+        didSet { saveDetails() }
+    }
     @Published var language = TranscriptLanguage.auto {
         didSet { saveDetails() }
     }
@@ -81,6 +83,8 @@ final class MeetingSession: ObservableObject {
         } catch {
             mic.stop()
             system.stop()
+            // Made by this call, and with no meta.json nothing would ever list it.
+            try? FileManager.default.removeItem(at: folder)
             state = .failed(error.localizedDescription)
             return
         }
@@ -129,7 +133,7 @@ final class MeetingSession: ObservableObject {
     }
 
     private static func stamp(_ date: Date) -> String {
-        date.formatted(.iso8601.year().month().day().dateSeparator(.dash)) + " "
+        date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()) + " "
             + date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
                 .replacingOccurrences(of: ":", with: "h")
     }

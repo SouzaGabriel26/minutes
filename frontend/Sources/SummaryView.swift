@@ -8,6 +8,8 @@ struct SummaryView: View {
     let title: String
     /// A name or label → its transcript label, for its color.
     let speakers: [String: String]
+    /// The due dates it has, when they are known.
+    let dues: Set<String>?
 
     private struct Section {
         var heading: MarkdownView.Block?
@@ -76,7 +78,7 @@ struct SummaryView: View {
     }
 
     private func task(_ done: Bool, _ text: String) -> some View {
-        let task = ActionItem(text)
+        let task = ActionItem(text, dues: dues)
         return HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: done ? "checkmark.circle.fill" : "circle")
                 .foregroundStyle(.secondary)
@@ -108,13 +110,13 @@ struct SummaryView: View {
         var text: String
         var due: String?
 
-        init(_ line: String) {
+        init(_ line: String, dues: Set<String>?) {
             text = line
             if let dash = line.range(of: " — "), line.distance(from: line.startIndex, to: dash.lowerBound) <= 50 {
                 owner = String(line[..<dash.lowerBound]).replacingOccurrences(of: "**", with: "")
                 text = String(line[dash.upperBound...])
             }
-            if let match = text.firstMatch(of: #/ \(([^()]{1,40})\)$/#) {
+            if let match = text.firstMatch(of: #/ \(([^()]{1,40})\)$/#), dues?.contains(String(match.1)) ?? true {
                 due = String(match.1)
                 text = String(text[..<match.range.lowerBound])
             }

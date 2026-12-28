@@ -428,7 +428,7 @@ is named.
 
 ### 5. System health bar
 
-The health line at the bottom of the sidebar warns about conditions that make a Mac stutter during calls, along with how to fix them. While recording, thermal or memory pressure also shows in that line, and the live levels redraw less under serious or critical thermal throttling:
+The health line at the bottom of the sidebar warns about conditions that make a Mac stutter during calls, along with how to fix them. While recording, thermal or memory pressure also shows in that line and on the recording page, and the live levels redraw less under serious or critical thermal throttling:
 
 | Check | Warns when |
 |---|---|

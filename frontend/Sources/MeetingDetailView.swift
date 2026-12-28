@@ -20,6 +20,8 @@ final class DetailState: ObservableObject {
     @Published var hideUnnamed = false
     /// The transcript's turn to show: a chat's citation, or a moment clicked on this page.
     @Published var turn: Int?
+    /// Counts the clicks on a moment, so the same one twice scrolls twice.
+    @Published var jumps = 0
     /// "Copy" just worked.
     @Published var copied = false
     /// Not published: what the page reads while it is drawn.
@@ -96,7 +98,7 @@ struct MeetingDetailView: View {
                 .frame(maxWidth: .infinity)
             }
             .onAppear { show(state.turn, proxy) }
-            .onChange(of: state.turn) { show(state.turn, proxy) }
+            .onChange(of: state.jumps) { show(state.turn, proxy) }
         }
         .toolbar { toolbar }
         .task(id: [job == nil, meeting.hasTranscript, meeting.hasSummary]) { await glimpses.load(meeting) }
@@ -135,8 +137,8 @@ struct MeetingDetailView: View {
         let turn = Transcript.turn(at: Int(seconds * 1000), in: turns)
         state.search = ""
         state.tab = .transcript
-        state.turn = nil  // the same moment again is still a request to see it
-        DispatchQueue.main.async { state.turn = turn }
+        state.turn = turn
+        state.jumps += 1
     }
 
     // MARK: - Header
@@ -154,16 +156,13 @@ struct MeetingDetailView: View {
             }
             if let failure = store.failures[meeting.id] { failed(failure) }
             // The capsule shows it, except while it records another meeting.
-            if let job, store.recordingFolder != nil, hasTabContent { JobProgress(label: job).padding(.top, 4) }
-        }
-    }
-
-    /// Without it, the tab itself shows the job.
-    private var hasTabContent: Bool {
-        switch state.tab {
-        case .summary: meeting.hasSummary
-        case .transcript: meeting.hasTranscript
-        case .notes: true
+            if let job, store.recordingFolder != nil {
+                HStack(spacing: 12) {
+                    JobProgress(label: job)
+                    Button("Cancel") { store.cancel(meeting) }.buttonStyle(PillButtonStyle(height: 26))
+                }
+                .padding(.top, 4)
+            }
         }
     }
 
@@ -379,7 +378,7 @@ struct MeetingDetailView: View {
         switch state.tab {
         case .summary:
             if let summary = state.files.text("summary.md") {
-                SummaryView(markdown: summary, title: meeting.title, speakers: owners)
+                SummaryView(markdown: summary, title: meeting.title, speakers: owners, dues: dues)
             } else if let job {
                 working(job)
             } else if meeting.hasTranscript {
@@ -426,7 +425,16 @@ struct MeetingDetailView: View {
     }
 
     private func working(_ job: String) -> some View {
-        WorkingView(status: job, duration: meeting.duration)
+        WorkingView(status: job, duration: meeting.duration, isTranscribed: meeting.hasTranscript)
+    }
+
+    /// The due dates in summary.json, which tell one from other words in parentheses. nil for a
+    /// free-form summary, which has no such file.
+    private var dues: Set<String>? {
+        guard let text = state.files.text("summary.json"),
+              let file = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
+              let items = file["action_items"] as? [[String: Any]] else { return nil }
+        return Set(items.compactMap { $0["due"] as? String })
     }
 
     /// A name or label as the summary writes it → its transcript label.
