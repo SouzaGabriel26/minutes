@@ -420,36 +420,6 @@ struct MeetingDetailView: View {
     }
 }
 
-/// An icon, a title, a sentence and the action that fills the gap.
-struct EmptyState<Actions: View>: View {
-    let symbol: String
-    let title: String
-    let message: String
-    @ViewBuilder var actions: () -> Actions
-
-    var body: some View {
-        VStack(spacing: 10) {
-            Image(systemName: symbol)
-                .font(.system(size: 34, weight: .light))
-                .foregroundStyle(.tertiary)
-                .padding(.bottom, 4)
-            Text(title).font(.title3.weight(.semibold))
-            Text(message)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 380)
-            actions().padding(.top, 6)
-        }
-        .frame(maxWidth: .infinity, minHeight: 300)
-    }
-}
-
-extension EmptyState where Actions == EmptyView {
-    init(symbol: String, title: String, message: String) {
-        self.init(symbol: symbol, title: title, message: message) { EmptyView() }
-    }
-}
-
 /// A job's STATUS line, with a bar when the line counts steps ("Finding speech (3/12)").
 struct JobProgress: View {
     let label: String
