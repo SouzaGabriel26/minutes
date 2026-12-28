@@ -8,7 +8,7 @@
 
 ## 1. What Minutes is
 
-Minutes is a local-first meeting assistant (inspired by Granola). It records meetings, transcribes them locally without heavy CPU/RAM usage, and generates summaries. Today, summaries run through the user's local Claude subscription.
+Minutes is a local-first meeting assistant (inspired by Granola). It records meetings, transcribes them locally without heavy CPU/RAM usage, and generates summaries. Today, summaries and answers run through the user's local Claude subscription.
 
 **This is a learning and portfolio project, not a commercial product.** The goal is to build production-grade AI engineering skills and show them clearly. Specifically:
 - Python backend (FastAPI)
@@ -20,12 +20,12 @@ Minutes is a local-first meeting assistant (inspired by Granola). It records mee
 
 **Guiding principle:** depth over breadth. Each feature must be measurable (evals, metrics) and documented with its trade-offs. A strong README with architecture, eval numbers, and trade-offs is worth more than 10 extra features.
 
-## 2. Current state (as of 2026-12-22, Phases 1 to 4 done)
+## 2. Current state (as of 2026-12-28, Phases 1 to 5 done)
 
 The architecture doc is the "How it works" and "Project layout" sections of [README.md](README.md), and its "Development" section is how to set up, run a fixture and build the app. Agent rules start at [CLAUDE.md](CLAUDE.md), an index of the docs to read per task. Earlier product ideas, some of them already built, are in [docs/ideas.md](docs/ideas.md).
 
-- **Stack:** a native macOS app in Swift/SwiftUI (`frontend/`), built with `swiftc` and the Command Line Tools (no Xcode, no SwiftPM), and one Python 3.12 package managed by `uv` (`backend/`, the `minutes` CLI: Typer, Pydantic at the file boundaries, pytest, ruff). Recording stays pure Swift.
-- **App ↔ backend:** the app runs `minutes transcribe <folder>`, `minutes summarize <folder>` and `minutes enrich <folder>`, one process per job, and `minutes index` and `minutes prepare` for all the meetings, from a copy of the committed `backend/` that `frontend/build.sh` pins per commit in `~/Library/Application Support/Minutes/pipeline/`. The job contract (`STATUS` lines, error on the last line, SIGTERM to the process group with the meeting left consistent) is in [docs/contracts.md](docs/contracts.md).
+- **Stack:** a native macOS app in Swift/SwiftUI (`frontend/`), built with `swiftc` and the Command Line Tools (no Xcode, no SwiftPM), and one Python 3.12 package managed by `uv` (`backend/`, the `minutes` CLI: Typer, Pydantic at the file boundaries, LangGraph for the chat's agent, FastAPI for its local server, SQLite for the search index, pytest, ruff). Recording stays pure Swift.
+- **App ↔ backend:** the app runs `minutes transcribe <folder>`, `minutes summarize <folder>` and `minutes enrich <folder>`, one process per job, `minutes index` and `minutes prepare` for all the meetings, and `minutes serve` for the chat, from a copy of the committed `backend/` that `frontend/build.sh` pins per commit in `~/Library/Application Support/Minutes/pipeline/`. The job contract (`STATUS` lines, error on the last line, SIGTERM to the process group with the meeting left consistent) is in [docs/contracts.md](docs/contracts.md).
 - **Audio capture:** two separate channels. The microphone (`MicRecorder`, `AVAudioEngine`) is "You". The system audio (`SystemAudioRecorder`, a Core Audio process tap) is "Them". Both are written as 16 kHz mono WAV in files of about 5 minutes. Recording only writes audio; nothing is processed until the user clicks Transcribe.
 - **Transcription:** `minutes transcribe`, local, one meeting at a time, in `backend/src/minutes/`:
   1. Prepare the audio (`audio_prep/`): WAV header repair after a crash, and speexdsp echo removal on the mic channel.
@@ -33,7 +33,8 @@ The architecture doc is the "How it works" and "Project layout" sections of [REA
   3. Separate voices (`voices/`): `speech` (pyannote Community-1 on Core ML) on the "Them" channel, linked across files.
   4. Merge (`transcription/merge.py`): `transcript.md` on one timeline.
 - **Summary:** `minutes summarize` sends `notes.md` + `transcript.md` to one `claude -p` call through the `LLMProvider` port, with `scripts/summary-prompt.md` as the system prompt, and the `summary.json` schema, and logs model, tokens, cost, latency and how many quotes were found. It returns JSON whose items each quote a transcript line, checked in code (one correction call, then unsupported items are dropped); `summary.md` is rendered from it.
-- **Storage:** one folder per meeting in `recordings/<date> <title>/`, holding `meta.json`, `notes.md`, `transcript.md`, `summary.md`, `summary.json`, `speakers.json`, `process.log` and `audio/`, read and written through the `MeetingRepository` port. The audio is deleted after transcription unless "Keep audio" is on. There is no database.
+- **Questions (Phase 5):** Summarize ends by finding the meeting's type (one small LLM call) and updating the search index (chunks, local embeddings with EmbeddingGemma 2 on `llama-server`, vectors and exact words joined). A LangGraph agent (`rag/agent.py`) answers from the home screen, over every meeting, or from the panel inside one, with read-only tools, the scope held in code and citations checked in code. Every LLM step is a `claude -p` call. `minutes serve` streams the answers to the app and keeps the conversations.
+- **Storage:** one folder per meeting in `recordings/<date> <title>/`, holding `meta.json`, `notes.md`, `transcript.md`, `summary.md`, `summary.json`, `speakers.json`, `type.json`, `process.log` and `audio/`, read and written through the `MeetingRepository` port. The audio is deleted after transcription unless "Keep audio" is on. There is no database server: the search index is one SQLite file next to the meetings, which can be made again from the meetings, and each conversation is a JSON file in `.chats/`.
 - **Testable without real meetings:** ten synthetic fixtures (`fixtures/meetings/*/script.json`, with ground-truth action items) rendered with macOS `say`; four of them (#94: a noisy call line with packet loss, heavy overlap, a meeting of three audio files, ambiguous names) are in the baselines since 2026-12-17; `minutes run <fixture>` runs one end to end; `minutes eval` runs `minutes eval transcription`, `minutes eval summary`, `minutes eval retrieval` and `minutes eval answers` (the last two over the 17 synthetic meetings and 48 questions of `fixtures/library/`), gates them on `evals/thresholds.toml` against the committed baselines in `evals/baselines/`, and writes a report (on ten fixtures: WER 10.7%, speaker accuracy 90%, action items by the judge 0.95 / 1.00 on ideal transcripts and 0.96 / 0.96 on real headset transcripts, speaker names 0.97 accuracy and 1.00 precision; tables in the README).
 - **Evals in CI (Phase 4):** release pull requests into `main` are gated by `.github/workflows/evals.yml` on Linux: a recorded Mac run (`minutes eval --record`, `evals/results/latest.json`) must match by fingerprint the code that transcription, the summary, search or the chat's answers depend on and have passed. CI runs no eval and needs no API key. `--without` turns a pipeline or summary step off (ablation), `minutes eval history` shows the recorded runs over time, and the report ends with how well the speaker-name scores predict a right name.
 - **Known pain points:**
@@ -86,9 +87,11 @@ Status: done (#87 to #96, released in #107): `minutes eval` runs and gates both 
 
 ### Phase 5 — RAG: ask your meetings
 
-Semantic search and Q&A over all meetings, starting with the simplest retrieval that works.
+Search by meaning and by exact words, and questions answered with citations, over all meetings.
 
 PRD: [#26](https://github.com/SouzaGabriel26/minutes/issues/26)
+
+Status: done (#118 to #122 and #124 to #130). Only summarized meetings can be searched, by meaning and by exact words, and the agent answers from the home screen or inside a meeting, with citations that open the transcript. Baselines: 0.93 of the dataset's facts in search's first 8 passages (#122); over 48 questions asked twice, every answer about facts right, every count exact, every off-topic question refused and 86% of the unanswerable ones said to be not found, with a median of 7.5 s to the first words (#126). Search and the answers are now part of the release gate. Out after being measured: a sentence of context per chunk (#124) and one per meeting. After the phase: a second CLI, its detection and the choice in Settings (#123).
 
 ### Phase 6 — Cloud mode (optional per user)
 
