@@ -25,26 +25,16 @@ struct MenuBarContent: View {
     }
 }
 
-/// A waveform when idle; a red record symbol while recording. Menu bar images
-/// are templates (drawn in the menu bar's color) unless marked otherwise.
+/// The app's mark, on red while recording.
 struct MenuBarIcon: View {
     @ObservedObject var session: MeetingSession
 
     var body: some View {
-        if session.isRecording, let image = Self.recordingImage {
-            Image(nsImage: image)
-        } else {
-            Image(systemName: "waveform")
-        }
+        Image(nsImage: session.isRecording ? Self.recording : Self.idle)
     }
 
-    private static let recordingImage: NSImage? = {
-        let configuration = NSImage.SymbolConfiguration(paletteColors: [.systemRed])
-        let image = NSImage(systemSymbolName: "record.circle.fill", accessibilityDescription: "Recording")?
-            .withSymbolConfiguration(configuration)
-        image?.isTemplate = false
-        return image
-    }()
+    private static let idle = BrandMark.image(recording: false)
+    private static let recording = BrandMark.image(recording: true)
 }
 
 /// The Dock icon's menu and its recording badge.
