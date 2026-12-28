@@ -9,7 +9,7 @@ import logging
 import threading
 
 from minutes.domain.chat import Ask, ChatTurn, Digest, Moment, Role
-from minutes.domain.conversation import Compacted, Conversation, Exchange
+from minutes.domain.conversation import Compacted, Conversation, Exchange, Usage
 from minutes.ports.llm import LLMProvider, LLMRequest
 from minutes.rag import prompts
 from minutes.rag.citations import CitationFilter, replace_citations
@@ -57,6 +57,20 @@ def with_memory(question: str, conversation: Conversation) -> Ask:
     return Ask(question, conversation.meeting_id, tuple(turns), digest, left_out)
 
 
+def used(conversation: Conversation, spent: int) -> Usage:
+    """`conversation.usage` after `spent` more tokens, and with what is in it now."""
+    before = conversation.usage.spent_tokens if conversation.usage else 0
+    return Usage(context_tokens(conversation), LIMIT_TOKENS, before + spent)
+
+
+def context_tokens(conversation: Conversation) -> int:
+    """What the limit is about: the digest and the messages it does not cover."""
+    digest, pending = _split(conversation)
+    return (tokens(prompts.digest(digest)) if digest else 0) + sum(
+        _size(_turns(e)) for e in pending
+    )
+
+
 def compact(
     llm: LLMProvider,
     conversation: Conversation,
@@ -67,7 +81,7 @@ def compact(
     digest came out unusable. Raises `LLMError` and `LLMCancelled`."""
     digest, pending = _split(conversation)
     before = tokens(prompts.digest(digest)) if digest else 0
-    if before + sum(_size(_turns(e)) for e in pending) <= limit:
+    if context_tokens(conversation) <= limit:
         return None
     older: list[Exchange] = []
     size = 0

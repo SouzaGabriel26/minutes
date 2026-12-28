@@ -56,6 +56,33 @@ struct AskBar: View {
     }
 }
 
+/// Under the question field: how much of the conversation Claude reads, and what it spent.
+private struct UsageLine: View {
+    let usage: ChatUsage
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ProgressView(value: Double(min(usage.contextTokens, usage.contextLimit)), total: Double(usage.contextLimit))
+                .progressViewStyle(.linear)
+                .controlSize(.mini)
+                .frame(width: 70)
+            Text("Context \(Self.short(usage.contextTokens)) of \(Self.short(usage.contextLimit)) tokens")
+                .help("About how much of this chat goes to Claude with your next question. Past \(Self.short(usage.contextLimit)), older messages are summarized for Claude, all but the last 3 questions and answers. You still see everything.")
+            Spacer()
+            Text("\(Self.short(usage.spentTokens)) tokens used")
+                .help("Everything Claude read and wrote for this chat, searches included, as Claude Code counts it: \(usage.spentTokens.formatted()) tokens. Answers that were stopped or failed count only in part.")
+        }
+        .font(.caption)
+        .monospacedDigit()
+        .foregroundStyle(.secondary)
+    }
+
+    /// "4.1K"
+    private static func short(_ tokens: Int) -> String {
+        tokens.formatted(.number.notation(.compactName).precision(.significantDigits(1...3)).locale(Locale(identifier: "en_US")))
+    }
+}
+
 /// The open conversation, or the list of all of them.
 struct ChatsView: View {
     @EnvironmentObject private var chats: ChatStore
@@ -83,7 +110,19 @@ struct ChatsView: View {
                 return true
             }
             .frame(maxWidth: 820)
-            .padding(12)
+            .padding([.horizontal, .top], 12)
+            .padding(.bottom, open == nil ? 12 : 6)
+            if let open {
+                // Its place is kept until the first answer ends, or the field would jump then.
+                UsageLine(usage: open.usage ?? ChatUsage(contextTokens: 0, contextLimit: 1, spentTokens: 0))
+                    .opacity(open.usage == nil ? 0 : 1)
+                    .accessibilityHidden(open.usage == nil)
+                    .allowsHitTesting(open.usage != nil)
+                    .padding(.horizontal, 12)  // under the field's text
+                    .frame(maxWidth: 820)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 10)
+            }
         }
         .navigationTitle(preferences.discreet ? "Minutes" : open?.title ?? "Chats")
         .confirmationDialog("Delete this chat?", isPresented: isDeleting, presenting: state.deleting) { chat in

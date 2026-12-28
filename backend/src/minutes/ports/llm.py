@@ -40,6 +40,10 @@ class LLMResponse:
     output_tokens: int | None = None
     cost_usd: float | None = None
 
+    @property
+    def tokens(self) -> int:
+        return (self.input_tokens or 0) + (self.output_tokens or 0)
+
 
 class LLMError(RuntimeError):
     """The provider failed to answer (not signed in, timeout, API error)."""

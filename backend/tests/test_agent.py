@@ -2,6 +2,8 @@
 
 import threading
 import time
+from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -22,12 +24,13 @@ from minutes.domain.chat import (
     ReadAround,
     Role,
     SearchPassages,
+    Spent,
     Step,
     TextPiece,
 )
 from minutes.domain.chunk import ChunkKind
 from minutes.formats.agent_json import decision_schema, decode_decision
-from minutes.ports.llm import LLMCancelled, LLMError, LLMRequest
+from minutes.ports.llm import LLMCancelled, LLMError, LLMRequest, LLMResponse
 from minutes.rag.agent import MAX_CALLS, MAX_ROUNDS, AgentError, answer_question
 from minutes.rag.prompts import calendar
 
@@ -332,3 +335,16 @@ def test_a_decision_becomes_calls() -> None:
     for bad in ("", "{}", '{"calls": [{"tool": "shell"}]}'):
         with pytest.raises(ValueError):
             decode_decision(bad)
+
+
+def test_tells_what_each_call_spent(library: Path, library_index: SqliteIndex) -> None:
+    class Counting(ScriptedLLM):
+        def complete(self, request: LLMRequest) -> LLMResponse:
+            return replace(super().complete(request), input_tokens=10, output_tokens=1)
+
+        def stream(self, request: LLMRequest, on_text: Callable[[str], None]) -> LLMResponse:
+            return replace(super().stream(request, on_text), input_tokens=20, output_tokens=2)
+
+    events = list(answer_question(Counting(), tools(library, library_index), Ask("?"), NOW))
+    assert [e.tokens for e in events if isinstance(e, Spent)] == [11, 22]
+    assert isinstance(events[-1], Answer)

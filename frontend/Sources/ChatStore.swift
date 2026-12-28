@@ -4,7 +4,8 @@ import Foundation
 /// The conversations with the meetings, and the answers being written. Each conversation
 /// is a file in `.chats`, next to the meetings and as private as they are. `minutes serve`
 /// writes them, since it answers with what was said before; the app reads them when it
-/// starts and deletes them, and shows the answers as they come.
+/// starts and deletes them, and shows the answers as they come. After an answer it reads
+/// only the usage again.
 @MainActor
 final class ChatStore: ObservableObject {
     /// The last one asked in comes first.
@@ -13,6 +14,8 @@ final class ChatStore: ObservableObject {
     private let server = ChatServer()
     /// By exchange.
     private var answers: [UUID: Task<Void, Never>] = [:]
+    /// By conversation.
+    private var usageReads: [UUID: Task<Void, Never>] = [:]
     private static let folder = MeetingStore.rootFolder.appendingPathComponent(".chats", isDirectory: true)
 
     init() {
@@ -90,6 +93,7 @@ final class ChatStore: ObservableObject {
 
     func delete(_ id: UUID) {
         stop(id)
+        usageReads.removeValue(forKey: id)?.cancel()
         conversations.removeAll { $0.id == id }
         try? FileManager.default.removeItem(at: Self.file(id))
     }
@@ -140,6 +144,28 @@ final class ChatStore: ObservableObject {
             if $0.status != .done { $0.text = $0.text.replacing(#/ ?\[\d{1,3}\]/#, with: "") }
         }
         answers.removeValue(forKey: exchange)?.cancel()
+        if let id = conversations.first(where: { $0.exchanges.contains { $0.id == exchange } })?.id {
+            readUsage(of: id)
+        }
+    }
+
+    /// The server saves it with the end of the answer, a moment after a Stop, and again when
+    /// it has summarized the older messages, which takes it up to 2 minutes.
+    private func readUsage(of id: UUID) {
+        usageReads[id]?.cancel()
+        usageReads[id] = Task {
+            for attempt in 0..<65 {
+                if let data = try? Data(contentsOf: Self.file(id)),
+                   let usage = try? JSONDecoder.chat.decode(Conversation.self, from: data).usage,
+                   let index = conversations.firstIndex(where: { $0.id == id }) {
+                    if conversations[index].usage != usage { conversations[index].usage = usage }
+                    if attempt > 1 && usage.contextTokens <= usage.contextLimit { return }
+                } else if attempt > 1 {
+                    return
+                }
+                do { try await Task.sleep(for: .seconds(2)) } catch { return }
+            }
+        }
     }
 
     // MARK: - Files

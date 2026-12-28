@@ -19,6 +19,7 @@ from minutes.domain.chat import (
     Outcome,
     Question,
     Source,
+    Spent,
     Step,
     TextPiece,
 )
@@ -28,6 +29,7 @@ from minutes.ports.llm import LLMCancelled, LLMError, LLMRequest, LLMResponse
 from minutes.ports.search_index import IndexNotMadeError
 from minutes.rag.agent import AgentError, answer_question
 from minutes.rag.conversations import Conversations
+from minutes.rag.memory import LIMIT_TOKENS
 
 NOW = datetime(2026, 12, 28, 20, tzinfo=UTC)
 SOURCE = Source(1, "m", "Title", NOW, MeetingState.SEARCHABLE, "said", None, 5, 9)
@@ -42,6 +44,7 @@ class Agent:
 
     def __call__(self, ask: Ask, _: threading.Event) -> Iterator[ChatEvent]:
         self.asked.append(ask)
+        yield Spent(100)
         yield Step("list_meetings", "Looking")
         yield TextPiece(self.text)
         self.meanwhile()
@@ -61,7 +64,7 @@ class Writer:
         self.meanwhile()
         if self.fails:
             raise self.fails
-        return LLMResponse("notes [1]", "fake", 1)
+        return LLMResponse("notes [1]", "fake", 1, 30, 5)
 
     def stream(self, request: LLMRequest, on_text: Callable[[str], None]) -> LLMResponse:
         raise AssertionError("not streamed")
@@ -251,6 +254,24 @@ def test_an_answer_that_cannot_be_saved_is_still_given(chat: Chat) -> None:
     assert isinstance(chat.ask("a")[-1], Answer)
 
 
+def test_counts_what_was_spent_and_what_the_next_question_sends(chat: Chat) -> None:
+    events = chat.ask("a")
+    assert not any(isinstance(e, Spent) for e in events)  # not for the app's stream
+    first = chat.saved().usage
+    assert first is not None
+    assert (first.spent_tokens, first.context_limit) == (100, LIMIT_TOKENS)
+    assert first.context_tokens > 0
+    chat.ask("b", "a")  # in place of the first, which was paid for all the same
+    second = chat.saved().usage
+    assert second is not None
+    assert (second.spent_tokens, second.context_tokens) == (200, first.context_tokens)
+    chat.agent.fails = LLMError("limit")
+    with pytest.raises(LLMError):
+        chat.ask("c")
+    third = chat.saved().usage
+    assert third is not None and third.spent_tokens == 300
+
+
 # --- compacting ---
 
 
@@ -268,6 +289,9 @@ def test_compacting_changes_what_the_model_reads_and_not_the_conversation(long_c
     after = long_chat.saved()
     assert after.compacted is not None and after.compacted.through == "2"
     assert after.exchanges == before.exchanges
+    assert before.usage is not None and after.usage is not None
+    assert before.usage.context_tokens > LIMIT_TOKENS > after.usage.context_tokens
+    assert after.usage.spent_tokens == before.usage.spent_tokens + 35
     long_chat.ask("6")
     asked = long_chat.agent.asked[-1]
     assert asked.digest == after.compacted.digest

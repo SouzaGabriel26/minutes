@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from minutes.domain.chat import Answer, ChatEvent, Question, Source, Step
+from minutes.domain.chat import Answer, ChatEvent, Question, Source, Spent, Step, TextPiece
 from minutes.formats.timestamps import format_iso
 
 MAX_QUESTION_CHARS = 10_000
@@ -49,8 +49,10 @@ def encode_event(event: ChatEvent) -> str:
                     "sources": [_source(s) for s in event.sources],
                 }
             )
-        case _:
+        case TextPiece():
             return _line({"type": "text", "text": event.text})
+        case Spent():
+            raise ValueError("what a call spent is saved, not sent")
 
 
 def encode_error(message: str, no_index: bool = False) -> str:

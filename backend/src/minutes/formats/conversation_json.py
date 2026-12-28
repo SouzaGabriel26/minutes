@@ -2,7 +2,7 @@
 writes and the app reads. The page for people is docs/contracts.md, "Chat".
 
 Until the backend kept the conversations, the app wrote these files, with the same keys
-and none of `meeting_id` and `compacted`. A key without a value is left out, as Swift does.
+and none of `meeting_id`, `compacted` and `usage`. A key without a value is left out, as Swift does.
 """
 
 import json
@@ -12,7 +12,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from minutes.domain.chat import Digest, MeetingState, Moment
 from minutes.domain.chunk import ChunkKind
-from minutes.domain.conversation import Compacted, Conversation, Exchange, SavedSource, Status
+from minutes.domain.conversation import (
+    Compacted,
+    Conversation,
+    Exchange,
+    SavedSource,
+    Status,
+    Usage,
+)
 from minutes.formats.timestamps import format_iso, parse_iso
 
 SCHEMA_VERSION = 1
@@ -59,12 +66,19 @@ class CompactedJson(_Model):
     sources: list[MomentJson]
 
 
+class UsageJson(_Model):
+    context_tokens: Annotated[int, Field(ge=0)]
+    context_limit: Annotated[int, Field(ge=1)]
+    spent_tokens: Annotated[int, Field(ge=0)]
+
+
 class ConversationFile(_Model):
     schema_version: Literal[1]
     id: str
     exchanges: list[ExchangeJson]
     meeting_id: str | None = None
     compacted: CompactedJson | None = None
+    usage: UsageJson | None = None
 
 
 def decode_conversation(text: str) -> Conversation:
@@ -74,13 +88,18 @@ def decode_conversation(text: str) -> Conversation:
     if file.compacted is not None:
         moments = tuple(Moment(s.meeting_id, s.start_ms) for s in file.compacted.sources)
         compacted = Compacted(file.compacted.through, Digest(file.compacted.text, moments))
+    u = file.usage
     return Conversation(
-        file.id, tuple(_exchange(e) for e in file.exchanges), file.meeting_id, compacted
+        file.id,
+        tuple(_exchange(e) for e in file.exchanges),
+        file.meeting_id,
+        compacted,
+        u and Usage(u.context_tokens, u.context_limit, u.spent_tokens),
     )
 
 
 def encode_conversation(conversation: Conversation) -> str:
-    compacted = conversation.compacted
+    compacted, usage = conversation.compacted, conversation.usage
     data = {
         "schema_version": SCHEMA_VERSION,
         "id": conversation.id,
@@ -120,6 +139,13 @@ def encode_conversation(conversation: Conversation) -> str:
                 {"meeting_id": s.meeting_id, "start_ms": s.start_ms}
                 for s in compacted.digest.sources
             ],
+        },
+        "usage": None
+        if usage is None
+        else {
+            "context_tokens": usage.context_tokens,
+            "context_limit": usage.context_limit,
+            "spent_tokens": usage.spent_tokens,
         },
     }
     return json.dumps(_without_nulls(data), ensure_ascii=False, indent=2) + "\n"

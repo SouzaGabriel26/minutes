@@ -54,8 +54,18 @@ class Compacted:
 
 
 @dataclass(frozen=True, slots=True)
+class Usage:
+    """For the user to see how full a conversation is and what it cost."""
+
+    context_tokens: int  # what the next question sends of it, estimated
+    context_limit: int  # past it, the older part is compacted
+    spent_tokens: int  # by every call made for it, as the provider counted them
+
+
+@dataclass(frozen=True, slots=True)
 class Conversation:
     id: str
     exchanges: tuple[Exchange, ...] = ()  # oldest first; compacting removes none
     meeting_id: str | None = None  # the meeting whose chat it is; None: every meeting
     compacted: Compacted | None = None
+    usage: Usage | None = None  # None until an answer ends in this version
