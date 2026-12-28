@@ -214,7 +214,7 @@ struct MeetingDetailView: View {
         } label: {
             Label(meeting.type?.name ?? "Add a type", systemImage: "tag")
                 .font(.callout)
-                .foregroundStyle(meeting.type == nil ? Color.accentColor : Color.secondary)
+                .foregroundStyle(meeting.type == nil ? Theme.accent : Color.secondary)
         }
         // Not .borderlessButton, which draws the label in its own color, size and margin.
         .menuStyle(.button)
@@ -236,7 +236,7 @@ struct MeetingDetailView: View {
             Label(meeting.others.isEmpty ? "Add who took part" : meeting.others.joined(separator: ", "),
                   systemImage: "person.2")
                 .font(.callout)
-                .foregroundStyle(meeting.others.isEmpty ? Color.accentColor : Color.secondary)
+                .foregroundStyle(meeting.others.isEmpty ? Theme.accent : Color.secondary)
                 .lineLimit(1)
         }
         .buttonStyle(.plain)
