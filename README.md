@@ -259,7 +259,7 @@ logs each call's model, tokens, cost and latency, and how many quotes were found
 
 If this part fails, the summary stays and the app says what went wrong. **⋯ → Prepare for Questions**
 (`minutes enrich <folder>`) tries it again without paying for another summary. When meetings you
-summarized before have no type, or there is no index yet, the home screen offers to prepare them all at once
+summarized before have no type, or there is no index yet, the app offers to prepare them all at once
 (`minutes prepare <recordings>`): one short Claude call for each meeting without a type, then the index.
 
 #### Measuring summary quality (`minutes eval summary`)
@@ -428,7 +428,7 @@ is named.
 
 ### 5. System health bar
 
-The health bar at the bottom of the sidebar warns about conditions that make a Mac stutter during calls, along with how to fix them. While recording, thermal or memory pressure also shows as a live badge in the recorder header, and pulse/meter animations ease off under serious or critical thermal throttling:
+The health line at the bottom of the sidebar warns about conditions that make a Mac stutter during calls, along with how to fix them. While recording, thermal or memory pressure also shows in that line, and the live levels redraw less under serious or critical thermal throttling:
 
 | Check | Warns when |
 |---|---|
@@ -441,7 +441,7 @@ The health bar at the bottom of the sidebar warns about conditions that make a M
 
 ### 6. Ask your meetings (Phase 5, in progress)
 
-Questions are asked on the app's home screen, or from the terminal. Only summarized meetings can be
+Questions are asked in the app, or from the terminal. Only summarized meetings can be
 searched; **Summarize** also adds the meeting to the search index.
 
 - **`minutes index <recordings>`** splits each summarized meeting into chunks (speech, notes, summary
@@ -511,15 +511,15 @@ meetings took 9 to 9.5 s to its first words and 11.5 s in all, and an off-topic 
 One limit for now: a citation points at the start of its passage, up to a minute or so before the
 sentence itself.
 
-**In the app**, type under the record button. The conversation opens, shows each step while the agent
+**In the app**, type in the capsule, or in **Ask** while a meeting is recording. The conversation opens, shows each step while the agent
 works, and the answer appears as it is written. The stop button ends it and the `claude` behind it. A
 citation, in the text or in the list of sources, opens that meeting's transcript at the moment (or just
-the meeting, when what it cites has no time, such as a summary's TL;DR), and **Chats** in the sidebar
+the meeting, when what it cites has no time, such as a summary's TL;DR), and **Ask** in the sidebar
 goes back to the conversation. When the question is about a meeting without a summary, the answer has a
 **Summarize** button and then **Ask Again**; for one that has a summary but is not in the search index, it
 has **Prepare for Questions**. If Claude Code is missing, signed out or at its limit, the answer says so
 and what to do. When no meeting is in the index yet, the answer offers the same button, which adds every
-summarized meeting at once. Under the question field, the home screen says when older meetings are not
+summarized meeting at once. **Home** says when older meetings are not
 ready for questions, when search could not be brought up to date, and which meetings had their
 transcript changed after their summary: those are out of search until you click **Summarize Again**.
 
@@ -531,7 +531,7 @@ from, so the agent looks it up again instead of trusting them. Only what Claude 
 conversation on the screen stays whole. If the notes cannot be written, the next answer tries again, and
 until then Claude reads the newest messages, up to about 12,000 tokens.
 
-Conversations are saved as files in `recordings/.chats/` until you delete them from **Chats**. They quote
+Conversations are saved as files in `recordings/.chats/` until you delete them from **Ask**. They quote
 your meetings, and deleting a meeting does not delete what a conversation says about it. The backend writes
 them, and the app sends it only the conversation's id with each question.
 
@@ -549,41 +549,48 @@ without a question ([docs/contracts.md](docs/contracts.md#chat)).
 ```
 
 On the first Start, macOS asks for **Microphone** and **System Audio Recording** permission. If the
-"Them" meter stays flat while people talk, enable Minutes under System Settings → Privacy & Security
+"Them" side of the live wave stays flat while people talk, enable Minutes under System Settings → Privacy & Security
 → Screen & System Audio Recording → *System Audio Recording Only*.
 
 The app is ad-hoc signed, so macOS may ask for permissions again after each rebuild.
 
 ## Usage
 
-The window has a sidebar with **New Meeting** and **Chats** at the top, then your meetings grouped by date (Today,
-Yesterday, Previous 7 Days, Previous 30 Days, then by month), with a search field for titles. An icon
-on each meeting shows how far it got: recording, not transcribed, waiting, transcribing, transcribed,
-summarized, or failed. The system health bar is at the bottom of the sidebar.
+The window has a sidebar with **Home** and **Ask** at the top, then your meetings grouped by date (Today,
+Yesterday, Previous 7 Days, Previous 30 Days, then by month), with a search field for titles. A mark on a
+meeting shows when it is recording, waiting, being worked on, not transcribed or failed. **Home** lists the same
+meetings with the start of each summary. The system health line and the Settings gear are at the bottom of
+the sidebar.
 
-1. Select **New Meeting**, type a title, choose the language (Auto / Português / English), and press
-   the record button (⌘↩).
-2. Watch the timer and the You/Them meters move, and type notes (Enter adds one).
-3. Press the stop button (⌘.). The app jumps to the meeting, marked *Not transcribed* in the sidebar.
+At the bottom of every page floats the **capsule**, the app's main control. It records and takes your
+questions; during a recording it stops it and takes notes (in **Ask**, questions); and on a meeting being transcribed or
+summarized it shows the step and cancels it.
+
+1. Press **Record** in the capsule (⌘↩). The recording page opens: give the meeting a title, say who takes part
+   and choose the language (Auto / Português / English) there, at any time before you stop.
+2. Watch the clock and both channels (you above the line, them below), and type notes in the capsule
+   (Enter adds one, and Stop keeps the one being typed). The button at its end opens a small recorder that floats over other apps, full-screen
+   ones included.
+3. Press **Stop** (⌘.). The meeting is saved, marked as not transcribed, and stays open.
 4. Click **Transcribe**, or **Transcribe & Summarize** to also get the summary when it's done.
    **Cancel** stops a waiting or running job; the audio stays, so you can start again later (only the
    final "Deleting audio" step, which runs once the transcript exists, can't be undone).
-5. Read the formatted **Summary**, **Transcript** (searchable, with times and You/Them (Speaker N) labels) and
-   **Notes** tabs. Click **Summarize** to have Claude write the summary. The ⋯ menu copies the summary or
-   transcript, re-runs either step, opens the folder or VS Code, copies the folder's absolute path (to
-   point an AI agent at the meeting), and deletes the audio or the meeting. Right-clicking a meeting in the
-   sidebar also opens or copies its folder.
+5. Read the **Summary**, the **Transcript** (searchable, with times and voices, and a strip that shows who
+   spoke when: click it to jump there) and your **Notes**. Click **Summarize** to have Claude write the
+   summary. The toolbar copies what you are reading. Its ⋯ menu re-runs either step, opens the folder or
+   VS Code, copies the folder's absolute path (to point an AI agent at the meeting), and deletes the audio
+   or the meeting. Right-clicking a meeting in the sidebar also opens or copies its folder.
 6. Under the title, say who took part, and pick the meeting's type or make a new one. Settings renames and
    merges types.
 
-To ask about your meetings, type in the field under the record button
+To ask about your meetings, type in the capsule
 ([Ask your meetings](#6-ask-your-meetings-phase-5-in-progress)).
 
 The window behaves like any other window. Use the pin button in the toolbar to keep it above other
-apps during a call. The setting is remembered. The gear button next to the pin opens Settings (also
-⌘,).
+apps during a call. The setting is remembered. The gear at the bottom of the sidebar opens Settings
+(also ⌘,).
 
-You can also start and stop without the window: from the waveform icon in the menu bar (it turns red
+You can also start and stop without the window: from the "m" icon in the menu bar (white on red
 while recording), or from the Dock icon's menu (right-click). While recording, the Dock icon shows a
 *REC* badge. Closing the window doesn't quit the app or stop the recording; quitting (⌘Q) stops it
 like the Stop button.
@@ -597,7 +604,7 @@ screen can show up in the share.
 
 **Audio is deleted once the meeting is transcribed.** It's only needed for transcription, and the
 transcript, notes and summary stay. To keep it (so you can transcribe again later), turn on
-*Keep audio after transcribing* in Settings (the gear button in the toolbar, Minutes → Settings, or ⌘,).
+*Keep audio after transcribing* in Settings (the gear in the sidebar, Minutes → Settings, or ⌘,).
 
 Meetings are saved in `recordings/` inside this repo (git-ignored). `frontend/build.sh` writes that path into the app.
 
@@ -864,11 +871,17 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 
 | Path | Purpose |
 |---|---|
-| `frontend/Sources/MinutesApp.swift` | Window, sidebar, settings |
-| `frontend/Sources/StatusItems.swift` | Menu bar icon, Dock menu and badge, discreet mode |
-| `frontend/Sources/Theme.swift` | Accent and speaker colors, the record button |
-| `frontend/Sources/RecorderView.swift` | Start/Stop, level meters, notes, health bar |
-| `frontend/Sources/MeetingDetailView.swift` | Summary, transcript and notes tabs, meeting actions |
+| `frontend/Sources/MinutesApp.swift` | Window, page navigation, settings |
+| `frontend/Sources/Sidebar.swift` | The meetings list, and how the Mac is doing |
+| `frontend/Sources/HomeView.swift` | The first page: every meeting with the start of its summary |
+| `frontend/Sources/CapsuleBar.swift` | The control over every page: record, ask, notes, job progress |
+| `frontend/Sources/MiniRecorder.swift` | The small recorder that floats over other apps |
+| `frontend/Sources/StatusItems.swift`, `BrandMark.swift` | Menu bar icon, Dock menu and badge, discreet mode; the mark |
+| `frontend/Sources/Theme.swift`, `Components.swift` | The design system ([docs/design-system.md](docs/design-system.md)): colors, type, motion, buttons and small pieces |
+| `frontend/Sources/LiveWave.swift`, `VoiceStrip.swift` | The live levels, and who spoke when in a saved meeting |
+| `frontend/Sources/JobProgress.swift` | A job's STATUS lines as steps |
+| `frontend/Sources/RecorderView.swift` | The meeting being recorded: title, language, sources, notes |
+| `frontend/Sources/MeetingDetailView.swift`, `SummaryView.swift`, `Transcript.swift` | Summary, transcript and notes tabs, meeting actions |
 | `frontend/Sources/MarkdownView.swift` | Renders the Markdown summary and notes |
 | `frontend/Sources/MeetingSession.swift` | The meeting being recorded, notes, capture checks |
 | `frontend/Sources/MeetingStore.swift` | Saved meetings, the transcription queue and the summarize jobs |
