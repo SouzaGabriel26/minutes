@@ -25,6 +25,7 @@ struct MinutesApp: App {
         Window("Minutes", id: "main") {
             ContentView()
                 .environmentObject(store)
+                .environmentObject(store.search)
                 .environmentObject(session)
                 .environmentObject(chats)
                 .environmentObject(health)

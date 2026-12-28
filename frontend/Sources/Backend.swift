@@ -36,6 +36,17 @@ enum Backend {
         return task
     }
 
+    static let support = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Application Support/Minutes", isDirectory: true)
+
+    /// A command's log, from its last start only. Errors in it can quote a meeting, so
+    /// only the user can read it.
+    static func log(at file: URL) -> FileHandle {
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: file.path, contents: nil, attributes: [.posixPermissions: 0o600])
+        return (try? FileHandle(forWritingTo: file)) ?? .nullDevice
+    }
+
     /// Stops a running command with everything it started (whisper-cli, speech, claude…).
     static func stop(_ process: Process) {
         guard process.isRunning else { return }

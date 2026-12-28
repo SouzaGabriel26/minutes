@@ -63,6 +63,8 @@ struct RecorderView: View {
                 return true
             }
             .frame(maxWidth: 480)
+            SearchStatus()
+                .frame(maxWidth: 480)
             Spacer()
             Text("Your microphone is recorded as “You” and your computer's audio as “Them”, with the voices on the other side told apart in the transcript when possible. Notes you take while you talk guide the summary.")
                 .font(.callout)

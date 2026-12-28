@@ -350,9 +350,6 @@ struct ExchangeView: View {
     }
 }
 
-/// Only its date is looked at: what is inside is the backend's.
-private let searchIndex = MeetingStore.rootFolder.appendingPathComponent(".search-index.sqlite3")
-
 private func isWritten(_ file: URL, after date: Date) -> Bool {
     let written = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date
     return written.map { $0 > date } ?? false
@@ -369,7 +366,7 @@ private struct NoIndex: View {
         let job = meeting.flatMap { store.jobs[$0.id] }
         let failure = meeting.flatMap { store.failures[$0.id] }
         // A failure may have been of one meeting only.
-        let isReady = isWritten(searchIndex, after: askedAt)
+        let isReady = isWritten(SearchUpdater.index, after: askedAt)
         VStack(alignment: .leading, spacing: 10) {
             if job != nil {
                 Text("Preparing your meetings for questions.")
@@ -420,7 +417,7 @@ private struct UnreadMeeting: View {
     /// What was missing was written after the question: its summary, or the index.
     private var isReady: Bool {
         isWritten(meeting.folder.appendingPathComponent("summary.md"), after: askedAt)
-            || (wasNotIndexed && isWritten(searchIndex, after: askedAt))
+            || (wasNotIndexed && isWritten(SearchUpdater.index, after: askedAt))
     }
 
     var body: some View {
@@ -461,5 +458,24 @@ private struct UnreadMeeting: View {
         }
         .padding(12)
         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+    }
+}
+
+/// Under the question field: what keeps search from being right, and what to do about it.
+struct SearchStatus: View {
+    @EnvironmentObject private var search: SearchUpdater
+
+    var body: some View {
+        if let failure = search.updateFailure {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Label("Search is out of date, so answers may miss your last changes: \(failure)",
+                      systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+                    .lineLimit(3)
+                    .textSelection(.enabled)
+                Button("Try Again") { search.update() }.controlSize(.small)
+            }
+            .font(.callout)
+        }
     }
 }

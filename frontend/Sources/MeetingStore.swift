@@ -159,8 +159,13 @@ final class MeetingStore: ObservableObject {
             .appendingPathComponent("Documents/Minutes", isDirectory: true)
     }()
 
+    /// Told of every change that search has to follow.
+    let search = SearchUpdater()
+
     init() {
         refresh()
+        // What changed outside the app, or just before it quit.
+        search.update()
     }
 
     func refresh() {
@@ -288,6 +293,7 @@ final class MeetingStore: ObservableObject {
             try? out.write(to: url, options: .atomic)  // a torn meta.json would hide the meeting
         }
         refresh()
+        search.update()  // the first attendee is the name of “You”
     }
 
     /// The user says who a transcript label is. It wins over any inferred name,
@@ -310,6 +316,7 @@ final class MeetingStore: ObservableObject {
             try? data.write(to: meeting.folder.appendingPathComponent("speakers.json"), options: .atomic)
         }
         refresh()
+        search.update()
     }
 
     /// The types the meetings have and how many have each, the most used first.
@@ -346,6 +353,7 @@ final class MeetingStore: ObservableObject {
     func delete(_ meeting: Meeting) {
         try? FileManager.default.trashItem(at: meeting.folder, resultingItemURL: nil)
         refresh()
+        search.update()
     }
 
     func openFolder(_ meeting: Meeting) {
@@ -449,6 +457,10 @@ final class MeetingStore: ObservableObject {
                     self.failures[key] = "\(name ?? command.capitalized) failed: \(lastLine)"
                 }
                 self.refresh()
+                // Also after a failure or Cancel. A new transcript takes its meeting out of
+                // the index until the next summary, and an update made by Summarize may have
+                // put back a meeting that was deleted while it ran.
+                self.search.update()
                 completion?(succeeded)
             }
         }
