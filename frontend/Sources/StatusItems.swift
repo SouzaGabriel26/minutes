@@ -49,12 +49,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Preferences.shared.appearance.apply()
+        observe()
         DistributedNotificationCenter.default()
             .publisher(for: Notification.Name("AppleInterfaceThemeChangedNotification"))
             .delay(for: .seconds(0.3), scheduler: DispatchQueue.main)  // the app's own look changes after it
             .sink { _ in MainActor.assumeIsolated { Preferences.shared.appearance.apply() } }
             .store(in: &subscriptions)
-        observe()
     }
 
     /// The menu bar and Dock controls work with the window closed, and closing
