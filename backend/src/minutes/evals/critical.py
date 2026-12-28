@@ -1,11 +1,11 @@
 """What each eval's numbers depend on, and the fingerprint of it (#90).
 
-CI runs neither eval: the transcription needs a Mac with Metal (on a GitHub
-runner Whisper was more than 20x slower, #87), and the summary's `claude -p` runs
-on the owner's subscription, with no API key in CI. `minutes eval --record` runs
-both on a Mac and commits the result with, per eval, the fingerprint of the
-critical files it measured, and CI checks that each fingerprint still matches the
-code and its verdict passed.
+CI runs no eval: the transcription needs a Mac with Metal (on a GitHub runner Whisper was
+more than 20x slower, #87), search needs its embedding model, and the `claude -p` of the
+summary and of the chat's answers runs on the owner's subscription, with no API key in CI.
+`minutes eval --record` runs them on a Mac and commits the result with, per eval, the
+fingerprint of the critical files it measured, and CI checks that each fingerprint still
+matches the code and its verdict passed.
 
 Paths are relative to the repository root; one ending in "/" is a folder. The
 lists err on the side of too much: a file listed here that did not matter costs
@@ -19,6 +19,8 @@ from pathlib import Path
 
 TRANSCRIPTION = "transcription"
 SUMMARY = "summary"
+RETRIEVAL = "retrieval"
+ANSWERS = "answers"
 
 _SRC = "backend/src/minutes/"
 # The gate itself: a change here can turn a recorded pass into a fail.
@@ -27,7 +29,32 @@ _GATE = tuple(
 ) + ("evals/thresholds.toml",)
 # The interpreter and the locked dependencies can move any result.
 _ENV = ("backend/pyproject.toml", "backend/uv.lock", "backend/.python-version")
-_SHARED = (f"{_SRC}domain/", f"{_SRC}text.py", "fixtures/meetings/", *_GATE, *_ENV)
+_CODE = (f"{_SRC}domain/", f"{_SRC}text.py", *_GATE, *_ENV)
+_SHARED = (*_CODE, "fixtures/meetings/")
+# What search is made of, which the chat's answers depend on too.
+_SEARCH = (
+    *_CODE,
+    "fixtures/library/",
+    f"{_SRC}fixtures/library.py",
+    "setup.sh",  # the embedding model
+    *(f"{_SRC}rag/{name}.py" for name in ("chunking", "indexing", "search")),
+    *(f"{_SRC}adapters/{name}.py" for name in ("llama_server", "local_folder", "sqlite_index")),
+    *(f"{_SRC}ports/{name}.py" for name in ("embedder", "repository", "search_index")),
+    *(
+        f"{_SRC}formats/{name}.py"
+        for name in (
+            "library_json",
+            "meta_json",
+            "notes_md",
+            "speakers_json",
+            "summary_json",
+            "timestamps",
+            "transcript_md",
+        )
+    ),
+    f"{_SRC}summary/evidence.py",  # which summaries go in the index
+    f"{_SRC}evals/retrieval.py",
+)
 
 CRITICAL: dict[str, tuple[str, ...]] = {
     TRANSCRIPTION: (
@@ -110,6 +137,34 @@ CRITICAL: dict[str, tuple[str, ...]] = {
         "evals/baselines/summary.json",
         "evals/baselines/summary.headset.json",
         f"{_SRC}fixtures/",  # attendees and ideal transcripts come from the fixtures
+    ),
+    RETRIEVAL: (
+        *_SEARCH,
+        f"{_SRC}evals/retrieval_cli.py",
+        f"{_SRC}evals/retrieval_json.py",
+        "evals/baselines/retrieval.json",
+    ),
+    ANSWERS: (
+        *_SEARCH,
+        *(
+            f"{_SRC}rag/{name}.py"
+            for name in ("agent", "chat", "citations", "meeting_type", "prompts", "tools")
+        ),
+        f"{_SRC}adapters/claude_cli.py",
+        f"{_SRC}ports/llm.py",
+        f"{_SRC}formats/agent_json.py",
+        f"{_SRC}formats/type_json.py",
+        *(
+            f"{_SRC}evals/{name}.py"
+            for name in (
+                "answer_judge",
+                "answers",
+                "answers_cli",
+                "answers_json",
+                "answers_run",
+                "retrieval_cli",
+            )
+        ),
     ),
 }
 

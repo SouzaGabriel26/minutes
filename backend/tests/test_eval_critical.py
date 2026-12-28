@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from minutes.evals import critical
-from minutes.evals.critical import SUMMARY, TRANSCRIPTION
+from minutes.evals.critical import ANSWERS, RETRIEVAL, SUMMARY, TRANSCRIPTION
 
 MERGE = "backend/src/minutes/transcription/merge.py"
 PROMPT = "scripts/summary-prompt.md"
@@ -26,27 +26,25 @@ def repo(tmp_path: Path) -> Path:
     return tmp_path
 
 
+def moved(*changed: str) -> set[str]:
+    return {name for name, hit in critical.affected(changed).items() if hit}
+
+
 def test_each_eval_is_affected_only_by_its_own_paths() -> None:
-    assert critical.affected(["fixtures/meetings/daily-en/script.json"]) == {
-        TRANSCRIPTION: True,
-        SUMMARY: True,
-    }
-    assert critical.affected([README, "frontend/Sources/App.swift"]) == {
-        TRANSCRIPTION: False,
-        SUMMARY: False,
-    }
+    assert moved("fixtures/meetings/daily-en/script.json") == {TRANSCRIPTION, SUMMARY}
+    assert moved("fixtures/library/library.json") == {RETRIEVAL, ANSWERS}
+    assert moved("backend/src/minutes/rag/prompts.py") == {ANSWERS}
+    assert moved("backend/src/minutes/rag/search.py") == {RETRIEVAL, ANSWERS}
+    assert moved(README, "frontend/Sources/App.swift") == set()
     # The recorded result and its transcripts move nothing: a run writes them.
-    assert critical.affected(["evals/results/latest.json"]) == {
-        TRANSCRIPTION: False,
-        SUMMARY: False,
-    }
-    assert not any(critical.affected(["evals/transcripts/headset/daily-en/transcript.md"]).values())
+    assert moved("evals/results/latest.json") == set()
+    assert moved("evals/transcripts/headset/daily-en/transcript.md") == set()
 
 
 def test_a_transcription_change_moves_the_summary_too() -> None:
     # The summary is gated on the headset transcripts the transcription makes.
-    assert critical.affected([MERGE]) == {TRANSCRIPTION: True, SUMMARY: True}
-    assert critical.affected([PROMPT]) == {TRANSCRIPTION: False, SUMMARY: True}
+    assert moved(MERGE) == {TRANSCRIPTION, SUMMARY}
+    assert moved(PROMPT) == {SUMMARY}
 
 
 def test_every_critical_path_exists_in_this_repository() -> None:
