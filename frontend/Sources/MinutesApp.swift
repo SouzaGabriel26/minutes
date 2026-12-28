@@ -91,6 +91,18 @@ final class ViewState: ObservableObject {
         moment = Moment(meeting: meeting.id, ms: ms)
         selection = .meeting(meeting.id)
     }
+
+    /// Takes a question to the home chat, without asking it: there it may need other words.
+    func takeToHomeChat(_ question: String, isRecording: Bool) {
+        if isRecording {  // the home screen is the recording, with no question field
+            conversation = nil
+            followUp = question
+            selection = .chats
+        } else {
+            self.question = question
+            selection = .recorder
+        }
+    }
 }
 
 struct ContentView: View {

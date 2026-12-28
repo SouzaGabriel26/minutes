@@ -10,8 +10,11 @@ struct AskBar: View {
     let prompt: String
     /// Set while an answer is being written: the button stops it.
     var onStop: (() -> Void)?
+    /// It came with a question to send.
+    var startsFocused = false
     /// Asks what is typed. False when nothing was asked: it is empty, or an answer is being written.
     let onAsk: () -> Bool
+    @FocusState private var isFocused: Bool
 
     private var isEmpty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -20,7 +23,15 @@ struct AskBar: View {
             TextField(prompt, text: $text, axis: .vertical)
                 .lineLimit(1...5)
                 .textFieldStyle(.plain)
+                .focused($isFocused)
                 .onSubmit(ask)
+                .onAppear {
+                    guard startsFocused else { return }
+                    DispatchQueue.main.async {
+                        isFocused = true
+                        moveToEnd()
+                    }
+                }
             if let onStop {
                 Button(action: onStop) {
                     Image(systemName: "stop.circle.fill").font(.title2)
@@ -49,7 +60,11 @@ struct AskBar: View {
         // `onStop` can't decide this: the field may still hold the `ask` of an earlier update,
         // from when the answer was being written.
         if onAsk() { return }
-        // Enter selects the whole field, so the next letter would erase what is there.
+        moveToEnd()
+    }
+
+    /// Enter and focus select the whole field, so the next letter would erase what is there.
+    private func moveToEnd() {
         DispatchQueue.main.async {
             (NSApp.keyWindow?.firstResponder as? NSTextView)?.moveToEndOfDocument(nil)
         }
@@ -114,7 +129,8 @@ struct ChatsView: View {
                 list
             }
             AskBar(text: $ui.followUp, prompt: open == nil ? "Ask anything about your meetings" : "Ask a follow-up",
-                   onStop: open.flatMap { open in open.isAnswering ? { chats.stop(open.id) } : nil }) {
+                   onStop: open.flatMap { open in open.isAnswering ? { chats.stop(open.id) } : nil },
+                   startsFocused: !ui.followUp.isEmpty) {
                 guard let id = chats.ask(ui.followUp, in: open?.id) else { return false }
                 ui.conversation = id
                 ui.followUp = ""
@@ -284,6 +300,9 @@ struct ExchangeView: View {
                 UnreadMeeting(meeting: meeting, askedAt: exchange.askedAt, wasNotIndexed: isNotIndexed(meeting),
                               isInMeeting: isInMeeting, onAskAgain: onAskAgain)
             }
+            // Not when the meeting could not be read: it may hold the answer.
+            if isInMeeting && exchange.outcome == "not_found"
+                && !exchange.sources.contains(where: { $0.state != "searchable" }) { homeChatLink }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -336,6 +355,18 @@ struct ExchangeView: View {
             }
             .font(.callout)
         }
+    }
+
+    /// The answer may be in another meeting, which this chat never reads.
+    private var homeChatLink: some View {
+        Button {
+            ui.takeToHomeChat(exchange.question, isRecording: store.recordingFolder != nil)
+        } label: {
+            Label("Ask all your meetings", systemImage: "arrow.right")
+        }
+        .buttonStyle(.link)
+        .font(.callout)
+        .help("Opens the home chat with this question, for you to send")
     }
 
     // MARK: - Sources

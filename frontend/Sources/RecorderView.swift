@@ -65,7 +65,8 @@ struct RecorderView: View {
                     .font(.callout.monospaced())
                     .foregroundStyle(.secondary)
             }
-            AskBar(text: $ui.question, prompt: "Ask anything about your meetings") {
+            AskBar(text: $ui.question, prompt: "Ask anything about your meetings",
+                   startsFocused: !ui.question.isEmpty) {
                 guard let id = chats.ask(ui.question) else { return false }
                 ui.question = ""
                 ui.conversation = id
@@ -87,8 +88,10 @@ struct RecorderView: View {
         .padding(.horizontal, 24)
         .frame(maxWidth: .infinity)
         // macOS focuses the first text field, and a centered field shows its
-        // cursor in the middle of the placeholder. Start unfocused; a click edits.
+        // cursor in the middle of the placeholder. Start unfocused; a click edits. A question
+        // brought from a meeting's chat has the focus instead, so Enter asks it.
         .onAppear {
+            guard ui.question.isEmpty else { return }
             DispatchQueue.main.async { NSApp.keyWindow?.makeFirstResponder(nil) }
         }
     }
