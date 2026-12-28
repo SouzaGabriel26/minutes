@@ -6,6 +6,8 @@ struct MinutesApp: App {
     @StateObject private var session: MeetingSession
     @StateObject private var chats: ChatStore
     @StateObject private var health = SystemHealth()
+    @StateObject private var glimpses = Glimpses()
+    @StateObject private var ui = ViewState()
     @StateObject private var preferences = Preferences.shared
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
@@ -23,23 +25,27 @@ struct MinutesApp: App {
 
     var body: some Scene {
         Window("Minutes", id: "main") {
-            ContentView()
+            ContentView(ui: ui)
                 .environmentObject(store)
                 .environmentObject(store.search)
                 .environmentObject(session)
                 .environmentObject(chats)
                 .environmentObject(health)
+                .environmentObject(glimpses)
                 .environmentObject(preferences)
-                .frame(minWidth: 720, minHeight: 480)
+                .frame(minWidth: 760, minHeight: 480)
                 .tint(Theme.accent)
                 .onAppear { health.start() }
         }
-        .defaultSize(width: 980, height: 660)
+        .defaultSize(width: 1120, height: 752)
+        // Every page has its title on it. The window's own still names it in Mission Control.
+        .windowToolbarStyle(.unified(showsTitle: false))
 
         Settings {
             SettingsView()
                 .environmentObject(preferences)
                 .environmentObject(store)
+                .tint(Theme.accent)
         }
 
         MenuBarExtra(isInserted: Binding(get: { !preferences.discreet }, set: { _ in })) {
@@ -51,26 +57,25 @@ struct MinutesApp: App {
 }
 
 enum SidebarItem: Hashable {
-    case recorder
+    case home
     case chats
     case meeting(String)
 }
 
 /// Plain @State needs the SwiftUIMacros plugin, which only ships with Xcode.
 final class ViewState: ObservableObject {
-    @Published var selection: SidebarItem? = .recorder
-    @Published var draft = ""
+    @Published var selection: SidebarItem? = .home
     @Published var search = ""
     @Published var healthExpanded = false
-    /// The question typed on the home screen.
-    @Published var question = ""
+    /// The question typed anywhere but in Chats.
+    let question = Draft()
     /// The conversation open in Chats; nil shows the list. Kept while a citation is
     /// being read, so Chats goes back to it.
     @Published var conversation: UUID? {
-        didSet { if conversation != oldValue { followUp = "" } }  // it was meant for the other one
+        didSet { if conversation != oldValue { followUp.text = "" } }  // it was meant for the other one
     }
     /// The question typed in Chats, kept like the conversation is.
-    @Published var followUp = ""
+    let followUp = Draft()
     /// The moment a citation opened its meeting at, until another item is selected.
     @Published var moment: Moment?
 
@@ -90,156 +95,85 @@ struct ContentView: View {
     @EnvironmentObject private var session: MeetingSession
     @EnvironmentObject private var health: SystemHealth
     @EnvironmentObject private var preferences: Preferences
-    @StateObject private var ui = ViewState()
+    @ObservedObject var ui: ViewState
 
     var body: some View {
         NavigationSplitView {
-            sidebar
-                .navigationSplitViewColumnWidth(min: 220, ideal: 260)
+            Sidebar(ui: ui)
+                .navigationSplitViewColumnWidth(min: 210, ideal: 240)
         } detail: {
-            switch ui.selection {
-            case .meeting(let id):
-                if let meeting = store.meetings.first(where: { $0.id == id }) {
-                    // Checked here too: the moment is cleared only after the selection's update.
-                    MeetingDetailView(meeting: meeting,
-                                      moment: ui.moment.flatMap { $0.meeting == id ? $0.ms : nil }) { ui.selection = .recorder }
-                        .id(meeting.id)
-                } else {
-                    placeholder
+            detail
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(nsColor: .textBackgroundColor))
+                .overlay(alignment: .bottom) { CapsuleBar(ui: ui) }
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if case .failed(let message) = session.state { failure(message) }
                 }
-            case .recorder:
-                RecorderView(ui: ui)
-            case .chats:
-                ChatsView(ui: ui)
-            case nil:
-                placeholder
-            }
+                .toolbar {
+                    ToolbarItem {
+                        Button {
+                            preferences.pinned.toggle()
+                        } label: {
+                            Label("Keep on Top", systemImage: preferences.pinned ? "pin.fill" : "pin")
+                        }
+                        .help(preferences.pinned ? "Keep on top: on" : "Keep on top: off")
+                        .disabled(preferences.discreet)
+                    }
+                }
         }
-        .toolbar {
-            ToolbarItem {
-                Button {
-                    preferences.pinned.toggle()
-                } label: {
-                    Label("Keep on Top", systemImage: preferences.pinned ? "pin.fill" : "pin")
-                }
-                .help(preferences.pinned ? "Keep on top: on" : "Keep on top: off")
-                .disabled(preferences.discreet)
-            }
-            // Without a visible button, Settings is reachable only through ⌘,
-            // or the app menu, which is easy to miss.
-            ToolbarItem {
-                SettingsLink {
-                    Label("Settings", systemImage: "gearshape")
-                }
-                .help("Settings (⌘,)")
-            }
+        .onAppear {
+            applyPinned()
+            MiniRecorder.shared.connect(session: session, health: health)
+            // macOS focuses the first text field it finds. Start unfocused; a click edits.
+            DispatchQueue.main.async { NSApp.keyWindow?.makeFirstResponder(nil) }
         }
-        .onAppear { applyPinned() }
         .onChange(of: preferences.pinned) { applyPinned() }
         .onChange(of: preferences.discreet) { applyPinned() }
-        .onChange(of: session.isRecording) {
-            if session.isRecording { ui.selection = .recorder }
-        }
         .onChange(of: ui.selection) {
             if let moment = ui.moment, ui.selection != .meeting(moment.meeting) { ui.moment = nil }
         }
-        // Stop can come from the menu bar or the Dock too: open the meeting it saved.
+        // Start and Stop can come from the menu bar or the Dock too. Recording opens its
+        // meeting, which stays open once it is saved.
         .onChange(of: store.recordingFolder) { stopped, now in
-            if now == nil, let stopped, ui.selection == .recorder { ui.selection = .meeting(stopped) }
+            if let now {
+                ui.selection = .meeting(now)
+            } else if let stopped, [nil, .home, .meeting(stopped)].contains(ui.selection) {
+                ui.selection = .meeting(store.lastRecorded ?? stopped)
+            }
         }
     }
 
-    private var sidebar: some View {
-        List(selection: $ui.selection) {
-            Section {
-                Label {
-                    Text(session.isRecording ? "Recording…" : "New Meeting")
-                } icon: {
-                    if session.isRecording {
-                        Image(systemName: "record.circle.fill")
-                            .foregroundStyle(Theme.recording)
-                            .symbolEffect(.pulse, options: .repeating, isActive: !health.isThermallyThrottled)
-                    } else {
-                        Image(systemName: "plus.circle.fill")
-                            .foregroundStyle(Theme.accent)
-                    }
-                }
-                .tag(SidebarItem.recorder)
-                Label {
-                    Text("Chats")
-                } icon: {
-                    Image(systemName: "bubble.left.and.bubble.right.fill").foregroundStyle(Theme.accent)
-                }
-                .tag(SidebarItem.chats)
-            }
-            ForEach(groupedMeetings, id: \.title) { group in
-                Section(group.title) {
-                    ForEach(group.meetings) { meeting in
-                        SidebarRow(meeting: meeting, isThermallyThrottled: health.isThermallyThrottled)
-                            .tag(SidebarItem.meeting(meeting.id))
-                    }
-                }
-            }
-        }
-        .searchable(text: $ui.search, placement: .sidebar, prompt: "Search meetings")
-        .overlay {
-            if store.meetings.isEmpty {
-                sidebarMessage("No meetings yet", "Meetings you record appear here.")
-            } else if groupedMeetings.isEmpty {
-                sidebarMessage("No results", "No meeting title matches “\(ui.search)”.")
-            }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 0) {
-                Divider()
-                HealthBar(expanded: $ui.healthExpanded)
-            }
-            .background(.bar)
-        }
-        .onAppear { store.refresh() }
-    }
-
-    /// Meetings matching the search, in sections like Finder's: Today,
-    /// Yesterday, Previous 7 Days, Previous 30 Days, then one per month.
-    private var groupedMeetings: [(title: String, meetings: [Meeting])] {
-        let query = ui.search.trimmingCharacters(in: .whitespaces)
-        var groups: [(title: String, meetings: [Meeting])] = []
-        let now = Date()
-        for meeting in store.meetings where query.isEmpty || meeting.title.localizedCaseInsensitiveContains(query) {
-            let title = Self.section(for: meeting.startedAt, now: now)
-            if groups.last?.title == title {
-                groups[groups.count - 1].meetings.append(meeting)
+    @ViewBuilder
+    private var detail: some View {
+        switch ui.selection {
+        case .meeting(let id) where id == store.recordingFolder:
+            RecorderView(ui: ui)
+        case .meeting(let id):
+            if let meeting = store.meetings.first(where: { $0.id == id }) {
+                // Checked here too: the moment is cleared only after the selection's update.
+                MeetingDetailView(meeting: meeting,
+                                  moment: ui.moment.flatMap { $0.meeting == id ? $0.ms : nil }) { ui.selection = .home }
+                    .id(meeting.id)
             } else {
-                groups.append((title, [meeting]))
+                HomeView(ui: ui)
             }
+        case .chats:
+            ChatsView(ui: ui)
+        case .home, nil:
+            HomeView(ui: ui)
         }
-        return groups
     }
 
-    private static func section(for date: Date?, now: Date) -> String {
-        guard let date else { return "Undated" }
-        let calendar = Calendar.current
-        if calendar.isDateInToday(date) { return "Today" }
-        if calendar.isDateInYesterday(date) { return "Yesterday" }
-        let today = calendar.startOfDay(for: now)
-        if date >= calendar.date(byAdding: .day, value: -7, to: today)! { return "Previous 7 Days" }
-        if date >= calendar.date(byAdding: .day, value: -30, to: today)! { return "Previous 30 Days" }
-        return date.formatted(.dateTime.month(.wide).year())
-    }
-
-    private func sidebarMessage(_ title: String, _ detail: String) -> some View {
-        VStack(spacing: 4) {
-            Text(title).font(.headline)
-            Text(detail).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+    private func failure(_ message: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning)
+            Text(message).textSelection(.enabled)
+            Spacer()
+            Button("Dismiss") { session.dismissError() }.buttonStyle(PillButtonStyle(height: 26))
         }
-        .padding()
-        .padding(.top, 60)
-        .frame(maxHeight: .infinity, alignment: .top)
-    }
-
-    private var placeholder: some View {
-        Text("Select a meeting").foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .background(Theme.warning.opacity(0.12))
     }
 
     private func applyPinned() {
@@ -252,72 +186,6 @@ struct ContentView: View {
     }
 }
 
-struct SidebarRow: View {
-    @EnvironmentObject private var store: MeetingStore
-    let meeting: Meeting
-    let isThermallyThrottled: Bool
-
-    var body: some View {
-        HStack(spacing: 10) {
-            status
-                .frame(width: 18)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(meeting.title).lineLimit(1)
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(store.failures[meeting.id] != nil ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
-                    .lineLimit(1)
-            }
-        }
-        .padding(.vertical, 3)
-        .contextMenu {
-            Button("Open Folder") { store.openFolder(meeting) }
-            Button("Open in VS Code") { store.openInVSCode(meeting) }
-            Button("Copy Folder Path") { store.copyFolderPath(meeting) }
-        }
-    }
-
-    /// One icon tells how far the meeting got: recorded, transcribed, summarized.
-    @ViewBuilder
-    private var status: some View {
-        if store.recordingFolder == meeting.id {
-            Image(systemName: "record.circle.fill")
-                .foregroundStyle(Theme.recording)
-                .symbolEffect(.pulse, options: .repeating, isActive: !isThermallyThrottled)
-                .help("Recording")
-        } else if store.isQueued(meeting) {
-            Image(systemName: "clock").foregroundStyle(.secondary).help("Waiting to transcribe")
-        } else if store.jobs[meeting.id] != nil {
-            ProgressView().controlSize(.small).scaleEffect(0.7)
-        } else if store.failures[meeting.id] != nil {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange).help("The last job failed")
-        } else if meeting.hasSummary {
-            Image(systemName: "sparkles").foregroundStyle(Theme.accent).help("Summarized")
-        } else if meeting.hasTranscript {
-            Image(systemName: "text.alignleft").foregroundStyle(.secondary).help("Transcribed")
-        } else if meeting.hasAudio {
-            Image(systemName: "waveform").foregroundStyle(.secondary).help("Not transcribed yet")
-        } else {
-            Image(systemName: "doc").foregroundStyle(.tertiary).help("No audio or transcript")
-        }
-    }
-
-    private var subtitle: String {
-        if let step = store.jobs[meeting.id] { return step }
-        if store.failures[meeting.id] != nil { return "Failed" }
-        if store.recordingFolder == meeting.id { return "Recording" }
-        guard let date = meeting.startedAt else { return "" }
-        let calendar = Calendar.current
-        let when = calendar.isDateInToday(date) || calendar.isDateInYesterday(date)
-            ? date.formatted(date: .omitted, time: .shortened)
-            : date.formatted(.dateTime.day().month(.abbreviated).hour().minute())
-        var parts = [when]
-        if let duration = meeting.duration { parts.append(formatDuration(duration)) }
-        if !meeting.hasTranscript && meeting.hasAudio { parts.append("Not transcribed") }
-        return parts.joined(separator: " · ")
-    }
-}
-
 struct SettingsView: View {
     @EnvironmentObject private var preferences: Preferences
     @EnvironmentObject private var store: MeetingStore
@@ -326,7 +194,6 @@ struct SettingsView: View {
         VStack(spacing: 0) {
             general
             if !store.types.isEmpty {
-                Divider()
                 MeetingTypesView()
             }
         }
@@ -334,19 +201,27 @@ struct SettingsView: View {
 
     private var general: some View {
         Form {
-            Toggle("Keep audio after transcribing", isOn: $preferences.keepAudio)
-            Text("Off by default: audio is deleted once the transcript exists (~230 MB per hour). Keep it if you want to transcribe again later.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Toggle("Keep window on top of other apps", isOn: $preferences.pinned)
-                .disabled(preferences.discreet)
-            Toggle("Discreet mode", isOn: $preferences.discreet)
-            Text("For sharing your screen. Hides the menu bar icon and the Dock badge, and hides the window when a recording starts. Start and stop from the Dock icon's menu. macOS still shows its own microphone indicator, which no app can hide.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Section {
+                Toggle("Keep audio after transcribing", isOn: $preferences.keepAudio)
+                Text("Off by default: audio is deleted once the transcript exists (~230 MB per hour). Keep it if you want to transcribe again later.")
+                    .font(.detail)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                Toggle("Keep window on top of other apps", isOn: $preferences.pinned)
+                    .disabled(preferences.discreet)
+            }
+            Section {
+                Toggle("Discreet mode", isOn: $preferences.discreet)
+                Text("For sharing your screen. Hides the menu bar icon and the Dock badge, and hides the window when a recording starts. Start and stop from the Dock icon's menu. macOS still shows its own microphone indicator, which no app can hide.")
+                    .font(.detail)
+                    .foregroundStyle(.secondary)
+            }
         }
-        .padding(20)
-        .frame(width: 420)
+        .formStyle(.grouped)
+        .scrollDisabled(true)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: 460)
     }
 }
 
@@ -369,9 +244,10 @@ struct MeetingTypesView: View {
     var body: some View {
         let types = store.types
         VStack(alignment: .leading, spacing: 8) {
-            Text("Meeting types").font(.headline)
+            Text("Meeting types").fontWeight(.semibold)
             Text("Summarize finds each meeting's type and reuses these. Merge the ones that mean the same.")
-                .font(.caption)
+                .font(.detail)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(.secondary)
             ScrollView {
                 VStack(spacing: 0) {
@@ -383,8 +259,9 @@ struct MeetingTypesView: View {
             // A scroll view takes all the height it is offered.
             .frame(height: min(CGFloat(types.count) * Self.rowHeight, 7.5 * Self.rowHeight))
         }
-        .padding(20)
-        .frame(width: 420, alignment: .leading)
+        .padding(.horizontal, 28)
+        .padding(.bottom, 24)
+        .frame(width: 460, alignment: .leading)
         .onAppear { store.refresh() }
         .alert("Rename “\(state.renaming ?? "")”", isPresented: isPresented(\.renaming),
                presenting: state.renaming) { old in
@@ -419,9 +296,10 @@ struct MeetingTypesView: View {
                 }
                 .disabled(others.isEmpty)
             } label: {
-                Image(systemName: "ellipsis.circle")
+                Image(systemName: "ellipsis").frame(width: 24, height: 24).contentShape(Rectangle())
             }
-            .menuStyle(.borderlessButton)
+            .menuStyle(.button)
+            .buttonStyle(.plain)
             .menuIndicator(.hidden)
             .fixedSize()
             .help("Rename or merge")

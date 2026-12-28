@@ -104,31 +104,3 @@ extension NSColor {
                   blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
     }
 }
-
-/// The round Start / Stop button of the recorder.
-struct RecordButtonStyle: ButtonStyle {
-    let isRecording: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        ZStack {
-            Circle()
-                .fill(.background)
-                .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
-            Circle()
-                .strokeBorder(.quaternary, lineWidth: 3)
-            // A dot to start, a rounded square to stop, like Voice Memos.
-            RoundedRectangle(cornerRadius: isRecording ? 6 : 30)
-                .fill(Theme.recording)
-                .frame(width: isRecording ? 26 : 50, height: isRecording ? 26 : 50)
-        }
-        .frame(width: 64, height: 64)
-        .scaleEffect(configuration.isPressed ? 0.92 : 1)
-        .animation(.spring(duration: 0.25), value: configuration.isPressed)
-        .animation(.spring(duration: 0.35), value: isRecording)
-        .contentShape(Circle())
-        // The shapes replace the label, so VoiceOver needs it spelled out.
-        .accessibilityElement()
-        .accessibilityLabel(isRecording ? "Stop recording" : "Start recording")
-        .accessibilityAddTraits(.isButton)
-    }
-}

@@ -10,10 +10,6 @@ final class DetailState: ObservableObject {
     @Published var tab: Tab
     @Published var search = ""
     @Published var confirmingDelete = false
-    /// The attendee editor: your name and everyone else, comma-separated.
-    @Published var editingPeople = false
-    @Published var yourName = ""
-    @Published var others = ""
     /// The label being named by hand ("Other…"), and the name typed so far.
     @Published var naming: String?
     @Published var customName = ""
@@ -22,14 +18,49 @@ final class DetailState: ObservableObject {
     @Published var newType = ""
     /// The "voices without a name" bar was dismissed for this meeting.
     @Published var hideUnnamed = false
-    /// The transcript's turn that a chat's citation opened the meeting at.
-    let citedTurn: Int?
+    /// The transcript's turn to show: a chat's citation, or a moment clicked on this page.
+    @Published var turn: Int?
+    /// "Copy" just worked.
+    @Published var copied = false
+    /// Not published: what the page reads while it is drawn.
+    let files: MeetingFiles
 
     init(meeting: Meeting, moment: Int?) {
-        tab = meeting.hasSummary && moment == nil ? .summary : .transcript
-        citedTurn = moment.flatMap { moment in
-            meeting.text("transcript.md").flatMap { TranscriptView.turn(at: moment, in: $0) }
-        }
+        // Without a summary, that tab has the next step.
+        tab = moment == nil ? .summary : .transcript
+        let files = MeetingFiles(folder: meeting.folder)
+        self.files = files
+        turn = moment.flatMap { moment in files.turns.flatMap { Transcript.turn(at: moment, in: $0) } }
+    }
+}
+
+/// A meeting's texts, read again only when the file changes: the page is drawn far more often
+/// than that, and a long transcript takes time to parse.
+final class MeetingFiles {
+    private let folder: URL
+    private var texts: [String: (written: Date, text: String)] = [:]
+    private var parsed: (written: Date, turns: [Transcript.Turn])?
+
+    init(folder: URL) { self.folder = folder }
+
+    func text(_ file: String) -> String? { read(file)?.text }
+
+    var turns: [Transcript.Turn]? {
+        guard let file = read("transcript.md") else { return nil }
+        if let parsed, parsed.written == file.written { return parsed.turns }
+        let turns = Transcript.parse(file.text)
+        parsed = (file.written, turns)
+        return turns
+    }
+
+    private func read(_ file: String) -> (written: Date, text: String)? {
+        let url = folder.appendingPathComponent(file)
+        guard let written = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
+        else { return nil }
+        if let known = texts[file], known.written == written { return known }
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        texts[file] = (written, text)
+        return (written, text)
     }
 }
 
@@ -37,6 +68,7 @@ final class DetailState: ObservableObject {
 struct MeetingDetailView: View {
     @EnvironmentObject private var store: MeetingStore
     @EnvironmentObject private var preferences: Preferences
+    @EnvironmentObject private var glimpses: Glimpses
     @StateObject private var state: DetailState
     let meeting: Meeting
     let onDeleted: () -> Void
@@ -49,27 +81,25 @@ struct MeetingDetailView: View {
     }
 
     private var job: String? { store.jobs[meeting.id] }
-    private var isRecording: Bool { store.recordingFolder == meeting.id }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            Divider()
-            ScrollViewReader { proxy in
-                ScrollView {
-                    content
-                        .padding(.horizontal, 28)
-                        .padding(.vertical, 22)
-                        .frame(maxWidth: 820, alignment: .leading)
-                        .frame(maxWidth: .infinity)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    header
+                    content.padding(.top, 26)
                 }
-                .onAppear {
-                    guard let turn = state.citedTurn else { return }
-                    // Once it is laid out.
-                    DispatchQueue.main.async { proxy.scrollTo(turn, anchor: .center) }
-                }
+                .frame(maxWidth: Theme.pageWidth, alignment: .leading)
+                .padding(.horizontal, 40)
+                .padding(.top, 20)
+                .padding(.bottom, Theme.capsuleClearance)
+                .frame(maxWidth: .infinity)
             }
+            .onAppear { show(state.turn, proxy) }
+            .onChange(of: state.turn) { show(state.turn, proxy) }
         }
+        .toolbar { toolbar }
+        .task(id: [job == nil, meeting.hasTranscript, meeting.hasSummary]) { await glimpses.load(meeting) }
         // The window title shows in the Dock menu and Mission Control.
         .navigationTitle(preferences.discreet ? "Minutes" : meeting.title)
         .alert("Who is \(state.naming.map(Self.shortLabel) ?? "this")?", isPresented: namingCustom) {
@@ -93,47 +123,92 @@ struct MeetingDetailView: View {
         }
     }
 
+    private func show(_ turn: Int?, _ proxy: ScrollViewProxy) {
+        guard let turn else { return }
+        // Once it is laid out.
+        DispatchQueue.main.async { proxy.scrollTo(turn, anchor: .center) }
+    }
+
+    /// Opens the transcript at a moment.
+    private func jump(to seconds: Double) {
+        guard let turns = state.files.turns else { return }
+        let turn = Transcript.turn(at: Int(seconds * 1000), in: turns)
+        state.search = ""
+        state.tab = .transcript
+        state.turn = nil  // the same moment again is still a request to see it
+        DispatchQueue.main.async { state.turn = turn }
+    }
+
     // MARK: - Header
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(meeting.title)
-                        .font(.title2.bold())
-                        .lineLimit(1)
-                        .textSelection(.enabled)
-                    if !details.isEmpty {
-                        Text(details)
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                    }
-                    HStack(spacing: 14) {
-                        peopleButton
-                        typeMenu
-                    }
-                }
-                Spacer()
-                actions
+        VStack(alignment: .leading, spacing: 8) {
+            Text(meeting.title)
+                .font(.pageTitle)
+                .lineLimit(2)
+                .textSelection(.enabled)
+            if !details.isEmpty { Text(details).foregroundStyle(.secondary) }
+            HStack(spacing: 16) {
+                PeopleButton(meeting: meeting)
+                typeMenu
             }
-            if let job {
-                JobProgress(label: job)
-            } else if let failure = store.failures[meeting.id] {
-                Label(failure, systemImage: "exclamationmark.triangle.fill")
-                    .font(.callout)
-                    .foregroundStyle(.orange)
-                    .lineLimit(3)
-                    .textSelection(.enabled)
-            }
-            Picker("View", selection: $state.tab.animation(.easeInOut(duration: 0.15))) {
+            if let failure = store.failures[meeting.id] { failed(failure) }
+            // The capsule shows it, except while it records another meeting.
+            if let job, store.recordingFolder != nil, hasTabContent { JobProgress(label: job).padding(.top, 4) }
+        }
+    }
+
+    /// Without it, the tab itself shows the job.
+    private var hasTabContent: Bool {
+        switch state.tab {
+        case .summary: meeting.hasSummary
+        case .transcript: meeting.hasTranscript
+        case .notes: true
+        }
+    }
+
+    private func failed(_ failure: String) -> some View {
+        Label(failure, systemImage: "exclamationmark.triangle.fill")
+            .foregroundStyle(Theme.warning)
+            .lineLimit(3)
+            .textSelection(.enabled)
+            .padding(.top, 4)
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            Picker("View", selection: $state.tab) {
                 ForEach(DetailState.Tab.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
             .fixedSize()
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 16)
+        ToolbarItemGroup(placement: .primaryAction) {
+            Button(action: copyTab) {
+                Label("Copy", systemImage: state.copied ? "checkmark" : "doc.on.doc")
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .disabled(tabText == nil)
+            .help("Copy the \(state.tab.rawValue.lowercased())")
+            actions
+        }
+    }
+
+    private var tabText: String? {
+        switch state.tab {
+        case .summary: state.files.text("summary.md")
+        case .transcript: state.files.text("transcript.md")
+        case .notes: state.files.text("notes.md")
+        }
+    }
+
+    private func copyTab() {
+        guard let tabText else { return }
+        copy(tabText)
+        state.copied = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { state.copied = false }
     }
 
     // MARK: - Type
@@ -152,55 +227,17 @@ struct MeetingDetailView: View {
             }
         } label: {
             Label(meeting.type?.name ?? "Add a type", systemImage: "tag")
-                .font(.callout)
-                .foregroundStyle(meeting.type == nil ? Color.accentColor : Color.secondary)
+                .foregroundStyle(meeting.type == nil ? Theme.accent : Color.secondary)
         }
-        .menuStyle(.borderlessButton)
+        // Borderless menus redraw their label in the accent color and lose its weight.
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
         .help("The type of meeting, for questions such as “which planning meetings did I have?”. Rename and merge types in Settings.")
     }
 
     // MARK: - People
-
-    /// Who took part, as typed by the user: the summary and voice separation use it.
-    private var peopleButton: some View {
-        Button {
-            state.yourName = preferences.yourName
-            state.others = meeting.others.joined(separator: ", ")
-            state.editingPeople = true
-        } label: {
-            Label(meeting.others.isEmpty ? "Add who took part" : meeting.others.joined(separator: ", "),
-                  systemImage: "person.2")
-                .font(.callout)
-                .foregroundStyle(meeting.others.isEmpty ? Color.accentColor : Color.secondary)
-                .lineLimit(1)
-        }
-        .buttonStyle(.plain)
-        .help("Names help tell the voices apart and name them in the transcript and summary")
-        .popover(isPresented: $state.editingPeople, arrowEdge: .bottom) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Who took part").font(.headline)
-                TextField("Your name", text: $state.yourName)
-                TextField("Everyone else, separated by commas", text: $state.others)
-                    .frame(minWidth: 320)
-                Text("Used the next time you transcribe or summarize.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                HStack {
-                    Spacer()
-                    Button("Cancel") { state.editingPeople = false }
-                    Button("Save") {
-                        preferences.yourName = state.yourName.trimmingCharacters(in: .whitespaces)
-                        store.setAttendees(meeting, others: state.others.components(separatedBy: ","))
-                        state.editingPeople = false
-                    }
-                    .keyboardShortcut(.defaultAction)
-                }
-            }
-            .padding(16)
-        }
-    }
 
     /// Label → the name the app shows for it.
     private var shownNames: [String: String] {
@@ -236,8 +273,8 @@ struct MeetingDetailView: View {
 
     /// A slim bar over the transcript for the remote voices left without a name.
     @ViewBuilder
-    private func unnamedBar(_ transcript: String) -> some View {
-        let labels = TranscriptView.remoteLabels(transcript).filter { shownNames[$0] == nil }
+    private func unnamedBar(_ turns: [Transcript.Turn]) -> some View {
+        let labels = Transcript.speakers(turns).filter { $0.hasPrefix("Them") && shownNames[$0] == nil }
         if !labels.isEmpty && !state.hideUnnamed {
             HStack(spacing: 10) {
                 Image(systemName: "person.crop.circle.badge.questionmark").foregroundStyle(.secondary)
@@ -254,16 +291,13 @@ struct MeetingDetailView: View {
                 Button {
                     state.hideUnnamed = true
                 } label: {
-                    Image(systemName: "xmark").foregroundStyle(.tertiary)
+                    Label("Hide", systemImage: "xmark")
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(IconButtonStyle(size: 22))
                 .help("Hide")
             }
-            .font(.callout)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
-            .padding(.bottom, 14)
+            .notice()
+            .padding(.bottom, 18)
         }
     }
 
@@ -283,50 +317,43 @@ struct MeetingDetailView: View {
     }
 
     private var actions: some View {
-        HStack(spacing: 8) {
-            if isRecording {
-                EmptyView()
-            } else if job != nil {
-                Button("Cancel") { store.cancel(meeting) }
-            } else if !meeting.hasTranscript && meeting.hasAudio {
-                Button("Transcribe", action: transcribe)
-                Button("Transcribe & Summarize", action: transcribeAndSummarize)
-                    .buttonStyle(.borderedProminent)
-            } else if meeting.hasTranscript && !meeting.hasSummary {
-                Button(action: summarize) {
-                    Label("Summarize", systemImage: "sparkles")
-                }
-                .buttonStyle(.borderedProminent)
+        Menu {
+            if let summary = state.files.text("summary.md") {
+                Button("Copy Summary") { copy(summary) }
             }
-            Menu {
-                if let summary = meeting.text("summary.md") {
-                    Button("Copy Summary") { copy(summary) }
-                }
-                if let transcript = meeting.text("transcript.md") {
-                    Button("Copy Transcript") { copy(transcript) }
-                }
-                Divider()
-                Button(meeting.hasSummary ? "Summarize Again" : "Summarize") { store.summarize(meeting) }
-                    .disabled(job != nil || !meeting.hasTranscript)
-                Button("Prepare for Questions") { store.enrich(meeting) }
-                    .disabled(job != nil || !meeting.hasTranscript || !meeting.hasSummary)
-                Button(meeting.hasTranscript ? "Transcribe Again" : "Transcribe") { store.transcribe(meeting) }
-                    .disabled(job != nil || isRecording || !meeting.hasAudio)
-                Divider()
-                Button("Open Folder") { store.openFolder(meeting) }
-                Button("Open in VS Code") { store.openInVSCode(meeting) }
-                Button("Copy Folder Path") { store.copyFolderPath(meeting) }
-                Divider()
-                Button("Delete Audio") { store.deleteAudio(meeting) }
-                    .disabled(job != nil || isRecording || !meeting.hasAudio || !meeting.hasTranscript)
-                Button("Delete Meeting…", role: .destructive) { state.confirmingDelete = true }
-                    .disabled(job != nil || isRecording)
-            } label: {
-                Image(systemName: "ellipsis.circle")
+            if let transcript = state.files.text("transcript.md") {
+                Button("Copy Transcript") { copy(transcript) }
             }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-            .help("More actions")
+            Divider()
+            if job != nil { Button("Cancel Job") { store.cancel(meeting) } }
+            Button(meeting.hasSummary ? "Summarize Again" : "Summarize") { store.summarize(meeting) }
+                .disabled(job != nil || !meeting.hasTranscript)
+            Button("Prepare for Questions") { store.enrich(meeting) }
+                .disabled(job != nil || !meeting.hasTranscript || !meeting.hasSummary)
+            Button(meeting.hasTranscript ? "Transcribe Again" : "Transcribe") { store.transcribe(meeting) }
+                .disabled(job != nil || !meeting.hasAudio)
+            Divider()
+            Button("Open Folder") { store.openFolder(meeting) }
+            Button("Open in VS Code") { store.openInVSCode(meeting) }
+            Button("Copy Folder Path") { store.copyFolderPath(meeting) }
+            Divider()
+            Button("Delete Audio") { store.deleteAudio(meeting) }
+                .disabled(job != nil || !meeting.hasAudio || !meeting.hasTranscript)
+            Button("Delete Meeting…", role: .destructive) { state.confirmingDelete = true }
+                .disabled(job != nil)
+        } label: {
+            Label("More actions", systemImage: "ellipsis")
+        }
+        .menuIndicator(.hidden)
+        .tint(.primary)
+        .help("More actions")
+    }
+
+    private var transcribeButtons: some View {
+        HStack(spacing: 10) {
+            Button("Transcribe", action: transcribe).buttonStyle(PillButtonStyle(height: 36))
+            Button("Transcribe & Summarize", action: transcribeAndSummarize)
+                .buttonStyle(PillButtonStyle(kind: .primary, height: 36))
         }
     }
 
@@ -351,49 +378,46 @@ struct MeetingDetailView: View {
     private var content: some View {
         switch state.tab {
         case .summary:
-            if let summary = meeting.text("summary.md") {
-                MarkdownView(markdown: summary)
+            if let summary = state.files.text("summary.md") {
+                SummaryView(markdown: summary, title: meeting.title, speakers: owners)
             } else if let job {
                 working(job)
-            } else if isRecording {
-                recording
             } else if meeting.hasTranscript {
                 EmptyState(symbol: "sparkles", title: "No summary yet",
                            message: "Claude writes one from the transcript, built around your notes.") {
-                    Button("Summarize", action: summarize).buttonStyle(.borderedProminent)
+                    Button("Summarize", action: summarize).buttonStyle(PillButtonStyle(kind: .primary, height: 36))
                 }
             } else if meeting.hasAudio {
                 EmptyState(symbol: "waveform", title: "Not transcribed yet",
                            message: "The summary is written from the transcript. Transcribing takes a few minutes and runs on this Mac.") {
-                    Button("Transcribe & Summarize", action: transcribeAndSummarize).buttonStyle(.borderedProminent)
+                    transcribeButtons
                 }
             } else {
                 EmptyState(symbol: "doc", title: "No summary", message: "This meeting has no audio or transcript.")
             }
         case .transcript:
-            if let transcript = meeting.text("transcript.md") {
+            if let turns = state.files.turns {
                 VStack(alignment: .leading, spacing: 0) {
-                    unnamedBar(transcript)
-                    TranscriptView(markdown: transcript, search: $state.search, names: shownNames,
-                                   suggestions: suggestions, attendees: meeting.others, highlighted: state.citedTurn,
+                    if let glimpse = glimpses[meeting], !glimpse.bars.isEmpty { timeline(glimpse) }
+                    unnamedBar(turns)
+                    TranscriptView(turns: turns, search: $state.search, names: shownNames,
+                                   suggestions: suggestions, attendees: meeting.others, highlighted: state.turn,
                                    onName: { nameSpeaker($0, $1) }, onOther: { askName($0) })
                 }
             } else if let job {
                 working(job)
-            } else if isRecording {
-                recording
             } else if meeting.hasAudio {
                 EmptyState(symbol: "waveform", title: "Not transcribed yet",
                            message: "Transcribe when your Mac can spare a few minutes. It runs on this Mac, and nothing leaves it.") {
-                    Button("Transcribe", action: transcribe).buttonStyle(.borderedProminent)
+                    transcribeButtons
                 }
             } else {
                 EmptyState(symbol: "text.alignleft", title: "No transcript", message: "This meeting has no audio to transcribe.")
             }
         case .notes:
-            let notes = meeting.text("notes.md").map(MarkdownView.parse) ?? []
-            if notes.contains(where: { if case .bullet = $0 { return true } else { return false } }) {
-                MarkdownView(markdown: meeting.text("notes.md") ?? "")
+            let notes = Self.notes(state.files.text("notes.md") ?? "")
+            if !notes.isEmpty {
+                notesView(notes)
             } else {
                 EmptyState(symbol: "note.text", title: "No notes",
                            message: "Notes typed while recording show up here, stamped with the time.")
@@ -401,17 +425,71 @@ struct MeetingDetailView: View {
         }
     }
 
-    private var recording: some View {
-        EmptyState(symbol: "record.circle", title: "Recording in progress",
-                   message: "Transcribe once the meeting ends.")
+    private func working(_ job: String) -> some View {
+        WorkingView(status: job, duration: meeting.duration)
     }
 
-    private func working(_ job: String) -> some View {
-        VStack(spacing: 12) {
-            ProgressView()
-            Text(job).foregroundStyle(.secondary)
+    /// A name or label as the summary writes it → its transcript label.
+    private var owners: [String: String] {
+        var labels = ["Me": "You", "You": "You"]
+        for (label, name) in shownNames { labels[name] = label }
+        return labels
+    }
+
+    /// Who spoke when. A click opens that moment.
+    private func timeline(_ glimpse: Glimpse) -> some View {
+        GeometryReader { space in
+            VoiceStrip(bars: glimpse.bars, barWidth: 3, gap: 2.5)
+                .contentShape(Rectangle())
+                .onTapGesture { point in
+                    jump(to: Double(point.x / max(1, space.size.width)) * glimpse.seconds)
+                }
         }
-        .frame(maxWidth: .infinity, minHeight: 260)
+        .frame(height: 52)
+        .padding(.bottom, 22)
+        .help("Who spoke when. Click to read that moment.")
+    }
+
+    private struct TimedNote {
+        let time: String?
+        var text: String
+    }
+
+    /// notes.md, read as the backend does (`formats/notes_md.py`): a "- [00:12:40] text" line
+    /// starts a note, and any other line goes on with the one before it.
+    private static func notes(_ markdown: String) -> [TimedNote] {
+        var notes: [TimedNote] = []
+        for line in markdown.components(separatedBy: .newlines) where !line.hasPrefix("# Notes — ") {
+            if let match = line.firstMatch(of: #/^- \[(\d+:\d\d:\d\d)\] /#) {
+                notes.append(TimedNote(time: String(match.1), text: String(line[match.range.upperBound...])))
+            } else if !notes.isEmpty {
+                notes[notes.count - 1].text += "\n" + line
+            } else if !line.isEmpty {
+                notes.append(TimedNote(time: nil, text: line))
+            }
+        }
+        return notes.map { TimedNote(time: $0.time, text: $0.text.trimmingCharacters(in: .newlines)) }
+    }
+
+    private func notesView(_ notes: [TimedNote]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(Array(notes.enumerated()), id: \.offset) { _, note in
+                HStack(alignment: .firstTextBaseline, spacing: 14) {
+                    if let time = note.time {
+                        Button {
+                            if let seconds = Transcript.seconds(time) { jump(to: Double(seconds)) }
+                        } label: {
+                            TimeChip(time: shortTime(time))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!meeting.hasTranscript)
+                        .help("Read what was being said")
+                    }
+                    Text(note.text).font(.reading).lineSpacing(3).textSelection(.enabled)
+                }
+                .padding(.vertical, 6)
+            }
+        }
     }
 
     private func copy(_ text: String) {
@@ -420,38 +498,11 @@ struct MeetingDetailView: View {
     }
 }
 
-/// A job's STATUS line, with a bar when the line counts steps ("Finding speech (3/12)").
-struct JobProgress: View {
-    let label: String
-
-    var body: some View {
-        HStack(spacing: 10) {
-            if let fraction = Self.fraction(of: label) {
-                ProgressView(value: fraction)
-                    .frame(maxWidth: 160)
-            } else {
-                ProgressView().controlSize(.small)
-            }
-            Text(label)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-        }
-        .animation(.easeInOut, value: label)
-    }
-
-    static func fraction(of label: String) -> Double? {
-        guard let match = label.firstMatch(of: #/\((\d+)/(\d+)\)/#),
-              let done = Double(match.1), let total = Double(match.2), total > 0 else { return nil }
-        return min(max((done - 1) / total, 0), 1)
-    }
-}
-
 /// transcript.md rendered as a conversation, one block per turn. The merge
 /// already joins a speaker's lines across short pauses, so two turns in a row
 /// by the same speaker mean a long pause: they stay apart, each with its time.
 struct TranscriptView: View {
-    let markdown: String
+    let turns: [Transcript.Turn]
     @Binding var search: String
     /// Label → the name shown instead of it (speakers.json).
     var names: [String: String] = [:]
@@ -462,18 +513,10 @@ struct TranscriptView: View {
     var onName: (String, String) -> Void = { _, _ in }
     var onOther: (String) -> Void = { _ in }
 
-    struct Turn: Identifiable {
-        let id: Int
-        let time: String
-        let speaker: String
-        let text: String
-    }
-
     var body: some View {
-        let turns = Self.parse(markdown)
         let query = search.trimmingCharacters(in: .whitespaces)
         let shown = query.isEmpty ? turns : turns.filter { $0.text.localizedCaseInsensitiveContains(query) }
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack {
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
@@ -488,10 +531,10 @@ struct TranscriptView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 5)
-                .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 7))
-                .frame(maxWidth: 300)
+                .padding(.horizontal, 12)
+                .frame(height: 30)
+                .background(Theme.fill, in: Capsule())
+                .frame(maxWidth: 280)
                 Spacer()
                 if !query.isEmpty {
                     Text(shown.count == 1 ? "1 match" : "\(shown.count) matches")
@@ -505,7 +548,7 @@ struct TranscriptView: View {
                     .frame(maxWidth: .infinity, minHeight: 120)
             }
             // Lazy: a two-hour meeting has thousands of lines.
-            LazyVStack(alignment: .leading, spacing: 16) {
+            LazyVStack(alignment: .leading, spacing: 4) {
                 ForEach(shown) { turn in
                     turnView(turn)
                 }
@@ -513,69 +556,38 @@ struct TranscriptView: View {
         }
     }
 
-    private func turnView(_ turn: Turn) -> some View {
+    private func turnView(_ turn: Transcript.Turn) -> some View {
         let color = Theme.color(forSpeaker: turn.speaker)
-        return HStack(alignment: .top, spacing: 12) {
-            // "Them (Speaker 2)" shows 2; every other label its initial.
-            Text(Theme.speakerNumber(turn.speaker).map(String.init) ?? String(turn.speaker.prefix(1)))
-                .font(.caption.bold())
-                .foregroundStyle(.white)
-                .frame(width: 24, height: 24)
-                .background(color.gradient, in: Circle())
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    if turn.speaker.hasPrefix("Them") {
-                        // Click a remote voice to say who it is.
-                        SpeakerMenu(label: turn.speaker, current: names[turn.speaker],
-                                    suggestion: suggestions[turn.speaker], attendees: attendees,
-                                    onName: onName, onOther: onOther) {
-                            Text(names[turn.speaker] ?? turn.speaker).font(.callout.bold()).foregroundStyle(color)
+        let isHit = turn.id == highlighted
+        return HoverReader { isOver in
+            HStack(alignment: .top, spacing: 12) {
+                Avatar(label: turn.speaker, name: names[turn.speaker])
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 8) {
+                        if turn.speaker.hasPrefix("Them") {
+                            // Click a remote voice to say who it is.
+                            SpeakerMenu(label: turn.speaker, current: names[turn.speaker],
+                                        suggestion: suggestions[turn.speaker], attendees: attendees,
+                                        onName: onName, onOther: onOther) {
+                                Text(names[turn.speaker] ?? turn.speaker).fontWeight(.semibold).foregroundStyle(color)
+                            }
+                        } else {
+                            Text(turn.speaker).fontWeight(.semibold).foregroundStyle(color)
                         }
-                    } else {
-                        Text(turn.speaker).font(.callout.bold()).foregroundStyle(color)
+                        Text(shortTime(turn.time)).font(.detail.monospacedDigit()).foregroundStyle(.secondary)
                     }
-                    Text(turn.time).font(.caption.monospacedDigit()).foregroundStyle(.tertiary)
+                    Text(turn.text)
+                        .font(.reading)
+                        .lineSpacing(4)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Text(turn.text)
-                    .lineSpacing(3)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .background(isHit ? Theme.selection : isOver ? Theme.fill : .clear, in: RoundedRectangle(cornerRadius: 12))
         }
-        .padding(8)
-        .background(turn.id == highlighted ? Theme.accent.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 8))
-        .padding(-8)
-    }
-
-    /// The id of the last turn that starts at `ms` or before it, or of the first turn.
-    static func turn(at ms: Int, in markdown: String) -> Int? {
-        let turns = parse(markdown)
-        let started = turns.last { turn in
-            let parts = turn.time.split(separator: ":").compactMap { Int($0) }
-            return parts.count == 3 && ((parts[0] * 60 + parts[1]) * 60 + parts[2]) * 1000 <= ms
-        }
-        return (started ?? turns.first)?.id
-    }
-
-    /// The "Them" labels, in order of first appearance.
-    static func remoteLabels(_ markdown: String) -> [String] {
-        var seen: [String] = []
-        for turn in parse(markdown) where turn.speaker.hasPrefix("Them") && !seen.contains(turn.speaker) {
-            seen.append(turn.speaker)
-        }
-        return seen
-    }
-
-    /// Lines look like: **[00:01:44] You:** text, or **[00:01:50] Them (Speaker 2):** text
-    static func parse(_ markdown: String) -> [Turn] {
-        var turns: [Turn] = []
-        for line in markdown.components(separatedBy: .newlines) where line.hasPrefix("**[") {
-            guard let close = line.range(of: "]"), let end = line.range(of: ":** ") else { continue }
-            let time = String(line[line.index(line.startIndex, offsetBy: 3)..<close.lowerBound])
-            let speaker = line[close.upperBound..<end.lowerBound].trimmingCharacters(in: .whitespaces)
-            turns.append(Turn(id: turns.count, time: time, speaker: speaker, text: String(line[end.upperBound...])))
-        }
-        return turns
+        .padding(.horizontal, -12)
     }
 }
 
@@ -607,9 +619,62 @@ struct SpeakerMenu<Title: View>: View {
         } label: {
             title()
         }
-        .menuStyle(.borderlessButton)
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
         .help("Who is this?")
+    }
+}
+
+private final class PeopleState: ObservableObject {
+    @Published var isEditing = false
+    @Published var yourName = ""
+    /// Everyone else, comma-separated.
+    @Published var others = ""
+}
+
+/// Who took part, as typed by the user: the summary and voice separation use it.
+struct PeopleButton: View {
+    @EnvironmentObject private var store: MeetingStore
+    @EnvironmentObject private var preferences: Preferences
+    @StateObject private var state = PeopleState()
+    let meeting: Meeting
+
+    var body: some View {
+        Button {
+            state.yourName = preferences.yourName
+            state.others = meeting.others.joined(separator: ", ")
+            state.isEditing = true
+        } label: {
+            Label(meeting.others.isEmpty ? "Add who took part" : meeting.others.joined(separator: ", "),
+                  systemImage: "person.2")
+                .foregroundStyle(meeting.others.isEmpty ? Theme.accent : Color.secondary)
+                .lineLimit(1)
+        }
+        .buttonStyle(.plain)
+        .help("Names help tell the voices apart and name them in the transcript and summary")
+        .popover(isPresented: $state.isEditing, arrowEdge: .bottom) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Who took part").font(.headline)
+                TextField("Your name", text: $state.yourName)
+                TextField("Everyone else, separated by commas", text: $state.others)
+                    .frame(minWidth: 320)
+                Text("Used the next time you transcribe or summarize.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                HStack {
+                    Spacer()
+                    Button("Cancel") { state.isEditing = false }
+                    Button("Save") {
+                        preferences.yourName = state.yourName.trimmingCharacters(in: .whitespaces)
+                        store.setAttendees(meeting, others: state.others.components(separatedBy: ","))
+                        state.isEditing = false
+                    }
+                    .keyboardShortcut(.defaultAction)
+                }
+            }
+            .padding(16)
+        }
     }
 }

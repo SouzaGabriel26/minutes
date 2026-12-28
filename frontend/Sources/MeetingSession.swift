@@ -18,6 +18,11 @@ enum TranscriptLanguage: String, CaseIterable, Identifiable {
     }
 }
 
+/// Text being typed. By itself, so that a letter redraws its field and not the page behind it.
+final class Draft: ObservableObject {
+    @Published var text = ""
+}
+
 /// The meeting being recorded right now. Stop only closes the files: the user
 /// starts transcription from the meeting, when the Mac can spare the work.
 @MainActor
@@ -29,14 +34,20 @@ final class MeetingSession: ObservableObject {
     }
 
     @Published var title = ""
-    @Published var language = TranscriptLanguage.auto
+    @Published var language = TranscriptLanguage.auto {
+        didSet { saveDetails() }
+    }
     @Published private(set) var state = State.idle
     @Published private(set) var notes: [Note] = []
+    /// The note being typed, in the window or in the small recorder.
+    let draft = Draft()
 
     let mic = MicRecorder()
     let system = SystemAudioRecorder()
     private let store: MeetingStore
     private var folder: URL?
+    /// The title in the folder's name.
+    private var startedAs = ""
 
     init(store: MeetingStore) {
         self.store = store
@@ -60,10 +71,7 @@ final class MeetingSession: ObservableObject {
             return
         }
         let startedAt = Date()
-        let stamp = startedAt.formatted(.iso8601.year().month().day().dateSeparator(.dash)) + " "
-            + startedAt.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
-                .replacingOccurrences(of: ":", with: "h")
-        let folder = MeetingStore.rootFolder.appendingPathComponent("\(stamp) \(sanitized(displayTitle))", isDirectory: true)
+        let folder = Self.unusedFolder("\(Self.stamp(startedAt)) \(sanitized(displayTitle))")
         let audio = folder.appendingPathComponent("audio", isDirectory: true)
 
         do {
@@ -77,6 +85,7 @@ final class MeetingSession: ObservableObject {
             return
         }
         self.folder = folder
+        startedAs = sanitized(displayTitle)
         notes = []
         state = .recording(since: startedAt)
         writeMeta(startedAt: startedAt)
@@ -91,24 +100,65 @@ final class MeetingSession: ObservableObject {
         guard case .recording(let startedAt) = state, let folder else { return nil }
         mic.stop()
         system.stop()
+        addDraft()  // typed, but without the Enter
         saveNotes()
         writeMeta(startedAt: startedAt, endedAt: Date())
         state = .idle
+        let finalTitle = displayTitle
         title = ""
         notes = []
         self.folder = nil
-        store.recordingFolder = nil
+        let saved = named(folder, startedAt: startedAt, title: finalTitle)
+        store.lastRecorded = saved.path
         store.refresh()
+        store.recordingFolder = nil
+        return saved
+    }
+
+    /// The title is typed after the folder was made, so Stop puts it in the folder's name.
+    private func named(_ folder: URL, startedAt: Date, title: String) -> URL {
+        let name = "\(Self.stamp(startedAt)) \(sanitized(title))"
+        guard sanitized(title) != startedAs else { return folder }
+        let renamed = Self.unusedFolder(name)
+        do {
+            try FileManager.default.moveItem(at: folder, to: renamed)
+            return renamed
+        } catch {
+            return folder  // only its name is out of date
+        }
+    }
+
+    private static func stamp(_ date: Date) -> String {
+        date.formatted(.iso8601.year().month().day().dateSeparator(.dash)) + " "
+            + date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+                .replacingOccurrences(of: ":", with: "h")
+    }
+
+    /// Two meetings in the same minute must not share a folder: "… Meeting", "… Meeting 2".
+    private static func unusedFolder(_ name: String) -> URL {
+        let root = MeetingStore.rootFolder
+        var folder = root.appendingPathComponent(name, isDirectory: true)
+        var number = 2
+        while FileManager.default.fileExists(atPath: folder.path) {
+            folder = root.appendingPathComponent("\(name) \(number)", isDirectory: true)
+            number += 1
+        }
         return folder
+    }
+
+    /// The title and the language can change while recording. Stop saves them too.
+    func saveDetails() {
+        if case .recording(let since) = state { writeMeta(startedAt: since) }
     }
 
     func dismissError() {
         if case .failed = state { state = .idle }
     }
 
-    func addNote(_ text: String) {
+    func addDraft() {
         guard case .recording(let since) = state else { return }
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        draft.text = ""
         guard !trimmed.isEmpty else { return }
         notes.append(Note(elapsed: Date().timeIntervalSince(since), text: trimmed))
         saveNotes()
