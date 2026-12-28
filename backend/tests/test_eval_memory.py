@@ -69,7 +69,7 @@ def test_asks_each_question_with_the_digest_and_with_the_old_cut() -> None:
     assert all(r.right == (r.way == DIGEST) for r in results)
     assert {r.way for r in results} == {DIGEST, CUT}
     assert used == 110 * len(llm.requests)
-    assert rows[0]["digest"] == "THE-START [1]"  # really compacted, at the real limit
+    assert rows[0]["digest"] == "THE-START [1]"  # really compacted, at the eval's limit
     lines = report_lines(results)
     assert "10 of 10" in lines[1] and "0 of 10" in lines[2]
     assert len([line for line in lines if line.startswith("  ")]) >= 10

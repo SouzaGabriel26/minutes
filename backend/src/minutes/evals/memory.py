@@ -43,7 +43,7 @@ OLD_MESSAGES, OLD_CHARS = 8, 1500
 # The baseline's conversation is under the chat's own limit, so it is compacted at a lower one.
 LIMIT_TOKENS = 6_000
 DIGEST, CUT = "digest", "last 8 messages"
-# One round is about 450,000.
+# One round is about 520,000.
 MAX_TOKENS = 700_000
 
 
@@ -248,10 +248,13 @@ def report_lines(results: Sequence[Result]) -> list[str]:
 
 
 def memory(
+    only: Annotated[
+        list[str] | None, typer.Argument(help="Follow-up ids, to look at a few. Default: all.")
+    ] = None,
     rounds: Annotated[int, typer.Option(min=1, help="Times every question is asked.")] = 1,
     judge_model: JudgeModel = None,
     max_tokens: Annotated[
-        int, typer.Option(min=1, help="Stop past this many tokens.")
+        int, typer.Option(min=1, help="Stop past this many tokens a round.")
     ] = MAX_TOKENS,
 ) -> None:
     """Ask the chat questions about the start of a long conversation, with its memory and
@@ -266,7 +269,10 @@ def memory(
         baseline = load_baseline(library)
         if baseline is None:
             raise ValueError("there is no baseline of answers: minutes eval answers --save")
-        follow_ups = decode_follow_ups(FOLLOW_UPS.read_text(encoding="utf-8"))
+        start, questions = decode_follow_ups(FOLLOW_UPS.read_text(encoding="utf-8"))
+        if unknown := set(only or ()) - {q.id for q in questions}:
+            raise ValueError(f"no follow-up {', '.join(sorted(unknown))}")
+        follow_ups = start, [q for q in questions if not only or q.id in only]
         LAST_RUN.parent.mkdir(parents=True, exist_ok=True)
         with LAST_RUN.open("w", encoding="utf-8") as file:
 
@@ -282,7 +288,7 @@ def memory(
                 chat_llm(),
                 ClaudeCLI(model=judge_model, safe_mode=True),
                 embedder(),
-                max_tokens,
+                max_tokens * rounds,
                 save,
             )
     except STOPPED as e:
