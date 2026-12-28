@@ -38,7 +38,7 @@ from minutes.domain.chat import (
 from minutes.formats.agent_json import decision_schema, decode_decision
 from minutes.ports.llm import LLMCancelled, LLMError, LLMProvider, LLMRequest
 from minutes.rag import prompts
-from minutes.rag.citations import NOT_FOUND, OFF_TOPIC, CitationFilter
+from minutes.rag.citations import CitationFilter
 from minutes.rag.tools import MeetingTools
 
 # LangGraph brings LangSmith, which sends every step, meeting text included, to a cloud
@@ -168,11 +168,7 @@ def _check(state: _State, runtime: Runtime[_Context]) -> dict[str, Any]:
     assert citations is not None  # `_answer` ran
     if not state["text"].strip():
         raise AgentError("The model gave an empty answer")
-    outcome = Outcome.ANSWERED
-    if OFF_TOPIC in citations.marks:
-        outcome = Outcome.REFUSED
-    elif NOT_FOUND in citations.marks:
-        outcome = Outcome.NOT_FOUND
+    outcome = citations.outcome
     if citations.dropped:
         log.warning("citations of nothing a tool returned: %s", citations.dropped)
     if outcome is Outcome.ANSWERED and not citations.cited:
