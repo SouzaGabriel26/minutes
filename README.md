@@ -531,6 +531,10 @@ meeting and minute each fact came from, so the agent looks it up again instead o
 Claude reads gets shorter: the conversation on the screen stays whole. If the notes cannot be written, the
 next answer tries again, and until then Claude reads the newest messages, up to about 20,000 tokens.
 
+Under the question field, an open conversation shows how much of it goes to Claude with the next question,
+out of those 10,000 tokens, and how many tokens it has used in all. The first is an estimate; the second is
+what Claude Code reports, searches included.
+
 Conversations are saved as files in `recordings/.chats/` until you delete them from **Chats**. They quote
 your meetings, and deleting a meeting does not delete what a conversation says about it. The backend writes
 them, and the app sends it only the conversation's id with each question.
