@@ -8,7 +8,7 @@ import pytest
 
 from minutes.adapters.chats_folder import CHATS_NAME, ChatsFolder
 from minutes.domain.chat import Digest, MeetingState, Moment
-from minutes.domain.conversation import Compacted, Status
+from minutes.domain.conversation import Compacted, Status, Usage
 from minutes.formats.conversation_json import decode_conversation, encode_conversation
 from minutes.ports.conversations import ConversationError
 
@@ -80,7 +80,12 @@ def test_reads_a_conversation_the_app_saved_and_writes_the_same() -> None:
 def test_the_digest_is_kept() -> None:
     before = decode_conversation(BY_THE_APP)
     digest = Digest("O piloto é na terça [1].", (Moment("m", 5), Moment("n")))
-    after = replace(before, compacted=Compacted(before.exchanges[0].id, digest), meeting_id="m")
+    after = replace(
+        before,
+        compacted=Compacted(before.exchanges[0].id, digest),
+        meeting_id="m",
+        usage=Usage(5, 10, 99),
+    )
     assert decode_conversation(encode_conversation(after)) == after
 
 

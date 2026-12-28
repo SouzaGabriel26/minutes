@@ -69,10 +69,22 @@ struct Exchange: Decodable, Identifiable {
     var replaces: [UUID]?
 }
 
+/// How full a conversation is, and what it cost. The server counts both.
+struct ChatUsage: Decodable, Equatable {
+    /// What the next question sends of the conversation, and where the older part of it is
+    /// summarized for Claude.
+    let contextTokens: Int
+    let contextLimit: Int
+    /// By every call made for it.
+    let spentTokens: Int
+}
+
 struct Conversation: Decodable, Identifiable {
     var schemaVersion = 1
     var id = UUID()
     var exchanges: [Exchange]
+    /// nil until an answer ends.
+    var usage: ChatUsage?
 
     var title: String { exchanges.first?.question ?? "" }
     var lastAskedAt: Date { exchanges.last?.askedAt ?? .distantPast }

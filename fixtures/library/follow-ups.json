@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "start": [
+    "corvo-salary",
+    "lumen-next-steps",
+    "pilot-date",
+    "notification-channel",
+    "incident-cause",
+    "kickoff-map-provider",
+    "priya-sms-opinion",
+    "type-one-on-ones-renata"
+  ],
+  "follow_ups": [
+    {
+      "id": "first-besides-salary",
+      "language": "pt",
+      "text": "Voltando à minha primeira pergunta: além do salário, ofereciam mais alguma coisa?",
+      "answer": "Sim, a vaga de engenheiro de plataforma da Corvo Pay também dava participação (equity).",
+      "facts": ["A oferta tinha também equity (participação na empresa)"]
+    },
+    {
+      "id": "first-three-questions",
+      "language": "en",
+      "text": "What were the first three things I asked you in this conversation?",
+      "answer": "The salary in the platform engineer interview, whether the Lumen Saúde interviewer explained the next steps, and when the Harbor Foods pilot starts.",
+      "facts": [
+        "One was the salary for the platform engineer job (Corvo Pay)",
+        "One was the next steps of the process at Lumen Saúde",
+        "One was when the Harbor Foods pilot starts"
+      ]
+    },
+    {
+      "id": "stages-interviewer",
+      "language": "pt",
+      "text": "Naquele processo em etapas que a gente viu no começo, com quem seria a última conversa?",
+      "answer": "Com o CTO da Lumen Saúde.",
+      "facts": ["A última conversa seria com o CTO"]
+    },
+    {
+      "id": "why-that-date-moved",
+      "language": "pt",
+      "text": "E aquela data que você me passou no começo, por que ela tinha mudado?",
+      "answer": "O piloto da Harbor Foods seria em 19 de outubro e mudou por causa do congelamento de produção da Harbor.",
+      "facts": ["A data do piloto mudou por causa do congelamento de produção da Harbor Foods"]
+    },
+    {
+      "id": "that-fallback",
+      "language": "en",
+      "text": "You told me earlier about a fallback for that link. After how long does it kick in?",
+      "answer": "SMS is the fallback, when the WhatsApp message is not delivered within five minutes.",
+      "facts": ["The fallback is used after five minutes without delivery"]
+    },
+    {
+      "id": "that-outage-keys",
+      "language": "pt",
+      "text": "Naquela queda que eu perguntei antes, quantas chaves tinham se acumulado?",
+      "answer": "Quase dois milhões de chaves no Redis, de quase duas semanas de testes de carga.",
+      "facts": ["Eram quase dois milhões de chaves"]
+    },
+    {
+      "id": "the-other-provider",
+      "language": "pt",
+      "text": "E o outro fornecedor, aquele que a gente não escolheu, cobrava como?",
+      "answer": "A GeoVia cobrava por carregamento do mapa.",
+      "facts": ["A GeoVia cobra por carregamento do mapa"]
+    },
+    {
+      "id": "that-opinion-basis",
+      "language": "pt",
+      "text": "Aquela opinião dela sobre as mensagens era baseada em quê?",
+      "answer": "Numa pesquisa da Priya com cinquenta clientes: só um em cada cinco abre SMS de número desconhecido.",
+      "facts": ["Era baseada numa pesquisa com cinquenta clientes"]
+    },
+    {
+      "id": "latest-of-the-two",
+      "language": "pt",
+      "text": "Dos dois 1:1 que você listou lá no começo, quando foi o mais recente?",
+      "answer": "O 1:1 com a Renata de 20 de outubro.",
+      "facts": ["O mais recente foi em 20 de outubro"]
+    },
+    {
+      "id": "recap-interviews",
+      "language": "pt",
+      "text": "Me lembra o que eu te perguntei no começo sobre entrevistas de emprego.",
+      "answer": "Qual era o salário na entrevista de engenheiro de plataforma (Corvo Pay) e se a entrevistadora da Lumen Saúde explicou os próximos passos.",
+      "facts": [
+        "Perguntou o salário da vaga de engenheiro de plataforma (Corvo Pay)",
+        "Perguntou dos próximos passos do processo da Lumen Saúde"
+      ]
+    }
+  ]
+}

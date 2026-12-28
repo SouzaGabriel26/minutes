@@ -83,6 +83,15 @@ def test_a_short_conversation_is_not_compacted() -> None:
     assert writer.requests == []
 
 
+def test_compacts_past_the_limit_and_not_before() -> None:
+    size = tokens(prompt(with_memory("?", talk(exchange(0))))) - tokens(
+        prompt(with_memory("?", talk()))
+    )
+    fit = LIMIT_TOKENS // size
+    assert compact(Writer("notes"), talk(*(exchange(n) for n in range(fit)))) is None
+    assert compact(Writer("notes"), talk(*(exchange(n) for n in range(fit + 2)))) is not None
+
+
 def test_compacts_the_older_exchanges_and_keeps_their_sources() -> None:
     pilot, vacation = Moment("2026-10-20 1:1", 65_000), Moment("2026-10-27 daily")
     first = exchange(0, f"The pilot is on Tuesday [1]. {LONG}", pilot)
@@ -90,7 +99,7 @@ def test_compacts_the_older_exchanges_and_keeps_their_sources() -> None:
     conversation = talk(first, second, *(exchange(n) for n in range(2, 8)))
     # [2] is the daily, and nothing is [9].
     writer = Writer("- Bruno is away [2][9]\n- Pilot on Tuesday [1]")
-    compacted = compact(writer, conversation)
+    compacted = compact(writer, conversation, limit=6_000)
     assert compacted == Compacted(
         "e4", Digest("- Bruno is away [1]\n- Pilot on Tuesday [2]", (vacation, pilot))
     )
@@ -114,7 +123,7 @@ def test_a_digest_goes_into_the_next_one() -> None:
     ]
     writer = Writer("Pilot [1], five [6]")
     conversation = replace(talk(*exchanges), compacted=Compacted("e0", old))
-    compacted = compact(writer, conversation)
+    compacted = compact(writer, conversation, limit=6_000)
     asked = writer.requests[0].prompt
     assert "# Notes from before\nPilot on Tuesday [1]" in asked
     assert "question 0" not in asked
@@ -124,8 +133,8 @@ def test_a_digest_goes_into_the_next_one() -> None:
 
 def test_an_unusable_digest_is_not_used() -> None:
     conversation = talk(*(exchange(n) for n in range(8)))
-    assert compact(Writer("  "), conversation) is None
-    assert compact(Writer(LONG * 10), conversation) is None
+    assert compact(Writer("  "), conversation, limit=6_000) is None
+    assert compact(Writer(LONG * 10), conversation, limit=6_000) is None
 
 
 def test_when_nothing_was_compacted_the_newest_that_fit_go_along() -> None:

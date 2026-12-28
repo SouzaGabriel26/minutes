@@ -7,10 +7,10 @@ from collections.abc import Callable, Iterator
 from dataclasses import replace
 from datetime import UTC, datetime
 
-from minutes.domain.chat import Answer, ChatEvent, Question, Source, Step, TextPiece
+from minutes.domain.chat import Answer, ChatEvent, Question, Source, Spent, Step, TextPiece
 from minutes.domain.conversation import Conversation, Exchange, SavedSource, Status
 from minutes.ports.conversations import ConversationError, ConversationStore
-from minutes.ports.llm import LLMCancelled, LLMError, LLMProvider
+from minutes.ports.llm import LLMCancelled, LLMError, LLMProvider, LLMRequest, LLMResponse
 from minutes.ports.search_index import IndexNotMadeError
 from minutes.rag import memory
 from minutes.rag.agent import AgentError
@@ -22,6 +22,24 @@ log = logging.getLogger(__name__)
 # How long a question waits for the answer before it, just stopped, to be saved: a little
 # over what a `claude` that is told to stop gets to do it.
 WAIT_S = 3
+
+
+class _Counted:
+    """An `LLMProvider` that adds up what its calls spent."""
+
+    def __init__(self, llm: LLMProvider) -> None:
+        self._llm = llm
+        self.tokens = 0
+
+    def complete(self, request: LLMRequest) -> LLMResponse:
+        response = self._llm.complete(request)
+        self.tokens += response.tokens
+        return response
+
+    def stream(self, request: LLMRequest, on_text: Callable[[str], None]) -> LLMResponse:
+        response = self._llm.stream(request, on_text)
+        self.tokens += response.tokens
+        return response
 
 
 class Conversations:
@@ -65,10 +83,14 @@ class Conversations:
         earlier, exchange = self._begin(question, cancel)
         steps: list[str] = []
         text: list[str] = []
+        spent = 0
         ended = replace(exchange, status=Status.STOPPED)
         try:
             for event in self._answer(memory.with_memory(question.text, earlier), cancel):
                 match event:
+                    case Spent():
+                        spent += event.tokens
+                        continue  # the app reads the total in the file
                     case Step():
                         steps.append(event.label)
                     case TextPiece():
@@ -82,7 +104,7 @@ class Conversations:
                             outcome=event.outcome,
                             sources=tuple(map(_saved, event.sources)),
                         )
-                        self._end(question.conversation_id, ended)
+                        self._end(question.conversation_id, ended, spent)
                 yield event
         except LLMCancelled:
             raise
@@ -99,7 +121,9 @@ class Conversations:
             if ended.status is not Status.DONE:
                 # The sources come with the end, so in a cut answer the `[n]` name nothing.
                 cut = without_citations("".join(text))
-                self._end(question.conversation_id, replace(ended, steps=tuple(steps), text=cut))
+                self._end(
+                    question.conversation_id, replace(ended, steps=tuple(steps), text=cut), spent
+                )
 
     def compact(self, conversation_id: str, cancel: threading.Event) -> None:
         """Shortens what the model reads of a conversation that got long. Nobody waits for
@@ -110,15 +134,21 @@ class Conversations:
             self._compacting.add(conversation_id)
         try:
             conversation = self._store.load(conversation_id)
-            compacted = conversation and memory.compact(self._llm, conversation, cancel)
-            if not compacted:
+            if conversation is None:
+                return
+            llm = _Counted(self._llm)
+            compacted = memory.compact(llm, conversation, cancel)
+            if not llm.tokens and not compacted:
                 return
             with self._writing:
                 # Again, since a question may have been asked meanwhile, or the
                 # conversation deleted.
                 current = self._store.load(conversation_id)
-                if current and any(e.id == compacted.through for e in current.exchanges):
-                    self._store.save(replace(current, compacted=compacted))
+                if current is None:
+                    return
+                if compacted and any(e.id == compacted.through for e in current.exchanges):
+                    current = replace(current, compacted=compacted)
+                self._store.save(replace(current, usage=memory.used(current, llm.tokens)))
         except LLMCancelled:
             pass
         except (LLMError, ConversationError, OSError) as e:
@@ -152,20 +182,21 @@ class Conversations:
             self._save(replace(earlier, exchanges=(*exchanges, exchange)))
         return earlier, exchange
 
-    def _end(self, conversation_id: str, exchange: Exchange) -> None:
+    def _end(self, conversation_id: str, exchange: Exchange, spent: int) -> None:
         with self._writing:
             try:
                 conversation = self._store.load(conversation_id)
             except ConversationError as e:
                 log.error("the answer was not saved: %s", e)
                 return
-            # Deleted, or asked again, while it was being answered.
-            if conversation is None or all(e.id != exchange.id for e in conversation.exchanges):
+            if conversation is None:  # deleted while it was being answered
                 return
+            # One that was asked again meanwhile is not there, but it was paid for.
             exchanges = tuple(
                 exchange if e.id == exchange.id else e for e in conversation.exchanges
             )
-            self._save(replace(conversation, exchanges=exchanges))
+            conversation = replace(conversation, exchanges=exchanges)
+            self._save(replace(conversation, usage=memory.used(conversation, spent)))
 
     def _save(self, conversation: Conversation) -> None:
         """An answer is worth having even when the disk is full."""

@@ -248,7 +248,7 @@ def claude(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeClaude:
     fake = FakeClaude()
     monkeypatch.setattr(rag_chat, "chat_llm", lambda _: fake)
     monkeypatch.setattr(answers_cli, "ClaudeCLI", lambda **_: fake)
-    monkeypatch.setattr(answers_cli, "_embedder", lambda: nullcontext(LetterEmbedder()))
+    monkeypatch.setattr(answers_cli, "embedder", lambda: nullcontext(LetterEmbedder()))
     monkeypatch.setattr(answers_cli, "PROGRESS", tmp_path / "runs" / "progress.jsonl")
     monkeypatch.setattr(answers_cli, "LAST_RUN", tmp_path / "runs" / "last-run.json")
     monkeypatch.setattr(answers_cli, "BASELINE", tmp_path / "answers.json")

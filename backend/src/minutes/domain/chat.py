@@ -144,6 +144,14 @@ class Step:
 
 
 @dataclass(frozen=True, slots=True)
+class Spent:
+    """An LLM call ended. `tokens` are what it read, cached ones included, and wrote, as the
+    provider counted them. A call that fails or is stopped reports nothing."""
+
+    tokens: int
+
+
+@dataclass(frozen=True, slots=True)
 class TextPiece:
     text: str
 
@@ -158,4 +166,4 @@ class Answer:
     sources: tuple[Source, ...]
 
 
-ChatEvent = Step | TextPiece | Answer
+ChatEvent = Step | Spent | TextPiece | Answer

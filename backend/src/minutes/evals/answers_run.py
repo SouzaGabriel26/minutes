@@ -114,7 +114,7 @@ def ask_all(
         recordings = Path(folder) / "meetings"
         shutil.copytree(meetings, recordings, ignore=shutil.ignore_patterns(f"{INDEX_NAME}*"))
         if any(not whole for _, whole, _ in left):
-            _index(recordings, model)
+            index_meetings(recordings, model)
         for place, (n, whole, q) in enumerate(left, 1):
             how = " with the whole meeting" if whole else ""
             status(f"Round {n} of {rounds}: {q.id}{how} ({place}/{len(left)}, {used:,} tokens)")
@@ -135,7 +135,7 @@ def ask_all(
     return sorted(rows.values(), key=lambda r: r.key[:2]), chat_models, judge_models
 
 
-def _index(recordings: Path, embedder: Embedder) -> None:
+def index_meetings(recordings: Path, embedder: Embedder) -> None:
     path = recordings / INDEX_NAME
     with SqliteIndex.create_or_open(path, embedder.id, embedder.dimensions) as index:
         report = refresh_index(LocalFolderRepository(recordings), index, embedder, lambda _: None)

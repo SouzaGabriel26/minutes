@@ -523,13 +523,17 @@ summarized meeting at once. Under the question field, the home screen says when 
 ready for questions, when search could not be brought up to date, and which meetings had their
 transcript changed after their summary: those are out of search until you click **Summarize Again**.
 
-**Long conversations** are remembered from the start. Each question goes to Claude with every message
-before it, whole, until they pass about 6,000 tokens (around 15 questions). Then, after an answer and in the
-background, one more `claude -p` call writes notes that stand for the older messages, and the last three
-questions and answers stay whole (`rag/memory.py`). The notes keep which meeting and minute each fact came
-from, so the agent looks it up again instead of trusting them. Only what Claude reads gets shorter: the
-conversation on the screen stays whole. If the notes cannot be written, the next answer tries again, and
-until then Claude reads the newest messages, up to about 12,000 tokens.
+**Long conversations** are remembered from the start. Each question goes to Claude with every message before
+it, whole, until they pass about 10,000 tokens (some 60 short questions and answers, fewer with long ones).
+Then, after an answer and in the background, one more `claude -p` call writes notes that stand for the older
+messages, and the last three questions and answers stay whole (`rag/memory.py`). The notes keep which
+meeting and minute each fact came from, so the agent looks it up again instead of trusting them. Only what
+Claude reads gets shorter: the conversation on the screen stays whole. If the notes cannot be written, the
+next answer tries again, and until then Claude reads the newest messages, up to about 20,000 tokens.
+
+Under the question field, an open conversation shows how much of it goes to Claude with the next question,
+out of those 10,000 tokens, and how many tokens it has used in all. The first is an estimate; the second is
+what Claude Code reports, searches included.
 
 Conversations are saved as files in `recordings/.chats/` until you delete them from **Chats**. They quote
 your meetings, and deleting a meeting does not delete what a conversation says about it. The backend writes
@@ -721,6 +725,19 @@ answered with the whole meeting in the prompt and no search, to compare. The jud
 meetings, so it cannot tell whether an extra detail is invented, only whether it goes against the
 expected answer.
 
+**Measure long conversations.** `minutes eval memory` checks whether the chat still knows how a long
+conversation began. The conversation is the baseline's 48 questions and answers, so it costs nothing, and
+the real Claude writes its notes, at 6,000 tokens because this conversation does not reach the chat's
+10,000. Then come 10 questions that point back to its start (`fixtures/library/follow-ups.json`), each asked
+with the notes and with only the last 8 messages, which is what the chat read before. **It spends your
+Claude subscription:** about 520,000 tokens a round. It only reports, and starts over when it is stopped.
+The answers and the notes are in `evals/runs/memory/`.
+
+```bash
+uv run --directory backend minutes eval memory --judge-model claude-opus-5-5
+uv run --directory backend minutes eval memory first-three-questions   # a few questions, by id
+```
+
 **Measure a change.** The evals score every fixture and compare with
 `evals/baselines/`. Run them before and after a backend change:
 
@@ -889,7 +906,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt: one structured call (`summarizer.py`, schema in `formats/summary_json.py`), the quote check (`evidence.py`) and the Markdown rendering (`render.py`) |
 | `backend/src/minutes/rag/` | Search and questions over meetings (Phase 5, in progress): a meeting split into chunks of speech, notes, summary topics and action items, each with its metadata (`chunking.py`, `domain/chunk.py`); the meeting's type (`meeting_type.py`) and `minutes enrich` (`enrich_cli.py`), which `minutes summarize` ends with, and `minutes prepare`, which does it for every meeting; `minutes index` (`indexing.py`) and `minutes search` (`search.py`, `domain/search.py`), both in `cli.py`; `ports/embedder.py` and `adapters/llama_server.py` run the local embedding model, `ports/search_index.py` and `adapters/sqlite_index.py` are the index file; `minutes ask` (`chat_cli.py`): the LangGraph agent (`agent.py`), its prompts (`prompts.py`), its read-only tools and their scope (`tools.py`), the citation check (`citations.py`) and the wiring (`chat.py`), with `domain/chat.py` and `formats/agent_json.py`; the saved conversations (`conversations.py`, `domain/conversation.py`, `formats/conversation_json.py`, `ports/conversations.py`, `adapters/chats_folder.py`) and what the model reads of a long one (`memory.py`) |
 | `backend/src/minutes/api.py` | `minutes serve`: the same agent over a local HTTP stream, for the app, in conversations it saves (`formats/chat_json.py` is what goes over it) |
-| `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: transcription, summary, search and the chat's answers, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread; `minutes eval retrieval`: search scored on the question dataset, with no LLM call (`retrieval.py`, `retrieval_cli.py`, `retrieval_json.py`); `minutes eval answers`: the real chat asked the question dataset (`answers_run.py`), judged (`answer_judge.py`) and scored (`answers.py`, `answers_cli.py`, `answers_json.py`). Each has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
+| `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: transcription, summary, search and the chat's answers, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread; `minutes eval retrieval`: search scored on the question dataset, with no LLM call (`retrieval.py`, `retrieval_cli.py`, `retrieval_json.py`); `minutes eval answers`: the real chat asked the question dataset (`answers_run.py`), judged (`answer_judge.py`) and scored (`answers.py`, `answers_cli.py`, `answers_json.py`); `minutes eval memory`: questions about the start of a long conversation (`memory.py`), without a baseline. Each of the others has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
 | `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`), the clustering of voices across files (`linking.py`) and the second look at each line's voice (`check.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool |

@@ -32,11 +32,12 @@ from minutes.domain.chat import (
     ListMeetings,
     MeetingState,
     Outcome,
+    Spent,
     TextPiece,
     ToolCall,
 )
 from minutes.formats.agent_json import decision_schema, decode_decision
-from minutes.ports.llm import LLMCancelled, LLMError, LLMProvider, LLMRequest
+from minutes.ports.llm import LLMCancelled, LLMError, LLMProvider, LLMRequest, LLMResponse
 from minutes.rag import prompts
 from minutes.rag.citations import CitationFilter
 from minutes.rag.tools import MeetingTools
@@ -114,6 +115,7 @@ def _decide(state: _State, runtime: Runtime[_Context]) -> dict[str, Any]:
     )
     with runtime.context.in_time():
         answer = runtime.context.llm.complete(request)
+    _spent(answer, runtime)
     try:
         calls = decode_decision(answer.text)
     except ValueError as e:
@@ -127,6 +129,11 @@ def _decide(state: _State, runtime: Runtime[_Context]) -> dict[str, Any]:
             "rounds": state["rounds"] + 1,
         }
     return {"calls": tuple(dict.fromkeys(calls))[:MAX_CALLS], "decided": True}
+
+
+def _spent(response: LLMResponse, runtime: Runtime[_Context]) -> None:
+    if response.tokens:
+        runtime.stream_writer(Spent(response.tokens))
 
 
 def _tools(state: _State, runtime: Runtime[_Context]) -> dict[str, Any]:
@@ -156,9 +163,10 @@ def _answer(state: _State, runtime: Runtime[_Context]) -> dict[str, Any]:
         show(citations.feed(piece))
 
     with runtime.context.in_time():
-        whole = runtime.context.llm.stream(request, on_text).text
+        response = runtime.context.llm.stream(request, on_text)
+    _spent(response, runtime)
     if not pieces:  # a provider that gave the answer only at the end
-        show(citations.feed(whole))
+        show(citations.feed(response.text))
     show(citations.finish())
     return {"text": "".join(shown), "citations": citations}
 
