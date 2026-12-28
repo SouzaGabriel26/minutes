@@ -13,6 +13,7 @@ struct MinutesApp: App {
         let store = MeetingStore()
         let session = MeetingSession(store: store)
         let chats = ChatStore()
+        store.onDeleted = { [weak chats] in chats?.deleteChatsOfDeletedMeetings() }
         _store = StateObject(wrappedValue: store)
         _session = StateObject(wrappedValue: session)
         _chats = StateObject(wrappedValue: chats)

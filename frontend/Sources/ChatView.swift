@@ -83,7 +83,7 @@ private struct UsageLine: View {
     }
 }
 
-/// The open conversation, or the list of all of them.
+/// The open conversation with every meeting, or the list of all of them.
 struct ChatsView: View {
     @EnvironmentObject private var chats: ChatStore
     @EnvironmentObject private var preferences: Preferences
@@ -163,12 +163,12 @@ struct ChatsView: View {
 
     @ViewBuilder
     private var list: some View {
-        if chats.conversations.isEmpty {
+        if chats.home.isEmpty {
             EmptyState(symbol: "bubble.left.and.bubble.right", title: "No chats yet",
                        message: "Ask what was decided, who said what or what is left to do. Answers come from your summarized meetings, and show where each thing was said.")
                 .frame(maxHeight: .infinity)
         } else {
-            List(chats.conversations) { chat in
+            List(chats.home) { chat in
                 Button {
                     ui.conversation = chat.id
                 } label: {
