@@ -10,15 +10,7 @@ struct MarkdownView: View {
 
     static func link(to citation: Int) -> URL { URL(string: "minutes-citation:\(citation)")! }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(Array(Self.parse(markdown).enumerated()), id: \.offset) { _, block in
-                view(for: block)
-            }
-        }
-        .textSelection(.enabled)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
+    var body: some View { MarkdownBlocks(blocks: Self.parse(markdown), citations: citations) }
 
     enum Block {
         case heading(level: Int, text: String)
@@ -27,49 +19,6 @@ struct MarkdownView: View {
         case numbered(number: String, text: String)
         case paragraph(String)
         case rule
-    }
-
-    @ViewBuilder
-    private func view(for block: Block) -> some View {
-        switch block {
-        case .heading(let level, let text):
-            Text(inline(text))
-                .font(level == 1 ? .title.bold() : level == 2 ? .title3.bold() : .headline)
-                .padding(.top, level == 1 ? 0 : 10)
-        case .bullet(let indent, let text):
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(indent == 0 ? "•" : "◦").foregroundStyle(.secondary)
-                Text(inline(text))
-            }
-            .padding(.leading, CGFloat(indent) * 18)
-        case .task(let done, let text):
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(systemName: done ? "checkmark.square" : "square").foregroundStyle(.secondary)
-                Text(inline(text))
-            }
-        case .numbered(let number, let text):
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("\(number).").foregroundStyle(.secondary).monospacedDigit()
-                Text(inline(text))
-            }
-        case .paragraph(let text):
-            Text(inline(text))
-        case .rule:
-            Divider()
-        }
-    }
-
-    private func inline(_ text: String) -> AttributedString {
-        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        var result = (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
-        for citation in citations {
-            var rest = result.startIndex
-            while let range = result[rest...].range(of: "[\(citation)]") {
-                result[range].link = Self.link(to: citation)
-                rest = range.upperBound
-            }
-        }
-        return result
     }
 
     static func parse(_ markdown: String) -> [Block] {
@@ -115,10 +64,79 @@ struct MarkdownView: View {
         return blocks
     }
 
+    /// Bold, italics, code and links.
+    static func inline(_ text: String) -> AttributedString {
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
+    }
+
     /// "12" for "12. Something", nil otherwise.
     private static func numberedPrefix(_ line: String) -> String? {
         let digits = line.prefix { $0.isNumber }
         guard !digits.isEmpty, line.dropFirst(digits.count).hasPrefix(". ") else { return nil }
         return String(digits)
+    }
+}
+
+/// Parsed blocks, set for reading.
+struct MarkdownBlocks: View {
+    let blocks: [MarkdownView.Block]
+    var citations: [Int] = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
+                view(for: block)
+            }
+        }
+        .font(.reading)
+        .lineSpacing(4)
+        .textSelection(.enabled)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func view(for block: MarkdownView.Block) -> some View {
+        switch block {
+        case .heading(let level, let text):
+            Text(inline(text))
+                .font(level == 1 ? .system(size: 20, weight: .bold) : level == 2 ? .sectionTitle : .rowTitle)
+                .padding(.top, level == 1 ? 0 : level == 2 ? 20 : 8)
+                .accessibilityAddTraits(.isHeader)
+        case .bullet(let indent, let text):
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                Text(indent == 0 ? "•" : "◦").foregroundStyle(.secondary)
+                Text(inline(text))
+            }
+            .padding(.leading, CGFloat(indent) * 18)
+        case .task(let done, let text):
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                Image(systemName: done ? "checkmark.circle.fill" : "circle").foregroundStyle(.secondary)
+                Text(inline(text))
+            }
+        case .numbered(let number, let text):
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                Text("\(number).").foregroundStyle(.secondary).monospacedDigit()
+                Text(inline(text))
+            }
+        case .paragraph(let text):
+            Text(inline(text))
+        case .rule:
+            Divider()
+        }
+    }
+
+    private func inline(_ text: String) -> AttributedString {
+        var result = MarkdownView.inline(text)
+        for citation in citations {
+            var rest = result.startIndex
+            while let range = result[rest...].range(of: "[\(citation)]") {
+                result[range].link = MarkdownView.link(to: citation)
+                result[range].font = .system(size: 12, weight: .semibold)
+                result[range].foregroundColor = Theme.accent
+                rest = range.upperBound
+            }
+        }
+        return result
     }
 }
