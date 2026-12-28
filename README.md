@@ -519,7 +519,8 @@ goes back to the conversation. When the question is about a meeting without a su
 has **Prepare for Questions**. If Claude Code is missing, signed out or at its limit, the answer says so
 and what to do. When no meeting is in the index yet, the answer offers the same button, which adds every
 summarized meeting at once. Under the question field, the home screen says when older meetings are not
-ready for questions, and when search could not be brought up to date.
+ready for questions, when search could not be brought up to date, and which meetings had their
+transcript changed after their summary: those are out of search until you click **Summarize Again**.
 
 Conversations are saved as files in `recordings/.chats/` until you delete them from **Chats**. They quote
 your meetings, and deleting a meeting does not delete what a conversation says about it.
