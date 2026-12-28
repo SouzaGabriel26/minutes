@@ -9,7 +9,7 @@ is, for the app to act on, and are not text.
 """
 
 import re
-from collections.abc import Container
+from collections.abc import Container, Mapping
 
 from minutes.domain.chat import Outcome
 
@@ -115,7 +115,20 @@ class CitationFilter:
 def without_citations(text: str) -> str:
     """An earlier answer for the model to read: its numbers mean nothing now, and would
     be taken for this question's."""
-    return re.sub(r"[ \t]*\[([^\[\]]*)\]", lambda m: "" if _cited(m[1]) else m[0], text)
+    return replace_citations(text, {})
+
+
+def replace_citations(text: str, shown: Mapping[int, str]) -> str:
+    """Each cited number as `shown` has it. One that is not there is taken out."""
+
+    def replaced(found: re.Match[str]) -> str:
+        numbers = _cited(found[2])
+        if not numbers:
+            return found[0]
+        new = "".join(shown.get(n, "") for n in numbers)
+        return found[1] + new if new else ""
+
+    return re.sub(r"([ \t]*)\[([^\[\]]*)\]", replaced, text)
 
 
 def _is_whole(inside: str) -> bool:
