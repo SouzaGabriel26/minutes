@@ -364,7 +364,8 @@ struct ExchangeView: View {
         } label: {
             Label("Ask all your meetings", systemImage: "arrow.right")
         }
-        .buttonStyle(.link)
+        .buttonStyle(.plain)
+        .foregroundStyle(Theme.accent)
         .font(.callout)
         .help("Opens the home chat with this question, for you to send")
     }
