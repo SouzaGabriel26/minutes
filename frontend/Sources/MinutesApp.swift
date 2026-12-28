@@ -350,6 +350,10 @@ struct SettingsView: View {
                 MeetingTypesView()
             }
         }
+        // The divider takes all the width it is offered.
+        .frame(width: 420)
+        // All the height the texts need, or they are cut to one line.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var general: some View {
