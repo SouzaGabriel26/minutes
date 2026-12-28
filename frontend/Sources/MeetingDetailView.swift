@@ -627,7 +627,7 @@ struct TranscriptView: View {
                     } else {
                         Text(turn.speaker).font(.callout.bold()).foregroundStyle(color)
                     }
-                    Text(turn.time).font(.caption.monospacedDigit()).foregroundStyle(.tertiary)
+                    Text(turn.time).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
                 Text(turn.text)
                     .lineSpacing(3)
