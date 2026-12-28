@@ -13,10 +13,15 @@ from dataclasses import dataclass
 from typing import Literal
 
 from minutes.domain.evaluation import EvalReport
+from minutes.domain.library import LISTING, QuestionKind
 from minutes.evals import summary_gate
+from minutes.evals.answers import COSTS, Graded
+from minutes.evals.answers_json import AnswersRun
 from minutes.evals.names import NameScore
+from minutes.evals.retrieval import CUTOFFS, QuestionResult
+from minutes.evals.retrieval import score as retrieval_score
 from minutes.evals.summary import Score
-from minutes.evals.thresholds import SUMMARY, TRANSCRIPTION, Threshold
+from minutes.evals.thresholds import ANSWERS, RETRIEVAL, SUMMARY, TRANSCRIPTION, Threshold
 from minutes.evals.transcription import HIGHER_IS_BETTER, compare
 
 # pass: within floor and tolerance; better: beyond tolerance, in the good direction;
@@ -26,6 +31,8 @@ Status = Literal["pass", "better", "fail", "report", "skipped"]
 
 # Time depends on the machine; a baseline from another machine is not compared.
 TIME_METRICS = ("seconds", "realtime_factor")
+# Not rates, so not shown as percentages.
+PLAIN_METRICS = frozenset({*TIME_METRICS, *COSTS, "mrr"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,12 +96,13 @@ def check_all(
     thresholds: Sequence[Threshold], measured: dict[str, Measurement], ran: set[str]
 ) -> list[Row]:
     """One row per threshold, in the toml's order. `ran` holds what this run
-    measured: "transcription" and "summary.<source>". A threshold on something
-    that ran but has no such metric (an unstructured summary has no quote match,
-    or a misspelt id) cannot be measured, so it fails instead of passing quietly."""
+    measured: "transcription", "retrieval", "answers" and "summary.<source>". A
+    threshold on something that ran but has no such metric (an unstructured summary has
+    no quote match, or a misspelt id) cannot be measured, so it fails instead of
+    passing quietly."""
     rows = []
     for t in thresholds:
-        source = t.eval if t.eval == TRANSCRIPTION else f"{t.eval}.{t.key}"
+        source = f"{t.eval}.{t.key}" if t.eval == SUMMARY else t.eval
         m = measured.get(t.id)
         if m is None and source in ran:
             m = Measurement(None, None, 0.0, True)
@@ -107,13 +115,13 @@ def failed(rows: Sequence[Row]) -> list[Row]:
 
 
 def _value(metric: str, value: float) -> str:
-    """A rate as a percentage, a time as it is."""
-    return f"{value:.2f}" if metric in TIME_METRICS else f"{value:.1%}"
+    """A rate as a percentage, anything else as it is."""
+    return f"{value:.2f}" if metric in PLAIN_METRICS else f"{value:.1%}"
 
 
 def _change(metric: str, value: float) -> str:
     """A change in a rate in percentage points, so 1% -> 2% reads +1.0 pp, not +100%."""
-    return f"{value:.2f}" if metric in TIME_METRICS else f"{value * 100:.1f} pp"
+    return f"{value:.2f}" if metric in PLAIN_METRICS else f"{value * 100:.1f} pp"
 
 
 # --- Measurements from the evals -------------------------------------------
@@ -192,3 +200,74 @@ def summary_measurements(
             tolerance = summary_gate.tolerance(baseline.quote_repeats, metric)
         out[f"{SUMMARY}.{source}.{metric}"] = Measurement(value, old.get(metric), tolerance, True)
     return out
+
+
+def retrieval_measurements(
+    current: Sequence[QuestionResult], baseline: Sequence[QuestionResult] | None
+) -> dict[str, Measurement]:
+    """Search's numbers over every question. One machine gives the same ones each time, and
+    another can move a fact by a place, so the tolerance is one fact found or lost. A
+    baseline over other facts is not compared."""
+
+    def facts(results: Sequence[QuestionResult]) -> list[tuple[str, int]]:
+        return [(r.id, len(r.facts)) for r in results]
+
+    def metrics(results: Sequence[QuestionResult]) -> dict[str, float]:
+        s = retrieval_score(results)
+        at = {f"recall_at_{k}": v for k, v in zip(CUTOFFS, s.recall, strict=True)}
+        return {**at, "mrr": s.mrr}
+
+    if baseline is not None and facts(baseline) != facts(current):
+        baseline = None
+    old = {} if baseline is None else metrics(baseline)
+    one = 1 / sum(len(r.facts) for r in current)
+    return {
+        f"{RETRIEVAL}.all.{metric}": Measurement(value, old.get(metric), one, True)
+        for metric, value in metrics(current).items()
+    }
+
+
+def answer_measurements(current: AnswersRun, baseline: AnswersRun | None) -> dict[str, Measurement]:
+    """The chat's numbers, each the mean of its rounds. The model does not answer the same
+    way twice, so the tolerance is how far apart the baseline's rounds are, and never less
+    than one question: a single answer is not a regression. A baseline over other questions
+    is not compared."""
+    if baseline is not None and baseline.questions != current.questions:
+        baseline = None
+    now = _by_metric(current)
+    old = {} if baseline is None else _by_metric(baseline)
+    one = _one_question(current.rounds()[0])
+    out = {}
+    for metric, values in now.items():
+        before = old.get(metric, [])
+        spread = max(before) - min(before) if before else 0.0
+        out[f"{ANSWERS}.all.{metric}"] = Measurement(
+            statistics.fmean(values) if values else None,
+            statistics.fmean(before) if before else None,
+            max(spread, one.get(metric, 0.0)),
+            metric not in COSTS,
+        )
+    return out
+
+
+def _by_metric(run: AnswersRun) -> dict[str, list[float]]:
+    rounds = [s.metrics() for s in run.scores]
+    return {m: [v for r in rounds if (v := r[m]) is not None] for m in rounds[0]}
+
+
+def _one_question(graded: Sequence[Graded]) -> dict[str, float]:
+    """How far a single question can move each metric. The facts of an answer are lost
+    together (one that ends as "not found" says none), so for them it is the question with
+    the most facts."""
+    kinds = [g.question.kind for g in graded]
+    facts = [len(g.question.facts) for g in graded if g.question.facts]
+    not_found = kinds.count(QuestionKind.NOT_FOUND) + kinds.count(QuestionKind.NO_SUMMARY)
+    asked = {
+        "correct": len(facts),
+        "evidence": len(facts),
+        "counts": sum(k in LISTING for k in kinds),
+        "refusals": kinds.count(QuestionKind.OFF_TOPIC),
+        "not_found": not_found,
+    }
+    shares = {metric: 1 / n for metric, n in asked.items() if n}
+    return shares | ({"facts": max(facts) / sum(facts)} if facts else {})

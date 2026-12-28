@@ -6,14 +6,18 @@ from minutes.domain.evaluation import EvalReport, Summary
 from minutes.evals.gate import (
     Measurement,
     SummaryScores,
+    answer_measurements,
     check,
     check_all,
+    retrieval_measurements,
     summary_measurements,
     transcription_measurements,
 )
 from minutes.evals.names import NameScore
+from minutes.evals.retrieval import FactResult, QuestionResult
 from minutes.evals.summary import Score
 from minutes.evals.thresholds import Threshold, decode_thresholds
+from test_eval_answers import run_of
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -149,3 +153,27 @@ def test_the_committed_summary_baselines_read_as_gate_scores() -> None:
         assert "daily-en" in fixtures
     with pytest.raises(ValueError, match="schema_version"):
         decode_aggregate('{"schema_version": 1}')
+
+
+def test_the_gate_allows_one_question_and_the_spread_of_the_baseline() -> None:
+    steady = run_of((True,) * 4, (True,) * 4)
+    now = run_of((True, True, True, False))
+    correct = answer_measurements(now, steady)["answers.all.correct"]
+    assert (correct.current, correct.baseline, correct.tolerance) == (0.75, 1.0, 0.25)
+    wide = run_of((True,) * 4, (True, True, False, False))
+    correct = answer_measurements(now, wide)["answers.all.correct"]
+    assert (correct.baseline, correct.tolerance) == (0.75, 0.5)
+    assert answer_measurements(now, None)["answers.all.correct"].baseline is None
+    fewer = run_of((True, True))
+    assert answer_measurements(now, fewer)["answers.all.correct"].baseline is None
+    assert not answer_measurements(now, None)["answers.all.tokens"].higher_is_better
+
+
+def test_search_is_allowed_to_move_one_fact() -> None:
+    def found(*ranks: int, id: str = "q") -> list[QuestionResult]:
+        return [QuestionResult(id, "decision", "en", tuple(FactResult(r, r) for r in ranks))]
+
+    recall = retrieval_measurements(found(1, 9), found(1, 2))["retrieval.all.recall_at_8"]
+    assert (recall.current, recall.baseline, recall.tolerance) == (0.5, 1.0, 0.5)
+    other = retrieval_measurements(found(1, 9), found(1, 2, id="old"))["retrieval.all.mrr"]
+    assert other.baseline is None

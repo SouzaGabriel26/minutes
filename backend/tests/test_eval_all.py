@@ -13,6 +13,10 @@ from minutes.domain.summary import Summary
 from minutes.evals import all_cli
 from minutes.evals import transcription_cli as transcription_eval
 from minutes.evals.judge import Judgment
+from minutes.evals.retrieval import FactResult, QuestionResult
+from minutes.evals.retrieval_cli import RetrievalRun
+from minutes.ports.llm import LLMError
+from test_eval_answers import run_of
 from test_eval_summary import (
     JUDGMENT,
     FakeJudge,
@@ -60,6 +64,12 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, script: MeetingScript)
     monkeypatch.setattr(all_cli, "LLMJudge", lambda _: FakeJudge(JUDGMENT))
     monkeypatch.setattr(all_cli, "BASELINES", tmp_path / "baselines")
     monkeypatch.setattr(all_cli, "SCRIPTS", tmp_path / "scripts")
+    # Search and the chat, measured: the first fact found, and one of two answers right.
+    results = (QuestionResult("q", "decision", "en", (FactResult(1, 10), FactResult(11, 900))),)
+    monkeypatch.setattr(all_cli, "measure_today", lambda _: RetrievalRun(results, ()))
+    monkeypatch.setattr(all_cli, "run_answers", lambda *_, **__: run_of((True, False)))
+    monkeypatch.setattr(all_cli, "load_retrieval_baseline", lambda: None)
+    monkeypatch.setattr(all_cli, "load_baseline", lambda _: None)
     return tmp_path
 
 
@@ -207,6 +217,7 @@ def test_a_quoted_item_under_another_owner_is_a_gate_miss(
 # --- Recorded runs for CI (#90) ----------------------------------------------------
 
 FINGERPRINT = "f" * 64
+ALL = ("transcription", "summary", "retrieval", "answers")
 
 
 @pytest.fixture
@@ -263,11 +274,11 @@ def test_a_summary_failure_does_not_fail_the_recorded_transcription() -> None:
 def test_record_writes_the_result_and_the_transcripts(recording: Path) -> None:
     result = invoke(recording, "--record", "--repeats", "2")
     assert result.exit_code == 0, result.output
-    assert "Commit both." in result.output
+    assert "and transcripts/" in result.output
     recorded = json.loads((recording / "results" / "latest.json").read_text(encoding="utf-8"))
-    assert recorded["fingerprints"] == {"transcription": FINGERPRINT, "summary": FINGERPRINT}
+    assert recorded["fingerprints"] == dict.fromkeys(ALL, FINGERPRINT)
     assert recorded["commit"] == "abc123"
-    assert recorded["passed"] == {"transcription": True, "summary": True}
+    assert recorded["passed"] == dict.fromkeys(ALL, True)
     assert recorded["results"]["passed"] is True
     # Only the sources the summary reads, and only what it reads.
     copied = sorted(
@@ -276,7 +287,7 @@ def test_record_writes_the_result_and_the_transcripts(recording: Path) -> None:
     assert "headset/sample-pt/transcript.md" in copied
     assert not any(c.startswith("speakers") or c.endswith(".wav") for c in copied)
 
-    for name in ("transcription", "summary"):
+    for name in ALL:
         check = runner.invoke(app, ["eval", "check-recorded", "--eval", name])
         assert check.exit_code == 0, check.output
         assert f"recorded {name} run matches this code" in check.output
@@ -294,7 +305,7 @@ def test_record_refuses_uncommitted_critical_files(
     assert not (recording / "rendered" / "eval").exists()  # refused before transcribing
 
 
-def test_record_needs_a_full_run_with_repeats(recording: Path) -> None:
+def test_record_needs_both_evals_of_the_meetings_with_repeats(recording: Path) -> None:
     assert invoke(recording, "--record", "--repeats", "2", "--no-transcription").exit_code == 2
     assert invoke(recording, "--record", "--repeats", "2", "--no-summary").exit_code == 2
     assert invoke(recording, "--record").exit_code == 2  # one repeat
@@ -306,7 +317,7 @@ def test_record_refuses_code_that_changed_during_the_run(
 ) -> None:
     from minutes.evals import critical
 
-    calls = iter([FINGERPRINT, FINGERPRINT, "0" * 64, FINGERPRINT])
+    calls = iter([FINGERPRINT] * 4 + ["0" * 64] + [FINGERPRINT] * 3)
     monkeypatch.setattr(critical, "fingerprint", lambda _repo, _name: next(calls))
     result = invoke(recording, "--record", "--repeats", "2")
     assert result.exit_code == 1
@@ -391,3 +402,102 @@ def test_record_needs_every_committed_fixture_rendered_as_it_is(
     result = invoke(recording, "--record", "--repeats", "2")
     assert result.exit_code == 1
     assert "render them first" in result.output
+
+
+# --- Search and the chat's answers (#126) ------------------------------------------
+
+CHAT_THRESHOLDS = """
+[[metric]]
+id = "retrieval.all.recall_at_8"
+min = 0.4
+
+[[metric]]
+id = "answers.all.correct"
+min = 0.4
+
+[[metric]]
+id = "answers.all.tokens"
+gate = false
+"""
+CHAT_ONLY = ("--no-transcription", "--no-summary")
+
+
+def gate_the_chat(repo: Path) -> None:
+    (repo / "thresholds.toml").write_text(THRESHOLDS + CHAT_THRESHOLDS, encoding="utf-8")
+
+
+def test_search_and_the_answers_are_gated_and_reported(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gate_the_chat(repo)
+    result = invoke(repo, *CHAT_ONLY)
+    assert result.exit_code == 0, result.output
+    report = (repo / "out" / "report.md").read_text(encoding="utf-8")
+    assert "**PASS**: 2 of 2 gated metrics" in report
+    assert "| `answers.all.correct` | – | 50.0% |  |  | ≥ 40.0% | pass |" in report
+    assert "| `answers.all.tokens` | – | 100 |  |  |  | report only |" in report
+    assert "### Search\n\n- q #2: place 11" in report
+    assert "### Answers\n\n- " in report
+    results = json.loads((repo / "out" / "results.json").read_text(encoding="utf-8"))
+    assert results["retrieval"]["score"]["facts"] == 2
+    assert len(results["answers"]["answers"]) == 2
+
+    monkeypatch.setattr(all_cli, "run_answers", lambda *_, **__: run_of((False, False)))
+    failed_run = invoke(repo, *CHAT_ONLY)
+    assert failed_run.exit_code == 1
+    assert "`answers.all.correct`: below the floor 40.0%" in failed_run.output
+    assert invoke(repo, *CHAT_ONLY, "--no-chat").exit_code == 2
+
+
+def test_answers_that_stop_fail_the_run_and_keep_the_rest(
+    recording: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def stop(*_: object, **__: object) -> None:
+        raise LLMError("Claude Code's limit was reached")
+
+    monkeypatch.setattr(all_cli, "run_answers", stop)
+    result = invoke(recording, "--record", "--repeats", "2")
+    assert result.exit_code == 1
+    assert "- answers: Claude Code's limit was reached" in result.output
+    path = recording / "results" / "latest.json"
+    passed = json.loads(path.read_text(encoding="utf-8"))["passed"]
+    assert passed == {**dict.fromkeys(ALL, True), "answers": False}
+
+
+def test_one_pair_of_evals_is_recorded_next_to_the_other(
+    recording: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from minutes.evals import critical
+
+    gate_the_chat(recording)
+    path = recording / "results" / "latest.json"
+    assert invoke(recording, "--record", "--repeats", "2").exit_code == 0
+    before = json.loads(path.read_text(encoding="utf-8"))
+
+    monkeypatch.setattr(critical, "fingerprint", lambda _repo, _name: "0" * 64)
+    monkeypatch.setattr(all_cli, "run_answers", lambda *_, **__: run_of((True, True)))
+    result = invoke(recording, "--record", *CHAT_ONLY)
+    assert result.exit_code == 0, result.output
+    after = json.loads(path.read_text(encoding="utf-8"))
+    meetings, chat = ALL[:2], ALL[2:]
+    assert after["fingerprints"] == {
+        **dict.fromkeys(meetings, FINGERPRINT),
+        **dict.fromkeys(chat, "0" * 64),
+    }
+    assert after["results"]["summary"] == before["results"]["summary"]
+    assert after["results"]["passed"]
+    now = {m["id"]: m for m in after["results"]["metrics"]}
+    was = {m["id"]: m for m in before["results"]["metrics"]}
+    assert list(now) == list(was)
+    assert now["transcription.all.wer"] == was["transcription.all.wer"]
+    assert now["transcription.all.wer"]["status"] == "pass"
+    assert (was["answers.all.correct"]["current"], now["answers.all.correct"]["current"]) == (
+        0.5,
+        1.0,
+    )
+
+    # The file's verdict is the one of every eval in it.
+    before["passed"]["summary"] = False
+    path.write_text(json.dumps(before), encoding="utf-8")
+    assert invoke(recording, "--record", *CHAT_ONLY).exit_code == 0
+    assert not json.loads(path.read_text(encoding="utf-8"))["results"]["passed"]
