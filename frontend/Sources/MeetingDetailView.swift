@@ -216,7 +216,9 @@ struct MeetingDetailView: View {
                 .font(.callout)
                 .foregroundStyle(meeting.type == nil ? Color.accentColor : Color.secondary)
         }
-        .menuStyle(.borderlessButton)
+        // Not .borderlessButton, which draws the label in its own color, size and margin.
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
         .help("The type of meeting, for questions such as “which planning meetings did I have?”. Rename and merge types in Settings.")
@@ -698,7 +700,9 @@ struct SpeakerMenu<Title: View>: View {
         } label: {
             title()
         }
-        .menuStyle(.borderlessButton)
+        // Not .borderlessButton, which draws the label in its own color, size and margin.
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
         .help("Who is this?")
