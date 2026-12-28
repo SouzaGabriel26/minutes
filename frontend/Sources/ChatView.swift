@@ -463,9 +463,60 @@ private struct UnreadMeeting: View {
 
 /// Under the question field: what keeps search from being right, and what to do about it.
 struct SearchStatus: View {
+    @EnvironmentObject private var store: MeetingStore
     @EnvironmentObject private var search: SearchUpdater
 
     var body: some View {
+        VStack(spacing: 10) {
+            updateFailure
+            if let step = search.preparing {
+                HStack(spacing: 10) {
+                    JobProgress(label: step)
+                    Button("Cancel") { search.cancelPrepare() }.controlSize(.small)
+                }
+            } else {
+                offer
+            }
+        }
+    }
+
+    /// Meetings summarized before Minutes answered questions, or whose last step failed.
+    @ViewBuilder
+    private var offer: some View {
+        let ready = store.meetings.filter { $0.hasSummary && $0.hasTranscript && store.jobs[$0.id] == nil }
+        let untyped = ready.filter { $0.type == nil }.count
+        let isSearchable = FileManager.default.fileExists(atPath: SearchUpdater.index.path)
+        let waiting = isSearchable ? untyped : ready.count
+        if waiting > 0 {
+            VStack(spacing: 6) {
+                HStack(spacing: 10) {
+                    Text("\(Self.count(waiting, "summarized meeting")) \(waiting == 1 ? "is" : "are") not ready for questions")
+                    Button("Prepare for Questions") { search.prepare() }.controlSize(.small)
+                }
+                .font(.callout)
+                if untyped > 0 {
+                    Text("Claude finds the type of \(Self.count(untyped, "meeting")), with one short call each. This uses your plan.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if let failure = search.prepareFailure {
+                    Text("Prepare for Questions failed: \(failure)")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                        .lineLimit(3)
+                        .textSelection(.enabled)
+                }
+            }
+            .multilineTextAlignment(.center)
+        }
+    }
+
+    private static func count(_ number: Int, _ what: String) -> String {
+        "\(number) \(what)\(number == 1 ? "" : "s")"
+    }
+
+    @ViewBuilder
+    private var updateFailure: some View {
         if let failure = search.updateFailure {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Label("Search is out of date, so answers may miss your last changes: \(failure)",

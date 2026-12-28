@@ -164,6 +164,7 @@ final class MeetingStore: ObservableObject {
 
     init() {
         refresh()
+        search.onPrepared = { [weak self] in self?.refresh() }
         // What changed outside the app, or just before it quit.
         search.update()
     }
@@ -243,6 +244,7 @@ final class MeetingStore: ObservableObject {
     /// recording doesn't start one that would be orphaned when the app exits.
     func prepareToQuit() {
         quitting = true
+        search.prepareToQuit()
         queue.removeAll()
     }
 
