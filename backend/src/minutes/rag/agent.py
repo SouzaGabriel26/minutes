@@ -259,9 +259,11 @@ def answer_question(
     }
     events = GRAPH.stream(start, context=context, stream_mode="custom")
     try:
-        # Not `yield from`, which would close the graph before the `finally` runs.
+        # Not `yield from`, which would close the graph before the `except` runs.
         for event in events:  # noqa: UP028
             yield event
-    finally:
-        # Closing the graph waits for the step that is running, so it is stopped first.
+    except (GeneratorExit, KeyboardInterrupt, SystemExit):
+        # Closing the graph waits for the step that is running, so it is stopped first. Not
+        # on an error, which the caller has to tell from a cancel.
         cancel.set()
+        raise
