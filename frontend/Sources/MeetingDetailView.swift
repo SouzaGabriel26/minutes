@@ -22,14 +22,27 @@ final class DetailState: ObservableObject {
     @Published var newType = ""
     /// The "voices without a name" bar was dismissed for this meeting.
     @Published var hideUnnamed = false
-    /// The transcript's turn that a chat's citation opened the meeting at.
-    let citedTurn: Int?
+    /// The transcript's turn that a chat's citation points to.
+    @Published var cited: CitedTurn?
 
-    init(meeting: Meeting, moment: Int?) {
-        tab = meeting.hasSummary && moment == nil ? .summary : .transcript
-        citedTurn = moment.flatMap { moment in
-            meeting.text("transcript.md").flatMap { TranscriptView.turn(at: moment, in: $0) }
+    struct CitedTurn: Equatable {
+        let id = UUID()  // the same one can be cited again, after scrolling away
+        let turn: Int
+    }
+
+    init(meeting: Meeting, moment: ViewState.Moment?) {
+        tab = meeting.hasSummary ? .summary : .transcript
+        if let moment { show(moment, of: meeting) }
+    }
+
+    func show(_ moment: ViewState.Moment, of meeting: Meeting) {
+        guard let ms = moment.ms else {
+            if meeting.hasSummary { tab = .summary }
+            return
         }
+        search = ""  // it may hide the turn
+        tab = .transcript
+        cited = meeting.text("transcript.md").flatMap { TranscriptView.turn(at: ms, in: $0) }.map { CitedTurn(turn: $0) }
     }
 }
 
@@ -39,11 +52,13 @@ struct MeetingDetailView: View {
     @EnvironmentObject private var preferences: Preferences
     @StateObject private var state: DetailState
     let meeting: Meeting
+    /// What a citation points to, also when it changes with the meeting already open.
+    let moment: ViewState.Moment?
     let onDeleted: () -> Void
 
-    /// With a `moment`, opens the transcript there.
-    init(meeting: Meeting, moment: Int? = nil, onDeleted: @escaping () -> Void) {
+    init(meeting: Meeting, moment: ViewState.Moment?, onDeleted: @escaping () -> Void) {
         self.meeting = meeting
+        self.moment = moment
         self.onDeleted = onDeleted
         _state = StateObject(wrappedValue: DetailState(meeting: meeting, moment: moment))
     }
@@ -55,20 +70,10 @@ struct MeetingDetailView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            ScrollViewReader { proxy in
-                ScrollView {
-                    content
-                        .padding(.horizontal, 28)
-                        .padding(.vertical, 22)
-                        .frame(maxWidth: 820, alignment: .leading)
-                        .frame(maxWidth: .infinity)
-                }
-                .onAppear {
-                    guard let turn = state.citedTurn else { return }
-                    // Once it is laid out.
-                    DispatchQueue.main.async { proxy.scrollTo(turn, anchor: .center) }
-                }
-            }
+            page
+        }
+        .onChange(of: moment) {
+            if let moment { state.show(moment, of: meeting) }
         }
         // The window title shows in the Dock menu and Mission Control.
         .navigationTitle(preferences.discreet ? "Minutes" : meeting.title)
@@ -91,6 +96,26 @@ struct MeetingDetailView: View {
                 onDeleted()
             }
         }
+    }
+
+    private var page: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                content
+                    .padding(.horizontal, 28)
+                    .padding(.vertical, 22)
+                    .frame(maxWidth: 820, alignment: .leading)
+                    .frame(maxWidth: .infinity)
+            }
+            .onAppear { scroll(to: state.cited, proxy) }
+            .onChange(of: state.cited) { scroll(to: state.cited, proxy) }
+        }
+    }
+
+    private func scroll(to cited: DetailState.CitedTurn?, _ proxy: ScrollViewProxy) {
+        guard let cited else { return }
+        // Once it is laid out.
+        DispatchQueue.main.async { proxy.scrollTo(cited.turn, anchor: .center) }
     }
 
     // MARK: - Header
@@ -375,7 +400,7 @@ struct MeetingDetailView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     unnamedBar(transcript)
                     TranscriptView(markdown: transcript, search: $state.search, names: shownNames,
-                                   suggestions: suggestions, attendees: meeting.others, highlighted: state.citedTurn,
+                                   suggestions: suggestions, attendees: meeting.others, highlighted: state.cited?.turn,
                                    onName: { nameSpeaker($0, $1) }, onOther: { askName($0) })
                 }
             } else if let job {

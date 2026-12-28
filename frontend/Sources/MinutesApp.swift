@@ -75,13 +75,15 @@ final class ViewState: ObservableObject {
     /// The moment a citation opened its meeting at, until another item is selected.
     @Published var moment: Moment?
 
-    struct Moment {
+    struct Moment: Equatable {
+        let id = UUID()  // the same citation can be clicked twice
         let meeting: String
-        let ms: Int
+        /// nil when what is cited has no single moment, such as the summary's TL;DR.
+        let ms: Int?
     }
 
     func open(_ meeting: Meeting, at ms: Int?) {
-        moment = ms.map { Moment(meeting: meeting.id, ms: $0) }
+        moment = Moment(meeting: meeting.id, ms: ms)
         selection = .meeting(meeting.id)
     }
 }
@@ -102,8 +104,7 @@ struct ContentView: View {
             case .meeting(let id):
                 if let meeting = store.meetings.first(where: { $0.id == id }) {
                     // Checked here too: the moment is cleared only after the selection's update.
-                    MeetingDetailView(meeting: meeting,
-                                      moment: ui.moment.flatMap { $0.meeting == id ? $0.ms : nil }) { ui.selection = .recorder }
+                    MeetingDetailView(meeting: meeting, moment: ui.moment.flatMap { $0.meeting == id ? $0 : nil }) { ui.selection = .recorder }
                         .id(meeting.id)
                 } else {
                     placeholder
