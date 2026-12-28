@@ -216,6 +216,7 @@ def test_the_commands(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     done = run(app, ["index", str(root)])
     assert done.exit_code == 0, done.output
     assert "STATUS Indexing meetings" in done.output and "2 indexed" in done.output
+    assert "OUTDATED []" in done.stdout.splitlines()
 
     day = json.loads((root / KICKOFF / "meta.json").read_text())["startedAt"][:10]
     found = run(app, ["search", str(root), "Harbor", "--since", "2026-09-01", "--until", day])
@@ -237,3 +238,21 @@ def test_the_commands(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("minutes.rag.cli.refresh_index", damaged)
     broken = run(app, ["index", str(root)])
     assert broken.exit_code == 1 and "--rebuild" in broken.output.splitlines()[-1]
+
+
+def test_the_command_names_the_meetings_transcribed_after_their_summary_every_time(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Fake(FakeEmbedder):
+        def __enter__(self) -> "Fake":
+            return self
+
+        def __exit__(self, *_: object) -> None: ...
+
+    monkeypatch.setattr("minutes.rag.cli.LlamaServer", lambda model: Fake())
+    monkeypatch.setattr("minutes.rag.cli.signal.signal", lambda *_: None)
+    run = CliRunner().invoke
+    assert run(app, ["index", str(root)]).exit_code == 0
+    shutil.copy(root / RENATA / "transcript.md", root / KICKOFF / "transcript.md")
+    for _ in range(2):
+        assert f'OUTDATED ["{KICKOFF}"]' in run(app, ["index", str(root)]).stdout.splitlines()
