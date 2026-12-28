@@ -523,13 +523,13 @@ summarized meeting at once. Under the question field, the home screen says when 
 ready for questions, when search could not be brought up to date, and which meetings had their
 transcript changed after their summary: those are out of search until you click **Summarize Again**.
 
-**Long conversations** are remembered from the start. Each question goes to Claude with every message
-before it, whole, until they pass about 6,000 tokens (around 15 questions). Then, after an answer and in the
-background, one more `claude -p` call writes notes that stand for the older messages, and the last three
-questions and answers stay whole (`rag/memory.py`). The notes keep which meeting and minute each fact came
-from, so the agent looks it up again instead of trusting them. Only what Claude reads gets shorter: the
-conversation on the screen stays whole. If the notes cannot be written, the next answer tries again, and
-until then Claude reads the newest messages, up to about 12,000 tokens.
+**Long conversations** are remembered from the start. Each question goes to Claude with every message before
+it, whole, until they pass about 10,000 tokens (some 60 short questions and answers, fewer with long ones).
+Then, after an answer and in the background, one more `claude -p` call writes notes that stand for the older
+messages, and the last three questions and answers stay whole (`rag/memory.py`). The notes keep which
+meeting and minute each fact came from, so the agent looks it up again instead of trusting them. Only what
+Claude reads gets shorter: the conversation on the screen stays whole. If the notes cannot be written, the
+next answer tries again, and until then Claude reads the newest messages, up to about 20,000 tokens.
 
 Conversations are saved as files in `recordings/.chats/` until you delete them from **Chats**. They quote
 your meetings, and deleting a meeting does not delete what a conversation says about it. The backend writes
@@ -723,10 +723,11 @@ expected answer.
 
 **Measure long conversations.** `minutes eval memory` checks whether the chat still knows how a long
 conversation began. The conversation is the baseline's 48 questions and answers, so it costs nothing, and
-the real Claude writes its notes. Then come 10 questions that point back to its start
-(`fixtures/library/follow-ups.json`), each asked with the notes and with only the last 8 messages, which is
-what the chat read before. **It spends your Claude subscription:** about 450,000 tokens a round. It only
-reports, and starts over when it is stopped. The answers and the notes are in `evals/runs/memory/`.
+the real Claude writes its notes, at 6,000 tokens because this conversation does not reach the chat's
+10,000. Then come 10 questions that point back to its start (`fixtures/library/follow-ups.json`), each asked
+with the notes and with only the last 8 messages, which is what the chat read before. **It spends your
+Claude subscription:** about 450,000 tokens a round. It only reports, and starts over when it is stopped.
+The answers and the notes are in `evals/runs/memory/`.
 
 ```bash
 uv run --directory backend minutes eval memory --judge-model claude-opus-5-5
