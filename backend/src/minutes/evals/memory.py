@@ -40,6 +40,8 @@ FOLLOW_UPS = DEFAULT_LIBRARY / "follow-ups.json"
 LAST_RUN = REPO / "evals" / "runs" / "memory" / "last-run.jsonl"  # gitignored
 # What the chat read of a conversation before it had a memory.
 OLD_MESSAGES, OLD_CHARS = 8, 1500
+# The baseline's conversation is under the chat's own limit, so it is compacted at a lower one.
+LIMIT_TOKENS = 6_000
 DIGEST, CUT = "digest", "last 8 messages"
 # One round is about 450,000.
 MAX_TOKENS = 700_000
@@ -126,7 +128,7 @@ def grown(llm: LLMProvider, whole: Conversation) -> Conversation:
     so_far = replace(whole, exchanges=())
     for exchange in whole.exchanges:
         so_far = replace(so_far, exchanges=(*so_far.exchanges, exchange))
-        if compacted := memory.compact(llm, so_far):
+        if compacted := memory.compact(llm, so_far, limit=LIMIT_TOKENS):
             so_far = replace(so_far, compacted=compacted)
     return so_far
 

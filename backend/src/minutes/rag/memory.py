@@ -17,8 +17,9 @@ from minutes.rag.citations import CitationFilter, replace_citations
 log = logging.getLogger(__name__)
 
 # The conversation is read by every call of a question, three or so, next to a few thousand
-# tokens of results. This much is about 15 exchanges.
-LIMIT_TOKENS = 6_000
+# tokens of results. The question dataset's exchanges take about 170 each,
+# so this much is some 60 of those, and fewer when the answers are long.
+LIMIT_TOKENS = 10_000
 # Exchanges that stay whole, so "and who decided that?" still has the answer it is about.
 KEPT = 3
 # What is sent when compacting did not work, or has not run yet: the newest that fit.
@@ -57,13 +58,16 @@ def with_memory(question: str, conversation: Conversation) -> Ask:
 
 
 def compact(
-    llm: LLMProvider, conversation: Conversation, cancel: threading.Event | None = None
+    llm: LLMProvider,
+    conversation: Conversation,
+    cancel: threading.Event | None = None,
+    limit: int = LIMIT_TOKENS,
 ) -> Compacted | None:
     """The digest to use from now on, or None when the conversation is short enough or the
     digest came out unusable. Raises `LLMError` and `LLMCancelled`."""
     digest, pending = _split(conversation)
     before = tokens(prompts.digest(digest)) if digest else 0
-    if before + sum(_size(_turns(e)) for e in pending) <= LIMIT_TOKENS:
+    if before + sum(_size(_turns(e)) for e in pending) <= limit:
         return None
     older: list[Exchange] = []
     size = 0
