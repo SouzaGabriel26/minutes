@@ -81,8 +81,10 @@ only compete for it. While a meeting is recording, queued transcriptions wait un
    5-minute file that has speech, [`speech`](https://soniqo.audio) (pyannote Community-1 on Core ML)
    finds who speaks when, and turns each voice into a voice embedding. Embeddings are compared across
    files, so the same person keeps the same number for the whole meeting. When `meta.json` lists the
-   attendees, the other side cannot have more voices than attendees minus you: the closest voices are
-   merged until it fits, since the usual fault is one person split in two. One file at a time keeps
+   attendees, the other side should not have more voices than attendees minus you: the closest voices
+   are merged until it fits, since the usual fault is one person split in two. Voices that sound like
+   different people stay apart all the same, each with 20 seconds of speech or more, because the list
+   may miss somebody who joined late. One file at a time keeps
    memory near 550 MB, however long the meeting. Results go to `audio/speakers/` and are reused if the
    job is cancelled and started again. Without `speech` installed, this step is skipped.
 7. **Voice check** (`voices/check.py`): the diarizer sometimes gives a clean line, one person speaking
