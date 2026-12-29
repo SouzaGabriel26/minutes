@@ -31,7 +31,9 @@ _WORD = (
     r"(?:[#^]|(?:ref|sources?|fontes?|passages?|trechos?|meetings?|reuni(?:ão|ões)|notes?"
     r"|notas?|summary|resumo)\s+)"
 )
-_ITEM = rf"(?:{_TIME}|{_PAGE}|{_WORD}?{_NUMBER}(?:\s*[-–]\s*{_NUMBER})?)"
+# Atomic (`?>`): "11:11:11" is a time or numbers around colons, and trying every split of a long
+# list of them would never end.
+_ITEM = rf"(?>{_TIME}|{_PAGE}|{_WORD}?{_NUMBER}(?:\s*[-–]\s*{_NUMBER})?)"
 _BETWEEN = r"(?:\s*[,;:&/]\s*|\s+(?:e|and|y|ou|or|at)\s+)"
 _CITATION = re.compile(rf"\s*{_ITEM}(?:{_BETWEEN}{_ITEM})*\s*", re.I)
 _RANGE = re.compile(rf"({_NUMBER})(?:\s*[-–]\s*({_NUMBER}))?")

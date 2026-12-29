@@ -23,6 +23,13 @@ final class MicRecorder {
     }
 
     func stop() {
+        // As in SystemAudioRecorder: clearing the folder turns a device-change restart that
+        // still arrives after Stop into a no-op. Without it, the microphone could come back on.
+        directory = nil
+        teardown()
+    }
+
+    private func teardown() {
         if let configObserver { NotificationCenter.default.removeObserver(configObserver) }
         configObserver = nil
         engine.inputNode.removeTap(onBus: 0)
@@ -52,12 +59,13 @@ final class MicRecorder {
     }
 
     private func restart() {
-        stop()
+        guard let directory else { return }
+        teardown()
         engine = AVAudioEngine()
         do {
             try startSegment()
         } catch {
-            if let directory { CaptureLog.write(directory, "mic restart failed: \(error)") }
+            CaptureLog.write(directory, "mic restart failed: \(error)")
         }
     }
 }

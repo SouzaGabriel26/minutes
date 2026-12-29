@@ -867,7 +867,9 @@ and the other participants are.
 - **Handle recordings with care.** Audio, transcripts, notes, summaries and chats are stored unencrypted
   in `recordings/` on your Mac. Transcription runs on your Mac (the voice-separation tool, `speech`,
   contacts the network when it starts, but the audio stays local), while **Summarize** sends the
-  transcript and your notes to Claude through the `claude` CLI, under that service's terms. **Asking a
+  transcript and your notes to Claude through the `claude` CLI, under that service's terms. For a
+  meeting that has no type yet, the end of **Summarize**, and **Prepare for Questions** when you run it,
+  also send its title, attendee names and summary, to find what type of meeting it was. **Asking a
   question** sends it the same way, with what was found for it: passages, notes, summaries, titles and names.
 - **No warranty.** Minutes is provided "as is", without warranty of any kind, as stated in the
   [license](LICENSE). Transcripts and summaries can be wrong or incomplete: check them before you

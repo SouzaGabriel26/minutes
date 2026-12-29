@@ -72,6 +72,7 @@ final class MeetingSession: ObservableObject {
             state = .failed("Microphone access denied. Enable it in System Settings → Privacy & Security → Microphone.")
             return
         }
+        MeetingStore.protectRootFolder()  // it may have been deleted since launch
         let startedAt = Date()
         let folder = Self.unusedFolder("\(Self.stamp(startedAt)) \(sanitized(displayTitle))")
         let audio = folder.appendingPathComponent("audio", isDirectory: true)

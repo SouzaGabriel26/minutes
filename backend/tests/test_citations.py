@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from minutes.rag.citations import CitationFilter, without_citations
@@ -81,3 +83,13 @@ def test_a_long_run_of_digits_takes_no_time() -> None:
     # A pattern that tried every way to split it would never end.
     shown, _ = run("[" + "1" * 500 + "x]", 50)
     assert shown.endswith("1x]")
+
+
+def test_a_long_list_of_timestamps_takes_no_time() -> None:
+    # Each one can be read as a time or as numbers: trying every reading would never end.
+    for inside in (":".join(["11"] * 60) + "x", ", ".join(["11:11:11"] * 60) + "x"):
+        start = time.monotonic()
+        shown, checked = run(f"[{inside}]", 1000)
+        assert shown == f"[{inside}]"
+        assert not checked.cited and not checked.dropped
+        assert time.monotonic() - start < 1

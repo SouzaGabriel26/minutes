@@ -3,6 +3,8 @@
 Thin adapter over core modules; keep domain and pipeline logic out of this file.
 """
 
+import os
+
 import typer
 
 # all_cli registers `minutes eval` itself on the eval app, so import it from there.
@@ -24,7 +26,8 @@ app = typer.Typer(
 
 @app.callback()
 def main() -> None:
-    pass
+    # What the commands write holds what people said in meetings: only its owner reads it.
+    os.umask(0o077)
 
 
 app.add_typer(fixtures_app, name="fixtures")
