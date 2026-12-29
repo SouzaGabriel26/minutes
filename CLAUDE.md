@@ -1,6 +1,6 @@
 # Minutes
 
-Local macOS meeting recorder: a SwiftUI app records mic ("You") and system audio ("Them") as separate channels, and the app runs the Python backend (`backend/`) to transcribe them on-device with whisper.cpp (`minutes transcribe`) and to write a summary on demand with `claude -p` (`minutes summarize`). [ROADMAP.md](ROADMAP.md) has the plan.
+Local macOS meeting recorder: a SwiftUI app records mic ("You") and system audio ("Them") as separate channels, and the app runs the Python backend (`backend/`) to transcribe them on-device with whisper.cpp (`minutes transcribe`), to write a summary on demand with `claude -p` (`minutes summarize`) and to answer questions about the meetings (`minutes serve`, a LangGraph agent over a local search index, whose LLM calls are `claude -p` too). [ROADMAP.md](ROADMAP.md) has the plan.
 
 This file holds only the rules that apply to every task. Everything else is in the docs below: read the one that matches what you are about to do.
 
@@ -21,7 +21,7 @@ This file holds only the rules that apply to every task. Everything else is in t
 | Change the Swift app (`frontend/`) | [frontend/Sources/CLAUDE.md](frontend/Sources/CLAUDE.md): no Xcode, no SwiftUI macros, threading |
 | Change how the app looks or moves | [docs/design-system.md](docs/design-system.md) |
 | Change the Python backend | [backend/CLAUDE.md](backend/CLAUDE.md), [docs/stack.md](docs/stack.md) |
-| Change a file format, a job's output or cancel behaviour | [docs/contracts.md](docs/contracts.md) |
+| Change a file format, a job's output or cancel behaviour, the search index or the chat's protocol | [docs/contracts.md](docs/contracts.md) |
 | Start a roadmap step, commit, open a PR or ship | [docs/workflow.md](docs/workflow.md), the `ship` skill (`.claude/skills/ship/SKILL.md`) |
 | See the plan, the current phase or why something was decided | [ROADMAP.md](ROADMAP.md) (phases, Decision Log) and its GitHub issues |
 | Build, launch or screenshot the app | the `launch-app` skill (`.claude/skills/launch-app/SKILL.md`) |

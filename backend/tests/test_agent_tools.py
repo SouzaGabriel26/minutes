@@ -1,6 +1,7 @@
 """The agent's tools over the dataset's meetings."""
 
 import shutil
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -123,3 +124,17 @@ def test_a_new_summary_makes_an_outdated_meeting_wait_only_for_the_index(tmp_pat
         assert tools(tmp_path, index).state(LUMEN) is MeetingState.OUTDATED
         (tmp_path / LUMEN / "summary.md").write_text("# A new summary\n")
         assert tools(tmp_path, index).state(LUMEN) is MeetingState.NOT_INDEXED
+
+
+def test_an_accented_meeting_is_found_however_the_model_writes_it(tmp_path: Path) -> None:
+    name = "2026-10-05 10h00 Reunião de Lançamento"
+    on_disk, written = (unicodedata.normalize(form, name) for form in ("NFD", "NFC"))
+    source = next(f for f in sorted(LIBRARY.iterdir()) if (f / "summary.json").exists())
+    shutil.copytree(source, tmp_path / on_disk)
+    index_folder(tmp_path)
+    with SqliteIndex.open(tmp_path / INDEX_NAME, "fake") as index:
+        agent = tools(tmp_path, index)
+        summary = agent.run(ReadSummary(written))
+        found = agent.run(SearchPassages("the", meeting_id=written))
+        assert "There is no meeting" not in summary + found
+        assert {s.meeting_id for s in agent.sources.values()} == {on_disk}
