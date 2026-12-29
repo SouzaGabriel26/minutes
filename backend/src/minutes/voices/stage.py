@@ -45,7 +45,7 @@ def separate_voices(
 ) -> list[VoiceTurn] | None:
     """Saves and returns the meeting's voice turns, or None when the engine is not
     installed (the other side stays a single "Them" and turns.json is left alone).
-    `max_voices` caps the remote voices when the attendees are known (`link_voices`).
+    `max_voices` is how many remote voices the attendee list leads to expect (`link_voices`).
     `speech` is not told it: `--max-speakers` made Community-1 merge different people
     inside a file, which no linking can undo (measured on the multi-person fixtures)."""
     if not engine.available():
@@ -99,7 +99,7 @@ def separate_voices(
                     )
                 )
 
-        voice = link_voices(items, max_voices)
+        voice = link_voices(items, max_voices, log)
         output = [VoiceTurn(s, e, voice[i]) for s, e, i in sorted(turns)]
         repo.save_voice_turns(meeting_id, output)
         voices = {v for v in voice if v is not None}
