@@ -31,18 +31,39 @@ MODELS="$HOME/Library/Application Support/Minutes/models"
 mkdir -p "$MODELS"
 cd "$MODELS"
 
+matches() {
+  [ "$(shasum -a 256 "$1" | cut -d ' ' -f 1)" = "$2" ]
+}
+# download <file> <url> <sha256>. Each URL names a commit, not a branch that can move, and the
+# file has to be the one this script was written for.
 download() {
-  if [ ! -f "$1" ]; then
-    curl -fL --retry 3 -o "$1.part" "$2"
-    mv "$1.part" "$1"
+  if [ -f "$1" ]; then
+    if ! matches "$1" "$3"; then
+      echo "$MODELS/$1 is not the expected file: delete it and run setup.sh again" >&2
+      exit 1
+    fi
+    return
   fi
+  curl -fL --retry 3 -o "$1.part" "$2"
+  if ! matches "$1.part" "$3"; then
+    rm -f "$1.part"
+    echo "$1 did not download as expected (wrong SHA-256): run setup.sh again" >&2
+    exit 1
+  fi
+  mv "$1.part" "$1"
 }
 # ~550 MB, multilingual (Portuguese + English), fast on Apple Silicon via Metal.
-download ggml-large-v3-turbo-q5_0.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+download ggml-large-v3-turbo-q5_0.bin \
+  https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin \
+  394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2
 # Voice activity detection: skips silence, which prevents Whisper hallucinations.
-download ggml-silero-v5.1.2.bin https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin
+download ggml-silero-v5.1.2.bin \
+  https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v5.1.2.bin \
+  29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf
 # ~310 MB, multilingual: turns meetings and questions into vectors, for search. The same
 # file name is in backend/src/minutes/adapters/llama_server.py.
-download embeddinggemma-2-Q8_0.gguf https://huggingface.co/unsloth/embeddinggemma-2-GGUF/resolve/main/embeddinggemma-2-Q8_0.gguf
+download embeddinggemma-2-Q8_0.gguf \
+  https://huggingface.co/unsloth/embeddinggemma-2-GGUF/resolve/031f0d4b35536f69ab3509d4893c923264fcf253/embeddinggemma-2-Q8_0.gguf \
+  6f1bd4ac6c5df7444f9cca7ca36cafe6cfa34cd6f49fefb1e0b4be8143aed8bc
 
 echo "Models ready in $MODELS"
