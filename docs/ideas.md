@@ -111,7 +111,7 @@ Pontos para discutir:
 - **Por bloco de 5 min (10/11/2026):** em vez de juntar os blocos, separa as vozes em cada `them.*.wav` e liga a mesma pessoa entre blocos pela assinatura de voz (`speech embed-speaker`, 0,6 s por chamada, até 30 s das falas mais longas de cada pessoa por bloco), agrupando por similaridade em Python stdlib. Duas pessoas do mesmo bloco nunca são unidas.
   - Sintético de 30 min (chamada simulada): mesmo erro que diarizar tudo de uma vez (15,9% contra 16,3%), mesmo tempo (~145 s) e pico de 560 MB contra 915 MB. O pico fica fixo em qualquer duração. Em blocos de 1 min o erro sobe para 25%, mas por falta de contexto dentro do bloco: a ligação entre blocos acertou tudo.
   - Reunião real de 30 min (em inglês, cópia na pasta temporária): as duas formas acharam 2 pessoas em "Them" e concordaram em 98,5% do tempo de fala. Pico de 547 MB por bloco contra 1,6 GB tudo junto. Cerca de 20 s por bloco de 5 min. 5% dos segmentos do Whisper cobrem duas pessoas.
-  - O `speech` abre uma conexão com a CloudFront (provavelmente o Hugging Face, para conferir os modelos) a cada execução. Falta confirmar que roda com o Wi-Fi desligado.
+  - O `speech` abre uma conexão com a CloudFront (provavelmente o Hugging Face, para conferir os modelos) a cada execução. Desde 2026-12-29 o Minutes responde a essa consulta com uma cópia local, e a separação de vozes funciona sem rede depois que os modelos e a lista de arquivos foram salvos.
 - **Decisões (10/11/2026):**
   - Rótulos: "You" para o microfone (no lugar de "Me") e "Them (Speaker 1)", "Them (Speaker 2)"... para o sistema. Sem nomes por enquanto.
   - Diarizar por bloco de 5 min e ligar as pessoas pela assinatura de voz.

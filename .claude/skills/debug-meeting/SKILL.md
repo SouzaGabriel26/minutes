@@ -30,7 +30,7 @@ Map the symptom to a stage:
 | Wrong timestamps, drift | segment offsets, rate correction | `capture.log`, file stems |
 | Repeated or hallucinated lines | Whisper / VAD clipping, merge repeat filter | `.json` segments, `transcription/clips.py` constants, `REPEAT_WINDOW_MS` in `transcription/merge.py` |
 | Lines right but badly joined | merge | `transcription/merge.py` constants |
-| Plain "Them" where voices were expected, or wrong Speaker numbers | voice separation, merge labelling | voice separation lines in `process.log` (`speech can't run` means offline or stalled), `audio/speakers/turns.json`, `SAME_VOICE` in `voices/linking.py`, how many lines the voice check moved (`MARGIN` in `voices/check.py`), the voice labelling in `transcription/merge.py` |
+| Plain "Them" where voices were expected, or wrong Speaker numbers | voice separation, merge labelling | voice separation lines in `process.log` (`speech can't run` gives the reason: it could not get its models, or stalled), `audio/speakers/turns.json`, `SAME_VOICE` in `voices/linking.py`, how many lines the voice check moved (`MARGIN` in `voices/check.py`), the voice labelling in `transcription/merge.py` |
 | Summary off | prompt or inputs | `notes.md`, `transcript.md`, `scripts/summary-prompt.md` |
 
 Done when you can name the stage and point at the evidence (a log line, a file, a JSON segment).

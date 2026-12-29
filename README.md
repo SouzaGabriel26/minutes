@@ -105,8 +105,8 @@ starts, even with them downloaded, and a long meeting starts it hundreds of time
 allows (500 requests in 5 minutes). So it runs against a small local mirror
 (`adapters/hub_mirror.py`), which asks the Hub for each model's file list once per transcription and
 saves it in `~/Library/Caches/Minutes/hub-listings`. When the Hub refuses or there is no network,
-the saved list is used, and with the models downloaded voice separation still runs. Without a saved
-list (the first transcription after installing), the job checks in at most 3 seconds that the Hub
+the saved list is used, and with the models downloaded voice separation still runs. With nothing
+saved yet (the first transcription after installing), the job checks in at most 3 seconds that the Hub
 answers; offline it skips voice separation, and the transcript keeps a single "Them".
 
 The attendee count caps only the linking of voices across files: passing it to `speech` as
