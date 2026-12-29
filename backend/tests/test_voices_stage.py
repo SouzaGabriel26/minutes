@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from minutes.adapters.hub_mirror import HubMirror
 from minutes.adapters.local_folder import LocalFolderRepository
 from minutes.adapters.speech_cli import SpeechCLI
 from minutes.domain.transcript import VoiceTurn
@@ -81,9 +82,9 @@ class FakeSpeech:
         stem = wav.stem if cmd[4] == "diarize" else wav.stem.rsplit(".", 1)[0]
         failure = self.fail.get(stem)
         if failure == "download":
-            return subprocess.CompletedProcess(cmd, 1, "", "Error: failedToDownload(model)")
+            return subprocess.CompletedProcess(cmd, 1, "Downloading... 0%", f"Error: {NO_MODEL}")
         if failure == "error":
-            return subprocess.CompletedProcess(cmd, 1, "", "Error: bad audio")
+            return subprocess.CompletedProcess(cmd, 1, "Downloading... 100%", "Error: bad audio")
         if cmd[4] == "diarize":
             segments = [{"start": a, "end": b, "speaker": s} for a, b, s in DIARIZATION[stem]]
             data: dict[str, Any] = {"segments": segments, "numSpeakers": 2}
@@ -99,8 +100,12 @@ class FakeSpeech:
         return subprocess.CompletedProcess(cmd, 0, "Loading model...\n" + json.dumps(data), "")
 
 
+NO_MODEL = "Failed to download: a/model after 5 attempts: tree listing HTTP 429"
+NOTHING_SAVED = HubMirror(Path("/nonexistent"))
+
+
 def speech(run: FakeSpeech) -> SpeechCLI:
-    return SpeechCLI("/bin/speech", run, reachable=lambda: True)
+    return SpeechCLI("/bin/speech", run, reachable=lambda: True, hub=NOTHING_SAVED)
 
 
 def test_satisfies_the_protocol() -> None:
@@ -155,7 +160,7 @@ def test_a_hung_speech_stops_the_stage(tmp_path: Path) -> None:
     turns = separate_voices(
         LocalFolderRepository(tmp_path),
         "m",
-        SpeechCLI("/s", hang, reachable=lambda: True),
+        SpeechCLI("/s", hang, reachable=lambda: True, hub=NOTHING_SAVED),
         lines.append,
     )
     assert turns == []
@@ -171,7 +176,10 @@ def test_offline_stops_the_stage_and_keeps_what_was_found(tmp_path: Path) -> Non
         speech(FakeSpeech({"them.300000": "download"})),
         lines.append,
     )
-    assert "Voice separation stopped: speech can't run (it needs the network to start)" in lines
+    assert (
+        "Voice separation stopped: speech can't run "
+        f"(it could not get its models: Error: {NO_MODEL})"
+    ) in lines
     # Only the first file has voices; the rest of the meeting stays plain "Them".
     assert turns and all(t.start_ms < 300_000 for t in turns)
 
@@ -208,19 +216,19 @@ def test_without_the_network_the_stage_stops_before_running_speech(tmp_path: Pat
         return False
 
     lines: list[str] = []
-    engine = SpeechCLI("/bin/speech", fake, reachable=offline)
+    engine = SpeechCLI("/bin/speech", fake, reachable=offline, hub=NOTHING_SAVED)
     turns = separate_voices(LocalFolderRepository(tmp_path), "m", engine, lines.append)
     assert turns == [] and fake.calls == [] and checks == [False]
-    assert "Voice separation stopped: speech can't run (no network: speech needs it to start)" in (
-        lines
-    )
+    assert (
+        "Voice separation stopped: speech can't run (no network: speech needs it to get its models)"
+    ) in lines
 
 
 def test_cached_files_keep_their_voices_offline(tmp_path: Path) -> None:
     make_meeting(tmp_path)
     repo = LocalFolderRepository(tmp_path)
     first = separate_voices(repo, "m", speech(FakeSpeech()), lambda _: None)
-    offline = SpeechCLI("/bin/speech", FakeSpeech(), reachable=lambda: False)
+    offline = SpeechCLI("/bin/speech", FakeSpeech(), reachable=lambda: False, hub=NOTHING_SAVED)
     assert separate_voices(repo, "m", offline, lambda _: None) == first
 
 
