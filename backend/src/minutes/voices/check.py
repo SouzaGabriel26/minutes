@@ -26,6 +26,7 @@ from minutes.ports.chunk_transcriber import Log
 from minutes.ports.repository import MeetingId, MeetingRepository
 from minutes.ports.voice_engine import VoiceEngine, VoiceEngineUnavailableError
 from minutes.transcription.merge import spoken_lines, voice_of
+from minutes.voices.embedding import EMBED_WORKERS, embed_each
 from minutes.voices.linking import cosine, normalized
 from minutes.voices.stage import FILE_ERRORS
 
@@ -50,7 +51,11 @@ class Line:
 
 
 def check_voices(
-    repo: MeetingRepository, meeting_id: MeetingId, engine: VoiceEngine, log: Log = print_flushed
+    repo: MeetingRepository,
+    meeting_id: MeetingId,
+    engine: VoiceEngine,
+    log: Log = print_flushed,
+    workers: int = EMBED_WORKERS,
 ) -> None:
     """Corrects turns.json in place. Embeddings are kept in each chunk's voice cache,
     so a cancelled run resumes where it stopped."""
@@ -65,7 +70,7 @@ def check_voices(
         for i, chunk in enumerate(chunks, 1):
             log(f"STATUS Checking voices ({i}/{len(chunks)})")
             try:
-                heard = _line_voices(repo, meeting_id, chunk, engine, Path(tmp), log)
+                heard = _line_voices(repo, meeting_id, chunk, engine, Path(tmp), log, workers)
             except VoiceEngineUnavailableError as error:
                 # Half the lines would skew the averages: the labels stay as they are.
                 log(f"Voice check stopped: speech can't run ({error})")
@@ -139,6 +144,7 @@ def _line_voices(
     engine: VoiceEngine,
     work: Path,
     log: Log,
+    workers: int,
 ) -> list[LineVoice]:
     """One embedding per line of the chunk that is long enough, from the cache when an
     earlier run already made it."""
@@ -156,23 +162,28 @@ def _line_voices(
     known = {(x.start_ms, x.end_ms): x for x in cache.lines}
     lines = {span: known[span] for span in spans if span in known}
     missing = [span for span in spans if span not in known]
+    samples = [work / f"{chunk_stem(chunk)}.{start}-{end}.wav" for start, end in missing]
+
+    def done(i: int, result: tuple[float, ...] | Exception) -> None:
+        start, end = missing[i]
+        if isinstance(result, Exception):
+            log(f"{chunk_stem(chunk)}.wav: no voice for the line at {start} ms ({result})")
+            # Remembered as empty: offline, asking again would stop the whole check.
+            result = ()
+        lines[start, end] = LineVoice(start, end, result)
+
     try:
         with wave.open(str(repo.audio_path(meeting_id, chunk))) as source:
-            for start, end in missing:
-                sample = work / f"{chunk_stem(chunk)}.line.wav"
+            for (start, end), sample in zip(missing, samples, strict=True):
                 _cut(source, start, end, sample)
-                try:
-                    embedding = tuple(normalized(engine.embed(sample)))
-                except FILE_ERRORS as error:
-                    log(f"{chunk_stem(chunk)}.wav: no voice for the line at {start} ms ({error})")
-                    # Remembered as empty: offline, asking again would stop the whole check.
-                    embedding = ()
-                lines[start, end] = LineVoice(start, end, embedding)
+        embed_each(engine, samples, done, FILE_ERRORS, workers)
     finally:
         # Also when cancelled (SystemExit) or stopped: what was embedded is not lost.
         if any(span in lines for span in missing):
             kept = tuple(lines[span] for span in spans if span in lines)
             repo.save_speaker_cache(meeting_id, chunk, replace(cache, lines=kept))
+        for sample in samples:
+            sample.unlink(missing_ok=True)
     return [lines[span] for span in spans if lines[span].embedding]
 
 
