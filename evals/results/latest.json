@@ -1,22 +1,22 @@
 {
   "schema_version": 2,
-  "recorded_at": "2026-12-29T17:45:12Z",
-  "commit": "38469ca472f317c58b52471ca46c8b16bfad0831",
+  "recorded_at": "2026-12-29T19:55:52Z",
+  "commit": "ea10149b8c6c69b335ead78fb1447105c7e3f476",
   "fingerprints": {
-    "transcription": "609c5f9044c7a8c5e8e389a5083ef040448f32c538fca89b65d8b58901cc8cff",
-    "summary": "2fee232e8fecc3996f3427b715cf2afd29da69ded0f8abba6de3e19fb762aa81",
     "retrieval": "e1ff1973ebafe2f38e90798e951358e3640e5c4472ff28f06a8f390bc2ca7145",
-    "answers": "7f1277c23b21ef5708af3c9c400ab48e37e88a2c08a4d20466335854cf5935b2"
+    "answers": "7f1277c23b21ef5708af3c9c400ab48e37e88a2c08a4d20466335854cf5935b2",
+    "transcription": "53f1705bd31a0ea7382689cd3a2723a0555311e010a7a91b07ea19cdee36abfa",
+    "summary": "2fee232e8fecc3996f3427b715cf2afd29da69ded0f8abba6de3e19fb762aa81"
   },
   "passed": {
-    "transcription": true,
-    "summary": true,
     "retrieval": true,
-    "answers": true
+    "answers": true,
+    "transcription": true,
+    "summary": true
   },
   "results": {
     "schema_version": 1,
-    "created_at": "2026-12-29T17:45:12Z",
+    "created_at": "2026-12-29T19:55:52Z",
     "passed": true,
     "errors": [],
     "metrics": [
@@ -133,9 +133,9 @@
         "gated": false,
         "status": "report",
         "note": "not gated",
-        "current": 0.3632,
+        "current": 0.4916,
         "baseline": 0.8146,
-        "delta": -0.4514,
+        "delta": -0.323,
         "tolerance": 0.2036,
         "min": null,
         "max": null
@@ -143,11 +143,11 @@
       {
         "id": "summary.ideal.quote_recall",
         "gated": true,
-        "status": "pass",
+        "status": "better",
         "note": "",
-        "current": 0.9107,
+        "current": 0.9643,
         "baseline": 0.9107,
-        "delta": -0.0,
+        "delta": 0.0536,
         "tolerance": 0.0179,
         "min": 0.75,
         "max": null
@@ -155,11 +155,11 @@
       {
         "id": "summary.ideal.quote_precision",
         "gated": true,
-        "status": "pass",
+        "status": "better",
         "note": "",
-        "current": 0.8502,
+        "current": 0.9153,
         "baseline": 0.8473,
-        "delta": 0.0029,
+        "delta": 0.0679,
         "tolerance": 0.0283,
         "min": 0.75,
         "max": null
@@ -169,9 +169,9 @@
         "gated": false,
         "status": "report",
         "note": "not gated",
-        "current": 0.9821,
+        "current": 1.0,
         "baseline": 1.0,
-        "delta": -0.0179,
+        "delta": 0.0,
         "tolerance": 0.02,
         "min": null,
         "max": null
@@ -181,9 +181,9 @@
         "gated": false,
         "status": "report",
         "note": "not gated",
-        "current": 0.9322,
+        "current": 0.9492,
         "baseline": 0.9492,
-        "delta": -0.0169,
+        "delta": 0.0,
         "tolerance": 0.02,
         "min": null,
         "max": null
@@ -205,9 +205,9 @@
         "gated": true,
         "status": "pass",
         "note": "",
-        "current": 0.9011,
+        "current": 0.8849,
         "baseline": 0.8992,
-        "delta": 0.0019,
+        "delta": -0.0143,
         "tolerance": 0.0694,
         "min": 0.7,
         "max": null
@@ -253,9 +253,9 @@
         "gated": false,
         "status": "report",
         "note": "not gated",
-        "current": 0.9818,
+        "current": 0.9474,
         "baseline": 0.9643,
-        "delta": 0.0175,
+        "delta": -0.0169,
         "tolerance": 0.02,
         "min": null,
         "max": null
@@ -465,8 +465,8 @@
             "shared_line": 0.1136,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 67.2842,
-            "realtime_factor": 0.3486
+            "seconds": 80.4146,
+            "realtime_factor": 0.4167
           },
           "spread": {
             "wer": 0.0,
@@ -480,8 +480,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 26.6057,
-            "realtime_factor": 0.1379
+            "seconds": 42.8722,
+            "realtime_factor": 0.2221
           },
           "runs": [
             {
@@ -496,8 +496,8 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 53.7205,
-              "realtime_factor": 0.2783
+              "seconds": 58.3701,
+              "realtime_factor": 0.3024
             },
             {
               "wer": 0.1358,
@@ -511,8 +511,8 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 80.3262,
-              "realtime_factor": 0.4162
+              "seconds": 81.6313,
+              "realtime_factor": 0.423
             },
             {
               "wer": 0.1358,
@@ -526,8 +526,8 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 67.8059,
-              "realtime_factor": 0.3513
+              "seconds": 101.2424,
+              "realtime_factor": 0.5246
             }
           ]
         },
@@ -544,8 +544,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 38.3915,
-            "realtime_factor": 0.2908
+            "seconds": 46.0674,
+            "realtime_factor": 0.349
           },
           "spread": {
             "wer": 0.0,
@@ -559,8 +559,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 12.2248,
-            "realtime_factor": 0.0926
+            "seconds": 16.3972,
+            "realtime_factor": 0.1242
           },
           "runs": [
             {
@@ -575,8 +575,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 31.3209,
-              "realtime_factor": 0.2373
+              "seconds": 36.0475,
+              "realtime_factor": 0.2731
             },
             {
               "wer": 0.0113,
@@ -590,8 +590,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 43.5457,
-              "realtime_factor": 0.3299
+              "seconds": 49.7099,
+              "realtime_factor": 0.3766
             },
             {
               "wer": 0.0113,
@@ -605,8 +605,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 40.308,
-              "realtime_factor": 0.3054
+              "seconds": 52.4447,
+              "realtime_factor": 0.3973
             }
           ]
         },
@@ -623,8 +623,8 @@
             "shared_line": 0.0333,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 107.5383,
-            "realtime_factor": 0.3229
+            "seconds": 148.7419,
+            "realtime_factor": 0.4467
           },
           "spread": {
             "wer": 0.0,
@@ -638,8 +638,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 16.4853,
-            "realtime_factor": 0.0495
+            "seconds": 64.6875,
+            "realtime_factor": 0.1943
           },
           "runs": [
             {
@@ -654,8 +654,8 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 98.6727,
-              "realtime_factor": 0.2963
+              "seconds": 129.3112,
+              "realtime_factor": 0.3883
             },
             {
               "wer": 0.036,
@@ -669,8 +669,8 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 115.1581,
-              "realtime_factor": 0.3458
+              "seconds": 126.1135,
+              "realtime_factor": 0.3787
             },
             {
               "wer": 0.036,
@@ -684,8 +684,8 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 108.7841,
-              "realtime_factor": 0.3267
+              "seconds": 190.801,
+              "realtime_factor": 0.573
             }
           ]
         },
@@ -702,8 +702,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 88.7657,
-            "realtime_factor": 0.3594
+            "seconds": 136.6178,
+            "realtime_factor": 0.5531
           },
           "spread": {
             "wer": 0.0,
@@ -717,8 +717,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 14.4149,
-            "realtime_factor": 0.0584
+            "seconds": 129.5791,
+            "realtime_factor": 0.5246
           },
           "runs": [
             {
@@ -733,8 +733,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 96.1572,
-              "realtime_factor": 0.3893
+              "seconds": 105.7781,
+              "realtime_factor": 0.4283
             },
             {
               "wer": 0.055,
@@ -748,8 +748,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 88.3975,
-              "realtime_factor": 0.3579
+              "seconds": 87.2481,
+              "realtime_factor": 0.3532
             },
             {
               "wer": 0.055,
@@ -763,8 +763,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 81.7423,
-              "realtime_factor": 0.3309
+              "seconds": 216.8273,
+              "realtime_factor": 0.8778
             }
           ]
         },
@@ -781,8 +781,8 @@
             "shared_line": 0.0085,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 264.979,
-            "realtime_factor": 0.364
+            "seconds": 516.2161,
+            "realtime_factor": 0.7091
           },
           "spread": {
             "wer": 0.0,
@@ -796,8 +796,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 51.4495,
-            "realtime_factor": 0.0707
+            "seconds": 739.3044,
+            "realtime_factor": 1.0155
           },
           "runs": [
             {
@@ -812,8 +812,8 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 288.4193,
-              "realtime_factor": 0.3962
+              "seconds": 307.7278,
+              "realtime_factor": 0.4227
             },
             {
               "wer": 0.0807,
@@ -827,8 +827,8 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 269.548,
-              "realtime_factor": 0.3703
+              "seconds": 250.808,
+              "realtime_factor": 0.3445
             },
             {
               "wer": 0.0807,
@@ -842,8 +842,8 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 236.9698,
-              "realtime_factor": 0.3255
+              "seconds": 990.1124,
+              "realtime_factor": 1.36
             }
           ]
         },
@@ -860,8 +860,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 101.7181,
-            "realtime_factor": 0.4347
+            "seconds": 170.7926,
+            "realtime_factor": 0.7299
           },
           "spread": {
             "wer": 0.0,
@@ -875,8 +875,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 26.901,
-            "realtime_factor": 0.115
+            "seconds": 186.373,
+            "realtime_factor": 0.7965
           },
           "runs": [
             {
@@ -891,8 +891,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 118.2006,
-              "realtime_factor": 0.5051
+              "seconds": 125.5483,
+              "realtime_factor": 0.5365
             },
             {
               "wer": 0.0591,
@@ -906,8 +906,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 95.6541,
-              "realtime_factor": 0.4088
+              "seconds": 100.2282,
+              "realtime_factor": 0.4283
             },
             {
               "wer": 0.0591,
@@ -921,8 +921,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 91.2996,
-              "realtime_factor": 0.3902
+              "seconds": 286.6012,
+              "realtime_factor": 1.2248
             }
           ]
         },
@@ -939,8 +939,8 @@
             "shared_line": 0.1,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 69.8178,
-            "realtime_factor": 0.358
+            "seconds": 85.4532,
+            "realtime_factor": 0.4382
           },
           "spread": {
             "wer": 0.0,
@@ -954,8 +954,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 15.5376,
-            "realtime_factor": 0.0797
+            "seconds": 40.9434,
+            "realtime_factor": 0.21
           },
           "runs": [
             {
@@ -970,8 +970,8 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 78.8381,
-              "realtime_factor": 0.4043
+              "seconds": 80.6907,
+              "realtime_factor": 0.4138
             },
             {
               "wer": 0.1049,
@@ -985,8 +985,8 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 67.315,
-              "realtime_factor": 0.3452
+              "seconds": 67.3628,
+              "realtime_factor": 0.3455
             },
             {
               "wer": 0.1049,
@@ -1000,8 +1000,8 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 63.3005,
-              "realtime_factor": 0.3246
+              "seconds": 108.3062,
+              "realtime_factor": 0.5554
             }
           ]
         },
@@ -1018,8 +1018,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 61.3371,
-            "realtime_factor": 0.374
+            "seconds": 93.7885,
+            "realtime_factor": 0.5719
           },
           "spread": {
             "wer": 0.0,
@@ -1033,8 +1033,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 11.6102,
-            "realtime_factor": 0.0708
+            "seconds": 86.5028,
+            "realtime_factor": 0.5275
           },
           "runs": [
             {
@@ -1049,8 +1049,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 67.7976,
-              "realtime_factor": 0.4134
+              "seconds": 73.2049,
+              "realtime_factor": 0.4464
             },
             {
               "wer": 0.0629,
@@ -1064,8 +1064,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 60.0262,
-              "realtime_factor": 0.366
+              "seconds": 60.8289,
+              "realtime_factor": 0.3709
             },
             {
               "wer": 0.0629,
@@ -1079,8 +1079,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 56.1874,
-              "realtime_factor": 0.3426
+              "seconds": 147.3317,
+              "realtime_factor": 0.8984
             }
           ]
         },
@@ -1097,8 +1097,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 73.1236,
-            "realtime_factor": 0.4018
+            "seconds": 111.7719,
+            "realtime_factor": 0.6141
           },
           "spread": {
             "wer": 0.0,
@@ -1112,8 +1112,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 9.692,
-            "realtime_factor": 0.0533
+            "seconds": 103.6043,
+            "realtime_factor": 0.5693
           },
           "runs": [
             {
@@ -1128,8 +1128,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 76.9954,
-              "realtime_factor": 0.4231
+              "seconds": 87.2028,
+              "realtime_factor": 0.4791
             },
             {
               "wer": 0.0537,
@@ -1143,8 +1143,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 75.0719,
-              "realtime_factor": 0.4125
+              "seconds": 72.2543,
+              "realtime_factor": 0.397
             },
             {
               "wer": 0.0537,
@@ -1158,8 +1158,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 67.3034,
-              "realtime_factor": 0.3698
+              "seconds": 175.8586,
+              "realtime_factor": 0.9663
             }
           ]
         },
@@ -1176,8 +1176,8 @@
             "shared_line": 0.3077,
             "split_voice": 0.0,
             "merged_voices": 0.0192,
-            "seconds": 40.3154,
-            "realtime_factor": 0.3568
+            "seconds": 59.8287,
+            "realtime_factor": 0.5295
           },
           "spread": {
             "wer": 0.0,
@@ -1191,8 +1191,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 4.1397,
-            "realtime_factor": 0.0366
+            "seconds": 53.1783,
+            "realtime_factor": 0.4706
           },
           "runs": [
             {
@@ -1207,8 +1207,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 42.0731,
-              "realtime_factor": 0.3723
+              "seconds": 43.5008,
+              "realtime_factor": 0.385
             },
             {
               "wer": 0.4838,
@@ -1222,8 +1222,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 40.9397,
-              "realtime_factor": 0.3623
+              "seconds": 41.4035,
+              "realtime_factor": 0.3664
             },
             {
               "wer": 0.4838,
@@ -1237,8 +1237,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 37.9333,
-              "realtime_factor": 0.3357
+              "seconds": 94.5818,
+              "realtime_factor": 0.837
             }
           ]
         },
@@ -1255,8 +1255,8 @@
             "shared_line": 0.1136,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 68.8571,
-            "realtime_factor": 0.3568
+            "seconds": 82.5062,
+            "realtime_factor": 0.4275
           },
           "spread": {
             "wer": 0.0,
@@ -1270,8 +1270,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 4.4312,
-            "realtime_factor": 0.023
+            "seconds": 29.6445,
+            "realtime_factor": 0.1536
           },
           "runs": [
             {
@@ -1286,8 +1286,8 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 71.3572,
-              "realtime_factor": 0.3697
+              "seconds": 76.3671,
+              "realtime_factor": 0.3957
             },
             {
               "wer": 0.1396,
@@ -1301,8 +1301,8 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 68.2881,
-              "realtime_factor": 0.3538
+              "seconds": 70.7535,
+              "realtime_factor": 0.3666
             },
             {
               "wer": 0.1396,
@@ -1316,8 +1316,8 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 66.926,
-              "realtime_factor": 0.3468
+              "seconds": 100.398,
+              "realtime_factor": 0.5202
             }
           ]
         },
@@ -1334,8 +1334,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 42.6944,
-            "realtime_factor": 0.3234
+            "seconds": 47.9215,
+            "realtime_factor": 0.363
           },
           "spread": {
             "wer": 0.0,
@@ -1349,8 +1349,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 4.8118,
-            "realtime_factor": 0.0365
+            "seconds": 7.5166,
+            "realtime_factor": 0.0569
           },
           "runs": [
             {
@@ -1365,8 +1365,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 45.2423,
-              "realtime_factor": 0.3427
+              "seconds": 52.5389,
+              "realtime_factor": 0.398
             },
             {
               "wer": 0.0113,
@@ -1380,8 +1380,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 40.4305,
-              "realtime_factor": 0.3063
+              "seconds": 45.0223,
+              "realtime_factor": 0.3411
             },
             {
               "wer": 0.0113,
@@ -1395,8 +1395,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 42.4104,
-              "realtime_factor": 0.3213
+              "seconds": 46.2033,
+              "realtime_factor": 0.35
             }
           ]
         },
@@ -1413,8 +1413,8 @@
             "shared_line": 0.0333,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 115.8123,
-            "realtime_factor": 0.3478
+            "seconds": 133.4802,
+            "realtime_factor": 0.4008
           },
           "spread": {
             "wer": 0.0,
@@ -1428,8 +1428,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 13.8274,
-            "realtime_factor": 0.0415
+            "seconds": 40.1012,
+            "realtime_factor": 0.1204
           },
           "runs": [
             {
@@ -1444,8 +1444,8 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 122.5251,
-              "realtime_factor": 0.3679
+              "seconds": 159.2473,
+              "realtime_factor": 0.4782
             },
             {
               "wer": 0.0808,
@@ -1459,8 +1459,8 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 108.6977,
-              "realtime_factor": 0.3264
+              "seconds": 119.1461,
+              "realtime_factor": 0.3578
             },
             {
               "wer": 0.0808,
@@ -1474,8 +1474,8 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 116.2139,
-              "realtime_factor": 0.349
+              "seconds": 122.047,
+              "realtime_factor": 0.3665
             }
           ]
         },
@@ -1492,8 +1492,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 88.4712,
-            "realtime_factor": 0.3582
+            "seconds": 96.9311,
+            "realtime_factor": 0.3924
           },
           "spread": {
             "wer": 0.0,
@@ -1507,8 +1507,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 9.9154,
-            "realtime_factor": 0.0401
+            "seconds": 22.3415,
+            "realtime_factor": 0.0905
           },
           "runs": [
             {
@@ -1523,8 +1523,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 91.0537,
-              "realtime_factor": 0.3686
+              "seconds": 108.4985,
+              "realtime_factor": 0.4393
             },
             {
               "wer": 0.0533,
@@ -1538,8 +1538,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 82.2222,
-              "realtime_factor": 0.3329
+              "seconds": 86.157,
+              "realtime_factor": 0.3488
             },
             {
               "wer": 0.0533,
@@ -1553,8 +1553,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 92.1376,
-              "realtime_factor": 0.373
+              "seconds": 96.1377,
+              "realtime_factor": 0.3892
             }
           ]
         },
@@ -1571,8 +1571,8 @@
             "shared_line": 0.0085,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 257.6307,
-            "realtime_factor": 0.3539
+            "seconds": 272.2582,
+            "realtime_factor": 0.374
           },
           "spread": {
             "wer": 0.0,
@@ -1586,8 +1586,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 38.2194,
-            "realtime_factor": 0.0525
+            "seconds": 41.7646,
+            "realtime_factor": 0.0574
           },
           "runs": [
             {
@@ -1602,8 +1602,8 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 275.7283,
-              "realtime_factor": 0.3787
+              "seconds": 291.522,
+              "realtime_factor": 0.4004
             },
             {
               "wer": 0.0824,
@@ -1617,8 +1617,8 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 259.6547,
-              "realtime_factor": 0.3567
+              "seconds": 249.7574,
+              "realtime_factor": 0.3431
             },
             {
               "wer": 0.0824,
@@ -1632,8 +1632,8 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 237.509,
-              "realtime_factor": 0.3262
+              "seconds": 275.4951,
+              "realtime_factor": 0.3784
             }
           ]
         },
@@ -1650,8 +1650,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 96.5483,
-            "realtime_factor": 0.4126
+            "seconds": 104.6665,
+            "realtime_factor": 0.4473
           },
           "spread": {
             "wer": 0.0,
@@ -1665,8 +1665,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 22.7912,
-            "realtime_factor": 0.0974
+            "seconds": 1.8501,
+            "realtime_factor": 0.0079
           },
           "runs": [
             {
@@ -1681,8 +1681,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 109.7144,
-              "realtime_factor": 0.4689
+              "seconds": 104.3249,
+              "realtime_factor": 0.4458
             },
             {
               "wer": 0.0628,
@@ -1696,8 +1696,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 93.0072,
-              "realtime_factor": 0.3975
+              "seconds": 103.9122,
+              "realtime_factor": 0.4441
             },
             {
               "wer": 0.0628,
@@ -1711,8 +1711,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 86.9233,
-              "realtime_factor": 0.3715
+              "seconds": 105.7623,
+              "realtime_factor": 0.452
             }
           ]
         },
@@ -1729,8 +1729,8 @@
             "shared_line": 0.1,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 71.9846,
-            "realtime_factor": 0.3692
+            "seconds": 81.0072,
+            "realtime_factor": 0.4154
           },
           "spread": {
             "wer": 0.0,
@@ -1744,8 +1744,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 15.5514,
-            "realtime_factor": 0.0798
+            "seconds": 9.6061,
+            "realtime_factor": 0.0493
           },
           "runs": [
             {
@@ -1760,8 +1760,8 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 80.6634,
-              "realtime_factor": 0.4137
+              "seconds": 78.8332,
+              "realtime_factor": 0.4043
             },
             {
               "wer": 0.1049,
@@ -1775,8 +1775,8 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 70.1783,
-              "realtime_factor": 0.3599
+              "seconds": 86.8972,
+              "realtime_factor": 0.4456
             },
             {
               "wer": 0.1049,
@@ -1790,8 +1790,8 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 65.112,
-              "realtime_factor": 0.3339
+              "seconds": 77.2911,
+              "realtime_factor": 0.3964
             }
           ]
         },
@@ -1808,8 +1808,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 62.869,
-            "realtime_factor": 0.3833
+            "seconds": 71.5804,
+            "realtime_factor": 0.4365
           },
           "spread": {
             "wer": 0.0,
@@ -1823,8 +1823,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 5.3516,
-            "realtime_factor": 0.0326
+            "seconds": 9.7885,
+            "realtime_factor": 0.0597
           },
           "runs": [
             {
@@ -1839,8 +1839,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 65.8222,
-              "realtime_factor": 0.4014
+              "seconds": 72.0073,
+              "realtime_factor": 0.4391
             },
             {
               "wer": 0.0629,
@@ -1854,8 +1854,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 62.3143,
-              "realtime_factor": 0.38
+              "seconds": 76.2612,
+              "realtime_factor": 0.465
             },
             {
               "wer": 0.0629,
@@ -1869,8 +1869,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 60.4706,
-              "realtime_factor": 0.3687
+              "seconds": 66.4728,
+              "realtime_factor": 0.4053
             }
           ]
         },
@@ -1887,8 +1887,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 71.6504,
-            "realtime_factor": 0.3937
+            "seconds": 83.2486,
+            "realtime_factor": 0.4574
           },
           "spread": {
             "wer": 0.0,
@@ -1902,8 +1902,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 14.3216,
-            "realtime_factor": 0.0787
+            "seconds": 2.8888,
+            "realtime_factor": 0.0159
           },
           "runs": [
             {
@@ -1918,8 +1918,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 80.8256,
-              "realtime_factor": 0.4441
+              "seconds": 84.7256,
+              "realtime_factor": 0.4655
             },
             {
               "wer": 0.0902,
@@ -1933,8 +1933,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 66.5041,
-              "realtime_factor": 0.3654
+              "seconds": 83.1834,
+              "realtime_factor": 0.4571
             },
             {
               "wer": 0.0902,
@@ -1948,8 +1948,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 67.6215,
-              "realtime_factor": 0.3715
+              "seconds": 81.8368,
+              "realtime_factor": 0.4497
             }
           ]
         },
@@ -1966,8 +1966,8 @@
             "shared_line": 0.3077,
             "split_voice": 0.0,
             "merged_voices": 0.0192,
-            "seconds": 41.5766,
-            "realtime_factor": 0.3679
+            "seconds": 55.4566,
+            "realtime_factor": 0.4908
           },
           "spread": {
             "wer": 0.0,
@@ -1981,8 +1981,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 11.1932,
-            "realtime_factor": 0.0991
+            "seconds": 24.3657,
+            "realtime_factor": 0.2156
           },
           "runs": [
             {
@@ -1997,8 +1997,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 48.9684,
-              "realtime_factor": 0.4333
+              "seconds": 47.0057,
+              "realtime_factor": 0.416
             },
             {
               "wer": 0.4762,
@@ -2012,8 +2012,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 37.9862,
-              "realtime_factor": 0.3362
+              "seconds": 71.3714,
+              "realtime_factor": 0.6316
             },
             {
               "wer": 0.4762,
@@ -2027,8 +2027,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 37.7752,
-              "realtime_factor": 0.3343
+              "seconds": 47.9927,
+              "realtime_factor": 0.4247
             }
           ]
         },
@@ -2045,8 +2045,8 @@
             "shared_line": 0.0571,
             "split_voice": 0.0,
             "merged_voices": 0.002,
-            "seconds": 1831.3651,
-            "realtime_factor": 0.3632
+            "seconds": 2478.7491,
+            "realtime_factor": 0.4916
           },
           "spread": {
             "wer": 0.0,
@@ -2060,8 +2060,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 219.3622,
-            "realtime_factor": 0.0435
+            "seconds": 1453.6937,
+            "realtime_factor": 0.2883
           },
           "runs": [
             {
@@ -2076,8 +2076,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 1944.0961,
-              "realtime_factor": 0.3856
+              "seconds": 2122.4528,
+              "realtime_factor": 0.421
             },
             {
               "wer": 0.1067,
@@ -2091,8 +2091,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 1825.2654,
-              "realtime_factor": 0.362
+              "seconds": 1930.0504,
+              "realtime_factor": 0.3828
             },
             {
               "wer": 0.1067,
@@ -2106,8 +2106,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 1724.7339,
-              "realtime_factor": 0.3421
+              "seconds": 3383.744,
+              "realtime_factor": 0.6711
             }
           ]
         },
@@ -2124,8 +2124,8 @@
             "shared_line": 0.0571,
             "split_voice": 0.0,
             "merged_voices": 0.002,
-            "seconds": 913.2707,
-            "realtime_factor": 0.3623
+            "seconds": 1449.6926,
+            "realtime_factor": 0.575
           },
           "spread": {
             "wer": 0.0,
@@ -2139,8 +2139,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 100.5611,
-            "realtime_factor": 0.0399
+            "seconds": 1426.5187,
+            "realtime_factor": 0.5659
           },
           "runs": [
             {
@@ -2155,8 +2155,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 952.1954,
-              "realtime_factor": 0.3777
+              "seconds": 1047.3823,
+              "realtime_factor": 0.4155
             },
             {
               "wer": 0.1023,
@@ -2170,8 +2170,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 935.9823,
-              "realtime_factor": 0.3713
+              "seconds": 937.5885,
+              "realtime_factor": 0.3719
             },
             {
               "wer": 0.1023,
@@ -2185,8 +2185,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 851.6343,
-              "realtime_factor": 0.3378
+              "seconds": 2364.1072,
+              "realtime_factor": 0.9378
             }
           ]
         },
@@ -2203,8 +2203,8 @@
             "shared_line": 0.0571,
             "split_voice": 0.0,
             "merged_voices": 0.002,
-            "seconds": 918.0944,
-            "realtime_factor": 0.3642
+            "seconds": 1029.0564,
+            "realtime_factor": 0.4082
           },
           "spread": {
             "wer": 0.0,
@@ -2218,8 +2218,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 118.8011,
-            "realtime_factor": 0.0471
+            "seconds": 82.6086,
+            "realtime_factor": 0.0328
           },
           "runs": [
             {
@@ -2234,8 +2234,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 991.9007,
-              "realtime_factor": 0.3935
+              "seconds": 1075.0705,
+              "realtime_factor": 0.4264
             },
             {
               "wer": 0.1111,
@@ -2249,8 +2249,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 889.2831,
-              "realtime_factor": 0.3528
+              "seconds": 992.4619,
+              "realtime_factor": 0.3937
             },
             {
               "wer": 0.1111,
@@ -2264,8 +2264,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 873.0996,
-              "realtime_factor": 0.3463
+              "seconds": 1019.6368,
+              "realtime_factor": 0.4045
             }
           ]
         }
@@ -2274,11 +2274,19 @@
     "summary": {
       "ideal": {
         "schema_version": 2,
-        "created_at": "2026-12-29T17:45:12Z",
+        "created_at": "2026-12-29T19:55:52Z",
         "transcripts": "ideal",
         "judge_model": "claude-opus-5-5",
         "aggregate": {
           "action_items": {
+            "precision": 0.949,
+            "recall": 1.0,
+            "gold": 56,
+            "items": 59,
+            "matched_items": 56,
+            "found": 56
+          },
+          "quote_match": {
             "precision": 0.932,
             "recall": 0.982,
             "gold": 56,
@@ -2286,7 +2294,7 @@
             "matched_items": 55,
             "found": 55
           },
-          "quote_match": {
+          "quote_owned": {
             "precision": 0.915,
             "recall": 0.964,
             "gold": 56,
@@ -2294,14 +2302,6 @@
             "matched_items": 54,
             "found": 54
           },
-          "quote_owned": {
-            "precision": 0.864,
-            "recall": 0.911,
-            "gold": 56,
-            "items": 59,
-            "matched_items": 51,
-            "found": 51
-          },
           "names": {
             "accuracy": 0.966,
             "precision": 1.0,
@@ -2367,806 +2367,6 @@
                   "person": "Patrícia Gomes",
                   "name": "Patrícia Gomes",
                   "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 3)",
-                  "person": "Lucas Pereira",
-                  "name": "Lucas Pereira",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "daily-en",
-            "action_items": {
-              "precision": 1.0,
-              "recall": 1.0,
-              "gold": 4,
-              "items": 4,
-              "matched_items": 4,
-              "found": 4,
-              "missed": [],
-              "extra": []
-            },
-            "quotes": {
-              "match": {
-                "precision": 1.0,
-                "recall": 1.0,
-                "gold": 4,
-                "items": 4,
-                "matched_items": 4,
-                "found": 4,
-                "missed": [],
-                "extra": []
-              },
-              "owner_misses": [],
-              "dropped": 0,
-              "owned": {
-                "precision": 1.0,
-                "recall": 1.0,
-                "gold": 4,
-                "items": 4,
-                "matched_items": 4,
-                "found": 4,
-                "missed": [],
-                "extra": []
-              }
-            },
-            "names": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "labels": 3,
-              "shown": 3,
-              "right": 3,
-              "labels_named": [
-                {
-                  "label": "Them (Speaker 1)",
-                  "person": "Elena Rossi",
-                  "name": "Elena Rossi",
-                  "score": 0.75,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 2)",
-                  "person": "Priya Nair",
-                  "name": "Priya Nair",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 3)",
-                  "person": "Marcus Webb",
-                  "name": "Marcus Webb",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "group-en",
-            "action_items": {
-              "precision": 0.875,
-              "recall": 1.0,
-              "gold": 7,
-              "items": 8,
-              "matched_items": 7,
-              "found": 7,
-              "missed": [],
-              "extra": [
-                "[ ] Luis Ortega — Attend Priscila's billing knowledge transfer sessions (before December 11)"
-              ]
-            },
-            "quotes": {
-              "match": {
-                "precision": 0.875,
-                "recall": 1.0,
-                "gold": 7,
-                "items": 8,
-                "matched_items": 7,
-                "found": 7,
-                "missed": [],
-                "extra": [
-                  "Luis Ortega — Attend Priscila's billing knowledge transfer sessions (before December 11)"
-                ]
-              },
-              "owner_misses": [
-                "Jordan Blake: Have the first team workspace designs ready"
-              ],
-              "dropped": 0,
-              "owned": {
-                "precision": 0.75,
-                "recall": 0.857,
-                "gold": 7,
-                "items": 8,
-                "matched_items": 6,
-                "found": 6,
-                "missed": [
-                  "Jordan Blake: Have the first team workspace designs ready"
-                ],
-                "extra": [
-                  "Luis Ortega — Attend Priscila's billing knowledge transfer sessions (before December 11)",
-                  "Them (Speaker 2, design) — Have the first workspace designs ready (December 4)"
-                ]
-              }
-            },
-            "names": {
-              "accuracy": 0.75,
-              "precision": 1.0,
-              "labels": 4,
-              "shown": 3,
-              "right": 3,
-              "labels_named": [
-                {
-                  "label": "Them (Speaker 1)",
-                  "person": "Maya Chen",
-                  "name": "Maya Chen",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 2)",
-                  "person": "Jordan Blake",
-                  "name": null,
-                  "score": null,
-                  "shown": false,
-                  "right": false
-                },
-                {
-                  "label": "Them (Speaker 3)",
-                  "person": "Wei Zhang",
-                  "name": "Wei Zhang",
-                  "score": 0.75,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 4)",
-                  "person": "Luis Ortega",
-                  "name": "Luis Ortega",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "interview-pt",
-            "action_items": {
-              "precision": 1.0,
-              "recall": 1.0,
-              "gold": 3,
-              "items": 3,
-              "matched_items": 3,
-              "found": 3,
-              "missed": [],
-              "extra": []
-            },
-            "quotes": {
-              "match": {
-                "precision": 1.0,
-                "recall": 1.0,
-                "gold": 3,
-                "items": 3,
-                "matched_items": 3,
-                "found": 3,
-                "missed": [],
-                "extra": []
-              },
-              "owner_misses": [],
-              "dropped": 0,
-              "owned": {
-                "precision": 1.0,
-                "recall": 1.0,
-                "gold": 3,
-                "items": 3,
-                "matched_items": 3,
-                "found": 3,
-                "missed": [],
-                "extra": []
-              }
-            },
-            "names": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "labels": 2,
-              "shown": 2,
-              "right": 2,
-              "labels_named": [
-                {
-                  "label": "Them (Speaker 1)",
-                  "person": "Diego Almeida",
-                  "name": "Diego Almeida",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 2)",
-                  "person": "Thiago Fernandes",
-                  "name": "Thiago Fernandes",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "long-pt",
-            "action_items": {
-              "precision": 0.923,
-              "recall": 1.0,
-              "gold": 12,
-              "items": 13,
-              "matched_items": 12,
-              "found": 12,
-              "missed": [],
-              "extra": [
-                "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
-              ]
-            },
-            "quotes": {
-              "match": {
-                "precision": 0.923,
-                "recall": 1.0,
-                "gold": 12,
-                "items": 13,
-                "matched_items": 12,
-                "found": 12,
-                "missed": [],
-                "extra": [
-                  "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
-                ]
-              },
-              "owner_misses": [],
-              "dropped": 0,
-              "owned": {
-                "precision": 0.923,
-                "recall": 1.0,
-                "gold": 12,
-                "items": 13,
-                "matched_items": 12,
-                "found": 12,
-                "missed": [],
-                "extra": [
-                  "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
-                ]
-              }
-            },
-            "names": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "labels": 4,
-              "shown": 4,
-              "right": 4,
-              "labels_named": [
-                {
-                  "label": "Them (Speaker 1)",
-                  "person": "Marcos Teixeira",
-                  "name": "Marcos Teixeira",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 2)",
-                  "person": "Juliana Prado",
-                  "name": "Juliana Prado",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 3)",
-                  "person": "Fernanda Rocha",
-                  "name": "Fernanda Rocha",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 4)",
-                  "person": "Diego Matos",
-                  "name": "Diego Matos",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "names-pt",
-            "action_items": {
-              "precision": 1.0,
-              "recall": 1.0,
-              "gold": 6,
-              "items": 6,
-              "matched_items": 6,
-              "found": 6,
-              "missed": [],
-              "extra": []
-            },
-            "quotes": {
-              "match": {
-                "precision": 1.0,
-                "recall": 1.0,
-                "gold": 6,
-                "items": 6,
-                "matched_items": 6,
-                "found": 6,
-                "missed": [],
-                "extra": []
-              },
-              "owner_misses": [],
-              "dropped": 0,
-              "owned": {
-                "precision": 1.0,
-                "recall": 1.0,
-                "gold": 6,
-                "items": 6,
-                "matched_items": 6,
-                "found": 6,
-                "missed": [],
-                "extra": []
-              }
-            },
-            "names": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "labels": 4,
-              "shown": 4,
-              "right": 4,
-              "labels_named": [
-                {
-                  "label": "Them (Speaker 1)",
-                  "person": "Henrique Alves",
-                  "name": "Henrique Alves",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 2)",
-                  "person": "Beatriz Nogueira",
-                  "name": "Beatriz Nogueira",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 3)",
-                  "person": "Rafael Souza",
-                  "name": "Rafael Souza",
-                  "score": 0.75,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 4)",
-                  "person": "Rafael Lima",
-                  "name": "Rafael Lima",
-                  "score": 0.75,
-                  "shown": true,
-                  "right": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "noisy-call-en",
-            "action_items": {
-              "precision": 1.0,
-              "recall": 1.0,
-              "gold": 5,
-              "items": 5,
-              "matched_items": 5,
-              "found": 5,
-              "missed": [],
-              "extra": []
-            },
-            "quotes": {
-              "match": {
-                "precision": 1.0,
-                "recall": 1.0,
-                "gold": 5,
-                "items": 5,
-                "matched_items": 5,
-                "found": 5,
-                "missed": [],
-                "extra": []
-              },
-              "owner_misses": [],
-              "dropped": 0,
-              "owned": {
-                "precision": 1.0,
-                "recall": 1.0,
-                "gold": 5,
-                "items": 5,
-                "matched_items": 5,
-                "found": 5,
-                "missed": [],
-                "extra": []
-              }
-            },
-            "names": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "labels": 3,
-              "shown": 3,
-              "right": 3,
-              "labels_named": [
-                {
-                  "label": "Them (Speaker 1)",
-                  "person": "Gus Ferreira",
-                  "name": "Gus Ferreira",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 2)",
-                  "person": "Lena Okafor",
-                  "name": "Lena Okafor",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 3)",
-                  "person": "Devin Clarke",
-                  "name": "Devin Clarke",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "one-on-one-en",
-            "action_items": {
-              "precision": 1.0,
-              "recall": 0.833,
-              "gold": 6,
-              "items": 5,
-              "matched_items": 5,
-              "found": 5,
-              "missed": [
-                "Nina Patel: Put delivery slots live"
-              ],
-              "extra": []
-            },
-            "quotes": {
-              "match": {
-                "precision": 1.0,
-                "recall": 0.833,
-                "gold": 6,
-                "items": 5,
-                "matched_items": 5,
-                "found": 5,
-                "missed": [
-                  "Nina Patel: Put delivery slots live"
-                ],
-                "extra": []
-              },
-              "owner_misses": [
-                "Hannah Brooks: Sign the delivery slots quote",
-                "Hannah Brooks: Email Nina the list of delivery postcodes"
-              ],
-              "dropped": 0,
-              "owned": {
-                "precision": 0.6,
-                "recall": 0.5,
-                "gold": 6,
-                "items": 5,
-                "matched_items": 3,
-                "found": 3,
-                "missed": [
-                  "Nina Patel: Put delivery slots live",
-                  "Hannah Brooks: Sign the delivery slots quote",
-                  "Hannah Brooks: Email Nina the list of delivery postcodes"
-                ],
-                "extra": [
-                  "Them (bakery client) — Sign the delivery slots quote (Wednesday)",
-                  "Them (bakery client) — Email the list of delivery postcodes (Tomorrow)"
-                ]
-              }
-            },
-            "names": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "labels": 1,
-              "shown": 1,
-              "right": 1,
-              "labels_named": [
-                {
-                  "label": "Them",
-                  "person": "Hannah Brooks",
-                  "name": "Hannah Brooks",
-                  "score": 1.0,
-                  "shown": true,
-                  "right": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "one-on-one-pt",
-            "action_items": {
-              "precision": 1.0,
-              "recall": 1.0,
-              "gold": 4,
-              "items": 4,
-              "matched_items": 4,
-              "found": 4,
-              "missed": [],
-              "extra": []
-            },
-            "quotes": {
-              "match": {
-                "precision": 0.75,
-                "recall": 0.75,
-                "gold": 4,
-                "items": 4,
-                "matched_items": 3,
-                "found": 3,
-                "missed": [
-                  "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
-                ],
-                "extra": [
-                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
-                ]
-              },
-              "owner_misses": [],
-              "dropped": 0,
-              "owned": {
-                "precision": 0.75,
-                "recall": 0.75,
-                "gold": 4,
-                "items": 4,
-                "matched_items": 3,
-                "found": 3,
-                "missed": [
-                  "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
-                ],
-                "extra": [
-                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
-                ]
-              }
-            },
-            "names": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "labels": 1,
-              "shown": 1,
-              "right": 1,
-              "labels_named": [
-                {
-                  "label": "Them",
-                  "person": "Juliana Martins",
-                  "name": "Juliana Martins",
-                  "score": 1.0,
-                  "shown": true,
-                  "right": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "overlap-en",
-            "action_items": {
-              "precision": 0.714,
-              "recall": 1.0,
-              "gold": 5,
-              "items": 7,
-              "matched_items": 5,
-              "found": 5,
-              "missed": [],
-              "extra": [
-                "Tess Galloway — Have support tag every ticket about the scanner",
-                "Me — Hold a 15-minute check before the embargo lifts (tomorrow at 7:30)"
-              ]
-            },
-            "quotes": {
-              "match": {
-                "precision": 0.714,
-                "recall": 1.0,
-                "gold": 5,
-                "items": 7,
-                "matched_items": 5,
-                "found": 5,
-                "missed": [],
-                "extra": [
-                  "Tess Galloway — Have support tag every ticket about the scanner",
-                  "Me — Hold a 15-minute check before the embargo lifts (tomorrow at 7:30)"
-                ]
-              },
-              "owner_misses": [],
-              "dropped": 0,
-              "owned": {
-                "precision": 0.714,
-                "recall": 1.0,
-                "gold": 5,
-                "items": 7,
-                "matched_items": 5,
-                "found": 5,
-                "missed": [],
-                "extra": [
-                  "Tess Galloway — Have support tag every ticket about the scanner",
-                  "Me — Hold a 15-minute check before the embargo lifts (tomorrow at 7:30)"
-                ]
-              }
-            },
-            "names": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "labels": 4,
-              "shown": 4,
-              "right": 4,
-              "labels_named": [
-                {
-                  "label": "Them (Speaker 1)",
-                  "person": "Joanna Pike",
-                  "name": "Joanna Pike",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 2)",
-                  "person": "Marco Ellison",
-                  "name": "Marco Ellison",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 3)",
-                  "person": "Ravi Menon",
-                  "name": "Ravi Menon",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 4)",
-                  "person": "Tess Galloway",
-                  "name": "Tess Galloway",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                }
-              ]
-            }
-          }
-        ],
-        "summary_model": "claude-opus-5-5",
-        "quote_repeats": [
-          {
-            "precision": 0.864,
-            "recall": 0.911,
-            "gold": 56,
-            "items": 59,
-            "matched_items": 51,
-            "found": 51
-          },
-          {
-            "precision": 0.836,
-            "recall": 0.911,
-            "gold": 56,
-            "items": 61,
-            "matched_items": 51,
-            "found": 51
-          }
-        ]
-      },
-      "headset": {
-        "schema_version": 2,
-        "created_at": "2026-12-29T17:45:12Z",
-        "transcripts": "fixtures/rendered/eval/headset",
-        "judge_model": "claude-opus-5-5",
-        "aggregate": {
-          "action_items": {
-            "precision": 0.982,
-            "recall": 0.964,
-            "gold": 56,
-            "items": 55,
-            "matched_items": 54,
-            "found": 54
-          },
-          "quote_match": {
-            "precision": 0.945,
-            "recall": 0.929,
-            "gold": 56,
-            "items": 55,
-            "matched_items": 52,
-            "found": 52
-          },
-          "quote_owned": {
-            "precision": 0.927,
-            "recall": 0.911,
-            "gold": 56,
-            "items": 55,
-            "matched_items": 51,
-            "found": 51
-          },
-          "names": {
-            "accuracy": 0.966,
-            "precision": 1.0,
-            "labels": 29,
-            "shown": 28,
-            "right": 28
-          }
-        },
-        "fixtures": [
-          {
-            "id": "crosstalk-pt",
-            "action_items": {
-              "precision": 1.0,
-              "recall": 1.0,
-              "gold": 4,
-              "items": 4,
-              "matched_items": 4,
-              "found": 4,
-              "missed": [],
-              "extra": []
-            },
-            "quotes": {
-              "match": {
-                "precision": 1.0,
-                "recall": 1.0,
-                "gold": 4,
-                "items": 4,
-                "matched_items": 4,
-                "found": 4,
-                "missed": [],
-                "extra": []
-              },
-              "owner_misses": [],
-              "dropped": 0,
-              "owned": {
-                "precision": 1.0,
-                "recall": 1.0,
-                "gold": 4,
-                "items": 4,
-                "matched_items": 4,
-                "found": 4,
-                "missed": [],
-                "extra": []
-              }
-            },
-            "names": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "labels": 3,
-              "shown": 3,
-              "right": 3,
-              "labels_named": [
-                {
-                  "label": "Them (Speaker 1)",
-                  "person": "Otávio Santos",
-                  "name": "Otávio Santos",
-                  "score": 0.95,
-                  "shown": true,
-                  "right": true
-                },
-                {
-                  "label": "Them (Speaker 2)",
-                  "person": "Patrícia Gomes",
-                  "name": "Patrícia Gomes",
-                  "score": 0.75,
                   "shown": true,
                   "right": true
                 },
@@ -3400,41 +2600,44 @@
           {
             "id": "long-pt",
             "action_items": {
-              "precision": 0.923,
+              "precision": 0.857,
               "recall": 1.0,
               "gold": 12,
-              "items": 13,
+              "items": 14,
               "matched_items": 12,
               "found": 12,
               "missed": [],
               "extra": [
+                "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes da assinatura do contrato",
                 "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
               ]
             },
             "quotes": {
               "match": {
-                "precision": 0.923,
+                "precision": 0.857,
                 "recall": 1.0,
                 "gold": 12,
-                "items": 13,
+                "items": 14,
                 "matched_items": 12,
                 "found": 12,
                 "missed": [],
                 "extra": [
+                  "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes da assinatura do contrato",
                   "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
                 ]
               },
               "owner_misses": [],
               "dropped": 0,
               "owned": {
-                "precision": 0.923,
+                "precision": 0.857,
                 "recall": 1.0,
                 "gold": 12,
-                "items": 13,
+                "items": 14,
                 "matched_items": 12,
                 "found": 12,
                 "missed": [],
                 "extra": [
+                  "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes da assinatura do contrato",
                   "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
                 ]
               }
@@ -3552,7 +2755,793 @@
                   "label": "Them (Speaker 4)",
                   "person": "Rafael Lima",
                   "name": "Rafael Lima",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "noisy-call-en",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 5,
+              "items": 5,
+              "matched_items": 5,
+              "found": 5,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 5,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 5,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 3,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Gus Ferreira",
+                  "name": "Gus Ferreira",
                   "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Lena Okafor",
+                  "name": "Lena Okafor",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Devin Clarke",
+                  "name": "Devin Clarke",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "one-on-one-en",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 6,
+              "items": 6,
+              "matched_items": 6,
+              "found": 6,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 1,
+              "shown": 1,
+              "right": 1,
+              "labels_named": [
+                {
+                  "label": "Them",
+                  "person": "Hannah Brooks",
+                  "name": "Hannah Brooks",
+                  "score": 1.0,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "one-on-one-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 4,
+              "items": 4,
+              "matched_items": 4,
+              "found": 4,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
+                ],
+                "extra": [
+                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                ]
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [
+                  "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
+                ],
+                "extra": [
+                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 1,
+              "shown": 1,
+              "right": 1,
+              "labels_named": [
+                {
+                  "label": "Them",
+                  "person": "Juliana Martins",
+                  "name": "Juliana Martins",
+                  "score": 1.0,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "overlap-en",
+            "action_items": {
+              "precision": 0.833,
+              "recall": 1.0,
+              "gold": 5,
+              "items": 6,
+              "matched_items": 5,
+              "found": 5,
+              "missed": [],
+              "extra": [
+                "Tess Galloway — Have support tag every ticket about the scanner"
+              ]
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.833,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 6,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": [
+                  "Tess Galloway — Have support tag every ticket about the scanner"
+                ]
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.833,
+                "recall": 1.0,
+                "gold": 5,
+                "items": 6,
+                "matched_items": 5,
+                "found": 5,
+                "missed": [],
+                "extra": [
+                  "Tess Galloway — Have support tag every ticket about the scanner"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 4,
+              "right": 4,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Joanna Pike",
+                  "name": "Joanna Pike",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Marco Ellison",
+                  "name": "Marco Ellison",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Ravi Menon",
+                  "name": "Ravi Menon",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Tess Galloway",
+                  "name": "Tess Galloway",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          }
+        ],
+        "summary_model": "claude-opus-5-5",
+        "quote_repeats": [
+          {
+            "precision": 0.915,
+            "recall": 0.964,
+            "gold": 56,
+            "items": 59,
+            "matched_items": 54,
+            "found": 54
+          },
+          {
+            "precision": 0.915,
+            "recall": 0.964,
+            "gold": 56,
+            "items": 59,
+            "matched_items": 54,
+            "found": 54
+          }
+        ]
+      },
+      "headset": {
+        "schema_version": 2,
+        "created_at": "2026-12-29T19:55:52Z",
+        "transcripts": "fixtures/rendered/eval/headset",
+        "judge_model": "claude-opus-5-5",
+        "aggregate": {
+          "action_items": {
+            "precision": 0.947,
+            "recall": 0.964,
+            "gold": 56,
+            "items": 57,
+            "matched_items": 54,
+            "found": 54
+          },
+          "quote_match": {
+            "precision": 0.912,
+            "recall": 0.929,
+            "gold": 56,
+            "items": 57,
+            "matched_items": 52,
+            "found": 52
+          },
+          "quote_owned": {
+            "precision": 0.895,
+            "recall": 0.911,
+            "gold": 56,
+            "items": 57,
+            "matched_items": 51,
+            "found": 51
+          },
+          "names": {
+            "accuracy": 0.966,
+            "precision": 1.0,
+            "labels": 29,
+            "shown": 28,
+            "right": 28
+          }
+        },
+        "fixtures": [
+          {
+            "id": "crosstalk-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 4,
+              "items": 4,
+              "matched_items": 4,
+              "found": 4,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 3,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Otávio Santos",
+                  "name": "Otávio Santos",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Patrícia Gomes",
+                  "name": "Patrícia Gomes",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Lucas Pereira",
+                  "name": "Lucas Pereira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "daily-en",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 4,
+              "items": 4,
+              "matched_items": 4,
+              "found": 4,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 4,
+                "items": 4,
+                "matched_items": 4,
+                "found": 4,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 3,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Elena Rossi",
+                  "name": "Elena Rossi",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Priya Nair",
+                  "name": "Priya Nair",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Marcus Webb",
+                  "name": "Marcus Webb",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "group-en",
+            "action_items": {
+              "precision": 0.875,
+              "recall": 1.0,
+              "gold": 7,
+              "items": 8,
+              "matched_items": 7,
+              "found": 7,
+              "missed": [],
+              "extra": [
+                "Luis Ortega — Attend Priscilla's billing knowledge-transfer sessions (before December 11)"
+              ]
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.875,
+                "recall": 1.0,
+                "gold": 7,
+                "items": 8,
+                "matched_items": 7,
+                "found": 7,
+                "missed": [],
+                "extra": [
+                  "Luis Ortega — Attend Priscilla's billing knowledge-transfer sessions (before December 11)"
+                ]
+              },
+              "owner_misses": [
+                "Jordan Blake: Have the first team workspace designs ready"
+              ],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.75,
+                "recall": 0.857,
+                "gold": 7,
+                "items": 8,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [
+                  "Jordan Blake: Have the first team workspace designs ready"
+                ],
+                "extra": [
+                  "Luis Ortega — Attend Priscilla's billing knowledge-transfer sessions (before December 11)",
+                  "Them (Speaker 2, design) — Have the first workspace designs ready (December 4)"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 0.75,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 3,
+              "right": 3,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Maya Chen",
+                  "name": "Maya Chen",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Jordan Blake",
+                  "name": null,
+                  "score": null,
+                  "shown": false,
+                  "right": false
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Wei Zhang",
+                  "name": "Wei Zhang",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Luis Ortega",
+                  "name": "Luis Ortega",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "interview-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 3,
+              "items": 3,
+              "matched_items": 3,
+              "found": 3,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 3,
+                "items": 3,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 3,
+                "items": 3,
+                "matched_items": 3,
+                "found": 3,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 2,
+              "shown": 2,
+              "right": 2,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Diego Almeida",
+                  "name": "Diego Almeida",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Thiago Fernandes",
+                  "name": "Thiago Fernandes",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "long-pt",
+            "action_items": {
+              "precision": 0.857,
+              "recall": 1.0,
+              "gold": 12,
+              "items": 14,
+              "matched_items": 12,
+              "found": 12,
+              "missed": [],
+              "extra": [
+                "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes da assinatura do contrato",
+                "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
+              ]
+            },
+            "quotes": {
+              "match": {
+                "precision": 0.857,
+                "recall": 1.0,
+                "gold": 12,
+                "items": 14,
+                "matched_items": 12,
+                "found": 12,
+                "missed": [],
+                "extra": [
+                  "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes da assinatura do contrato",
+                  "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
+                ]
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 0.857,
+                "recall": 1.0,
+                "gold": 12,
+                "items": 14,
+                "matched_items": 12,
+                "found": 12,
+                "missed": [],
+                "extra": [
+                  "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes da assinatura do contrato",
+                  "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
+                ]
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 4,
+              "right": 4,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Marcos Teixeira",
+                  "name": "Marcos Teixeira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Juliana Prado",
+                  "name": "Juliana Prado",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Fernanda Rocha",
+                  "name": "Fernanda Rocha",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Diego Matos",
+                  "name": "Diego Matos",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "names-pt",
+            "action_items": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "gold": 6,
+              "items": 6,
+              "matched_items": 6,
+              "found": 6,
+              "missed": [],
+              "extra": []
+            },
+            "quotes": {
+              "match": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              },
+              "owner_misses": [],
+              "dropped": 0,
+              "owned": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "gold": 6,
+                "items": 6,
+                "matched_items": 6,
+                "found": 6,
+                "missed": [],
+                "extra": []
+              }
+            },
+            "names": {
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "labels": 4,
+              "shown": 4,
+              "right": 4,
+              "labels_named": [
+                {
+                  "label": "Them (Speaker 1)",
+                  "person": "Henrique Alves",
+                  "name": "Henrique Alves",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 2)",
+                  "person": "Beatriz Nogueira",
+                  "name": "Beatriz Nogueira",
+                  "score": 0.95,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 3)",
+                  "person": "Rafael Souza",
+                  "name": "Rafael Souza",
+                  "score": 0.75,
+                  "shown": true,
+                  "right": true
+                },
+                {
+                  "label": "Them (Speaker 4)",
+                  "person": "Rafael Lima",
+                  "name": "Rafael Lima",
+                  "score": 0.75,
                   "shown": true,
                   "right": true
                 }
@@ -3653,7 +3642,7 @@
                   "Nina Patel: Put delivery slots live"
                 ],
                 "extra": [
-                  "Me — Put delivery slots live (December 14)"
+                  "Me — Launch delivery slots (December 14th)"
                 ]
               },
               "owner_misses": [],
@@ -3669,7 +3658,7 @@
                   "Nina Patel: Put delivery slots live"
                 ],
                 "extra": [
-                  "Me — Put delivery slots live (December 14)"
+                  "Me — Launch delivery slots (December 14th)"
                 ]
               }
             },
@@ -3844,10 +3833,10 @@
         "summary_model": "claude-opus-5-5",
         "quote_repeats": [
           {
-            "precision": 0.927,
+            "precision": 0.895,
             "recall": 0.911,
             "gold": 56,
-            "items": 55,
+            "items": 57,
             "matched_items": 51,
             "found": 51
           },
