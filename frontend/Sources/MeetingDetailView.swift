@@ -621,34 +621,33 @@ struct TranscriptView: View {
     private func turnView(_ turn: Transcript.Turn) -> some View {
         let color = Theme.color(forSpeaker: turn.speaker)
         let isHit = turn.id == highlighted
-        return HoverReader { isOver in
-            HStack(alignment: .top, spacing: 12) {
-                Avatar(label: turn.speaker, name: names[turn.speaker])
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 8) {
-                        if turn.speaker.hasPrefix("Them") {
-                            // Click a remote voice to say who it is.
-                            SpeakerMenu(label: turn.speaker, current: names[turn.speaker],
-                                        suggestion: suggestions[turn.speaker], attendees: attendees,
-                                        onName: onName, onOther: onOther) {
-                                Text(names[turn.speaker] ?? turn.speaker).fontWeight(.semibold).foregroundStyle(color)
-                            }
-                        } else {
-                            Text(turn.speaker).fontWeight(.semibold).foregroundStyle(color)
+        // No highlight under the pointer: a click on a line does nothing.
+        return HStack(alignment: .top, spacing: 12) {
+            Avatar(label: turn.speaker, name: names[turn.speaker])
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    if turn.speaker.hasPrefix("Them") {
+                        // Click a remote voice to say who it is.
+                        SpeakerMenu(label: turn.speaker, current: names[turn.speaker],
+                                    suggestion: suggestions[turn.speaker], attendees: attendees,
+                                    onName: onName, onOther: onOther) {
+                            Text(names[turn.speaker] ?? turn.speaker).fontWeight(.semibold).foregroundStyle(color)
                         }
-                        Text(shortTime(turn.time)).font(.detail.monospacedDigit()).foregroundStyle(.secondary)
+                    } else {
+                        Text(turn.speaker).fontWeight(.semibold).foregroundStyle(color)
                     }
-                    Text(turn.text)
-                        .font(.reading)
-                        .lineSpacing(4)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(shortTime(turn.time)).font(.detail.monospacedDigit()).foregroundStyle(.secondary)
                 }
+                Text(turn.text)
+                    .font(.reading)
+                    .lineSpacing(4)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            .background(isHit ? Theme.selection : isOver ? Theme.fill : .clear, in: RoundedRectangle(cornerRadius: 12))
         }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(isHit ? Theme.selection : .clear, in: RoundedRectangle(cornerRadius: 12))
         .padding(.horizontal, -12)
     }
 }

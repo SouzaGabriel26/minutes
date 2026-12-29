@@ -5,14 +5,17 @@ cancel safety.
 1. Legacy `.caf` recordings become WAV chunks.
 2. Audio preparation: header repair, then speaker-echo removal (`audio_prep/`).
 3. Speech to text, chunk by chunk (`transcription/stage.py`).
-4. Voice separation on the system audio, then a check of each line's voice
-   (`voices/`). Optional: if it breaks, the transcript still gets written with a
+4. Voice separation on the system audio, started along with step 3, then a check of
+   each line's voice (`voices/`). Optional: if it breaks, the transcript still gets written with a
    single "Them".
 5. The merge into transcript.md (`transcription/merge.py`).
 6. Unless audio is kept, the audio is deleted, last and only once the transcript
    has a line, so a run cancelled at any point can be run again.
 """
 
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from functools import partial
 
@@ -25,6 +28,7 @@ from minutes.ports.repository import MeetingId, MeetingRepository
 from minutes.ports.voice_engine import VoiceEngine
 from minutes.transcription.merge import merge_transcript
 from minutes.transcription.stage import transcribe_audio
+from minutes.voices.ahead import VoicesAhead
 from minutes.voices.check import check_voices
 from minutes.voices.stage import separate_voices
 
@@ -38,6 +42,15 @@ class Engines:
     recognizer: ChunkTranscriber
     voices: VoiceEngine | None  # None: voice separation off (an ablation), one "Them"
     check_voices: bool = True  # False: labels as the diarizer gave them (an ablation)
+
+
+@contextmanager
+def _timed(step: str, log: Log) -> Iterator[None]:
+    """Says in the job's log how long a step took: where the time went on a real
+    meeting cannot be measured again once its audio is deleted."""
+    started = time.monotonic()
+    yield
+    log(f"{step} took {time.monotonic() - started:.0f} s")
 
 
 def remote_attendees(repo: MeetingRepository, meeting_id: MeetingId) -> int | None:
@@ -68,17 +81,29 @@ def transcribe_meeting(
         repo.replace_audio(meeting_id, chunk, partial(engines.converter.to_wav, source))
         repo.delete_legacy_audio(meeting_id, chunk)
 
-    prepare_audio(repo, meeting_id, engines.canceller, log)
-    transcribe_audio(repo, meeting_id, engines.recognizer, language, log)
+    with _timed("Audio preparation", log):
+        prepare_audio(repo, meeting_id, engines.canceller, log)
+    # The voices are looked for at the same time: the two use different parts of the
+    # chip, and what is not ready when Whisper ends is done below.
+    ahead = nullcontext()
+    if engines.voices is not None:
+        ahead = VoicesAhead(repo, meeting_id, engines.voices)
+    with ahead:
+        with _timed("Speech to text", log):
+            transcribe_audio(repo, meeting_id, engines.recognizer, language, log)
+        if engines.voices is not None:
+            log("STATUS Separating voices")  # leaving waits for the file being done
 
     # Tell the voices on the other side apart, so "Them" becomes Speaker 1, 2...
     # After Whisper, so files without speech are skipped.
     if engines.voices is None:
         log('Voice separation off; the other side stays "Them"')
     else:
-        _separate(repo, meeting_id, engines.voices, log)
+        with _timed("Voice separation after it", log):
+            _separate(repo, meeting_id, engines.voices, log)
         if engines.check_voices:
-            _check(repo, meeting_id, engines.voices, log)
+            with _timed("Voice check", log):
+                _check(repo, meeting_id, engines.voices, log)
 
     log("STATUS Merging transcript")
     chunks = []

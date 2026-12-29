@@ -10,6 +10,7 @@ from minutes.domain.script import MeetingScript
 from minutes.domain.speaker import Speaker
 from minutes.domain.transcript import Turn
 from minutes.evals.transcription import (
+    AttendeeList,
     FixtureError,
     compare,
     prepare,
@@ -171,3 +172,26 @@ def test_compare_flags_only_changes_beyond_tolerance() -> None:
     # "all" over other fixtures than the reference's is not compared.
     reference["headset/a"] = Summary(({"wer": 0.1},))
     assert all(c.key != "all" for c in compare(current, reference))
+
+
+@pytest.mark.parametrize(
+    ("how", "expected"),
+    [
+        (AttendeeList.EXACT, ("Ana", "Bruno", "Carla")),
+        (AttendeeList.ONE_SHORT, ("Ana", "Bruno")),
+        (AttendeeList.ONE_EXTRA, ("Ana", "Bruno", "Carla", "Somebody Else")),
+        (AttendeeList.NONE, ()),
+    ],
+)
+def test_the_pipeline_can_be_given_a_wrong_attendee_list(
+    tmp_path: Path, script: MeetingScript, how: AttendeeList, expected: tuple[str, ...]
+) -> None:
+    source = rendered(tmp_path / "src", script)
+    meta = source / "meta.json"
+    meeting = decode_meta(meta.read_text(encoding="utf-8"))
+    meta.write_text(encode_meta(replace(meeting, attendees=("Ana", "Bruno", "Carla"))), "utf-8")
+    run_fixture(FakeTranscriber(PERFECT), source, tmp_path / "work", attendees=how)
+    copy = decode_meta((tmp_path / "work" / "meta.json").read_text(encoding="utf-8"))
+    assert copy.attendees == expected
+    # The rendered fixture itself is never touched.
+    assert len(decode_meta(meta.read_text(encoding="utf-8")).attendees) == 3

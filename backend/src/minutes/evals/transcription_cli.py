@@ -24,6 +24,7 @@ from minutes.domain.evaluation import EvalReport
 from minutes.evals.attribution import ERROR_CAUSES
 from minutes.evals.ported_pipeline import PortedPipeline
 from minutes.evals.transcription import (
+    AttendeeList,
     Change,
     FixtureError,
     FixtureScore,
@@ -93,6 +94,10 @@ def transcription(
             help="Turn a step off to measure what it is worth (repeatable). Reported, not gated.",
         ),
     ] = None,
+    attendees: Annotated[
+        AttendeeList,
+        typer.Option(help="How right the attendee list is. Reported, not gated, unless exact."),
+    ] = AttendeeList.EXACT,
 ) -> None:
     """Transcribe every rendered fixture with `minutes transcribe`'s pipeline and score it."""
     if save and (cases or variants):
@@ -101,6 +106,12 @@ def transcription(
     ablated = sorted(set(without or []))
     if save and ablated:
         raise typer.BadParameter("--save records the full pipeline; drop --without")
+    if save and attendees != AttendeeList.EXACT:
+        raise typer.BadParameter("--save records the right attendee lists; drop --attendees")
+    # What makes this run another measurement than the baseline's, if anything.
+    changes = [f"without {', '.join(ablated)}"] if ablated else []
+    if attendees != AttendeeList.EXACT:
+        changes.append(f"attendees {attendees}")
     # Relative paths are read from the repository root, since `uv run --directory
     # backend` runs the command from backend/.
     rendered, against = _from_repo(rendered), _from_repo(against)
@@ -108,13 +119,15 @@ def transcription(
     work = rendered / WORK_SUBDIR
     report = run_eval(
         _transcriber(ablated),
-        TRANSCRIBER_NAME + (f" without {', '.join(ablated)}" if ablated else ""),
+        " ".join([TRANSCRIBER_NAME, *changes]),
         rendered_fixtures(rendered, cases, variants or list(Variant)),
         work,
         runs,
+        attendees,
     )
-    # An ablation keeps its own file, so it never replaces the full pipeline's last run.
-    last = work / (f"transcription-without-{'-'.join(ablated)}.json" if ablated else LAST_RUN_NAME)
+    # Such a run keeps its own file, so it never replaces the full pipeline's last run.
+    suffix = "-".join(change.replace(", ", "-").replace(" ", "-") for change in changes)
+    last = work / (f"transcription-{suffix}.json" if changes else LAST_RUN_NAME)
     last.parent.mkdir(parents=True, exist_ok=True)
     last.write_text(encode_report(report), encoding="utf-8")
     worse = print_report(report, reference, against)
@@ -124,15 +137,15 @@ def transcription(
         tmp.write_text(encode_report(report), encoding="utf-8")
         tmp.replace(BASELINE)  # atomic: an interrupted save never truncates the baseline
         typer.echo(f"wrote {BASELINE}")
-    if ablated:
+    if changes:
         typer.echo(
-            f"note: the transcripts in {work} are now the ablated ones; run without "
-            "--without before `minutes eval summary --transcripts` reads them",
+            f"note: the transcripts in {work} are now this run's; run without "
+            "--without and --attendees before `minutes eval summary --transcripts` reads them",
             err=True,
         )
-    if worse and not ablated:
-        # A regression gate. Without a step the run is expected to differ: the
-        # table is the result, not a failure.
+    if worse and not changes:
+        # A regression gate. Without a step, or with a wrong attendee list, the run is
+        # expected to differ: the table is the result, not a failure.
         raise typer.Exit(1)
 
 
@@ -142,6 +155,7 @@ def run_eval(
     fixtures: list[tuple[str, Path]],
     work: Path,
     runs: int,
+    attendees: AttendeeList = AttendeeList.EXACT,
 ) -> EvalReport:
     """Runs are the outer loop, so a slowdown of the machine (heat, another job)
     spreads over every fixture instead of landing on one."""
@@ -151,7 +165,7 @@ def run_eval(
         for key, source in fixtures:
             typer.echo(f"STATUS Transcribing {key} (run {i}/{runs})")
             try:
-                scores[key] = run_fixture(transcriber, source, work / key)
+                scores[key] = run_fixture(transcriber, source, work / key, attendees=attendees)
             except (FixtureError, TranscriptionError, OSError, ValueError) as e:
                 typer.echo(f"{key}: {e}", err=True)
                 raise typer.Exit(1) from e
@@ -175,19 +189,26 @@ VOICE_TROUBLE = (
 )
 
 
-def _voice_trouble(line: str) -> None:
+# How the voices were fitted to the attendee list (`voices/linking.py`).
+VOICE_FIT = ("More voices than attendees", "Kept ")
+
+
+def _voice_lines(line: str) -> None:
     """A run whose voice separation stopped or skipped files scores its lines as a
     single "Them", or keeps the diarizer's labels when the voice check did: said next to
-    that run, so its numbers are not taken at face value."""
+    that run, so its numbers are not taken at face value. What linking did to fit the
+    attendee list is said too: its limits are judged by these lines."""
     if any(t in line for t in VOICE_TROUBLE):
         typer.echo(f"  warning: {line}", err=True)
+    elif line.startswith(VOICE_FIT):
+        typer.echo(f"  {line}", err=True)
 
 
 def _transcriber(without: list[Stage]) -> Transcriber:
     return PortedPipeline(
         WhisperCpp(vad=Stage.VAD not in without),
         canceller=(lambda: None) if Stage.ECHO in without else load_speexdsp,
-        log=_voice_trouble,
+        log=_voice_lines,
         separate_voices=Stage.VOICES not in without,
         check_voices=Stage.VOICE_CHECK not in without,
     )

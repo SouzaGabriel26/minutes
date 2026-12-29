@@ -26,7 +26,8 @@ from minutes.formats.audio_names import chunk_stem
 from minutes.ports.chunk_transcriber import Log
 from minutes.ports.repository import MeetingId, MeetingRepository
 from minutes.ports.voice_engine import VoiceEngine, VoiceEngineUnavailableError
-from minutes.voices.linking import LocalSpeaker, link_voices, normalized
+from minutes.voices.embedding import embed_each
+from minutes.voices.linking import LocalSpeaker, link_voices
 
 EMBED_SECONDS = 30.0  # speech per (file, speaker) fed to the embedding model; longest turns first
 MIN_EMBED_SECONDS = 2.0  # less gives a noisy embedding: such a speaker joins the closest voice
@@ -45,7 +46,7 @@ def separate_voices(
 ) -> list[VoiceTurn] | None:
     """Saves and returns the meeting's voice turns, or None when the engine is not
     installed (the other side stays a single "Them" and turns.json is left alone).
-    `max_voices` caps the remote voices when the attendees are known (`link_voices`).
+    `max_voices` is how many remote voices the attendee list leads to expect (`link_voices`).
     `speech` is not told it: `--max-speakers` made Community-1 merge different people
     inside a file, which no linking can undo (measured on the multi-person fixtures)."""
     if not engine.available():
@@ -58,23 +59,23 @@ def separate_voices(
         turns: list[tuple[int, int, int]] = []
         for i, chunk in enumerate(chunks, 1):
             name = f"{chunk_stem(chunk)}.wav"
+            try:
+                # Even when cached: the voices are looked for while Whisper is still
+                # running (`ahead.py`), and it may have heard no words in this file.
+                speaks = long_enough(repo.audio_path(meeting_id, chunk)) and _has_speech(
+                    repo, meeting_id, chunk
+                )
+            except FILE_ERRORS as error:
+                log(f"{name}: unreadable ({error!r})")
+                continue
+            # Not cached: a later Transcribe Again (another language) may find speech here.
+            if not speaks:
+                continue
             result = repo.load_speaker_cache(meeting_id, chunk)
             if result is None:
-                try:
-                    speaks = _long_enough(repo.audio_path(meeting_id, chunk)) and _has_speech(
-                        repo, meeting_id, chunk
-                    )
-                except FILE_ERRORS as error:
-                    log(f"{name}: unreadable ({error!r})")
-                    continue
-                # Not cached: a later Transcribe Again (another language) may find speech here.
-                if not speaks:
-                    continue
                 log(f"STATUS Separating voices ({i}/{len(chunks)})")
                 try:
-                    wav = repo.audio_path(meeting_id, chunk)
-                    local = tuple(engine.diarize(wav))
-                    result = _embed(engine, wav, local, work, log)
+                    result = separate_file(engine, repo.audio_path(meeting_id, chunk), work, log)
                 except VoiceEngineUnavailableError as error:
                     # The files already done keep their labels; the rest stay "Them".
                     log(f"Voice separation stopped: speech can't run ({error})")
@@ -99,7 +100,7 @@ def separate_voices(
                     )
                 )
 
-        voice = link_voices(items, max_voices)
+        voice = link_voices(items, max_voices, log)
         output = [VoiceTurn(s, e, voice[i]) for s, e, i in sorted(turns)]
         repo.save_voice_turns(meeting_id, output)
         voices = {v for v in voice if v is not None}
@@ -109,7 +110,7 @@ def separate_voices(
         shutil.rmtree(work, ignore_errors=True)
 
 
-def _long_enough(wav: Path) -> bool:
+def long_enough(wav: Path) -> bool:
     """At least a second of audio: shorter files are skipped."""
     with wave.open(str(wav)) as w:
         return w.getnframes() >= w.getframerate()
@@ -122,6 +123,11 @@ def _has_speech(repo: MeetingRepository, meeting_id: MeetingId, chunk: AudioChun
     return transcript is None or bool(transcript.segments)
 
 
+def separate_file(engine: VoiceEngine, wav: Path, work: Path, log: Log) -> ChunkVoices:
+    """Who speaks when in one file, with an embedding per local speaker."""
+    return _embed(engine, wav, tuple(engine.diarize(wav)), work, log)
+
+
 def _embed(
     engine: VoiceEngine, wav: Path, turns: tuple[LocalTurn, ...], work: Path, log: Log
 ) -> ChunkVoices:
@@ -131,6 +137,7 @@ def _embed(
         by_speaker.setdefault(t.key, []).append(t)
     embeddings: dict[str, tuple[float, ...]] = {}
     seconds: dict[str, float] = {}
+    samples: dict[str, Path] = {}
     with wave.open(str(wav)) as source:
         rate = source.getframerate()
         params = source.getparams()
@@ -152,8 +159,14 @@ def _embed(
                     # The diarizer's last turn can end a few frames past the file.
                     source.setpos(min(int(t.start_s * rate), source.getnframes()))
                     out.writeframes(source.readframes(int((t.end_s - t.start_s) * rate)))
-            try:
-                embeddings[speaker] = tuple(normalized(engine.embed(sample)))
-            except FILE_ERRORS as error:
-                log(f"{wav.name}: no embedding for speaker {speaker} ({error})")
+            samples[speaker] = sample
+    speakers = list(samples)
+
+    def done(i: int, result: tuple[float, ...] | Exception) -> None:
+        if isinstance(result, Exception):
+            log(f"{wav.name}: no embedding for speaker {speakers[i]} ({result})")
+        else:
+            embeddings[speakers[i]] = result
+
+    embed_each(engine, list(samples.values()), done, FILE_ERRORS)
     return ChunkVoices(turns, embeddings, seconds)

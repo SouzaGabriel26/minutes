@@ -116,6 +116,7 @@ def test_writes_the_transcript_then_deletes_the_audio(tmp_path: Path) -> None:
     assert [t.text for t in turns] == ["good morning", "hi 0"]
     assert [line for line in lines if line.startswith("STATUS")] == [
         "STATUS Removing speaker echo",
+        "STATUS Separating voices",
         "STATUS Separating voices (1/1)",
         "STATUS Merging transcript",
         "STATUS Deleting audio",

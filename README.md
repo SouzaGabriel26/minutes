@@ -81,8 +81,10 @@ only compete for it. While a meeting is recording, queued transcriptions wait un
    5-minute file that has speech, [`speech`](https://soniqo.audio) (pyannote Community-1 on Core ML)
    finds who speaks when, and turns each voice into a voice embedding. Embeddings are compared across
    files, so the same person keeps the same number for the whole meeting. When `meta.json` lists the
-   attendees, the other side cannot have more voices than attendees minus you: the closest voices are
-   merged until it fits, since the usual fault is one person split in two. One file at a time keeps
+   attendees, the other side should not have more voices than attendees minus you: the closest voices
+   are merged until it fits, since the usual fault is one person split in two. Voices that sound like
+   different people stay apart all the same, each with 20 seconds of speech or more, because the list
+   may miss somebody who joined late. One file at a time keeps
    memory near 550 MB, however long the meeting. Results go to `audio/speakers/` and are reused if the
    job is cancelled and started again. Without `speech` installed, this step is skipped.
 7. **Voice check** (`voices/check.py`): the diarizer sometimes gives a clean line, one person speaking
@@ -156,6 +158,9 @@ uv run --directory backend minutes eval transcription
    them) turns a step off, to see what it is worth. The table
    compares the run with the baseline as usual, but a worse number is the result, not a failure;
    the run goes to `fixtures/rendered/eval/transcription-without-<steps>.json`.
+6. **Attendee list:** the fixtures give the pipeline the exact list, which real meetings often do not
+   have. `--attendees one-short` (the last one missing, as when somebody joins late), `one-extra` or
+   `none` measures the voices with a wrong one. Like an ablation, it is reported, not gated.
 
 Baseline (`evals/baselines/transcription.json`, 2026-12-22, `minutes transcribe` with the
 fixtures' attendees, Apple M2,
