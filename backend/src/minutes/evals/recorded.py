@@ -26,9 +26,11 @@ class RecordedJson(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     schema_version: int
+    # Of the last run, also for the evals it left out. Informational: the fingerprints and
+    # the verdicts, one per eval, are what is checked.
     recorded_at: str
-    commit: str  # HEAD when it ran; informational, the fingerprint is what is checked
-    fingerprints: dict[str, str]  # eval ("transcription", "summary") -> `critical.fingerprint`
+    commit: str  # HEAD when it ran
+    fingerprints: dict[str, str]  # eval (a key of `critical.CRITICAL`) -> its fingerprint
     passed: dict[str, bool]  # eval -> whether its gated metrics passed
     results: JsonValue  # `eval_report.encode_results`, as a JSON object
 
@@ -38,8 +40,17 @@ def encode_recorded(
     commit: str,
     fingerprints: dict[str, str],
     passed: dict[str, bool],
-    results: JsonValue,
+    results: dict[str, JsonValue],
+    before: RecordedJson | None = None,
 ) -> str:
+    """`before` is the recorded result until now: the evals this run left out keep their
+    fingerprint, their verdict and their numbers, so a change to the chat does not need an
+    hour of transcription to be recorded, nor the other way round."""
+    if before is not None and (kept := set(before.fingerprints) - set(fingerprints)):
+        results = _merged(results, before.results, kept)
+        fingerprints = {n: f for n, f in before.fingerprints.items() if n in kept} | fingerprints
+        passed = {n: p for n, p in before.passed.items() if n in kept} | passed
+        results["passed"] = all(passed.values())  # of the whole file, not only of this run
     model = RecordedJson(
         schema_version=SCHEMA_VERSION,
         recorded_at=format_iso(recorded_at),
@@ -49,6 +60,23 @@ def encode_recorded(
         results=results,
     )
     return model.model_dump_json(indent=2) + "\n"
+
+
+def _merged(new: dict[str, JsonValue], old: JsonValue, kept: set[str]) -> dict[str, JsonValue]:
+    if not isinstance(old, dict):
+        return new
+
+    def rows(results: dict[str, JsonValue]) -> dict[str, JsonValue]:
+        metrics = results.get("metrics")
+        found = metrics if isinstance(metrics, list) else []
+        return {str(m["id"]): m for m in found if isinstance(m, dict) and "id" in m}
+
+    before = {i: m for i, m in rows(old).items() if i.split(".")[0] in kept}
+    now = rows(new)
+    out = {**new, **{name: old[name] for name in kept if name in old}}
+    # In the new run's order, which is the thresholds file's.
+    out["metrics"] = [before.get(i, m) for i, m in now.items()]
+    return out
 
 
 def decode_recorded(text: str) -> RecordedJson:
@@ -63,11 +91,13 @@ def problems(recorded: RecordedJson | None, name: str, fingerprint: str) -> list
     """Why the recorded result does not cover the code: empty when it does."""
     if recorded is None:
         return ["no recorded result (evals/results/latest.json)"]
+    if name not in recorded.fingerprints:
+        return [f"the {name} eval was never recorded"]
     found = []
-    if recorded.fingerprints.get(name) != fingerprint:
+    if recorded.fingerprints[name] != fingerprint:
         found.append(
             f"the recorded {name} result measured other code "
-            f"(recorded {recorded.fingerprints.get(name, 'none')[:12]}, now {fingerprint[:12]})"
+            f"(recorded {recorded.fingerprints[name][:12]}, now {fingerprint[:12]})"
         )
     if not recorded.passed.get(name, False):
         found.append(

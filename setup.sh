@@ -1,8 +1,9 @@
 #!/bin/bash
-# One-time setup: installs whisper.cpp, ffmpeg, speech and uv, and downloads the models.
+# One-time setup: installs whisper.cpp, llama.cpp, ffmpeg, speech and uv, and downloads the models.
 set -euo pipefail
 
 brew list whisper-cpp >/dev/null 2>&1 || brew install whisper-cpp
+brew list llama.cpp >/dev/null 2>&1 || brew install llama.cpp  # runs the search's embedding model
 brew list ffmpeg >/dev/null 2>&1 || brew install ffmpeg
 brew list speexdsp >/dev/null 2>&1 || brew install speexdsp  # echo cancellation
 brew list speech >/dev/null 2>&1 || brew install speech      # tells the remote voices apart
@@ -40,5 +41,8 @@ download() {
 download ggml-large-v3-turbo-q5_0.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
 # Voice activity detection: skips silence, which prevents Whisper hallucinations.
 download ggml-silero-v5.1.2.bin https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin
+# ~310 MB, multilingual: turns meetings and questions into vectors, for search. The same
+# file name is in backend/src/minutes/adapters/llama_server.py.
+download embeddinggemma-2-Q8_0.gguf https://huggingface.co/unsloth/embeddinggemma-2-GGUF/resolve/main/embeddinggemma-2-Q8_0.gguf
 
 echo "Models ready in $MODELS"

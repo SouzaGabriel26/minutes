@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "title": "1:1 Helena e Renata",
+  "language": "pt",
+  "speakers": [
+    {
+      "label": "Them",
+      "name": "Renata Vilar",
+      "role": "gestora",
+      "evidence": {
+        "at": "00:02:17",
+        "quote": "Obrigada, Renata"
+      },
+      "confidence": "high"
+    }
+  ],
+  "tldr": "Helena disse que quer seguir o caminho de tech lead, e Renata pediu que ela conduza a revisão de arquitetura do dia 9. Helena entra no plantão em novembro e teve as férias de 21 de dezembro a 4 de janeiro aprovadas.",
+  "highlights": [
+    {
+      "note": "carreira: quero o caminho de tech lead",
+      "heading": "Carreira",
+      "text": "Helena quer ir para o caminho de tech lead. Renata já pensava nisso e quer vê-la conduzir uma decisão técnica com pessoas mais seniores.",
+      "evidence": {
+        "at": "00:00:19",
+        "quote": "Eu gostaria de ir pro caminho de tech lead"
+      }
+    },
+    {
+      "note": "conduzir a revisão de arquitetura do dia 9, não só apresentar",
+      "heading": "Revisão de arquitetura",
+      "text": "Helena vai apresentar, moderar a discussão e fechar a decisão na revisão do dia 9, com Davi presente.",
+      "evidence": {
+        "at": "00:01:05",
+        "quote": "você modera a discussão e você fecha a decisão"
+      }
+    },
+    {
+      "note": "feedback: atualizações curtas, conclusão primeiro",
+      "heading": "Feedback sobre atualizações",
+      "text": "As atualizações escritas estão longas; a conclusão deve vir primeiro, com o detalhe em um link.",
+      "evidence": {
+        "at": "00:01:31",
+        "quote": "Coloca a conclusão em cima e o detalhe num link"
+      }
+    },
+    {
+      "note": "plantão a partir de novembro, 1 semana por mês",
+      "heading": "Plantão",
+      "text": "Helena entra na escala de plantão em novembro, uma semana por mês, com pagamento à parte.",
+      "evidence": {
+        "at": "00:01:45",
+        "quote": "Você começa no plantão em novembro"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "As férias de Helena, de 21 de dezembro a 4 de janeiro, foram aprovadas por Renata.",
+      "evidence": {
+        "at": "00:02:05",
+        "quote": "Eu queria de vinte e um de dezembro a quatro de janeiro"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Me",
+      "task": "Lançar as férias no sistema",
+      "due": "hoje",
+      "evidence": {
+        "at": "00:02:17",
+        "quote": "Lanço hoje"
+      }
+    },
+    {
+      "owner": "Renata Vilar",
+      "task": "Confirmar as férias no sistema",
+      "due": "hoje",
+      "evidence": {
+        "at": "00:02:11",
+        "quote": "Lança no sistema que eu confirmo hoje mesmo"
+      }
+    }
+  ]
+}

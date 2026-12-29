@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "title": "Revisão do incidente das posições",
+  "language": "pt",
+  "speakers": [
+    {
+      "label": "Them (Speaker 2)",
+      "name": null,
+      "role": "engenheiro principal",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 3)",
+      "name": null,
+      "role": "aplicativo do entregador",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 1)",
+      "name": null,
+      "role": "gestão de engenharia",
+      "evidence": null,
+      "confidence": null
+    }
+  ],
+  "tldr": "As posições ficaram 47 minutos paradas no ambiente de teste na noite de 26 de outubro porque a memória do Redis encheu com chaves que não expiravam. As chaves agora expiram em 24 horas, dois alertas serão criados, e o piloto continua em 3 de novembro.",
+  "highlights": [
+    {
+      "note": "incidente 26/10, 20h10 a 20h57, 47 min, ambiente de teste",
+      "heading": "Linha do tempo",
+      "text": "Em 26 de outubro, as posições pararam das 20h10 às 20h57, 47 minutos, no ambiente de teste.",
+      "evidence": {
+        "at": "00:00:08",
+        "quote": "Foram quarenta e sete minutos parados"
+      }
+    },
+    {
+      "note": "causa: chaves do Redis sem expiração, teste de carga criou ~2 milhões",
+      "heading": "Causa",
+      "text": "As chaves do Redis não expiravam, e quase duas semanas de testes de carga criaram quase dois milhões delas, até encher a memória.",
+      "evidence": {
+        "at": "00:00:29",
+        "quote": "cada entregador vira uma chave que nunca expira"
+      }
+    },
+    {
+      "note": "alertas: memória > 70% e 5 min sem posição",
+      "heading": "Alertas",
+      "text": "Haverá um alerta quando a memória do Redis passar de 70% e outro após cinco minutos sem nenhuma posição.",
+      "evidence": {
+        "at": "00:01:21",
+        "quote": "quando a memória do Redis passar de setenta por cento"
+      }
+    },
+    {
+      "note": "app guarda até 2 h de posições e reenvia",
+      "heading": "Posições perdidas",
+      "text": "O aplicativo vai guardar até duas horas de posições e reenviá-las quando o servidor voltar.",
+      "evidence": {
+        "at": "00:01:49",
+        "quote": "Eu consigo guardar até duas horas de posição no aparelho"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "A chave de cada entregador passa a expirar 24 horas depois da última posição, e a correção já está no ar.",
+      "evidence": {
+        "at": "00:00:54",
+        "quote": "a chave passa a expirar vinte e quatro horas depois da última posição"
+      }
+    },
+    {
+      "text": "O piloto continua marcado para 3 de novembro.",
+      "evidence": {
+        "at": "00:02:01",
+        "quote": "O piloto continua no dia três"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Me",
+      "task": "Criar os alertas de memória do Redis e de falta de posições",
+      "due": "amanhã",
+      "evidence": {
+        "at": "00:02:01",
+        "quote": "os alertas eu termino amanhã"
+      }
+    },
+    {
+      "owner": "Igor Tanaka",
+      "task": "Guardar até duas horas de posições no aparelho e reenviar",
+      "due": "até sexta",
+      "evidence": {
+        "at": "00:01:49",
+        "quote": "Faço até sexta"
+      }
+    },
+    {
+      "owner": "Me",
+      "task": "Escrever o relatório do incidente e mandar no canal",
+      "due": "até sexta",
+      "evidence": {
+        "at": "00:02:18",
+        "quote": "Escrevo até sexta e mando no canal"
+      }
+    }
+  ]
+}

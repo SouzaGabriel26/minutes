@@ -13,8 +13,9 @@ from typing import Protocol
 
 from minutes.domain.audio import AudioChunk
 from minutes.domain.meeting import Meeting
+from minutes.domain.meeting_type import MeetingType
 from minutes.domain.speakers import SpeakerName
-from minutes.domain.summary import Summary
+from minutes.domain.summary import StructuredSummary, Summary
 from minutes.domain.transcript import ChunkTranscript, Note, Turn, VoiceTurn
 from minutes.domain.voices import ChunkVoices
 
@@ -161,8 +162,19 @@ class MeetingRepository(Protocol):
 
     def save_summary(self, meeting_id: MeetingId, summary: Summary) -> None: ...
 
+    def load_structured_summary(self, meeting_id: MeetingId) -> StructuredSummary | None:
+        """summary.json, which `load` does not read; None when there is no summary or
+        it is a free-form one."""
+        ...
+
     def load_speaker_names(self, meeting_id: MeetingId) -> tuple[SpeakerName, ...]:
         """speakers.json; empty when there is none yet."""
         ...
 
     def save_speaker_names(self, meeting_id: MeetingId, names: tuple[SpeakerName, ...]) -> None: ...
+
+    def load_type(self, meeting_id: MeetingId) -> MeetingType | None:
+        """type.json; None when there is none yet."""
+        ...
+
+    def save_type(self, meeting_id: MeetingId, type: MeetingType) -> None: ...

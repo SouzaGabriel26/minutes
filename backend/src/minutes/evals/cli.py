@@ -12,6 +12,7 @@ import typer
 
 from minutes.adapters.claude_cli import ClaudeCLI
 from minutes.domain.script import MeetingScript
+from minutes.evals.answers_cli import answers
 from minutes.evals.baseline_json import (
     Scores,
     decode_quote_repeats,
@@ -20,7 +21,9 @@ from minutes.evals.baseline_json import (
 )
 from minutes.evals.ideal_transcript import ideal_files
 from minutes.evals.judge import Judge, JudgeError, LLMJudge
+from minutes.evals.memory import memory
 from minutes.evals.report import report_lines
+from minutes.evals.retrieval_cli import retrieval
 from minutes.evals.summary import (
     FixtureResult,
     QuoteResult,
@@ -57,10 +60,13 @@ class SummaryStep(StrEnum):
 
 
 app = typer.Typer(
-    help="Score the pipeline against the fixtures: every eval, gated on evals/thresholds.toml, "
-    "or one part with a subcommand."
+    help="Score the pipeline against the fixtures: transcription, summary, search and the "
+    "chat's answers, gated on evals/thresholds.toml, or one part with a subcommand."
 )
 app.command()(transcription)
+app.command()(retrieval)
+app.command()(answers)
+app.command()(memory)
 
 
 @app.command()

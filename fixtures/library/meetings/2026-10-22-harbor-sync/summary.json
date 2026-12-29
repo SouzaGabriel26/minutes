@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "title": "Harbor Foods weekly sync",
+  "language": "en",
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": null,
+      "role": "product",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 2)",
+      "name": "Priya Nair",
+      "role": "delivery operations",
+      "evidence": {
+        "at": "00:01:19",
+        "quote": "Priya, the driver training"
+      },
+      "confidence": "high"
+    },
+    {
+      "label": "Them (Speaker 3)",
+      "name": "Tom Becker",
+      "role": "IT",
+      "evidence": {
+        "at": "00:02:09",
+        "quote": "It's first in line for the next sprint, Tom"
+      },
+      "confidence": "high"
+    }
+  ],
+  "tldr": "Harbor Foods confirmed the pilot for November 3 with WhatsApp messages. It starts with the Newark depot only, with 12 drivers; Trenton and Camden join on November 17 if the first two weeks go well.",
+  "highlights": [
+    {
+      "note": "Harbor confirmed Nov 3 and WhatsApp",
+      "heading": "Date and channel",
+      "text": "Harbor Foods agreed to start on Tuesday, November 3, with the link sent on WhatsApp.",
+      "evidence": {
+        "at": "00:00:00",
+        "quote": "The pilot starts on Tuesday, November third"
+      }
+    },
+    {
+      "note": "pilot starts with Newark only (12 drivers); Trenton + Camden on Nov 17 if it goes well",
+      "heading": "Smaller pilot",
+      "text": "The pilot begins with Newark only, with 12 drivers. Trenton and Camden join on November 17 if the first two weeks go well.",
+      "evidence": {
+        "at": "00:00:18",
+        "quote": "Let's begin with Newark only, twelve drivers"
+      }
+    },
+    {
+      "note": "me: add event ID to webhook by Tuesday (Tom saw duplicates)",
+      "heading": "Duplicate webhooks",
+      "text": "Tom received the same event twice because of retries. Retries stay, and an event ID will let him ignore repeats.",
+      "evidence": {
+        "at": "00:00:59",
+        "quote": "Give me an ID that stays the same when you retry"
+      }
+    },
+    {
+      "note": "customer replies: automatic answer with the depot's phone number",
+      "heading": "Customer replies",
+      "text": "A customer who replies to the WhatsApp message gets an automatic answer with the depot's phone number.",
+      "evidence": {
+        "at": "00:01:51",
+        "quote": "We could send an automatic reply with the depot's phone number"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "Priya will train the Newark drivers on October 30 and needs a one-page guide in English and Spanish.",
+      "evidence": {
+        "at": "00:01:24",
+        "quote": "I'll train the Newark drivers myself on October thirtieth"
+      }
+    },
+    {
+      "text": "The nightly CSV export is first in line for the next sprint.",
+      "evidence": {
+        "at": "00:02:09",
+        "quote": "It's first in line for the next sprint"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Me",
+      "task": "Add an event ID to the webhook payload",
+      "due": "by Tuesday",
+      "evidence": {
+        "at": "00:01:07",
+        "quote": "I'll add an event ID to the payload by Tuesday"
+      }
+    },
+    {
+      "owner": "Caio Mendes",
+      "task": "Send Priya the one-page driver guide in English and Spanish",
+      "due": "by Wednesday",
+      "evidence": {
+        "at": "00:01:33",
+        "quote": "I'll send you the guide by Wednesday"
+      }
+    },
+    {
+      "owner": "Priya Nair",
+      "task": "Train the Newark drivers",
+      "due": "October 30",
+      "evidence": {
+        "at": "00:01:24",
+        "quote": "I'll train the Newark drivers myself on October thirtieth"
+      }
+    }
+  ]
+}

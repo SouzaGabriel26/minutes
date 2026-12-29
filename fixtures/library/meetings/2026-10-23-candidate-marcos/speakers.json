@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": "Marcos Leal",
+      "source": "inferred",
+      "score": 0.95,
+      "shown": true
+    },
+    {
+      "label": "Them (Speaker 2)",
+      "name": "Igor Tanaka",
+      "source": "inferred",
+      "score": 0.95,
+      "shown": true
+    }
+  ]
+}

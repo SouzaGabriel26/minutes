@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "title": "Revisão de arquitetura - posições",
+  "language": "pt",
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": "Davi Rocha",
+      "role": "engenheiro principal",
+      "evidence": {
+        "at": "00:00:00",
+        "quote": "Davi, obrigada por vir"
+      },
+      "confidence": "high"
+    },
+    {
+      "label": "Them (Speaker 2)",
+      "name": null,
+      "role": "aplicativo do entregador",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 3)",
+      "name": null,
+      "role": "gestão de engenharia",
+      "evidence": null,
+      "confidence": null
+    }
+  ],
+  "tldr": "Helena apresentou a arquitetura de posições: última posição no Redis, histórico no Postgres particionado por dia e uma fila entre os dois. Davi aprovou o desenho, e o intervalo de envio passou de 10 para 30 segundos por causa do volume e da bateria.",
+  "highlights": [
+    {
+      "note": "proposta: Redis = última posição, Postgres particionado por dia = histórico, fila no meio",
+      "heading": "Proposta",
+      "text": "A última posição fica no Redis, o histórico no Postgres particionado por dia e apagado após 30 dias, com uma fila entre os dois para a página continuar no ar se o banco cair.",
+      "evidence": {
+        "at": "00:00:15",
+        "quote": "a última posição de cada entregador fica no Redis"
+      }
+    },
+    {
+      "note": "Davi gostou; preocupação dele é o volume com 2 mil entregadores",
+      "heading": "Avaliação do Davi",
+      "text": "Davi gostou da separação entre os dois caminhos e do descarte por partição. A preocupação dele é o volume com dois mil entregadores: 200 gravações por segundo a cada 10 segundos.",
+      "evidence": {
+        "at": "00:01:45",
+        "quote": "Olha, eu gostei bastante"
+      }
+    },
+    {
+      "note": "bateria: 10 s = 18% por turno, 30 s = 7%",
+      "heading": "Bateria",
+      "text": "Medido por Igor em aparelhos usados: 18% da bateria por turno com intervalo de 10 segundos e 7% com 30.",
+      "evidence": {
+        "at": "00:02:24",
+        "quote": "o aplicativo gasta dezoito por cento da bateria num turno"
+      }
+    },
+    {
+      "note": "DECIDIDO: intervalo de 30 s",
+      "heading": "Intervalo de envio",
+      "text": "O intervalo passa de 10 para 30 segundos, e a página anima o movimento entre os pontos.",
+      "evidence": {
+        "at": "00:02:54",
+        "quote": "o intervalo passa de dez pra trinta segundos"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "O Redis foi mantido, em vez de gravar só no Postgres, para que o acesso público nunca chegue ao banco principal.",
+      "evidence": {
+        "at": "00:03:16",
+        "quote": "eu prefiro que o acesso do público nunca chegue no banco principal"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Me",
+      "task": "Atualizar o documento com o novo intervalo e o motivo do Redis",
+      "due": "até terça",
+      "evidence": {
+        "at": "00:03:35",
+        "quote": "Eu atualizo o documento com o intervalo e com esse motivo até terça"
+      }
+    },
+    {
+      "owner": "Davi Rocha",
+      "task": "Revisar o script das partições",
+      "due": null,
+      "evidence": {
+        "at": "00:03:42",
+        "quote": "eu reviso o script das partições quando você tiver"
+      }
+    },
+    {
+      "owner": "Igor Tanaka",
+      "task": "Mudar o intervalo no aplicativo",
+      "due": "quarta",
+      "evidence": {
+        "at": "00:03:49",
+        "quote": "Eu mudo o intervalo no aplicativo na quarta"
+      }
+    }
+  ]
+}

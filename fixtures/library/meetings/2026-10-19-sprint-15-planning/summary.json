@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "title": "Planning da sprint 15",
+  "language": "pt",
+  "speakers": [
+    {
+      "label": "Them (Speaker 1)",
+      "name": "Caio Mendes",
+      "role": "produto",
+      "evidence": {
+        "at": "00:00:11",
+        "quote": "Começa pela data, Caio"
+      },
+      "confidence": "high"
+    },
+    {
+      "label": "Them (Speaker 2)",
+      "name": null,
+      "role": "gestão de engenharia",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 3)",
+      "name": null,
+      "role": "aplicativo do entregador",
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "label": "Them (Speaker 4)",
+      "name": "Sofia Prado",
+      "role": "design",
+      "evidence": {
+        "at": "00:01:49",
+        "quote": "assim que a Sofia me der o texto"
+      },
+      "confidence": "high"
+    }
+  ],
+  "tldr": "A sprint 15 vai de 19 a 30 de outubro para deixar o piloto da Harbor pronto. O piloto mudou para 3 de novembro, e o aviso ao cliente passa a sair por WhatsApp, com SMS só como reserva.",
+  "highlights": [
+    {
+      "note": "objetivo da sprint 15: piloto da Harbor pronto pra ligar",
+      "heading": "Objetivo da sprint",
+      "text": "A sprint 15 vai até sexta, dia 30, e o objetivo é deixar o piloto da Harbor pronto para ligar.",
+      "evidence": {
+        "at": "00:00:00",
+        "quote": "O objetivo é deixar o piloto da Harbor pronto pra ligar"
+      }
+    },
+    {
+      "note": "piloto: 3/11 (era 19/10)",
+      "heading": "Nova data do piloto",
+      "text": "O piloto começa na terça, 3 de novembro, depois do fim do congelamento da Harbor no dia 30 e do feriado do dia 2.",
+      "evidence": {
+        "at": "00:00:17",
+        "quote": "o piloto começa na terça, três de novembro"
+      }
+    },
+    {
+      "note": "aviso: WhatsApp no lugar do SMS; SMS só como reserva após 5 min",
+      "heading": "Aviso por WhatsApp",
+      "text": "O aviso ao cliente passa a sair por WhatsApp. O SMS é só reserva, quando a mensagem não é entregue em cinco minutos.",
+      "evidence": {
+        "at": "00:00:57",
+        "quote": "O aviso ao cliente sai por WhatsApp"
+      }
+    },
+    {
+      "note": "eu: webhook assinado até 23/10, WhatsApp até 28/10",
+      "heading": "Tarefas da Helena",
+      "text": "Helena entrega o webhook assinado até o dia 23 e o envio por WhatsApp até o dia 28.",
+      "evidence": {
+        "at": "00:01:22",
+        "quote": "O webhook eu termino na sexta, dia vinte e três"
+      }
+    },
+    {
+      "note": "fora: CSV noturno (sprint 16) e avaliação do entregador",
+      "heading": "Fora do escopo",
+      "text": "O CSV noturno fica para a sprint 16, e a avaliação do entregador continua fora.",
+      "evidence": {
+        "at": "00:02:29",
+        "quote": "Fora: CSV noturno e avaliação do entregador"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "A animação do movimento na página será simples, em linha reta.",
+      "evidence": {
+        "at": "00:02:18",
+        "quote": "pode ser simples, em linha reta"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Me",
+      "task": "Entregar o webhook assinado para o Tom",
+      "due": "sexta, dia 23",
+      "evidence": {
+        "at": "00:01:22",
+        "quote": "O webhook eu termino na sexta, dia vinte e três"
+      }
+    },
+    {
+      "owner": "Me",
+      "task": "Entregar o envio por WhatsApp",
+      "due": "quarta, dia 28",
+      "evidence": {
+        "at": "00:01:22",
+        "quote": "o WhatsApp até quarta, dia vinte e oito"
+      }
+    },
+    {
+      "owner": "Igor Tanaka",
+      "task": "Terminar o envio em segundo plano",
+      "due": "quinta, dia 22",
+      "evidence": {
+        "at": "00:01:31",
+        "quote": "Eu termino o segundo plano até quinta, dia vinte e dois"
+      }
+    },
+    {
+      "owner": "Igor Tanaka",
+      "task": "Mostrar o primeiro nome do entregador na página",
+      "due": null,
+      "evidence": {
+        "at": "00:01:31",
+        "quote": "depois ligo o primeiro nome do entregador na página"
+      }
+    },
+    {
+      "owner": "Sofia Prado",
+      "task": "Escrever os textos das mensagens em inglês e espanhol e fazer a tela de pedido entregue",
+      "due": "textos amanhã",
+      "evidence": {
+        "at": "00:01:40",
+        "quote": "Eu escrevo os textos das mensagens em inglês e espanhol"
+      }
+    },
+    {
+      "owner": "Caio Mendes",
+      "task": "Submeter o modelo do WhatsApp para aprovação",
+      "due": "quando receber o texto",
+      "evidence": {
+        "at": "00:01:49",
+        "quote": "Eu submeto o modelo do WhatsApp pra aprovação"
+      }
+    }
+  ]
+}

@@ -36,6 +36,55 @@ struct Meeting: Identifiable, Hashable {
               let list = file["speakers"] as? [[String: Any]] else { return [] }
         return list.compactMap { SpeakerName($0) }
     }
+
+    /// type.json, read like the names. nil when the meeting has no type yet.
+    let type: MeetingType?
+}
+
+/// What kind of meeting it was ("planning", "1:1"): free text, chosen by the LLM or by
+/// the user (docs/contracts.md).
+struct MeetingType: Hashable {
+    let name: String
+    let source: String  // "llm" or "user"
+
+    init(name: String, source: String) {
+        self.name = name
+        self.source = source
+    }
+
+    init?(in folder: URL) {
+        guard let data = try? Data(contentsOf: folder.appendingPathComponent("type.json")),
+              let file = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              // As strict as the backend, which would find the type again.
+              file["schema_version"] as? Int == 1,
+              let name = file["name"] as? String, !Self.tidy(name).isEmpty,
+              let source = file["source"] as? String, ["llm", "user"].contains(source) else { return nil }
+        self.init(name: name, source: source)
+    }
+
+    func save(in folder: URL) {
+        let file: [String: Any] = ["schema_version": 1, "name": name, "source": source]
+        if let data = try? JSONSerialization.data(withJSONObject: file, options: [.prettyPrinted, .sortedKeys]) {
+            try? data.write(to: folder.appendingPathComponent("type.json"), options: .atomic)
+        }
+    }
+
+    /// One line, with no spaces around it.
+    static func tidy(_ name: String) -> String {
+        name.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    /// "Kick-off" and "kick off" are one type, as they are for the backend (`text.py`).
+    static func isSame(_ a: String, _ b: String) -> Bool {
+        words(a) == words(b)
+    }
+
+    private static func words(_ name: String) -> [String] {
+        let words = name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .split { !$0.isLetter && !$0.isNumber && $0 != "_" }
+            .map(String.init)
+        return words.isEmpty ? [name] : words
+    }
 }
 
 /// One entry of speakers.json. `shown` names replace the label in the app; the
@@ -102,7 +151,7 @@ final class MeetingStore: ObservableObject {
     @Published private(set) var failures: [String: String] = [:]
 
     /// frontend/build.sh stores <repo>/recordings in Info.plist; fall back to ~/Documents/Minutes.
-    static let rootFolder: URL = {
+    nonisolated static let rootFolder: URL = {
         if let path = Bundle.main.object(forInfoDictionaryKey: "MinutesRecordingsFolder") as? String {
             return URL(fileURLWithPath: path, isDirectory: true)
         }
@@ -110,13 +159,16 @@ final class MeetingStore: ObservableObject {
             .appendingPathComponent("Documents/Minutes", isDirectory: true)
     }()
 
-    /// frontend/build.sh stores the pinned copy of backend/ it built for this app in
-    /// Info.plist; the jobs run its `minutes` command. Read once, at launch.
-    static let pipelineFolder: URL? = (Bundle.main.object(forInfoDictionaryKey: "MinutesPipelineFolder") as? String)
-        .map { URL(fileURLWithPath: $0, isDirectory: true) }
+    /// Told of every change that search has to follow.
+    let search = SearchUpdater()
+    /// A meeting was moved to the Trash.
+    var onDeleted: () -> Void = {}
 
     init() {
         refresh()
+        search.onPrepared = { [weak self] in self?.refresh() }
+        // What changed outside the app, or just before it quit.
+        search.update()
     }
 
     func refresh() {
@@ -138,7 +190,8 @@ final class MeetingStore: ObservableObject {
                 hasAudio: ((try? fm.contentsOfDirectory(atPath: folder.appendingPathComponent("audio").path)) ?? [])
                     .contains { $0.hasSuffix(".wav") || $0.hasSuffix(".caf") },
                 attendees: meta["attendees"] as? [String] ?? [],
-                speakerNames: Meeting.readSpeakerNames(in: folder))
+                speakerNames: Meeting.readSpeakerNames(in: folder),
+                type: MeetingType(in: folder))
         }
         .sorted { ($0.startedAt ?? .distantPast) > ($1.startedAt ?? .distantPast) }
     }
@@ -157,9 +210,17 @@ final class MeetingStore: ObservableObject {
         startNextTranscription()
     }
 
-    /// Summaries run in Claude, not on this Mac, so they skip the queue.
+    /// Summaries run in Claude, so they skip the queue. Their last step, the search
+    /// index, does run on this Mac, but for
+    /// seconds, except the first time, when it goes through every older meeting.
     func summarize(_ meeting: Meeting) {
         run("summarize", on: meeting.folder, arguments: [])
+    }
+
+    /// The last part of `summarize` by itself, for when only that part failed: the
+    /// meeting's type and the search index.
+    func enrich(_ meeting: Meeting) {
+        run("enrich", named: "Prepare for Questions", on: meeting.folder, arguments: [])
     }
 
     /// Removes a queued job, or stops a running one with everything it started.
@@ -173,15 +234,7 @@ final class MeetingStore: ObservableObject {
             // finished on its own and must not count as cancelled.
             cancelled.insert(key)
             jobs[key] = "Cancelling…"
-            // Jobs run in their own process group (see run), so this also stops
-            // whisper-cli, speech or claude, whatever the job started.
-            let pid = process.processIdentifier
-            if kill(-pid, SIGTERM) != 0 {
-                // The launcher hasn't created the group yet: stop it before it
-                // starts the job, and the group in case it just did.
-                process.terminate()
-                kill(-pid, SIGTERM)
-            }
+            Backend.stop(process)
         } else if processes[key] == nil {
             // Neither queued nor running: a stale label. Clear it rather than
             // leave a Cancel button that does nothing.
@@ -193,6 +246,7 @@ final class MeetingStore: ObservableObject {
     /// recording doesn't start one that would be orphaned when the app exits.
     func prepareToQuit() {
         quitting = true
+        search.prepareToQuit()
         queue.removeAll()
     }
 
@@ -243,6 +297,7 @@ final class MeetingStore: ObservableObject {
             try? out.write(to: url, options: .atomic)  // a torn meta.json would hide the meeting
         }
         refresh()
+        search.update()  // the first attendee is the name of “You”
     }
 
     /// The user says who a transcript label is. It wins over any inferred name,
@@ -265,12 +320,45 @@ final class MeetingStore: ObservableObject {
             try? data.write(to: meeting.folder.appendingPathComponent("speakers.json"), options: .atomic)
         }
         refresh()
+        search.update()
+    }
+
+    /// The types the meetings have and how many have each, the most used first.
+    var types: [(name: String, count: Int)] {
+        Dictionary(grouping: meetings.compactMap(\.type?.name)) { $0 }
+            .map { (name: $0.key, count: $0.value.count) }
+            .sorted { ($1.count, $0.name) < ($0.count, $1.name) }
+    }
+
+    /// The user says what kind of meeting it was. It stays when the meeting is summarized
+    /// again. A type already in use keeps its spelling.
+    func setType(_ meeting: Meeting, name: String) {
+        let typed = MeetingType.tidy(name)
+        guard !typed.isEmpty else { return }
+        let known = types.first { MeetingType.isSame($0.name, typed) }?.name
+        MeetingType(name: known ?? typed, source: "user").save(in: meeting.folder)
+        refresh()
+    }
+
+    /// Gives every meeting of a type another name. The name of another type merges the two.
+    /// Who chose the type stays as it was: only what it is called changed.
+    func renameType(_ old: String, to new: String) {
+        let name = MeetingType.tidy(new)
+        guard !name.isEmpty, name != old else { return }
+        refresh()  // a job may have given the type to another meeting
+        for meeting in meetings {
+            guard let type = meeting.type, type.name == old else { continue }
+            MeetingType(name: name, source: type.source).save(in: meeting.folder)
+        }
+        refresh()
     }
 
     /// Moves the whole meeting folder to the Trash.
     func delete(_ meeting: Meeting) {
         try? FileManager.default.trashItem(at: meeting.folder, resultingItemURL: nil)
         refresh()
+        search.update()
+        onDeleted()
     }
 
     func openFolder(_ meeting: Meeting) {
@@ -325,37 +413,25 @@ final class MeetingStore: ObservableObject {
         }
     }
 
-    /// Python puts the job in its own process group before running the command,
-    /// so cancel can stop the whole tree at once. Foundation's Process can't.
-    private static let launcher = "import os, sys; os.setpgid(0, 0); os.execv(sys.argv[1], sys.argv[1:])"
-
     /// Runs `minutes <command> <folder> <arguments>` from the pinned backend copy.
-    private func run(_ command: String, on folder: URL, arguments: [String],
+    /// `name` is what the app calls it, when that is not the command.
+    private func run(_ command: String, named name: String? = nil, on folder: URL, arguments: [String],
                      completion: ((Bool) -> Void)? = nil) {
         let key = folder.path
         guard jobs[key] == nil else { return }
-        guard let minutes = Self.pipelineFolder?.appendingPathComponent("backend/.venv/bin/minutes"),
-              FileManager.default.isExecutableFile(atPath: minutes.path) else {
-            // No key: built before the backend copy existed. A missing file: the copy
-            // was removed by a later build while this app kept running.
-            failures[key] = "The app's backend is missing: quit and reopen Minutes, or run frontend/build.sh"
+        let task: Process
+        do {
+            task = try Backend.process(
+                [command, folder.path] + arguments,
+                environment: ["MINUTES_KEEP_AUDIO": Preferences.shared.keepAudio ? "1" : "0"])
+        } catch {
+            failures[key] = error.localizedDescription
             completion?(false)
             return
         }
         failures[key] = nil
         jobs[key] = "Starting…"
 
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-        task.arguments = ["-I", "-c", Self.launcher, minutes.path, command, folder.path] + arguments
-        var environment = ProcessInfo.processInfo.environment
-        environment["MINUTES_KEEP_AUDIO"] = Preferences.shared.keepAudio ? "1" : "0"
-        // STATUS lines must reach the UI as they are printed, not when a pipe buffer fills.
-        environment["PYTHONUNBUFFERED"] = "1"
-        // The venv's Python runs without -I, so nothing from launchctl may redirect it.
-        environment["PYTHONPATH"] = nil
-        environment["PYTHONHOME"] = nil
-        task.environment = environment
         let pipe = Pipe()
         task.standardOutput = pipe
         task.standardError = pipe
@@ -381,11 +457,19 @@ final class MeetingStore: ObservableObject {
                 Self.appendLog(log + (wasCancelled ? "== cancelled\n" : ""), to: folder)
                 self.jobs[key] = nil
                 self.processes[key] = nil
+                let lastLine = log.split(separator: "\n").last.map(String.init) ?? "unknown error"
+                // Its last steps can fail with the summary written (docs/contracts.md).
+                if command == "summarize", succeeded || lastLine.hasPrefix("the summary is saved, but") {
+                    self.search.summarized(folder)
+                }
                 if !wasCancelled && !succeeded {
-                    let lastLine = log.split(separator: "\n").last.map(String.init) ?? "unknown error"
-                    self.failures[key] = "\(command.capitalized) failed: \(lastLine)"
+                    self.failures[key] = "\(name ?? command.capitalized) failed: \(lastLine)"
                 }
                 self.refresh()
+                // Also after a failure or Cancel. A new transcript takes its meeting out of
+                // the index until the next summary, and an update made by Summarize may have
+                // put back a meeting that was deleted while it ran.
+                self.search.update()
                 completion?(succeeded)
             }
         }

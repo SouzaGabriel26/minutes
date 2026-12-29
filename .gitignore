@@ -9,3 +9,5 @@ __pycache__/
 .ruff_cache/
 fixtures/rendered/
 evals/runs/
+# minutes index, when it is run on fixtures/library/meetings
+.search-index.sqlite3*

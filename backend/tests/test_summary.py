@@ -13,6 +13,7 @@ from minutes.cli import app
 from minutes.formats.summary_json import summary_json_schema
 from minutes.ports.llm import LLMError, LLMRequest, LLMResponse
 from minutes.ports.summarizer import Summarizer, SummaryError
+from minutes.rag.enrich_cli import NotReadyError
 from minutes.summary import cli as summary_cli
 from minutes.summary.summarizer import LLMSummarizer, summarize_meeting, summary_input
 
@@ -203,7 +204,7 @@ def test_summarizes_and_saves_with_status_lines(tmp_path: Path) -> None:
     summarize_meeting(
         LocalFolderRepository(tmp_path), folder.name, LLMSummarizer(llm, "p"), statuses.append
     )
-    assert statuses == ["Summarizing with Claude", "Done"]
+    assert statuses == ["Summarizing with Claude"]
     assert (folder / "summary.md").read_text(encoding="utf-8") == MARKDOWN
     assert json.loads((folder / "summary.json").read_text(encoding="utf-8"))["schema_version"] == 1
     # The files the app wrote reach the LLM as they are.
@@ -264,6 +265,8 @@ def test_a_failed_call_keeps_the_previous_summary(tmp_path: Path) -> None:
 def fake_claude(monkeypatch: pytest.MonkeyPatch) -> FakeLLM:
     llm = FakeLLM()
     monkeypatch.setattr(summary_cli, "ClaudeCLI", lambda model=None: llm)
+    # What comes after the summary has its own tests (test_enrich.py).
+    monkeypatch.setattr(summary_cli, "make_ready", lambda folder, model: None)
     return llm
 
 
@@ -276,6 +279,22 @@ def test_cli_follows_the_job_contract(tmp_path: Path, fake_claude: FakeLLM) -> N
     assert result.stdout.splitlines() == ["STATUS Summarizing with Claude", "STATUS Done"]
     assert fake_claude.requests[0].system == "the prompt"
     assert (folder / "summary.md").exists()
+
+
+def test_cli_keeps_the_summary_when_the_rest_fails(
+    tmp_path: Path, fake_claude: FakeLLM, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(folder: Path, model: str) -> None:
+        raise NotReadyError(f"no\nmodel {model}")
+
+    monkeypatch.setattr(summary_cli, "make_ready", broken)
+    folder = make_meeting(tmp_path, {"transcript.md": TRANSCRIPT})
+    # The index is made with the model the other commands use.
+    env = {"MINUTES_EMBEDDING_MODEL": "qwen"}
+    result = CliRunner().invoke(app, ["summarize", str(folder)], env=env)
+    assert result.exit_code == 1 and (folder / "summary.md").exists()
+    last = result.output.splitlines()[-1]
+    assert "the summary is saved" in last and last.endswith("no model qwen")
 
 
 def test_cli_uses_the_scripts_prompt_by_default(tmp_path: Path, fake_claude: FakeLLM) -> None:

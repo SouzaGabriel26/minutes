@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "title": "Entrevista Lumen Saúde - Staff Backend",
+  "language": "pt",
+  "speakers": [
+    {
+      "label": "Them",
+      "name": "Beatriz Fontes",
+      "role": "gerente de engenharia",
+      "evidence": {
+        "at": "00:00:00",
+        "quote": "Eu sou a Beatriz Fontes"
+      },
+      "confidence": "high"
+    }
+  ],
+  "tldr": "Entrevista para staff backend no time de prontuário da Lumen Saúde. Beatriz contou sobre a empresa e a cultura de engenharia e explicou os próximos passos: caso técnico, conversa com dois engenheiros e papo com o CTO, em cerca de três semanas.",
+  "highlights": [
+    {
+      "note": "Lumen: ~300 pessoas, 40 na engenharia, dá lucro",
+      "heading": "A empresa",
+      "text": "A Lumen Saúde faz software para clínicas pequenas, tem cerca de 300 pessoas, 40 na engenharia, e dá lucro desde o ano passado.",
+      "evidence": {
+        "at": "00:00:28",
+        "quote": "Somos umas trezentas pessoas, quarenta na engenharia"
+      }
+    },
+    {
+      "note": "cultura: documento de desenho de 2 páginas, quem escreve decide",
+      "heading": "Decisões técnicas",
+      "text": "Mudanças grandes têm um documento de até duas páginas, aberto a comentários de toda a empresa. Quem escreve decide, depois de ouvir.",
+      "evidence": {
+        "at": "00:00:57",
+        "quote": "Toda mudança grande tem um documento de desenho"
+      }
+    },
+    {
+      "note": "híbrido: terça e quinta no escritório, não negociável",
+      "heading": "Modelo de trabalho",
+      "text": "O trabalho é híbrido, com terça e quinta no escritório em São Paulo, e isso não é negociável nesse time.",
+      "evidence": {
+        "at": "00:02:35",
+        "quote": "Dois dias por semana no escritório em São Paulo"
+      }
+    },
+    {
+      "note": "próximos passos: caso técnico (1 semana), conversa com 2 engenheiros, CTO",
+      "heading": "Próximos passos",
+      "text": "Depois desta conversa há um caso técnico para fazer em casa em uma semana, uma conversa com dois engenheiros e um papo com o CTO.",
+      "evidence": {
+        "at": "00:02:49",
+        "quote": "Primeiro um caso técnico pra fazer em casa"
+      }
+    }
+  ],
+  "other_topics": [
+    {
+      "text": "Os times têm seis pessoas e são donos do seu serviço, do desenho ao plantão.",
+      "evidence": {
+        "at": "00:00:40",
+        "quote": "cada time é dono do seu serviço"
+      }
+    },
+    {
+      "text": "Os relatórios de incidente nunca citam nomes de pessoas.",
+      "evidence": {
+        "at": "00:01:08",
+        "quote": "o relatório do incidente nunca tem nome de pessoa"
+      }
+    },
+    {
+      "text": "A stack é Elixir e Postgres, e a empresa ensina Elixir a quem não sabe.",
+      "evidence": {
+        "at": "00:01:34",
+        "quote": "Você não precisa saber Elixir"
+      }
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Beatriz Fontes",
+      "task": "Enviar o caso técnico",
+      "due": "amanhã",
+      "evidence": {
+        "at": "00:03:08",
+        "quote": "Eu te mando o caso amanhã"
+      }
+    },
+    {
+      "owner": "Me",
+      "task": "Devolver o caso técnico",
+      "due": "uma semana depois de receber",
+      "evidence": {
+        "at": "00:03:14",
+        "quote": "Eu devolvo o caso em até uma semana"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "speakers": [
+    {
+      "label": "Them",
+      "name": "Renata Vilar",
+      "source": "attendee",
+      "score": 1.0,
+      "shown": true
+    }
+  ]
+}

@@ -26,6 +26,13 @@ RECORD_COMMAND = (
     "ANTHROPIC_MODEL=claude-opus-5-5 uv run --directory backend minutes eval --record "
     "--repeats 2 --judge-model claude-opus-5-5"
 )
+# Added to it, the evals of the other pair keep the result they have.
+ONLY = {
+    critical.TRANSCRIPTION: "--no-chat",
+    critical.SUMMARY: "--no-chat",
+    critical.RETRIEVAL: "--no-transcription --no-summary",
+    critical.ANSWERS: "--no-transcription --no-summary",
+}
 
 
 class Recorded(StrEnum):
@@ -33,6 +40,8 @@ class Recorded(StrEnum):
 
     TRANSCRIPTION = critical.TRANSCRIPTION
     SUMMARY = critical.SUMMARY
+    RETRIEVAL = critical.RETRIEVAL
+    ANSWERS = critical.ANSWERS
 
 
 @app.command()
@@ -73,7 +82,8 @@ def check_recorded(
         for problem in found:
             typer.echo(f"  - {problem}", err=True)
         typer.echo(
-            f"On a Mac, on this branch with its changes committed, run\n  {RECORD_COMMAND}\n"
+            f"On a Mac, on this branch with its changes committed, run\n"
+            f"  {RECORD_COMMAND} {ONLY[name]}\n"
             "and commit evals/results/latest.json and evals/transcripts/.",
             err=True,
         )

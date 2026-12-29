@@ -22,9 +22,11 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 # Where a metric comes from: the transcription eval, or the summary eval on one
-# transcript source ("summary.ideal", "summary.headset", ...).
+# transcript source ("summary.ideal", "summary.headset", ...), search, or the chat's answers.
 TRANSCRIPTION = "transcription"
 SUMMARY = "summary"
+RETRIEVAL = "retrieval"
+ANSWERS = "answers"
 IDEAL = "ideal"
 
 
@@ -63,7 +65,9 @@ class _Model(BaseModel):
 
 
 class _MetricToml(_Model):
-    id: Annotated[str, Field(pattern=r"^(transcription|summary)\.[a-z0-9_-]+\.[a-z_]+$")]
+    id: Annotated[
+        str, Field(pattern=r"^(transcription|summary|retrieval|answers)\.[a-z0-9_-]+\.[a-z0-9_]+$")
+    ]
     min: Rate | None = None
     max: Rate | None = None
     tolerance: Rate = 0.0

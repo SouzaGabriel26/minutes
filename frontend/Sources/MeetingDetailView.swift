@@ -17,26 +17,58 @@ final class DetailState: ObservableObject {
     /// The label being named by hand ("Other…"), and the name typed so far.
     @Published var naming: String?
     @Published var customName = ""
+    /// Typing a type that no meeting has yet, and the text so far.
+    @Published var addingType = false
+    @Published var newType = ""
     /// The "voices without a name" bar was dismissed for this meeting.
     @Published var hideUnnamed = false
+    /// The transcript's turn that a chat's citation points to.
+    @Published var cited: CitedTurn?
 
-    init(tab: Tab) {
-        self.tab = tab
+    struct CitedTurn: Equatable {
+        let id = UUID()  // the same one can be cited again, after scrolling away
+        let turn: Int
+    }
+
+    init(meeting: Meeting, moment: ViewState.Moment?) {
+        tab = meeting.hasSummary ? .summary : .transcript
+        if let moment { show(moment, of: meeting) }
+    }
+
+    func show(_ moment: ViewState.Moment, of meeting: Meeting) {
+        guard let ms = moment.ms else {
+            if meeting.hasSummary { tab = .summary }
+            return
+        }
+        search = ""  // it may hide the turn
+        tab = .transcript
+        cited = meeting.text("transcript.md").flatMap { TranscriptView.turn(at: ms, in: $0) }.map { CitedTurn(turn: $0) }
     }
 }
 
-/// One meeting: header with actions, then its summary, transcript or notes.
+/// One meeting: header with actions, then its summary, transcript or notes, with its chat
+/// next to them.
 struct MeetingDetailView: View {
     @EnvironmentObject private var store: MeetingStore
     @EnvironmentObject private var preferences: Preferences
     @StateObject private var state: DetailState
     let meeting: Meeting
+    /// What a citation points to, also when it changes with the meeting already open.
+    let moment: ViewState.Moment?
+    /// For the chat. Not observed, and neither is `ChatStore`: each letter of a question or
+    /// of an answer would draw the whole transcript again.
+    let ui: ViewState
+    @Binding var isChatOpen: Bool
     let onDeleted: () -> Void
 
-    init(meeting: Meeting, onDeleted: @escaping () -> Void) {
+    init(meeting: Meeting, moment: ViewState.Moment?, ui: ViewState, isChatOpen: Binding<Bool>,
+         onDeleted: @escaping () -> Void) {
         self.meeting = meeting
+        self.moment = moment
+        self.ui = ui
+        _isChatOpen = isChatOpen
         self.onDeleted = onDeleted
-        _state = StateObject(wrappedValue: DetailState(tab: meeting.hasSummary ? .summary : .transcript))
+        _state = StateObject(wrappedValue: DetailState(meeting: meeting, moment: moment))
     }
 
     private var job: String? { store.jobs[meeting.id] }
@@ -46,12 +78,27 @@ struct MeetingDetailView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            ScrollView {
-                content
-                    .padding(.horizontal, 28)
-                    .padding(.vertical, 22)
-                    .frame(maxWidth: 820, alignment: .leading)
-                    .frame(maxWidth: .infinity)
+            GeometryReader { space in
+                let chatWidth = MeetingChatView.width(in: space.size.width)
+                let isCovered = isChatOpen && chatWidth == space.size.width
+                ZStack(alignment: .trailing) {
+                    page
+                        .padding(.trailing, isChatOpen && !isCovered ? chatWidth : 0)
+                        .accessibilityHidden(isCovered)
+                    if isChatOpen {
+                        MeetingChatView(meeting: meeting, ui: ui) { isChatOpen = false }
+                            .frame(width: chatWidth)
+                    }
+                }
+                .onAppear {
+                    if isCovered && moment != nil { isChatOpen = false }
+                }
+                .onChange(of: moment) {
+                    guard let moment else { return }
+                    state.show(moment, of: meeting)
+                    // The chat is over what was asked to be seen. Its button brings it back.
+                    if isCovered { isChatOpen = false }
+                }
             }
         }
         // The window title shows in the Dock menu and Mission Control.
@@ -64,12 +111,39 @@ struct MeetingDetailView: View {
             }
             Button("Cancel", role: .cancel) { state.naming = nil }
         }
+        .alert("What type of meeting was it?", isPresented: $state.addingType) {
+            TextField("Such as “planning” or “1:1”", text: $state.newType)
+            Button("Save") { store.setType(meeting, name: state.newType) }
+            Button("Cancel", role: .cancel) {}
+        }
         .confirmationDialog("Move “\(meeting.title)” to the Trash?", isPresented: $state.confirmingDelete) {
             Button("Move to Trash", role: .destructive) {
                 store.delete(meeting)
                 onDeleted()
             }
+        } message: {
+            Text("A chat inside this meeting is deleted for good.")
         }
+    }
+
+    private var page: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                content
+                    .padding(.horizontal, 28)
+                    .padding(.vertical, 22)
+                    .frame(maxWidth: 820, alignment: .leading)
+                    .frame(maxWidth: .infinity)
+            }
+            .onAppear { scroll(to: state.cited, proxy) }
+            .onChange(of: state.cited) { scroll(to: state.cited, proxy) }
+        }
+    }
+
+    private func scroll(to cited: DetailState.CitedTurn?, _ proxy: ScrollViewProxy) {
+        guard let cited else { return }
+        // Once it is laid out.
+        DispatchQueue.main.async { proxy.scrollTo(cited.turn, anchor: .center) }
     }
 
     // MARK: - Header
@@ -87,7 +161,10 @@ struct MeetingDetailView: View {
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
-                    peopleButton
+                    HStack(spacing: 14) {
+                        peopleButton
+                        typeMenu
+                    }
                 }
                 Spacer()
                 actions
@@ -101,15 +178,50 @@ struct MeetingDetailView: View {
                     .lineLimit(3)
                     .textSelection(.enabled)
             }
-            Picker("View", selection: $state.tab.animation(.easeInOut(duration: 0.15))) {
-                ForEach(DetailState.Tab.allCases) { Text($0.rawValue).tag($0) }
+            HStack {
+                Picker("View", selection: $state.tab.animation(.easeInOut(duration: 0.15))) {
+                    ForEach(DetailState.Tab.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                Spacer()
+                Toggle(isOn: $isChatOpen) {
+                    Label("Ask", systemImage: "bubble.left.and.bubble.right")
+                }
+                .toggleStyle(.button)
+                .help(isChatOpen ? "Close this meeting's chat" : "Ask about this meeting")
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
+    }
+
+    // MARK: - Type
+
+    /// What kind of meeting it was: Summarize finds it, and the user can change it.
+    private var typeMenu: some View {
+        Menu {
+            ForEach(store.types, id: \.name) { type in
+                Toggle(type.name, isOn: Binding(get: { meeting.type?.name == type.name },
+                                                set: { _ in store.setType(meeting, name: type.name) }))
+            }
+            Divider()
+            Button("New Type…") {
+                state.newType = ""
+                state.addingType = true
+            }
+        } label: {
+            Label(meeting.type?.name ?? "Add a type", systemImage: "tag")
+                .font(.callout)
+                .foregroundStyle(meeting.type == nil ? Theme.accent : Color.secondary)
+        }
+        // Not .borderlessButton, which draws the label in its own color, size and margin.
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("The type of meeting, for questions such as “which planning meetings did I have?”. Rename and merge types in Settings.")
     }
 
     // MARK: - People
@@ -124,7 +236,7 @@ struct MeetingDetailView: View {
             Label(meeting.others.isEmpty ? "Add who took part" : meeting.others.joined(separator: ", "),
                   systemImage: "person.2")
                 .font(.callout)
-                .foregroundStyle(meeting.others.isEmpty ? Color.accentColor : Color.secondary)
+                .foregroundStyle(meeting.others.isEmpty ? Theme.accent : Color.secondary)
                 .lineLimit(1)
         }
         .buttonStyle(.plain)
@@ -259,6 +371,8 @@ struct MeetingDetailView: View {
                 Divider()
                 Button(meeting.hasSummary ? "Summarize Again" : "Summarize") { store.summarize(meeting) }
                     .disabled(job != nil || !meeting.hasTranscript)
+                Button("Prepare for Questions") { store.enrich(meeting) }
+                    .disabled(job != nil || !meeting.hasTranscript || !meeting.hasSummary)
                 Button(meeting.hasTranscript ? "Transcribe Again" : "Transcribe") { store.transcribe(meeting) }
                     .disabled(job != nil || isRecording || !meeting.hasAudio)
                 Divider()
@@ -324,7 +438,7 @@ struct MeetingDetailView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     unnamedBar(transcript)
                     TranscriptView(markdown: transcript, search: $state.search, names: shownNames,
-                                   suggestions: suggestions, attendees: meeting.others,
+                                   suggestions: suggestions, attendees: meeting.others, highlighted: state.cited?.turn,
                                    onName: { nameSpeaker($0, $1) }, onOther: { askName($0) })
                 }
             } else if let job {
@@ -436,6 +550,8 @@ struct TranscriptView: View {
     var names: [String: String] = [:]
     var suggestions: [String: String] = [:]
     var attendees: [String] = []
+    /// The id of the turn a citation points to.
+    var highlighted: Int?
     var onName: (String, String) -> Void = { _, _ in }
     var onOther: (String) -> Void = { _ in }
 
@@ -511,7 +627,7 @@ struct TranscriptView: View {
                     } else {
                         Text(turn.speaker).font(.callout.bold()).foregroundStyle(color)
                     }
-                    Text(turn.time).font(.caption.monospacedDigit()).foregroundStyle(.tertiary)
+                    Text(turn.time).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
                 Text(turn.text)
                     .lineSpacing(3)
@@ -519,6 +635,19 @@ struct TranscriptView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .padding(8)
+        .background(turn.id == highlighted ? Theme.accent.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 8))
+        .padding(-8)
+    }
+
+    /// The id of the last turn that starts at `ms` or before it, or of the first turn.
+    static func turn(at ms: Int, in markdown: String) -> Int? {
+        let turns = parse(markdown)
+        let started = turns.last { turn in
+            let parts = turn.time.split(separator: ":").compactMap { Int($0) }
+            return parts.count == 3 && ((parts[0] * 60 + parts[1]) * 60 + parts[2]) * 1000 <= ms
+        }
+        return (started ?? turns.first)?.id
     }
 
     /// The "Them" labels, in order of first appearance.
@@ -571,7 +700,9 @@ struct SpeakerMenu<Title: View>: View {
         } label: {
             title()
         }
-        .menuStyle(.borderlessButton)
+        // Not .borderlessButton, which draws the label in its own color, size and margin.
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
         .help("Who is this?")

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "speakers": [
+    {
+      "label": "Them (Speaker 2)",
+      "name": "Davi Rocha",
+      "source": "user",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "label": "Them (Speaker 3)",
+      "name": "Igor Tanaka",
+      "source": "user",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "label": "Them (Speaker 1)",
+      "name": "Renata Vilar",
+      "source": "user",
+      "score": 1.0,
+      "shown": true
+    }
+  ]
+}
