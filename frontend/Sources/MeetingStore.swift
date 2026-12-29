@@ -197,6 +197,15 @@ final class MeetingStore: ObservableObject {
             .appendingPathComponent("Documents/Minutes", isDirectory: true)
     }()
 
+    /// Makes the recordings folder if it is missing, and lets only its owner open it: on a Mac
+    /// with several accounts, that keeps everything inside it from the others. Best-effort: it
+    /// must never stop a recording.
+    static func protectRootFolder() {
+        let fm = FileManager.default
+        try? fm.createDirectory(at: rootFolder, withIntermediateDirectories: true)
+        try? fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: rootFolder.path)
+    }
+
     /// Told of every change that search has to follow.
     let search = SearchUpdater()
     /// A meeting was moved to the Trash.
@@ -217,6 +226,7 @@ final class MeetingStore: ObservableObject {
     }
 
     init() {
+        Self.protectRootFolder()
         refresh()
         search.onPrepared = { [weak self] in self?.refresh() }
         // What changed outside the app, or just before it quit.

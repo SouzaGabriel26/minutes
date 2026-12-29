@@ -22,5 +22,5 @@ untrusted input (a crafted audio file, transcript or meeting folder) run code.
 
 Recordings, transcripts and notes are stored unencrypted in the app's recordings folder
 (`recordings/` in the checkout, or `~/Documents/Minutes` if the app wasn't built with
-`frontend/build.sh`). Protecting that folder (FileVault, backups, who can log in to the Mac) is up to the
-user.
+`frontend/build.sh`). The app keeps that folder readable only by the macOS account that owns it.
+Protecting it beyond that (FileVault, backups, who can log in to the Mac) is up to the user.
