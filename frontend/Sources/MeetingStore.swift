@@ -427,7 +427,8 @@ final class MeetingStore: ObservableObject {
     }
 
     func openFolder(_ meeting: Meeting) {
-        NSWorkspace.shared.open(meeting.folder)
+        // Selected, not opened: a title ending in ".app" makes the folder something to launch.
+        NSWorkspace.shared.activateFileViewerSelecting([meeting.folder])
     }
 
     /// The absolute path, ready to paste into an agent's prompt as context.
