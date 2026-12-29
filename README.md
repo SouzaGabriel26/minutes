@@ -575,7 +575,7 @@ meetings with the start of each summary. The system health line and the Settings
 the sidebar.
 
 At the bottom of every page floats the **capsule**, the app's main control. It records and takes your
-questions; during a recording it stops it and takes notes (in **Ask**, questions); and on a meeting being transcribed or
+questions; during a recording it stops it and takes notes (where a chat is open, questions); and on a meeting being transcribed or
 summarized it shows the step and cancels it.
 
 1. Press **Record** in the capsule (⌘↩). The recording page opens: give the meeting a title, say who takes part
