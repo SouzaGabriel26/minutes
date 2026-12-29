@@ -6,7 +6,9 @@ is what the answer may cite, and it holds the question's scope: in a meeting's c
 tool reads another meeting, whatever the model asks for.
 """
 
+import unicodedata
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date, datetime, timedelta, tzinfo
 
 from minutes.domain.chat import (
@@ -84,6 +86,7 @@ class MeetingTools:
         self._meetings: dict[MeetingId, Meeting] = {
             e.id: e.meeting for e in entries if e.meeting is not None
         }
+        self._ids = {unicodedata.normalize("NFC", m): m for m in self._meetings}
         self._broken = len(entries) - len(self._meetings)
         self._indexed = index.meetings()
         self._states: dict[MeetingId, MeetingState] = {}
@@ -100,6 +103,7 @@ class MeetingTools:
     def run(self, call: ToolCall) -> str:
         """Raises `EmbedderError` and the index's own errors; a call that makes no sense
         is answered with what is wrong with it."""
+        call = self._with_folder_name(call)
         try:
             match call:
                 case ListMeetings():
@@ -115,6 +119,7 @@ class MeetingTools:
 
     def step(self, call: ToolCall) -> Step:
         """What the user sees while the call runs."""
+        call = self._with_folder_name(call)
         match call:
             case ListMeetings():
                 return Step("list_meetings", "Looking through your meetings")
@@ -226,6 +231,14 @@ class MeetingTools:
         return f"{self._meeting_line(call.meeting_id)}\n{summary.markdown.strip()}"
 
     # --- which meetings ---
+
+    def _with_folder_name(self, call: ToolCall) -> ToolCall:
+        """An id is a folder's name, whose accents macOS may keep as separate characters.
+        A model writes them as one, which is another string."""
+        if not isinstance(call, SearchPassages | ReadSummary) or call.meeting_id is None:
+            return call
+        composed = unicodedata.normalize("NFC", call.meeting_id)
+        return replace(call, meeting_id=self._ids.get(composed, call.meeting_id))
 
     def _check(self, meeting_id: MeetingId) -> None:
         if meeting_id in self._meetings:
