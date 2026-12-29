@@ -19,6 +19,7 @@ This file holds only the rules that apply to every task. Everything else is in t
 | Set up, run a fixture end to end, measure a backend change against the baselines | "Development" in [README.md](README.md) |
 | Understand how recording, transcription and summary work | "How it works" and "Project layout" in [README.md](README.md) (the architecture doc) |
 | Change the Swift app (`frontend/`) | [frontend/Sources/CLAUDE.md](frontend/Sources/CLAUDE.md): no Xcode, no SwiftUI macros, threading |
+| Change how the app looks or moves | [docs/design-system.md](docs/design-system.md) |
 | Change the Python backend | [backend/CLAUDE.md](backend/CLAUDE.md), [docs/stack.md](docs/stack.md) |
 | Change a file format, a job's output or cancel behaviour, the search index or the chat's protocol | [docs/contracts.md](docs/contracts.md) |
 | Start a roadmap step, commit, open a PR or ship | [docs/workflow.md](docs/workflow.md), the `ship` skill (`.claude/skills/ship/SKILL.md`) |

@@ -4,103 +4,25 @@ final class ChatViewState: ObservableObject {
     @Published var deleting: Conversation?
 }
 
-/// The field a question is typed in, on the home screen and under a conversation.
-struct AskBar: View {
-    @Binding var text: String
-    let prompt: String
-    /// Set while an answer is being written: the button stops it.
-    var onStop: (() -> Void)?
-    /// It came with a question to send.
-    var startsFocused = false
-    /// Asks what is typed. False when nothing was asked: it is empty, or an answer is being written.
-    let onAsk: () -> Bool
-    @FocusState private var isFocused: Bool
-
-    private var isEmpty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-
-    var body: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            TextField(prompt, text: $text, axis: .vertical)
-                .lineLimit(1...5)
-                .textFieldStyle(.plain)
-                .focused($isFocused)
-                .onSubmit(ask)
-                .onAppear {
-                    guard startsFocused else { return }
-                    DispatchQueue.main.async {
-                        isFocused = true
-                        moveToEnd()
-                    }
-                }
-            if let onStop {
-                Button(action: onStop) {
-                    Image(systemName: "stop.circle.fill").font(.title2)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Theme.accent)
-                // No Esc: it also closes a suggestion or the accents menu while typing.
-                .help("Stop answering")
-            } else {
-                Button(action: ask) {
-                    Image(systemName: "arrow.up.circle.fill").font(.title2)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Theme.accent))
-                .disabled(isEmpty)
-                .help("Ask (Enter)")
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(.background, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.quaternary))
-    }
-
-    private func ask() {
-        // `onStop` can't decide this: the field may still hold the `ask` of an earlier update,
-        // from when the answer was being written.
-        if onAsk() { return }
-        moveToEnd()
-    }
-
-    /// Enter and focus select the whole field, so the next letter would erase what is there.
-    private func moveToEnd() {
-        DispatchQueue.main.async {
-            (NSApp.keyWindow?.firstResponder as? NSTextView)?.moveToEndOfDocument(nil)
-        }
-    }
-}
-
 /// Under the question field: how much of the conversation Claude reads, and what it spent.
 struct UsageLine: View {
     let usage: ChatUsage
 
     var body: some View {
-        // Next to a meeting there is no room for the bar.
-        ViewThatFits(in: .horizontal) {
-            line(hasBar: true)
-            line(hasBar: false)
-        }
-        .font(.caption)
-        .monospacedDigit()
-        .foregroundStyle(.secondary)
-    }
-
-    private func line(hasBar: Bool) -> some View {
         HStack(spacing: 8) {
-            if hasBar {
-                ProgressView(value: Double(min(usage.contextTokens, usage.contextLimit)), total: Double(usage.contextLimit))
-                    .progressViewStyle(.linear)
-                    .controlSize(.mini)
-                    .frame(width: 70)
-            }
+            ProgressView(value: Double(min(usage.contextTokens, usage.contextLimit)), total: Double(usage.contextLimit))
+                .progressViewStyle(.linear)
+                .controlSize(.mini)
+                .frame(width: 70)
             Text("Context \(Self.short(usage.contextTokens)) of \(Self.short(usage.contextLimit)) tokens")
                 .help("About how much of this chat goes to Claude with your next question. Past \(Self.short(usage.contextLimit)), older messages are summarized for Claude, all but the last 3 questions and answers. You still see everything.")
             Spacer()
             Text("\(Self.short(usage.spentTokens)) tokens used")
                 .help("Everything Claude read and wrote for this chat, searches included, as Claude Code counts it: \(usage.spentTokens.formatted()) tokens. Answers that were stopped or failed count only in part.")
         }
-        .lineLimit(1)
+        .font(.system(size: 11))
+        .monospacedDigit()
+        .foregroundStyle(.secondary)
     }
 
     /// "4.1K"
@@ -119,39 +41,16 @@ struct ChatsView: View {
     private var open: Conversation? { chats.conversations.first { $0.id == ui.conversation } }
 
     var body: some View {
-        VStack(spacing: 0) {
+        Group {
             if let open {
-                header(open)
-                Divider()
                 ConversationView(conversation: open, ui: ui)
                     .id(open.id)
+                    .toolbar { toolbar(open) }
             } else {
                 list
             }
-            AskBar(text: $ui.followUp, prompt: open == nil ? "Ask anything about your meetings" : "Ask a follow-up",
-                   onStop: open.flatMap { open in open.isAnswering ? { chats.stop(open.id) } : nil },
-                   startsFocused: !ui.followUp.isEmpty) {
-                guard let id = chats.ask(ui.followUp, in: open?.id) else { return false }
-                ui.conversation = id
-                ui.followUp = ""
-                return true
-            }
-            .frame(maxWidth: 820)
-            .padding([.horizontal, .top], 12)
-            .padding(.bottom, open == nil ? 12 : 6)
-            if let open {
-                // Its place is kept until the first answer ends, or the field would jump then.
-                UsageLine(usage: open.usage ?? ChatUsage(contextTokens: 0, contextLimit: 1, spentTokens: 0))
-                    .opacity(open.usage == nil ? 0 : 1)
-                    .accessibilityHidden(open.usage == nil)
-                    .allowsHitTesting(open.usage != nil)
-                    .padding(.horizontal, 12)  // under the field's text
-                    .frame(maxWidth: 820)
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 10)
-            }
         }
-        .navigationTitle(preferences.discreet ? "Minutes" : open?.title ?? "Chats")
+        .navigationTitle(preferences.discreet ? "Minutes" : open?.title ?? "Ask")
         .confirmationDialog("Delete this chat?", isPresented: isDeleting, presenting: state.deleting) { chat in
             Button("Delete", role: .destructive) {
                 chats.delete(chat.id)
@@ -166,58 +65,86 @@ struct ChatsView: View {
         Binding(get: { state.deleting != nil }, set: { if !$0 { state.deleting = nil } })
     }
 
-    private func header(_ open: Conversation) -> some View {
-        HStack(spacing: 12) {
-            Button {
-                ui.conversation = nil
-            } label: {
-                Label("Chats", systemImage: "chevron.left")
+    @ToolbarContentBuilder
+    private func toolbar(_ open: Conversation) -> some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            Button { ui.conversation = nil } label: {
+                Label("All chats", systemImage: "chevron.left")
             }
             .help("All chats")
-            Text(open.title).font(.headline).lineLimit(1)
-            Spacer()
-            Button {
-                state.deleting = open
-            } label: {
-                Image(systemName: "trash")
+        }
+        ToolbarItem(placement: .primaryAction) {
+            Button { state.deleting = open } label: {
+                Label("Delete this chat", systemImage: "trash")
             }
             .help("Delete this chat")
         }
-        .buttonStyle(.borderless)
-        .padding(.horizontal, 20)
+    }
+
+    private var list: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 2) {
+                Text("Ask your meetings").font(.pageTitle).padding(.horizontal, 16)
+                Text("Answers come from your summarized meetings, and show where each thing was said.")
+                    .font(.reading)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 6)
+                    .padding(.bottom, 24)
+                if chats.home.isEmpty { examples }
+                ForEach(chats.home) { chat in
+                    Button { ui.conversation = chat.id } label: { row(chat) }
+                        .buttonStyle(RowButtonStyle())
+                        .contextMenu {
+                            Button("Delete…", role: .destructive) { state.deleting = chat }
+                        }
+                }
+            }
+            .frame(maxWidth: Theme.pageWidth, alignment: .leading)
+            .padding(.horizontal, 24)
+            .padding(.top, 20)
+            .padding(.bottom, Theme.capsuleClearance)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func row(_ chat: Conversation) -> some View {
+        HStack(spacing: 14) {
+            Text(chat.title).font(.rowTitle).lineLimit(1)
+            Spacer()
+            if chat.isAnswering { ProgressView().controlSize(.small) }
+            Text(chat.lastAskedAt.formatted(date: .abbreviated, time: .shortened))
+                .font(.detail)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 16)
         .padding(.vertical, 12)
     }
 
-    @ViewBuilder
-    private var list: some View {
-        if chats.home.isEmpty {
-            EmptyState(symbol: "bubble.left.and.bubble.right", title: "No chats yet",
-                       message: "Ask what was decided, who said what or what is left to do. Answers come from your summarized meetings, and show where each thing was said.")
-                .frame(maxHeight: .infinity)
-        } else {
-            List(chats.home) { chat in
-                Button {
-                    ui.conversation = chat.id
-                } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(chat.title).lineLimit(1)
-                            Text(chat.lastAskedAt.formatted(date: .abbreviated, time: .shortened))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        if chat.isAnswering { ProgressView().controlSize(.small) }
-                    }
-                    .contentShape(Rectangle())
+    private var examples: some View {
+        ExampleQuestions(questions: ["What did I say I would do this week?", "What was decided in my last meeting?",
+                                     "Which meetings talked about the launch date?"]) {
+            ui.followUp.text = $0
+            ui.focusQuestion()
+        }
+        .padding(.horizontal, 16)
+    }
+}
+
+/// Questions to start from. A click writes one in the field and does not ask it: a question
+/// spends the user's plan.
+struct ExampleQuestions: View {
+    let questions: [String]
+    let onPick: (String) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(questions, id: \.self) { question in
+                Button { onPick(question) } label: {
+                    Text(question).font(.reading).padding(.horizontal, 16).padding(.vertical, 12)
                 }
-                .buttonStyle(.plain)
-                .padding(.vertical, 4)
-                .contextMenu {
-                    Button("Delete…", role: .destructive) { state.deleting = chat }
-                }
+                .buttonStyle(RowButtonStyle(fill: Theme.fill))
             }
-            .scrollContentBackground(.hidden)
         }
     }
 }
@@ -241,12 +168,14 @@ struct ConversationView: View {
                                          onAskAgain: isLast ? { chats.askAgain(in: conversation.id) } : nil)
                                 // Tall enough for a new question to go to the top, with
                                 // its answer growing under it instead of moving the text.
-                                .frame(minHeight: isLast ? max(0, geometry.size.height - 44) : nil, alignment: .top)
+                                .frame(minHeight: isLast ? max(0, geometry.size.height - 20 - Theme.capsuleClearance) : nil,
+                                       alignment: .top)
                         }
                     }
-                    .padding(.horizontal, isInMeeting ? 16 : 28)
-                    .padding(.vertical, 22)
-                    .frame(maxWidth: 820)
+                    .frame(maxWidth: Theme.pageWidth)
+                    .padding(.horizontal, isInMeeting ? 20 : 40)
+                    .padding(.top, 20)
+                    .padding(.bottom, Theme.capsuleClearance)
                     .frame(maxWidth: .infinity)
                 }
                 .onAppear { show(conversation.exchanges.last, proxy) }
@@ -275,16 +204,19 @@ struct ExchangeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(exchange.question)
+                .font(.reading)
+                .lineSpacing(3)
+                .foregroundStyle(Theme.onFill)
                 .textSelection(.enabled)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(Theme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+                .fixedSize(horizontal: false, vertical: true)  // or the last one is cut to one line
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Theme.accent, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.leading, isInMeeting ? 24 : 60)
+                .padding(.leading, isInMeeting ? 32 : 90)
             steps
             if !exchange.text.isEmpty {
                 MarkdownView(markdown: exchange.text, citations: exchange.sources.map(\.number))
-                    .lineSpacing(3)
                     .environment(\.openURL, OpenURLAction { url in
                         // Only our own links: the text comes from what people said in
                         // meetings, which must not be able to send the user anywhere.
@@ -302,7 +234,7 @@ struct ExchangeView: View {
             }
             // Not when the meeting could not be read: it may hold the answer.
             if isInMeeting && exchange.outcome == "not_found"
-                && !exchange.sources.contains(where: { $0.state != "searchable" }) { homeChatLink }
+                && !exchange.sources.contains(where: { $0.state != "searchable" }) { askEveryMeeting }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -310,15 +242,15 @@ struct ExchangeView: View {
     @ViewBuilder
     private var steps: some View {
         if exchange.status == .answering && exchange.text.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
                 stepList(exchange.steps)
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
+                HStack(spacing: 9) {
+                    ProgressRing(fraction: nil).frame(width: 18)
                     Text(exchange.steps.isEmpty ? "Thinking…" : "Working on it…")
                 }
             }
-            .font(.callout)
             .foregroundStyle(.secondary)
+            .motion(Motion.swap, value: exchange.steps.count)
         } else if !exchange.steps.isEmpty {
             DisclosureGroup(exchange.steps.count == 1 ? "1 step" : "\(exchange.steps.count) steps") {
                 VStack(alignment: .leading, spacing: 6) { stepList(exchange.steps) }
@@ -332,7 +264,13 @@ struct ExchangeView: View {
 
     private func stepList(_ steps: [String]) -> some View {
         ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
-            Label(step, systemImage: "checkmark").lineLimit(2)
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Theme.success)
+                    .frame(width: 18)
+                Text(step).lineLimit(2)
+            }
         }
     }
 
@@ -344,13 +282,13 @@ struct ExchangeView: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 if exchange.status == .failed {
                     Label(exchange.error ?? "Something went wrong", systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Theme.warning)
                         .textSelection(.enabled)
                 } else {
                     Text("Stopped").foregroundStyle(.secondary)
                 }
                 if let onAskAgain {
-                    Button("Try Again", action: onAskAgain).controlSize(.small)
+                    Button("Try Again", action: onAskAgain).buttonStyle(PillButtonStyle(height: 26))
                 }
             }
             .font(.callout)
@@ -358,22 +296,21 @@ struct ExchangeView: View {
     }
 
     /// The answer may be in another meeting, which this chat never reads.
-    private var homeChatLink: some View {
-        Button {
-            ui.takeToHomeChat(exchange.question, isRecording: store.recordingFolder != nil)
-        } label: {
-            Label("Ask all your meetings", systemImage: "arrow.right")
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(Theme.accent)
-        .font(.callout)
-        .help("Opens the home chat with this question, for you to send")
+    private var askEveryMeeting: some View {
+        Button("Ask all your meetings") { ui.takeToAsk(exchange.question) }
+            .buttonStyle(PillButtonStyle())
+            .help("Opens Ask with this question, for you to send")
     }
 
     // MARK: - Sources
 
     private func meeting(_ source: ChatSource) -> Meeting? {
-        store.meetings.first { $0.folder.lastPathComponent == source.meetingId }
+        if let meeting = store.meetings.first(where: { $0.folder.lastPathComponent == source.meetingId }) { return meeting }
+        // Cited while it was recording: Stop then put the title in the folder's name, after
+        // the "2026-11-05 14h00" it starts with.
+        guard source.meetingId.wholeMatch(of: #/\d{4}-\d\d-\d\d \d\dh\d\d Meeting( \d+)?/#) != nil else { return nil }
+        let sameMinute = store.meetings.filter { $0.folder.lastPathComponent.hasPrefix(source.meetingId.prefix(16)) }
+        return sameMinute.count == 1 ? sameMinute[0] : nil
     }
 
     private func open(_ source: ChatSource) {
@@ -381,49 +318,51 @@ struct ExchangeView: View {
     }
 
     private var sources: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Sources").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 10, alignment: .top)], alignment: .leading, spacing: 10) {
             ForEach(exchange.sources) { source in
                 let meeting = meeting(source)
-                Button {
-                    open(source)
-                } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("\(source.number)")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(Theme.accent)
-                            .frame(minWidth: 18)
-                            .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 5))
-                        if isInMeeting {
-                            // Every source is this meeting.
-                            let place = Self.place(source)
-                            Text(place.isEmpty ? "This meeting" : place).lineLimit(1).layoutPriority(1)
-                            Text(source.text.prefix(120).replacing("\n", with: " ")).foregroundStyle(.secondary).lineLimit(1)
-                        } else {
-                            Text(meeting?.title ?? source.title).lineLimit(1)
-                            Text(Self.detail(source, meeting)).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(meeting == nil)
-                .help(meeting == nil ? "This meeting was deleted" : String(source.text.prefix(400)))
+                Button { open(source) } label: { card(source, meeting) }
+                    .buttonStyle(RowButtonStyle(fill: Theme.fill))
+                    .disabled(meeting == nil)
+                    .help(meeting == nil ? "This meeting was deleted" : String(source.text.prefix(400)))
             }
         }
-        .font(.callout)
     }
 
-    /// "9 Oct · 00:12:40 · Note"
-    private static func detail(_ source: ChatSource, _ meeting: Meeting?) -> String {
-        let date = meeting?.startedAt?.formatted(.dateTime.day().month(.abbreviated))
-        return [date, place(source)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    private func card(_ source: ChatSource, _ meeting: Meeting?) -> some View {
+        // In a meeting's chat every source is that meeting, so its place is the title.
+        let place = Self.place(source)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Text("\(source.number)")
+                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(Theme.accent)
+                    .frame(minWidth: 20, minHeight: 20)
+                    .background(Theme.selection, in: Capsule())
+                Text(isInMeeting ? (place.isEmpty ? "This meeting" : place) : meeting?.title ?? source.title)
+                    .fontWeight(.semibold)
+                    .lineLimit(1)
+            }
+            Text(source.text)
+                .foregroundStyle(.secondary)
+                .lineLimit(3)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if !isInMeeting {
+                let date = meeting?.startedAt?.formatted(.dateTime.day().month(.abbreviated))
+                Text([date, place].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(.detail)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .padding(12)
     }
 
-    /// "00:12:40 · Note"
+    /// "12:40 · Note"
     private static func place(_ source: ChatSource) -> String {
         var parts: [String] = []
-        if let ms = source.startMs { parts.append(formatElapsed(Double(ms) / 1000)) }
+        if let ms = source.startMs { parts.append(shortTime(formatElapsed(Double(ms) / 1000))) }
         switch source.kind {
         case "note": parts.append("Note")
         case "summary": parts.append("Summary")
@@ -481,25 +420,23 @@ private struct NoIndex: View {
                 JobProgress(label: job)
             } else {
                 if let failure {
-                    Text(failure).font(.caption).foregroundStyle(.orange).textSelection(.enabled)
+                    Text(failure).font(.caption).foregroundStyle(Theme.warning).textSelection(.enabled)
                 }
                 HStack(spacing: 10) {
                     if let meeting, !isReady || failure != nil {
-                        Button("Prepare for Questions") { store.enrich(meeting) }
+                        Button("Prepare for Questions") { store.enrich(meeting) }.buttonStyle(PillButtonStyle())
                     }
                     if let onAskAgain {
                         if isReady {
-                            Button("Ask Again", action: onAskAgain).buttonStyle(.borderedProminent)
+                            Button("Ask Again", action: onAskAgain).buttonStyle(PillButtonStyle(kind: .primary))
                         } else {
-                            Button("Try Again", action: onAskAgain)
+                            Button("Try Again", action: onAskAgain).buttonStyle(PillButtonStyle())
                         }
                     }
                 }
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+        .notice()
     }
 }
 
@@ -526,7 +463,7 @@ private struct UnreadMeeting: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(meeting.title).lineLimit(1)
                 if let failure = store.failures[meeting.id] {
-                    Text(failure).font(.caption).foregroundStyle(.orange).textSelection(.enabled)
+                    Text(failure).font(.caption).foregroundStyle(Theme.warning).textSelection(.enabled)
                 }
             }
             if !isInMeeting { Spacer() }
@@ -538,10 +475,10 @@ private struct UnreadMeeting: View {
                 // Asking again is offered in each case: a failure may have been in finding
                 // the meeting's type only, which leaves it searchable.
                 if !isReady || store.failures[meeting.id] != nil {
-                    Button("Prepare for Questions") { store.enrich(meeting) }
+                    Button("Prepare for Questions") { store.enrich(meeting) }.buttonStyle(PillButtonStyle())
                 }
                 if let onAskAgain {
-                    Button("Ask Again", action: onAskAgain).buttonStyle(.borderedProminent)
+                    Button("Ask Again", action: onAskAgain).buttonStyle(PillButtonStyle(kind: .primary))
                 } else {
                     Text("Summarized").foregroundStyle(.secondary)
                 }
@@ -551,32 +488,30 @@ private struct UnreadMeeting: View {
                 } label: {
                     Label("Summarize", systemImage: "sparkles")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PillButtonStyle(kind: .primary))
             } else if meeting.hasAudio {
                 Button("Transcribe & Summarize") { store.transcribe(meeting, thenSummarize: true) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(PillButtonStyle(kind: .primary))
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+        .notice()
     }
 }
 
-/// Under the question field: what keeps search from being right, and what to do about it.
+/// On Home: what keeps search from being right, and what to do about it.
 struct SearchStatus: View {
     @EnvironmentObject private var store: MeetingStore
     @EnvironmentObject private var search: SearchUpdater
     @ObservedObject var ui: ViewState
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: 10) {
             updateFailure
             outdated
             if let step = search.preparing {
                 HStack(spacing: 10) {
                     JobProgress(label: step)
-                    Button("Cancel") { search.cancelPrepare() }.controlSize(.small)
+                    Button("Cancel") { search.cancelPrepare() }.buttonStyle(PillButtonStyle(height: 26))
                 }
             } else {
                 offer
@@ -603,13 +538,11 @@ struct SearchStatus: View {
                 }
             }
             .font(.callout)
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+            .notice()
         }
     }
 
-    /// So that they don't push the record button away.
+    /// So that they don't push the meetings away.
     private static let outdatedShown = 3
 
     private func outdatedRow(_ meeting: Meeting) -> some View {
@@ -623,14 +556,14 @@ struct SearchStatus: View {
                 .buttonStyle(.plain)
                 .help("Open this meeting")
                 if let failure = store.failures[meeting.id] {
-                    Text(failure).font(.caption).foregroundStyle(.orange).lineLimit(2).textSelection(.enabled)
+                    Text(failure).font(.caption).foregroundStyle(Theme.warning).lineLimit(2).textSelection(.enabled)
                 }
             }
             Spacer()
             if let job = store.jobs[meeting.id] {
                 JobProgress(label: job)
             } else {
-                Button("Summarize Again") { store.summarize(meeting) }.controlSize(.small)
+                Button("Summarize Again") { store.summarize(meeting) }.buttonStyle(PillButtonStyle(height: 26))
             }
         }
     }
@@ -643,10 +576,10 @@ struct SearchStatus: View {
         let isSearchable = FileManager.default.fileExists(atPath: SearchUpdater.index.path)
         let waiting = isSearchable ? untyped : ready.count
         if waiting > 0 {
-            VStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 10) {
                     Text("\(Self.count(waiting, "summarized meeting")) \(waiting == 1 ? "is" : "are") not ready for questions")
-                    Button("Prepare for Questions") { search.prepare() }.controlSize(.small)
+                    Button("Prepare for Questions") { search.prepare() }.buttonStyle(PillButtonStyle(height: 26))
                 }
                 .font(.callout)
                 if untyped > 0 {
@@ -658,12 +591,12 @@ struct SearchStatus: View {
                 if let failure = search.prepareFailure {
                     Text("Prepare for Questions failed: \(failure)")
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Theme.warning)
                         .lineLimit(3)
                         .textSelection(.enabled)
                 }
             }
-            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -677,10 +610,10 @@ struct SearchStatus: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Label("Search is out of date, so answers may miss your last changes: \(failure)",
                       systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Theme.warning)
                     .lineLimit(3)
                     .textSelection(.enabled)
-                Button("Try Again") { search.update() }.controlSize(.small)
+                Button("Try Again") { search.update() }.buttonStyle(PillButtonStyle(height: 26))
             }
             .font(.callout)
         }

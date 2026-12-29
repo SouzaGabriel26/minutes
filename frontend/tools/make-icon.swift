@@ -11,10 +11,26 @@ import AppKit
 let canvas: CGFloat = 1024
 let tile = CGRect(x: 100, y: 100, width: 824, height: 824)
 let cornerRadius: CGFloat = 185
-let top = NSColor(srgbRed: 0.27, green: 0.52, blue: 0.98, alpha: 1)     // blue
-let bottom = NSColor(srgbRed: 0.53, green: 0.33, blue: 0.93, alpha: 1)  // violet
-// Bar heights of the waveform, as fractions of the tile.
-let bars: [CGFloat] = [0.16, 0.30, 0.52, 0.38, 0.62, 0.44, 0.26, 0.14]
+func color(_ hex: UInt32) -> CGColor {
+    NSColor(srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
+            blue: CGFloat(hex & 0xFF) / 255, alpha: 1).cgColor
+}
+
+/// One arch of the "m": up from the foot, over the shoulder and down. y grows upwards.
+func arch(from left: CGFloat, in context: CGContext) {
+    context.move(to: CGPoint(x: left, y: footY))
+    context.addLine(to: CGPoint(x: left, y: shoulderY))
+    context.addArc(center: CGPoint(x: left + archWidth / 2, y: shoulderY), radius: archWidth / 2,
+                   startAngle: .pi, endAngle: 0, clockwise: true)
+    context.addLine(to: CGPoint(x: left + archWidth, y: footY))
+}
+
+// The mark: two arches that share a leg, one per side of the conversation (blue for you,
+// orange for them, as in the app). BrandMark.swift draws the same one for the menu bar.
+let archWidth: CGFloat = 200
+let stroke: CGFloat = 120
+let shoulderY: CGFloat = 567
+let footY: CGFloat = 357
 
 func drawIcon(in context: CGContext) {
     let path = CGPath(roundedRect: tile, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
@@ -23,7 +39,7 @@ func drawIcon(in context: CGContext) {
     context.setShadow(offset: CGSize(width: 0, height: -12), blur: 28,
                       color: NSColor.black.withAlphaComponent(0.3).cgColor)
     context.addPath(path)
-    context.setFillColor(bottom.cgColor)
+    context.setFillColor(color(0xF4F7FB))
     context.fillPath()
     context.restoreGState()
 
@@ -31,22 +47,24 @@ func drawIcon(in context: CGContext) {
     context.addPath(path)
     context.clip()
     let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
-                              colors: [top.cgColor, bottom.cgColor] as CFArray, locations: [0, 1])!
-    context.drawLinearGradient(gradient, start: CGPoint(x: tile.minX, y: tile.maxY),
-                               end: CGPoint(x: tile.maxX, y: tile.minY), options: [])
+                              colors: [color(0xFFFFFF), color(0xE6EDF6)] as CFArray, locations: [0, 1])!
+    context.drawLinearGradient(gradient, start: CGPoint(x: tile.midX, y: tile.maxY),
+                               end: CGPoint(x: tile.midX, y: tile.minY), options: [])
 
-    let barWidth: CGFloat = 52
-    let gap: CGFloat = 30
-    let total = CGFloat(bars.count) * barWidth + CGFloat(bars.count - 1) * gap
-    var x = tile.midX - total / 2
-    context.setFillColor(NSColor.white.cgColor)
-    for fraction in bars {
-        let height = tile.height * fraction
-        let bar = CGRect(x: x, y: tile.midY - height / 2, width: barWidth, height: height)
-        context.addPath(CGPath(roundedRect: bar, cornerWidth: barWidth / 2, cornerHeight: barWidth / 2, transform: nil))
-        x += barWidth + gap
-    }
-    context.fillPath()
+    context.setLineWidth(stroke)
+    context.setLineCap(.round)
+    let left = tile.midX - archWidth
+    arch(from: left, in: context)
+    context.setStrokeColor(color(0x1769E0))
+    context.strokePath()
+    arch(from: left + archWidth, in: context)
+    context.setStrokeColor(color(0xFF7A1F))
+    context.strokePath()
+    // The leg both share.
+    context.move(to: CGPoint(x: tile.midX, y: footY))
+    context.addLine(to: CGPoint(x: tile.midX, y: shoulderY))
+    context.setStrokeColor(color(0x5A2F63))
+    context.strokePath()
     context.restoreGState()
 }
 
