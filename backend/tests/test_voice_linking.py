@@ -60,6 +60,37 @@ def test_the_cap_merges_one_file_s_speakers_only_as_a_last_resort() -> None:
     assert link_voices(items, max_voices=2) == [0, 1, 1]
 
 
+def test_different_people_stay_apart_when_the_list_misses_one() -> None:
+    # Three people, two of them on the list: the third joined after it was written.
+    items = [
+        LocalSpeaker("a", unit(1, 0, 0), 60),
+        LocalSpeaker("a", unit(0, 1, 0), 60),
+        LocalSpeaker("b", unit(1, 0.1, 0), 60),
+        LocalSpeaker("b", unit(0, 1, 0.1), 60),
+        LocalSpeaker("b", unit(0.1, 0, 1), 60),
+    ]
+    log: list[str] = []
+    assert link_voices(items, 2, log.append) == [0, 1, 0, 1, 2]
+    assert log == ["Kept 3 voices for 2 remote attendees: they sound like different people"]
+
+
+def test_a_split_voice_is_joined_even_when_the_list_misses_one() -> None:
+    items = [
+        LocalSpeaker("a", unit(1, 0, 0), 60),
+        LocalSpeaker("a", unit(1, 1.5, 0), 30),  # a piece of the first (0.55)
+        LocalSpeaker("a", unit(0, 0, 1), 60),
+    ]
+    log: list[str] = []
+    assert link_voices(items, 1, log.append) == [0, 0, 1]
+    assert log[0] == "More voices than attendees: merged two, in one file (similarity 0.55)"
+
+
+def test_a_brief_sound_is_no_extra_voice() -> None:
+    items = [LocalSpeaker("a", unit(1, 0), 60), LocalSpeaker("a", unit(0, 1), 5)]
+    assert link_voices(items, max_voices=1) == [0, 0]
+    assert link_voices(items) == [0, 1]
+
+
 def test_fewer_voices_than_attendees_are_left_alone() -> None:
     items = [LocalSpeaker("a", unit(1, 0), 10), LocalSpeaker("b", unit(0, 1), 10)]
     assert link_voices(items, max_voices=4) == [0, 1]
