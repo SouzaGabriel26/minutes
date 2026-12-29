@@ -27,13 +27,16 @@ from minutes.adapters.local_folder import write_atomically
 
 HUB = "https://huggingface.co"
 LISTINGS = Path.home() / "Library" / "Caches" / "Minutes" / "hub-listings"
-FETCH_TIMEOUT_S = 10.0
+FETCH_TIMEOUT_S = 5.0  # for each address and each read, so a silent network takes a few of these
 
 
 def hub_endpoint() -> str:
     """Where the models really come from: the Hub, or the mirror set in HF_ENDPOINT."""
     endpoint = os.environ.get("HF_ENDPOINT", "").strip().rstrip("/")
-    url = urlparse(endpoint)
+    try:
+        url = urlparse(endpoint)
+    except ValueError:
+        return HUB
     # Anything else is ignored, as `speech` does.
     return endpoint if url.scheme in ("http", "https") and url.hostname else HUB
 
@@ -136,6 +139,7 @@ def _save(file: Path, body: bytes) -> None:
 
 def _read(file: Path) -> bytes | None:
     try:
-        return file.read_bytes()
+        body = file.read_bytes()
     except OSError:
         return None
+    return body if _is_listing(body) else None  # a crash can leave half a file

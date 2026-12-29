@@ -37,9 +37,19 @@ EMBED = ["embed-speaker", "--engine", "mlx", "--json"]
 # A 5-minute file diarizes in ~20 s; offline, speech gives up after ~2 min of retries.
 TIMEOUT_S = 300
 REACH_TIMEOUT_S = 3.0
-# How speech says it could not get a model (its DownloadError): refused, offline, stalled.
-NO_MODELS = ("failed to download", "network unavailable", "download stalled")
-# Community-1's cap on the speakers of one file. Older speech builds lack the flag.
+# How speech says it could not get or load a model: it prints its error cases as Swift
+# writes them, for example `Error: networkUnavailable(modelId: "...", ...)`.
+NO_MODELS = (
+    "failedToDownload(",
+    "networkUnavailable(",
+    "stalled(",
+    "checksumMismatch(",
+    "invalidRemoteFileName(",
+    "invalidBundle(",
+    "modelLoadFailed(",
+    "noWeightsFound(",
+    "weightLoadingFailed(",
+)
 
 
 def hub_reachable(timeout_s: float = REACH_TIMEOUT_S) -> bool:
@@ -105,10 +115,12 @@ class SpeechCLI:
         except subprocess.TimeoutExpired:
             raise VoiceEngineUnavailableError(f"no answer after {self._timeout_s:g} s") from None
         if done.returncode != 0:
-            # The error is on stderr; stdout has the progress lines, "Downloading..." included.
-            detail = done.stderr.strip() or done.stdout.strip() or f"exit {done.returncode}"
-            reason = detail.splitlines()[-1]
-            if any(words in detail.lower() for words in NO_MODELS):
+            # speech prints its error on stdout, after the progress lines; a crash or a
+            # wrong option is on stderr.
+            lines = (done.stdout + "\n" + done.stderr).strip().splitlines()
+            errors = [line for line in lines if line.startswith("Error: ")]
+            reason = (errors or lines or [f"exit {done.returncode}"])[-1]
+            if any(case in reason for case in NO_MODELS):
                 # Every other file would fail the same way.
                 raise VoiceEngineUnavailableError(f"it could not get its models: {reason}")
             raise ValueError(reason)

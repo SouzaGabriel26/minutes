@@ -13,7 +13,7 @@ from minutes.adapters.hub_mirror import HubMirror
 from minutes.adapters.local_folder import LocalFolderRepository
 from minutes.adapters.speech_cli import SpeechCLI
 from minutes.domain.transcript import VoiceTurn
-from minutes.ports.voice_engine import VoiceEngine
+from minutes.ports.voice_engine import VoiceEngine, VoiceEngineUnavailableError
 from minutes.voices.stage import separate_voices
 
 RATE = 16_000
@@ -82,9 +82,13 @@ class FakeSpeech:
         stem = wav.stem if cmd[4] == "diarize" else wav.stem.rsplit(".", 1)[0]
         failure = self.fail.get(stem)
         if failure == "download":
-            return subprocess.CompletedProcess(cmd, 1, "Downloading... 0%", f"Error: {NO_MODEL}")
+            return subprocess.CompletedProcess(
+                cmd, 1, f"Downloading... 0%\nError: {NO_MODEL}\n", NOISE
+            )
         if failure == "error":
-            return subprocess.CompletedProcess(cmd, 1, "Downloading... 100%", "Error: bad audio")
+            return subprocess.CompletedProcess(
+                cmd, 1, "Downloading... 100%\nError: bad audio\n", NOISE
+            )
         if cmd[4] == "diarize":
             segments = [{"start": a, "end": b, "speaker": s} for a, b, s in DIARIZATION[stem]]
             data: dict[str, Any] = {"segments": segments, "numSpeakers": 2}
@@ -100,7 +104,8 @@ class FakeSpeech:
         return subprocess.CompletedProcess(cmd, 0, "Loading model...\n" + json.dumps(data), "")
 
 
-NO_MODEL = "Failed to download: a/model after 5 attempts: tree listing HTTP 429"
+NO_MODEL = 'failedToDownload("a/model after 5 attempts (target: /x): tree listing HTTP 429")'
+NOISE = "objc[1]: a warning of the system"
 NOTHING_SAVED = HubMirror(Path("/nonexistent"))
 
 
@@ -269,3 +274,32 @@ def test_the_network_check_goes_to_the_proxy_when_there_is_one(
     monkeypatch.setenv("HTTPS_PROXY", "http://proxy.local:3128")
     assert speech_cli.hub_reachable()
     assert tried == [("huggingface.co", 443), ("proxy.local", 3128)]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        NO_MODEL,
+        'networkUnavailable(modelId: "a/model", detail: "Could not connect to the server.")',
+        'stalled(modelId: "a/model", seconds: 300)',
+        'checksumMismatch(file: "a.bin", expected: "1", actual: "2")',
+        'invalidBundle("missing PLDA weights")',
+    ],
+)
+def test_a_model_speech_cannot_get_stops_everything(error: str) -> None:
+    def fail(cmd: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(cmd, 1, f"Downloading... 0%\nError: {error}\n", NOISE)
+
+    engine = SpeechCLI("/bin/speech", fail, reachable=lambda: True, hub=NOTHING_SAVED)
+    # Not a ValueError: the file would be cached without its voices.
+    with pytest.raises(VoiceEngineUnavailableError, match="could not get its models"):
+        engine.embed(Path("a.wav"))
+
+
+def test_a_crash_gives_the_reason_on_stderr() -> None:
+    def crash(cmd: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(cmd, 1, "Loading audio: a.wav\n", "Fatal error: x\n")
+
+    engine = SpeechCLI("/bin/speech", crash, reachable=lambda: True, hub=NOTHING_SAVED)
+    with pytest.raises(ValueError, match="Fatal error: x"):
+        engine.embed(Path("a.wav"))

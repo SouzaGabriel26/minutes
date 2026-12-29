@@ -96,6 +96,15 @@ def test_offline_is_answered_from_the_last_run(hub: FakeHub, tmp_path: Path) -> 
     assert get(mirror, LISTING) == FILES
 
 
+def test_a_damaged_copy_is_not_used(hub: FakeHub, tmp_path: Path) -> None:
+    get(HubMirror(tmp_path), LISTING)
+    (saved,) = tmp_path.glob("*.json")
+    saved.write_bytes(FILES[:10])
+    hub.status = 429
+    with pytest.raises(urllib.error.HTTPError):
+        get(HubMirror(tmp_path), LISTING)
+
+
 def test_with_no_copy_speech_gets_the_hub_s_own_answer(hub: FakeHub, tmp_path: Path) -> None:
     hub.status = 429
     with pytest.raises(urllib.error.HTTPError) as error:
@@ -146,7 +155,7 @@ def test_speech_talks_to_the_mirror_and_starts_offline_with_a_copy(
     assert os.environ["HF_ENDPOINT"] == hub.url + "/"  # only speech's is changed
 
 
-@pytest.mark.parametrize("value", ["", " ", "hf-mirror.com", "https://"])
+@pytest.mark.parametrize("value", ["", " ", "hf-mirror.com", "https://", "http://[x"])
 def test_an_endpoint_speech_would_ignore_is_ignored(
     monkeypatch: pytest.MonkeyPatch, value: str
 ) -> None:
