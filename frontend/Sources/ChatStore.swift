@@ -15,6 +15,8 @@ final class ChatStore: ObservableObject {
     private let server = ChatServer()
     /// By exchange.
     private var answers: [UUID: Task<Void, Never>] = [:]
+    /// Text that came and is not on the screen yet, by exchange.
+    private var unshown: [UUID: String] = [:]
     /// By conversation.
     private var usageReads: [UUID: Task<Void, Never>] = [:]
     private static let folder = MeetingStore.rootFolder.appendingPathComponent(".chats", isDirectory: true)
@@ -137,7 +139,7 @@ final class ChatStore: ObservableObject {
     private func receive(_ event: ChatEvent, for exchange: UUID) {
         switch event {
         case .step(let label): update(exchange) { $0.steps.append(label) }
-        case .text(let text): update(exchange) { $0.text += text }
+        case .text(let text): add(text, to: exchange)
         case .answer(let outcome, let text, let sources):
             finish(exchange) {
                 $0.status = .done
@@ -154,6 +156,26 @@ final class ChatStore: ObservableObject {
         }
     }
 
+    /// The text can come in many small pieces, and each change draws the whole answer again.
+    /// Drawing after every piece can take longer than the answer takes to come, so they are
+    /// joined and shown at most 10 times a second.
+    private func add(_ text: String, to exchange: UUID) {
+        if let waiting = unshown[exchange] {
+            unshown[exchange] = waiting + text
+            return
+        }
+        unshown[exchange] = text
+        Task {
+            try? await Task.sleep(for: .milliseconds(100))
+            show(exchange)
+        }
+    }
+
+    private func show(_ exchange: UUID) {
+        guard let text = unshown.removeValue(forKey: exchange) else { return }
+        update(exchange) { $0.text += text }
+    }
+
     /// Only while it is being answered, so nothing that comes after Stop changes it.
     private func update(_ exchange: UUID, _ change: (inout Exchange) -> Void) {
         for c in conversations.indices {
@@ -165,6 +187,8 @@ final class ChatStore: ObservableObject {
     }
 
     private func finish(_ exchange: UUID, _ change: (inout Exchange) -> Void) {
+        // A stopped or cut answer keeps all that came.
+        show(exchange)
         update(exchange) {
             change(&$0)
             // The sources come with the last line, so in a cut answer the `[n]` name nothing.

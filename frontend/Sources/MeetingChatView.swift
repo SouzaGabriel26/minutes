@@ -14,7 +14,7 @@ struct MeetingChatView: View {
     @StateObject private var state = MeetingChatState()
     let meeting: Meeting
     let ui: ViewState
-    /// Over the whole page, which can't show its job then.
+    /// Over the whole page, which can't show its job or its failure then.
     let isCovering: Bool
     let onClose: () -> Void
 
@@ -39,6 +39,15 @@ struct MeetingChatView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 12)
+            }
+            if isCovering, let failure = store.failures[meeting.id] {
+                Label(failure, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(Theme.warning)
+                    .lineLimit(3)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 12)
             }
             if let conversation {
                 ConversationView(conversation: conversation, ui: ui)

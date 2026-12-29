@@ -6,7 +6,8 @@ A lightweight, local meeting recorder for macOS, inspired by Granola
 It records your meeting in two channels and lets you take timestamped notes
 while you talk. When you're ready, it transcribes everything **on your
 Mac**. When you ask for it, Claude writes a summary that focuses on the
-topics you noted.
+topics you noted. After that, you can [ask questions about your meetings](#6-ask-your-meetings), and
+the answers cite the meeting and the moment they come from.
 
 Requires macOS 14.4+ on Apple Silicon.
 
@@ -249,7 +250,7 @@ through the meeting-folder repository, writes `summary.json` and `summary.md` at
 logs each call's model, tokens, cost and latency, and how many quotes were found, to `process.log`.
 
 **Ready for questions.** With the summary saved, the same job makes the meeting searchable
-(see [Ask your meetings](#6-ask-your-meetings-phase-5-in-progress)):
+(see [Ask your meetings](#6-ask-your-meetings)):
 
 1. A small Claude call reads the title, the attendees and the summary and says what type of meeting it was ("planning", "1:1"). It
    sees the types your other meetings have and reuses one, or makes a new one when none fits. The type
@@ -439,7 +440,7 @@ The health line at the bottom of the sidebar warns about conditions that make a 
 | Bluetooth | The headset is in 16 kHz call mode (lower transcript quality) |
 | While recording | No computer audio for 90 s, the mic is silent, or system audio is recording at the wrong speed |
 
-### 6. Ask your meetings (Phase 5, in progress)
+### 6. Ask your meetings
 
 Questions are asked in the app, or from the terminal. Only summarized meetings can be
 searched; **Summarize** also adds the meeting to the search index.
@@ -574,7 +575,7 @@ meetings with the start of each summary. The system health line and the Settings
 the sidebar.
 
 At the bottom of every page floats the **capsule**, the app's main control. It records and takes your
-questions; during a recording it stops it and takes notes (in **Ask**, questions); and on a meeting being transcribed or
+questions; during a recording it stops it and takes notes (where a chat is open, questions); and on a meeting being transcribed or
 summarized it shows the step and cancels it.
 
 1. Press **Record** in the capsule (⌘↩). The recording page opens: give the meeting a title, say who takes part
@@ -595,7 +596,7 @@ summarized it shows the step and cancels it.
    merges types.
 
 To ask about your meetings, type in the capsule. On a meeting's page it asks only that meeting
-([Ask your meetings](#6-ask-your-meetings-phase-5-in-progress)).
+([Ask your meetings](#6-ask-your-meetings)).
 
 The window behaves like any other window. Use the pin button in the toolbar to keep it above other
 apps during a call. The setting is remembered. The gear at the bottom of the sidebar opens Settings
@@ -678,7 +679,7 @@ The result is in `fixtures/rendered/run/<variant>/daily-en/` (`transcript.md`, `
 gates on.
 
 **Search the synthetic library.** `fixtures/library/meetings/` holds 17 connected meetings. Index a
-copy and search it (see [Ask your meetings](#6-ask-your-meetings-phase-5-in-progress)):
+copy and search it (see [Ask your meetings](#6-ask-your-meetings)):
 
 ```bash
 cp -R fixtures/library/meetings /tmp/library
@@ -886,10 +887,13 @@ This section is general information, not legal advice.
                                                           summary ─► LLMProvider (claude -p)
                                                           meeting type, search index
  SearchUpdater ── after a change ────────────────────►  minutes index | prepare <recordings>
+ ChatServer ── a question, over local HTTP ──────────►  minutes serve <recordings>
+             ◄─ steps, answer and sources ──────────     agent ─► search index, LLMProvider
  Sidebar, tabs ◄── reads ── recordings/<meeting>/ ◄─── MeetingRepository (the meeting folder)
 
  Every external tool sits behind a port (backend/src/minutes/ports/) with one adapter
- (adapters/): whisper.cpp, speech, speexdsp, ffmpeg, claude -p, macOS say, the meeting folder.
+ (adapters/): whisper.cpp, speech, speexdsp, ffmpeg, claude -p, llama-server, macOS say, the
+ meeting folder.
  Fixtures and evals (minutes run, minutes eval) drive the same pipeline through those ports.
 ```
 
@@ -927,7 +931,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/` | Python 3.12 backend package (`uv`, Typer `minutes` CLI, `pytest`, `ruff`); `domain/` types and `formats/` codecs for today's meeting files, `ports/` interfaces and their `adapters/` (meeting folders, `claude -p`, macOS `say`) |
 | `backend/src/minutes/fixtures/`, `fixtures/meetings/*/script.json`, `fixtures/library/` | Synthetic meeting scripts with ground-truth decisions and action items (`minutes fixtures generate`, `minutes fixtures check`), rendered to audio by `minutes fixtures render` into the gitignored `fixtures/rendered/`; the question dataset for Phase 5's evals, a text-only library of 17 connected meetings with 48 questions, their answers and the passages that hold them (`library.py`, format in [docs/contracts.md](docs/contracts.md#question-dataset), also validated by `minutes fixtures check`); `ports/llm.py` and `adapters/claude_cli.py` are the LLM interface and its `claude -p` implementation (every call logged with its purpose, model, tokens, cost and latency), `ports/speech.py` and `adapters/macos_say.py` the text-to-speech interface and its macOS `say` implementation |
 | `backend/src/minutes/summary/`, `scripts/summary-prompt.md` | `minutes summarize <folder>`: the summary job the app runs, through the meeting-folder repository and `LLMProvider`, with its prompt: one structured call (`summarizer.py`, schema in `formats/summary_json.py`), the quote check (`evidence.py`) and the Markdown rendering (`render.py`) |
-| `backend/src/minutes/rag/` | Search and questions over meetings (Phase 5, in progress): a meeting split into chunks of speech, notes, summary topics and action items, each with its metadata (`chunking.py`, `domain/chunk.py`); the meeting's type (`meeting_type.py`) and `minutes enrich` (`enrich_cli.py`), which `minutes summarize` ends with, and `minutes prepare`, which does it for every meeting; `minutes index` (`indexing.py`) and `minutes search` (`search.py`, `domain/search.py`), both in `cli.py`; `ports/embedder.py` and `adapters/llama_server.py` run the local embedding model, `ports/search_index.py` and `adapters/sqlite_index.py` are the index file; `minutes ask` (`chat_cli.py`): the LangGraph agent (`agent.py`), its prompts (`prompts.py`), its read-only tools and their scope (`tools.py`), the citation check (`citations.py`) and the wiring (`chat.py`), with `domain/chat.py` and `formats/agent_json.py`; the saved conversations (`conversations.py`, `domain/conversation.py`, `formats/conversation_json.py`, `ports/conversations.py`, `adapters/chats_folder.py`) and what the model reads of a long one (`memory.py`) |
+| `backend/src/minutes/rag/` | Search and questions over meetings: a meeting split into chunks of speech, notes, summary topics and action items, each with its metadata (`chunking.py`, `domain/chunk.py`); the meeting's type (`meeting_type.py`) and `minutes enrich` (`enrich_cli.py`), which `minutes summarize` ends with, and `minutes prepare`, which does it for every meeting; `minutes index` (`indexing.py`) and `minutes search` (`search.py`, `domain/search.py`), both in `cli.py`; `ports/embedder.py` and `adapters/llama_server.py` run the local embedding model, `ports/search_index.py` and `adapters/sqlite_index.py` are the index file; `minutes ask` (`chat_cli.py`): the LangGraph agent (`agent.py`), its prompts (`prompts.py`), its read-only tools and their scope (`tools.py`), the citation check (`citations.py`) and the wiring (`chat.py`), with `domain/chat.py` and `formats/agent_json.py`; the saved conversations (`conversations.py`, `domain/conversation.py`, `formats/conversation_json.py`, `ports/conversations.py`, `adapters/chats_folder.py`) and what the model reads of a long one (`memory.py`) |
 | `backend/src/minutes/api.py` | `minutes serve`: the same agent over a local HTTP stream, for the app, in conversations it saves (`formats/chat_json.py` is what goes over it) |
 | `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: transcription, summary, search and the chat's answers, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread; `minutes eval retrieval`: search scored on the question dataset, with no LLM call (`retrieval.py`, `retrieval_cli.py`, `retrieval_json.py`); `minutes eval answers`: the real chat asked the question dataset (`answers_run.py`), judged (`answer_judge.py`) and scored (`answers.py`, `answers_cli.py`, `answers_json.py`); `minutes eval memory`: questions about the start of a long conversation (`memory.py`), without a baseline. Each of the others has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
