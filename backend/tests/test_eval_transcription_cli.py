@@ -130,6 +130,19 @@ def test_save_refuses_an_ablation(repo: Path) -> None:
     assert not (repo / "baseline.json").exists()
 
 
+def test_a_wrong_attendee_list_is_reported_without_failing(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert invoke(repo, "--runs", "1", "--save").exit_code == 0
+    monkeypatch.setattr(eval_cli, "_transcriber", lambda *_: FakeTranscriber(PERFECT[:2]))
+    result = invoke(repo, "--runs", "1", "--attendees", "one-short")
+    assert result.exit_code == 0, result.output
+    work = repo / "rendered" / "eval"
+    report = decode_report((work / "transcription-attendees-one-short.json").read_text("utf-8"))
+    assert report.transcriber == "minutes transcribe attendees one-short"
+    assert invoke(repo, "--attendees", "none", "--save").exit_code == 2
+
+
 @pytest.mark.parametrize(("without", "checked"), [([], True), (["voice-check"], False)])
 def test_the_voice_check_can_be_turned_off(without: list[str], checked: bool) -> None:
     pipeline = eval_cli._transcriber([eval_cli.Stage(s) for s in without])
