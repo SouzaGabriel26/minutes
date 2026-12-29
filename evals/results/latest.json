@@ -1,18 +1,22 @@
 {
   "schema_version": 2,
-  "recorded_at": "2026-12-22T16:01:21Z",
-  "commit": "d3462162f0eee5b1e0d26d4fd11d869e5f42d47e",
+  "recorded_at": "2026-12-29T15:07:55Z",
+  "commit": "4405a934f66d009d7d0deba347f09f039ca5b580",
   "fingerprints": {
-    "transcription": "c6d212b5090fba4ca309c81f413f6ae0377d33f5ec6a496d52c6962859d55742",
-    "summary": "ac5a8093636f2e598de0ac7c34887ef09b4ea3400068fda53b276f265505c6e7"
+    "transcription": "c33fcb71320aefe3680611ad8e5013e785973799ba947b40bf0b299f5ac1e344",
+    "summary": "2fee232e8fecc3996f3427b715cf2afd29da69ded0f8abba6de3e19fb762aa81",
+    "retrieval": "ae1f577f69847dc6f802b2fb0463a5ed954a3beba18d4566e381fecaa7e9aac6",
+    "answers": "330b620816d9b981d3d21066cf3770e094f71536190ea3abba3c13ce2a8d4a83"
   },
   "passed": {
     "transcription": true,
-    "summary": true
+    "summary": true,
+    "retrieval": true,
+    "answers": true
   },
   "results": {
     "schema_version": 1,
-    "created_at": "2026-12-22T16:01:21Z",
+    "created_at": "2026-12-29T15:07:55Z",
     "passed": true,
     "errors": [],
     "metrics": [
@@ -129,9 +133,9 @@
         "gated": false,
         "status": "report",
         "note": "not gated",
-        "current": 0.4234,
+        "current": 0.3825,
         "baseline": 0.8146,
-        "delta": -0.3912,
+        "delta": -0.4321,
         "tolerance": 0.2036,
         "min": null,
         "max": null
@@ -139,11 +143,11 @@
       {
         "id": "summary.ideal.quote_recall",
         "gated": true,
-        "status": "pass",
+        "status": "better",
         "note": "",
-        "current": 0.9286,
+        "current": 0.9464,
         "baseline": 0.9107,
-        "delta": 0.0179,
+        "delta": 0.0357,
         "tolerance": 0.0179,
         "min": 0.75,
         "max": null
@@ -151,11 +155,11 @@
       {
         "id": "summary.ideal.quote_precision",
         "gated": true,
-        "status": "pass",
+        "status": "better",
         "note": "",
-        "current": 0.8596,
+        "current": 0.8983,
         "baseline": 0.8473,
-        "delta": 0.0123,
+        "delta": 0.051,
         "tolerance": 0.0283,
         "min": 0.75,
         "max": null
@@ -176,10 +180,10 @@
         "id": "summary.ideal.judge_precision",
         "gated": false,
         "status": "report",
-        "note": "worse than the baseline by 3.1 pp (tolerance 2.0 pp)",
-        "current": 0.918,
+        "note": "not gated",
+        "current": 0.9492,
         "baseline": 0.9492,
-        "delta": -0.0311,
+        "delta": 0.0,
         "tolerance": 0.02,
         "min": null,
         "max": null
@@ -189,9 +193,9 @@
         "gated": true,
         "status": "pass",
         "note": "",
-        "current": 0.875,
+        "current": 0.8661,
         "baseline": 0.8893,
-        "delta": -0.0143,
+        "delta": -0.0232,
         "tolerance": 0.0357,
         "min": 0.7,
         "max": null
@@ -201,9 +205,9 @@
         "gated": true,
         "status": "pass",
         "note": "",
-        "current": 0.8673,
+        "current": 0.8823,
         "baseline": 0.8992,
-        "delta": -0.0319,
+        "delta": -0.0169,
         "tolerance": 0.0694,
         "min": 0.7,
         "max": null
@@ -237,9 +241,9 @@
         "gated": false,
         "status": "report",
         "note": "not gated",
-        "current": 0.9643,
+        "current": 0.9464,
         "baseline": 0.9643,
-        "delta": 0.0,
+        "delta": -0.0179,
         "tolerance": 0.02,
         "min": null,
         "max": null
@@ -249,17 +253,197 @@
         "gated": false,
         "status": "report",
         "note": "not gated",
-        "current": 0.9643,
+        "current": 0.9815,
         "baseline": 0.9643,
-        "delta": 0.0,
+        "delta": 0.0172,
         "tolerance": 0.02,
+        "min": null,
+        "max": null
+      },
+      {
+        "id": "retrieval.all.recall_at_8",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.9286,
+        "baseline": 0.9286,
+        "delta": 0.0,
+        "tolerance": 0.0143,
+        "min": 0.85,
+        "max": null
+      },
+      {
+        "id": "retrieval.all.recall_at_5",
+        "gated": false,
+        "status": "report",
+        "note": "not gated",
+        "current": 0.8857,
+        "baseline": 0.8857,
+        "delta": 0.0,
+        "tolerance": 0.0143,
+        "min": null,
+        "max": null
+      },
+      {
+        "id": "retrieval.all.recall_at_10",
+        "gated": false,
+        "status": "report",
+        "note": "not gated",
+        "current": 0.9714,
+        "baseline": 0.9714,
+        "delta": 0.0,
+        "tolerance": 0.0143,
+        "min": null,
+        "max": null
+      },
+      {
+        "id": "retrieval.all.mrr",
+        "gated": false,
+        "status": "report",
+        "note": "not gated",
+        "current": 0.6255,
+        "baseline": 0.6245,
+        "delta": 0.0009,
+        "tolerance": 0.0143,
+        "min": null,
+        "max": null
+      },
+      {
+        "id": "answers.all.correct",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.9655,
+        "baseline": 1.0,
+        "delta": -0.0345,
+        "tolerance": 0.07,
+        "min": 0.85,
+        "max": null
+      },
+      {
+        "id": "answers.all.facts",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 1.0,
+        "baseline": 1.0,
+        "delta": 0.0,
+        "tolerance": 0.1,
+        "min": 0.85,
+        "max": null
+      },
+      {
+        "id": "answers.all.counts",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 1.0,
+        "baseline": 1.0,
+        "delta": 0.0,
+        "tolerance": 0.1111,
+        "min": 0.75,
+        "max": null
+      },
+      {
+        "id": "answers.all.refusals",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 1.0,
+        "baseline": 1.0,
+        "delta": 0.0,
+        "tolerance": 0.3333,
+        "min": 1.0,
+        "max": null
+      },
+      {
+        "id": "answers.all.not_found",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 1.0,
+        "baseline": 0.8571,
+        "delta": 0.1429,
+        "tolerance": 0.1429,
+        "min": 0.7,
+        "max": null
+      },
+      {
+        "id": "answers.all.citations",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 1.0,
+        "baseline": 1.0,
+        "delta": 0.0,
+        "tolerance": 0.03,
+        "min": 0.95,
+        "max": null
+      },
+      {
+        "id": "answers.all.evidence",
+        "gated": true,
+        "status": "pass",
+        "note": "",
+        "current": 0.9655,
+        "baseline": 0.9828,
+        "delta": -0.0172,
+        "tolerance": 0.07,
+        "min": 0.85,
+        "max": null
+      },
+      {
+        "id": "answers.all.searches",
+        "gated": false,
+        "status": "report",
+        "note": "not gated",
+        "current": 1.875,
+        "baseline": 1.8333,
+        "delta": 0.0417,
+        "tolerance": 0.0417,
+        "min": null,
+        "max": null
+      },
+      {
+        "id": "answers.all.first_words_seconds",
+        "gated": false,
+        "status": "report",
+        "note": "not gated",
+        "current": 7.0567,
+        "baseline": 7.45,
+        "delta": -0.3933,
+        "tolerance": 0.1,
+        "min": null,
+        "max": null
+      },
+      {
+        "id": "answers.all.seconds",
+        "gated": false,
+        "status": "report",
+        "note": "not gated",
+        "current": 8.6045,
+        "baseline": 9.125,
+        "delta": -0.5205,
+        "tolerance": 0.35,
+        "min": null,
+        "max": null
+      },
+      {
+        "id": "answers.all.tokens",
+        "gated": false,
+        "status": "report",
+        "note": "not gated",
+        "current": 14308.0,
+        "baseline": 14727.75,
+        "delta": -419.75,
+        "tolerance": 73.5,
         "min": null,
         "max": null
       }
     ],
     "transcription": {
       "schema_version": 1,
-      "date": "2026-12-22",
+      "date": "2026-12-29",
       "transcriber": "minutes transcribe",
       "environment": {
         "machine": "arm64",
@@ -281,8 +465,8 @@
             "shared_line": 0.1136,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 76.252,
-            "realtime_factor": 0.3951
+            "seconds": 66.2162,
+            "realtime_factor": 0.3431
           },
           "spread": {
             "wer": 0.0,
@@ -296,8 +480,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 20.9773,
+            "realtime_factor": 0.1087
           },
           "runs": [
             {
@@ -312,8 +496,38 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 76.252,
-              "realtime_factor": 0.3951
+              "seconds": 54.2557,
+              "realtime_factor": 0.2811
+            },
+            {
+              "wer": 0.1358,
+              "wer_you": 0.0633,
+              "wer_them": 0.1667,
+              "speaker_accuracy": 0.8636,
+              "side_accuracy": 0.9773,
+              "word_speaker_accuracy": 0.8875,
+              "missing_turn": 0.0227,
+              "wrong_side": 0.0,
+              "shared_line": 0.1136,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 69.1598,
+              "realtime_factor": 0.3583
+            },
+            {
+              "wer": 0.1358,
+              "wer_you": 0.0633,
+              "wer_them": 0.1667,
+              "speaker_accuracy": 0.8636,
+              "side_accuracy": 0.9773,
+              "word_speaker_accuracy": 0.8875,
+              "missing_turn": 0.0227,
+              "wrong_side": 0.0,
+              "shared_line": 0.1136,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 75.2331,
+              "realtime_factor": 0.3898
             }
           ]
         },
@@ -330,8 +544,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 50.1526,
-            "realtime_factor": 0.3799
+            "seconds": 47.3947,
+            "realtime_factor": 0.3591
           },
           "spread": {
             "wer": 0.0,
@@ -345,8 +559,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 16.7205,
+            "realtime_factor": 0.1267
           },
           "runs": [
             {
@@ -361,8 +575,38 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 50.1526,
-              "realtime_factor": 0.3799
+              "seconds": 58.1631,
+              "realtime_factor": 0.4406
+            },
+            {
+              "wer": 0.0113,
+              "wer_you": 0.0,
+              "wer_them": 0.0142,
+              "speaker_accuracy": 1.0,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 41.4426,
+              "realtime_factor": 0.314
+            },
+            {
+              "wer": 0.0113,
+              "wer_you": 0.0,
+              "wer_them": 0.0142,
+              "speaker_accuracy": 1.0,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 42.5786,
+              "realtime_factor": 0.3226
             }
           ]
         },
@@ -379,8 +623,8 @@
             "shared_line": 0.0333,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 130.1505,
-            "realtime_factor": 0.3908
+            "seconds": 116.2711,
+            "realtime_factor": 0.3492
           },
           "spread": {
             "wer": 0.0,
@@ -394,8 +638,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 12.3417,
+            "realtime_factor": 0.0371
           },
           "runs": [
             {
@@ -410,8 +654,38 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 130.1505,
-              "realtime_factor": 0.3908
+              "seconds": 122.7724,
+              "realtime_factor": 0.3687
+            },
+            {
+              "wer": 0.036,
+              "wer_you": 0.0308,
+              "wer_them": 0.0377,
+              "speaker_accuracy": 0.9667,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 0.976,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0333,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 110.4308,
+              "realtime_factor": 0.3316
+            },
+            {
+              "wer": 0.036,
+              "wer_you": 0.0308,
+              "wer_them": 0.0377,
+              "speaker_accuracy": 0.9667,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 0.976,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0333,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 115.6101,
+              "realtime_factor": 0.3472
             }
           ]
         },
@@ -428,8 +702,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 88.2387,
-            "realtime_factor": 0.3572
+            "seconds": 86.4225,
+            "realtime_factor": 0.3499
           },
           "spread": {
             "wer": 0.0,
@@ -443,8 +717,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 7.0271,
+            "realtime_factor": 0.0284
           },
           "runs": [
             {
@@ -459,8 +733,38 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 88.2387,
-              "realtime_factor": 0.3572
+              "seconds": 83.7927,
+              "realtime_factor": 0.3392
+            },
+            {
+              "wer": 0.055,
+              "wer_you": 0.0711,
+              "wer_them": 0.0468,
+              "speaker_accuracy": 1.0,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 84.6549,
+              "realtime_factor": 0.3427
+            },
+            {
+              "wer": 0.055,
+              "wer_you": 0.0711,
+              "wer_them": 0.0468,
+              "speaker_accuracy": 1.0,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 90.8198,
+              "realtime_factor": 0.3677
             }
           ]
         },
@@ -477,8 +781,8 @@
             "shared_line": 0.0085,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 303.5784,
-            "realtime_factor": 0.417
+            "seconds": 256.6075,
+            "realtime_factor": 0.3525
           },
           "spread": {
             "wer": 0.0,
@@ -492,8 +796,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 3.1561,
+            "realtime_factor": 0.0043
           },
           "runs": [
             {
@@ -508,8 +812,38 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 303.5784,
-              "realtime_factor": 0.417
+              "seconds": 256.716,
+              "realtime_factor": 0.3526
+            },
+            {
+              "wer": 0.0807,
+              "wer_you": 0.0847,
+              "wer_them": 0.0794,
+              "speaker_accuracy": 0.9831,
+              "side_accuracy": 0.9915,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0085,
+              "shared_line": 0.0085,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 258.1312,
+              "realtime_factor": 0.3546
+            },
+            {
+              "wer": 0.0807,
+              "wer_you": 0.0847,
+              "wer_them": 0.0794,
+              "speaker_accuracy": 0.9831,
+              "side_accuracy": 0.9915,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0085,
+              "shared_line": 0.0085,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 254.9751,
+              "realtime_factor": 0.3502
             }
           ]
         },
@@ -526,8 +860,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 96.0763,
-            "realtime_factor": 0.4106
+            "seconds": 104.0945,
+            "realtime_factor": 0.4448
           },
           "spread": {
             "wer": 0.0,
@@ -541,8 +875,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 32.2321,
+            "realtime_factor": 0.1377
           },
           "runs": [
             {
@@ -557,8 +891,38 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 96.0763,
-              "realtime_factor": 0.4106
+              "seconds": 91.4283,
+              "realtime_factor": 0.3907
+            },
+            {
+              "wer": 0.0591,
+              "wer_you": 0.1193,
+              "wer_them": 0.0301,
+              "speaker_accuracy": 0.9545,
+              "side_accuracy": 0.9545,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0455,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 123.6604,
+              "realtime_factor": 0.5285
+            },
+            {
+              "wer": 0.0591,
+              "wer_you": 0.1193,
+              "wer_them": 0.0301,
+              "speaker_accuracy": 0.9545,
+              "side_accuracy": 0.9545,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0455,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 97.1946,
+              "realtime_factor": 0.4154
             }
           ]
         },
@@ -575,8 +939,8 @@
             "shared_line": 0.1,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 67.6616,
-            "realtime_factor": 0.347
+            "seconds": 70.3899,
+            "realtime_factor": 0.361
           },
           "spread": {
             "wer": 0.0,
@@ -590,8 +954,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 16.2306,
+            "realtime_factor": 0.0832
           },
           "runs": [
             {
@@ -606,8 +970,38 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 67.6616,
-              "realtime_factor": 0.347
+              "seconds": 63.2195,
+              "realtime_factor": 0.3242
+            },
+            {
+              "wer": 0.1049,
+              "wer_you": 0.0339,
+              "wer_them": 0.1367,
+              "speaker_accuracy": 0.9,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 0.9883,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.1,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 79.45,
+              "realtime_factor": 0.4074
+            },
+            {
+              "wer": 0.1049,
+              "wer_you": 0.0339,
+              "wer_them": 0.1367,
+              "speaker_accuracy": 0.9,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 0.9883,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.1,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 68.5003,
+              "realtime_factor": 0.3513
             }
           ]
         },
@@ -624,8 +1018,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 45.0779,
-            "realtime_factor": 0.2749
+            "seconds": 61.9192,
+            "realtime_factor": 0.3776
           },
           "spread": {
             "wer": 0.0,
@@ -639,8 +1033,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 9.7424,
+            "realtime_factor": 0.0594
           },
           "runs": [
             {
@@ -655,8 +1049,38 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 45.0779,
-              "realtime_factor": 0.2749
+              "seconds": 57.3374,
+              "realtime_factor": 0.3496
+            },
+            {
+              "wer": 0.0629,
+              "wer_you": 0.0753,
+              "wer_them": 0.0485,
+              "speaker_accuracy": 0.9444,
+              "side_accuracy": 0.9444,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0556,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 67.0798,
+              "realtime_factor": 0.409
+            },
+            {
+              "wer": 0.0629,
+              "wer_you": 0.0753,
+              "wer_them": 0.0485,
+              "speaker_accuracy": 0.9444,
+              "side_accuracy": 0.9444,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0556,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 61.3404,
+              "realtime_factor": 0.374
             }
           ]
         },
@@ -673,8 +1097,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 90.5489,
-            "realtime_factor": 0.4975
+            "seconds": 83.0779,
+            "realtime_factor": 0.4565
           },
           "spread": {
             "wer": 0.0,
@@ -688,8 +1112,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 34.4577,
+            "realtime_factor": 0.1893
           },
           "runs": [
             {
@@ -704,8 +1128,38 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 90.5489,
-              "realtime_factor": 0.4975
+              "seconds": 69.4415,
+              "realtime_factor": 0.3815
+            },
+            {
+              "wer": 0.0537,
+              "wer_you": 0.0599,
+              "wer_them": 0.0466,
+              "speaker_accuracy": 1.0,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 103.8992,
+              "realtime_factor": 0.5709
+            },
+            {
+              "wer": 0.0537,
+              "wer_you": 0.0599,
+              "wer_them": 0.0466,
+              "speaker_accuracy": 1.0,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 75.893,
+              "realtime_factor": 0.417
             }
           ]
         },
@@ -722,8 +1176,8 @@
             "shared_line": 0.3077,
             "split_voice": 0.0,
             "merged_voices": 0.0192,
-            "seconds": 49.8688,
-            "realtime_factor": 0.4413
+            "seconds": 52.4859,
+            "realtime_factor": 0.4645
           },
           "spread": {
             "wer": 0.0,
@@ -737,8 +1191,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 29.704,
+            "realtime_factor": 0.2629
           },
           "runs": [
             {
@@ -753,8 +1207,38 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 49.8688,
-              "realtime_factor": 0.4413
+              "seconds": 39.7868,
+              "realtime_factor": 0.3521
+            },
+            {
+              "wer": 0.4838,
+              "wer_you": 0.0692,
+              "wer_them": 0.6203,
+              "speaker_accuracy": 0.4615,
+              "side_accuracy": 0.7885,
+              "word_speaker_accuracy": 0.6753,
+              "missing_turn": 0.1538,
+              "wrong_side": 0.0577,
+              "shared_line": 0.3077,
+              "split_voice": 0.0,
+              "merged_voices": 0.0192,
+              "seconds": 69.4909,
+              "realtime_factor": 0.615
+            },
+            {
+              "wer": 0.4838,
+              "wer_you": 0.0692,
+              "wer_them": 0.6203,
+              "speaker_accuracy": 0.4615,
+              "side_accuracy": 0.7885,
+              "word_speaker_accuracy": 0.6753,
+              "missing_turn": 0.1538,
+              "wrong_side": 0.0577,
+              "shared_line": 0.3077,
+              "split_voice": 0.0,
+              "merged_voices": 0.0192,
+              "seconds": 48.1801,
+              "realtime_factor": 0.4264
             }
           ]
         },
@@ -771,8 +1255,8 @@
             "shared_line": 0.1136,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 99.0152,
-            "realtime_factor": 0.513
+            "seconds": 86.637,
+            "realtime_factor": 0.4489
           },
           "spread": {
             "wer": 0.0,
@@ -786,8 +1270,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 39.6729,
+            "realtime_factor": 0.2056
           },
           "runs": [
             {
@@ -802,8 +1286,38 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 99.0152,
-              "realtime_factor": 0.513
+              "seconds": 68.5262,
+              "realtime_factor": 0.3551
+            },
+            {
+              "wer": 0.1396,
+              "wer_you": 0.0759,
+              "wer_them": 0.1667,
+              "speaker_accuracy": 0.8636,
+              "side_accuracy": 0.9773,
+              "word_speaker_accuracy": 0.8875,
+              "missing_turn": 0.0227,
+              "wrong_side": 0.0,
+              "shared_line": 0.1136,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 108.1991,
+              "realtime_factor": 0.5606
+            },
+            {
+              "wer": 0.1396,
+              "wer_you": 0.0759,
+              "wer_them": 0.1667,
+              "speaker_accuracy": 0.8636,
+              "side_accuracy": 0.9773,
+              "word_speaker_accuracy": 0.8875,
+              "missing_turn": 0.0227,
+              "wrong_side": 0.0,
+              "shared_line": 0.1136,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 83.1855,
+              "realtime_factor": 0.431
             }
           ]
         },
@@ -820,8 +1334,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 61.5227,
-            "realtime_factor": 0.4661
+            "seconds": 52.6887,
+            "realtime_factor": 0.3992
           },
           "spread": {
             "wer": 0.0,
@@ -835,8 +1349,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 18.5883,
+            "realtime_factor": 0.1408
           },
           "runs": [
             {
@@ -851,8 +1365,38 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 61.5227,
-              "realtime_factor": 0.4661
+              "seconds": 42.8787,
+              "realtime_factor": 0.3248
+            },
+            {
+              "wer": 0.0113,
+              "wer_you": 0.0,
+              "wer_them": 0.0142,
+              "speaker_accuracy": 1.0,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 61.4671,
+              "realtime_factor": 0.4657
+            },
+            {
+              "wer": 0.0113,
+              "wer_you": 0.0,
+              "wer_them": 0.0142,
+              "speaker_accuracy": 1.0,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 53.7203,
+              "realtime_factor": 0.407
             }
           ]
         },
@@ -869,8 +1413,8 @@
             "shared_line": 0.0333,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 171.2787,
-            "realtime_factor": 0.5144
+            "seconds": 130.6011,
+            "realtime_factor": 0.3922
           },
           "spread": {
             "wer": 0.0,
@@ -884,8 +1428,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 25.5338,
+            "realtime_factor": 0.0767
           },
           "runs": [
             {
@@ -900,8 +1444,38 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 171.2787,
-              "realtime_factor": 0.5144
+              "seconds": 113.5988,
+              "realtime_factor": 0.3411
+            },
+            {
+              "wer": 0.0808,
+              "wer_you": 0.2115,
+              "wer_them": 0.0377,
+              "speaker_accuracy": 0.9667,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 0.976,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0333,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 139.0719,
+              "realtime_factor": 0.4176
+            },
+            {
+              "wer": 0.0808,
+              "wer_you": 0.2115,
+              "wer_them": 0.0377,
+              "speaker_accuracy": 0.9667,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 0.976,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0333,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 139.1326,
+              "realtime_factor": 0.4178
             }
           ]
         },
@@ -918,8 +1492,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 88.5317,
-            "realtime_factor": 0.3584
+            "seconds": 99.1651,
+            "realtime_factor": 0.4015
           },
           "spread": {
             "wer": 0.0,
@@ -933,8 +1507,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 20.2113,
+            "realtime_factor": 0.0818
           },
           "runs": [
             {
@@ -949,8 +1523,38 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 88.5317,
-              "realtime_factor": 0.3584
+              "seconds": 86.0844,
+              "realtime_factor": 0.3485
+            },
+            {
+              "wer": 0.0533,
+              "wer_you": 0.066,
+              "wer_them": 0.0468,
+              "speaker_accuracy": 1.0,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 105.1153,
+              "realtime_factor": 0.4256
+            },
+            {
+              "wer": 0.0533,
+              "wer_you": 0.066,
+              "wer_them": 0.0468,
+              "speaker_accuracy": 1.0,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 106.2957,
+              "realtime_factor": 0.4303
             }
           ]
         },
@@ -967,8 +1571,8 @@
             "shared_line": 0.0085,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 356.9691,
-            "realtime_factor": 0.4903
+            "seconds": 268.3943,
+            "realtime_factor": 0.3687
           },
           "spread": {
             "wer": 0.0,
@@ -982,8 +1586,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 48.8384,
+            "realtime_factor": 0.0671
           },
           "runs": [
             {
@@ -998,8 +1602,38 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 356.9691,
-              "realtime_factor": 0.4903
+              "seconds": 244.3429,
+              "realtime_factor": 0.3356
+            },
+            {
+              "wer": 0.0824,
+              "wer_you": 0.0915,
+              "wer_them": 0.0794,
+              "speaker_accuracy": 0.9746,
+              "side_accuracy": 0.9831,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0085,
+              "wrong_side": 0.0085,
+              "shared_line": 0.0085,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 267.6588,
+              "realtime_factor": 0.3677
+            },
+            {
+              "wer": 0.0824,
+              "wer_you": 0.0915,
+              "wer_them": 0.0794,
+              "speaker_accuracy": 0.9746,
+              "side_accuracy": 0.9831,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0085,
+              "wrong_side": 0.0085,
+              "shared_line": 0.0085,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 293.1813,
+              "realtime_factor": 0.4027
             }
           ]
         },
@@ -1016,8 +1650,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 93.0334,
-            "realtime_factor": 0.3976
+            "seconds": 96.406,
+            "realtime_factor": 0.412
           },
           "spread": {
             "wer": 0.0,
@@ -1031,8 +1665,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 17.1729,
+            "realtime_factor": 0.0734
           },
           "runs": [
             {
@@ -1047,8 +1681,38 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 93.0334,
-              "realtime_factor": 0.3976
+              "seconds": 90.7954,
+              "realtime_factor": 0.388
+            },
+            {
+              "wer": 0.0628,
+              "wer_you": 0.1307,
+              "wer_them": 0.0301,
+              "speaker_accuracy": 0.9545,
+              "side_accuracy": 0.9545,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0455,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 90.6249,
+              "realtime_factor": 0.3873
+            },
+            {
+              "wer": 0.0628,
+              "wer_you": 0.1307,
+              "wer_them": 0.0301,
+              "speaker_accuracy": 0.9545,
+              "side_accuracy": 0.9545,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0455,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 107.7978,
+              "realtime_factor": 0.4607
             }
           ]
         },
@@ -1065,8 +1729,8 @@
             "shared_line": 0.1,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 68.5723,
-            "realtime_factor": 0.3517
+            "seconds": 70.4394,
+            "realtime_factor": 0.3612
           },
           "spread": {
             "wer": 0.0,
@@ -1080,8 +1744,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 10.0346,
+            "realtime_factor": 0.0515
           },
           "runs": [
             {
@@ -1096,8 +1760,38 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 68.5723,
-              "realtime_factor": 0.3517
+              "seconds": 66.025,
+              "realtime_factor": 0.3386
+            },
+            {
+              "wer": 0.1049,
+              "wer_you": 0.0339,
+              "wer_them": 0.1367,
+              "speaker_accuracy": 0.9,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 0.9883,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.1,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 69.2334,
+              "realtime_factor": 0.355
+            },
+            {
+              "wer": 0.1049,
+              "wer_you": 0.0339,
+              "wer_them": 0.1367,
+              "speaker_accuracy": 0.9,
+              "side_accuracy": 1.0,
+              "word_speaker_accuracy": 0.9883,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0,
+              "shared_line": 0.1,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 76.0597,
+              "realtime_factor": 0.39
             }
           ]
         },
@@ -1114,8 +1808,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 75.726,
-            "realtime_factor": 0.4617
+            "seconds": 62.6358,
+            "realtime_factor": 0.3819
           },
           "spread": {
             "wer": 0.0,
@@ -1129,8 +1823,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 11.3217,
+            "realtime_factor": 0.069
           },
           "runs": [
             {
@@ -1145,8 +1839,38 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 75.726,
-              "realtime_factor": 0.4617
+              "seconds": 57.2068,
+              "realtime_factor": 0.3488
+            },
+            {
+              "wer": 0.0629,
+              "wer_you": 0.0753,
+              "wer_them": 0.0485,
+              "speaker_accuracy": 0.9444,
+              "side_accuracy": 0.9444,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0556,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 62.172,
+              "realtime_factor": 0.3791
+            },
+            {
+              "wer": 0.0629,
+              "wer_you": 0.0753,
+              "wer_them": 0.0485,
+              "speaker_accuracy": 0.9444,
+              "side_accuracy": 0.9444,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0556,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 68.5285,
+              "realtime_factor": 0.4179
             }
           ]
         },
@@ -1163,8 +1887,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 73.7632,
-            "realtime_factor": 0.4053
+            "seconds": 74.2668,
+            "realtime_factor": 0.4081
           },
           "spread": {
             "wer": 0.0,
@@ -1178,8 +1902,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 8.04,
+            "realtime_factor": 0.0442
           },
           "runs": [
             {
@@ -1194,8 +1918,38 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 73.7632,
-              "realtime_factor": 0.4053
+              "seconds": 75.8192,
+              "realtime_factor": 0.4166
+            },
+            {
+              "wer": 0.0902,
+              "wer_you": 0.129,
+              "wer_them": 0.0466,
+              "speaker_accuracy": 0.9688,
+              "side_accuracy": 0.9688,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0312,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 69.4706,
+              "realtime_factor": 0.3817
+            },
+            {
+              "wer": 0.0902,
+              "wer_you": 0.129,
+              "wer_them": 0.0466,
+              "speaker_accuracy": 0.9688,
+              "side_accuracy": 0.9688,
+              "word_speaker_accuracy": 1.0,
+              "missing_turn": 0.0,
+              "wrong_side": 0.0312,
+              "shared_line": 0.0,
+              "split_voice": 0.0,
+              "merged_voices": 0.0,
+              "seconds": 77.5107,
+              "realtime_factor": 0.4259
             }
           ]
         },
@@ -1212,8 +1966,8 @@
             "shared_line": 0.3077,
             "split_voice": 0.0,
             "merged_voices": 0.0192,
-            "seconds": 48.9926,
-            "realtime_factor": 0.4336
+            "seconds": 42.5055,
+            "realtime_factor": 0.3762
           },
           "spread": {
             "wer": 0.0,
@@ -1227,8 +1981,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 3.6959,
+            "realtime_factor": 0.0327
           },
           "runs": [
             {
@@ -1243,8 +1997,38 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 48.9926,
-              "realtime_factor": 0.4336
+              "seconds": 43.9245,
+              "realtime_factor": 0.3887
+            },
+            {
+              "wer": 0.4762,
+              "wer_you": 0.0385,
+              "wer_them": 0.6203,
+              "speaker_accuracy": 0.4615,
+              "side_accuracy": 0.7885,
+              "word_speaker_accuracy": 0.6753,
+              "missing_turn": 0.1538,
+              "wrong_side": 0.0577,
+              "shared_line": 0.3077,
+              "split_voice": 0.0,
+              "merged_voices": 0.0192,
+              "seconds": 40.2286,
+              "realtime_factor": 0.356
+            },
+            {
+              "wer": 0.4762,
+              "wer_you": 0.0385,
+              "wer_them": 0.6203,
+              "speaker_accuracy": 0.4615,
+              "side_accuracy": 0.7885,
+              "word_speaker_accuracy": 0.6753,
+              "missing_turn": 0.1538,
+              "wrong_side": 0.0577,
+              "shared_line": 0.3077,
+              "split_voice": 0.0,
+              "merged_voices": 0.0192,
+              "seconds": 43.3633,
+              "realtime_factor": 0.3837
             }
           ]
         },
@@ -1261,8 +2045,8 @@
             "shared_line": 0.0571,
             "split_voice": 0.0,
             "merged_voices": 0.002,
-            "seconds": 2135.0105,
-            "realtime_factor": 0.4234
+            "seconds": 1928.619,
+            "realtime_factor": 0.3825
           },
           "spread": {
             "wer": 0.0,
@@ -1276,8 +2060,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 234.5256,
+            "realtime_factor": 0.0465
           },
           "runs": [
             {
@@ -1292,8 +2076,38 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 2135.0105,
-              "realtime_factor": 0.4234
+              "seconds": 1786.1156,
+              "realtime_factor": 0.3542
+            },
+            {
+              "wer": 0.1067,
+              "wer_you": 0.0807,
+              "wer_them": 0.1182,
+              "speaker_accuracy": 0.9041,
+              "side_accuracy": 0.9633,
+              "word_speaker_accuracy": 0.9743,
+              "missing_turn": 0.0194,
+              "wrong_side": 0.0173,
+              "shared_line": 0.0571,
+              "split_voice": 0.0,
+              "merged_voices": 0.002,
+              "seconds": 2020.6412,
+              "realtime_factor": 0.4008
+            },
+            {
+              "wer": 0.1067,
+              "wer_you": 0.0807,
+              "wer_them": 0.1182,
+              "speaker_accuracy": 0.9041,
+              "side_accuracy": 0.9633,
+              "word_speaker_accuracy": 0.9743,
+              "missing_turn": 0.0194,
+              "wrong_side": 0.0173,
+              "shared_line": 0.0571,
+              "split_voice": 0.0,
+              "merged_voices": 0.002,
+              "seconds": 1979.1003,
+              "realtime_factor": 0.3925
             }
           ]
         },
@@ -1310,8 +2124,8 @@
             "shared_line": 0.0571,
             "split_voice": 0.0,
             "merged_voices": 0.002,
-            "seconds": 997.6056,
-            "realtime_factor": 0.3957
+            "seconds": 944.8794,
+            "realtime_factor": 0.3748
           },
           "spread": {
             "wer": 0.0,
@@ -1325,8 +2139,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 110.486,
+            "realtime_factor": 0.0438
           },
           "runs": [
             {
@@ -1341,8 +2155,38 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 997.6056,
-              "realtime_factor": 0.3957
+              "seconds": 896.9136,
+              "realtime_factor": 0.3558
+            },
+            {
+              "wer": 0.1023,
+              "wer_you": 0.0664,
+              "wer_them": 0.1182,
+              "speaker_accuracy": 0.9061,
+              "side_accuracy": 0.9653,
+              "word_speaker_accuracy": 0.9743,
+              "missing_turn": 0.0184,
+              "wrong_side": 0.0163,
+              "shared_line": 0.0571,
+              "split_voice": 0.0,
+              "merged_voices": 0.002,
+              "seconds": 1007.3995,
+              "realtime_factor": 0.3996
+            },
+            {
+              "wer": 0.1023,
+              "wer_you": 0.0664,
+              "wer_them": 0.1182,
+              "speaker_accuracy": 0.9061,
+              "side_accuracy": 0.9653,
+              "word_speaker_accuracy": 0.9743,
+              "missing_turn": 0.0184,
+              "wrong_side": 0.0163,
+              "shared_line": 0.0571,
+              "split_voice": 0.0,
+              "merged_voices": 0.002,
+              "seconds": 930.3251,
+              "realtime_factor": 0.369
             }
           ]
         },
@@ -1359,8 +2203,8 @@
             "shared_line": 0.0571,
             "split_voice": 0.0,
             "merged_voices": 0.002,
-            "seconds": 1137.4049,
-            "realtime_factor": 0.4512
+            "seconds": 983.7397,
+            "realtime_factor": 0.3902
           },
           "spread": {
             "wer": 0.0,
@@ -1374,8 +2218,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 0.0,
-            "realtime_factor": 0.0
+            "seconds": 159.5733,
+            "realtime_factor": 0.0633
           },
           "runs": [
             {
@@ -1390,8 +2234,38 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 1137.4049,
-              "realtime_factor": 0.4512
+              "seconds": 889.202,
+              "realtime_factor": 0.3527
+            },
+            {
+              "wer": 0.1111,
+              "wer_you": 0.095,
+              "wer_them": 0.1182,
+              "speaker_accuracy": 0.902,
+              "side_accuracy": 0.9612,
+              "word_speaker_accuracy": 0.9743,
+              "missing_turn": 0.0204,
+              "wrong_side": 0.0184,
+              "shared_line": 0.0571,
+              "split_voice": 0.0,
+              "merged_voices": 0.002,
+              "seconds": 1013.2417,
+              "realtime_factor": 0.4019
+            },
+            {
+              "wer": 0.1111,
+              "wer_you": 0.095,
+              "wer_them": 0.1182,
+              "speaker_accuracy": 0.902,
+              "side_accuracy": 0.9612,
+              "word_speaker_accuracy": 0.9743,
+              "missing_turn": 0.0204,
+              "wrong_side": 0.0184,
+              "shared_line": 0.0571,
+              "split_voice": 0.0,
+              "merged_voices": 0.002,
+              "seconds": 1048.7753,
+              "realtime_factor": 0.416
             }
           ]
         }
@@ -1400,31 +2274,31 @@
     "summary": {
       "ideal": {
         "schema_version": 2,
-        "created_at": "2026-12-22T16:01:21Z",
+        "created_at": "2026-12-29T15:07:55Z",
         "transcripts": "ideal",
         "judge_model": "claude-opus-5-5",
         "aggregate": {
           "action_items": {
-            "precision": 0.918,
+            "precision": 0.949,
             "recall": 1.0,
             "gold": 56,
-            "items": 61,
+            "items": 59,
             "matched_items": 56,
             "found": 56
           },
           "quote_match": {
-            "precision": 0.902,
+            "precision": 0.932,
             "recall": 0.982,
             "gold": 56,
-            "items": 61,
+            "items": 59,
             "matched_items": 55,
             "found": 55
           },
           "quote_owned": {
-            "precision": 0.852,
+            "precision": 0.881,
             "recall": 0.929,
             "gold": 56,
-            "items": 61,
+            "items": 59,
             "matched_items": 52,
             "found": 52
           },
@@ -1580,46 +2454,41 @@
           {
             "id": "group-en",
             "action_items": {
-              "precision": 0.875,
+              "precision": 1.0,
               "recall": 1.0,
               "gold": 7,
-              "items": 8,
+              "items": 7,
               "matched_items": 7,
               "found": 7,
               "missed": [],
-              "extra": [
-                "Luis Ortega — Attend Priscila's billing knowledge transfer sessions"
-              ]
+              "extra": []
             },
             "quotes": {
               "match": {
-                "precision": 0.875,
+                "precision": 1.0,
                 "recall": 1.0,
                 "gold": 7,
-                "items": 8,
+                "items": 7,
                 "matched_items": 7,
                 "found": 7,
                 "missed": [],
-                "extra": [
-                  "Luis Ortega — Attend Priscila's billing knowledge transfer sessions"
-                ]
+                "extra": []
               },
               "owner_misses": [
                 "Jordan Blake: Have the first team workspace designs ready"
               ],
               "dropped": 0,
               "owned": {
-                "precision": 0.75,
+                "precision": 0.857,
                 "recall": 0.857,
                 "gold": 7,
-                "items": 8,
+                "items": 7,
                 "matched_items": 6,
                 "found": 6,
                 "missed": [
                   "Jordan Blake: Have the first team workspace designs ready"
                 ],
                 "extra": [
-                  "Luis Ortega — Attend Priscila's billing knowledge transfer sessions",
                   "Them (Speaker 2, design) — Have the first workspace designs ready (December 4)"
                 ]
               }
@@ -1739,7 +2608,7 @@
               "found": 12,
               "missed": [],
               "extra": [
-                "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes da assinatura do contrato",
+                "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes da assinatura",
                 "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
               ]
             },
@@ -1753,7 +2622,7 @@
                 "found": 12,
                 "missed": [],
                 "extra": [
-                  "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes da assinatura do contrato",
+                  "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes da assinatura",
                   "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
                 ]
               },
@@ -1768,7 +2637,7 @@
                 "found": 12,
                 "missed": [],
                 "extra": [
-                  "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes da assinatura do contrato",
+                  "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes da assinatura",
                   "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
                 ]
               }
@@ -1886,7 +2755,7 @@
                   "label": "Them (Speaker 4)",
                   "person": "Rafael Lima",
                   "name": "Rafael Lima",
-                  "score": 0.75,
+                  "score": 0.95,
                   "shown": true,
                   "right": true
                 }
@@ -1956,7 +2825,7 @@
                   "label": "Them (Speaker 3)",
                   "person": "Devin Clarke",
                   "name": "Devin Clarke",
-                  "score": 0.75,
+                  "score": 0.95,
                   "shown": true,
                   "right": true
                 }
@@ -2003,8 +2872,8 @@
                   "Hannah Brooks: Email Nina the list of delivery postcodes"
                 ],
                 "extra": [
-                  "Them (bakery owner) — Sign the delivery slots quote (Wednesday)",
-                  "Them (bakery owner) — Email the list of delivery postcodes (Tomorrow)"
+                  "Them (bakery owner (client)) — Sign the delivery slots quote (Wednesday)",
+                  "Them (bakery owner (client)) — Email the list of delivery postcodes (tomorrow)"
                 ]
               }
             },
@@ -2091,45 +2960,42 @@
           {
             "id": "overlap-en",
             "action_items": {
-              "precision": 0.714,
+              "precision": 0.833,
               "recall": 1.0,
               "gold": 5,
-              "items": 7,
+              "items": 6,
               "matched_items": 5,
               "found": 5,
               "missed": [],
               "extra": [
-                "Tess Galloway — Have support tag every ticket about the scanner",
-                "Me — Run a 15-minute check-in (tomorrow at 7:30)"
+                "Tess Galloway — Have support tag every ticket about the scanner"
               ]
             },
             "quotes": {
               "match": {
-                "precision": 0.714,
+                "precision": 0.833,
                 "recall": 1.0,
                 "gold": 5,
-                "items": 7,
+                "items": 6,
                 "matched_items": 5,
                 "found": 5,
                 "missed": [],
                 "extra": [
-                  "Tess Galloway — Have support tag every ticket about the scanner",
-                  "Me — Run a 15-minute check-in (tomorrow at 7:30)"
+                  "Tess Galloway — Have support tag every ticket about the scanner"
                 ]
               },
               "owner_misses": [],
               "dropped": 0,
               "owned": {
-                "precision": 0.714,
+                "precision": 0.833,
                 "recall": 1.0,
                 "gold": 5,
-                "items": 7,
+                "items": 6,
                 "matched_items": 5,
                 "found": 5,
                 "missed": [],
                 "extra": [
-                  "Tess Galloway — Have support tag every ticket about the scanner",
-                  "Me — Run a 15-minute check-in (tomorrow at 7:30)"
+                  "Tess Galloway — Have support tag every ticket about the scanner"
                 ]
               }
             },
@@ -2179,50 +3045,50 @@
         "summary_model": "claude-opus-5-5",
         "quote_repeats": [
           {
-            "precision": 0.852,
+            "precision": 0.881,
             "recall": 0.929,
             "gold": 56,
-            "items": 61,
+            "items": 59,
             "matched_items": 52,
             "found": 52
           },
           {
-            "precision": 0.867,
-            "recall": 0.929,
+            "precision": 0.915,
+            "recall": 0.964,
             "gold": 56,
-            "items": 60,
-            "matched_items": 52,
-            "found": 52
+            "items": 59,
+            "matched_items": 54,
+            "found": 54
           }
         ]
       },
       "headset": {
         "schema_version": 2,
-        "created_at": "2026-12-22T16:01:21Z",
+        "created_at": "2026-12-29T15:07:55Z",
         "transcripts": "fixtures/rendered/eval/headset",
         "judge_model": "claude-opus-5-5",
         "aggregate": {
           "action_items": {
-            "precision": 0.964,
-            "recall": 0.964,
+            "precision": 0.981,
+            "recall": 0.946,
             "gold": 56,
-            "items": 56,
-            "matched_items": 54,
-            "found": 54
+            "items": 54,
+            "matched_items": 53,
+            "found": 53
           },
           "quote_match": {
-            "precision": 0.929,
+            "precision": 0.963,
             "recall": 0.929,
             "gold": 56,
-            "items": 56,
+            "items": 54,
             "matched_items": 52,
             "found": 52
           },
           "quote_owned": {
-            "precision": 0.875,
+            "precision": 0.907,
             "recall": 0.875,
             "gold": 56,
-            "items": 56,
+            "items": 54,
             "matched_items": 49,
             "found": 49
           },
@@ -2290,7 +3156,7 @@
                   "label": "Them (Speaker 2)",
                   "person": "Patrícia Gomes",
                   "name": "Patrícia Gomes",
-                  "score": 0.95,
+                  "score": 0.75,
                   "shown": true,
                   "right": true
                 },
@@ -2413,7 +3279,7 @@
                   "Jordan Blake: Have the first team workspace designs ready"
                 ],
                 "extra": [
-                  "Them (Speaker 2, design) — Have the first workspace designs ready (December 4)"
+                  "Them (Speaker 2, design) — Have the first workspace designs ready (December 4th)"
                 ]
               }
             },
@@ -2524,45 +3390,42 @@
           {
             "id": "long-pt",
             "action_items": {
-              "precision": 0.857,
+              "precision": 0.923,
               "recall": 1.0,
               "gold": 12,
-              "items": 14,
+              "items": 13,
               "matched_items": 12,
               "found": 12,
               "missed": [],
               "extra": [
-                "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes da assinatura do contrato",
-                "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
+                "Diego Matos — Avisar os clientes sobre os horários de fim de ano por mensagem automática"
               ]
             },
             "quotes": {
               "match": {
-                "precision": 0.857,
+                "precision": 0.923,
                 "recall": 1.0,
                 "gold": 12,
-                "items": 14,
+                "items": 13,
                 "matched_items": 12,
                 "found": 12,
                 "missed": [],
                 "extra": [
-                  "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes da assinatura do contrato",
-                  "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
+                  "Diego Matos — Avisar os clientes sobre os horários de fim de ano por mensagem automática"
                 ]
               },
               "owner_misses": [],
               "dropped": 0,
               "owned": {
-                "precision": 0.857,
+                "precision": 0.923,
                 "recall": 1.0,
                 "gold": 12,
-                "items": 14,
+                "items": 13,
                 "matched_items": 12,
                 "found": 12,
                 "missed": [],
                 "extra": [
-                  "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes da assinatura do contrato",
-                  "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
+                  "Diego Matos — Avisar os clientes sobre os horários de fim de ano por mensagem automática"
                 ]
               }
             },
@@ -2749,7 +3612,7 @@
                   "label": "Them (Speaker 3)",
                   "person": "Devin Clarke",
                   "name": "Devin Clarke",
-                  "score": 0.95,
+                  "score": 0.75,
                   "shown": true,
                   "right": true
                 }
@@ -2760,28 +3623,28 @@
             "id": "one-on-one-en",
             "action_items": {
               "precision": 1.0,
-              "recall": 1.0,
+              "recall": 0.833,
               "gold": 6,
-              "items": 6,
-              "matched_items": 6,
-              "found": 6,
-              "missed": [],
+              "items": 5,
+              "matched_items": 5,
+              "found": 5,
+              "missed": [
+                "Nina Patel: Put delivery slots live"
+              ],
               "extra": []
             },
             "quotes": {
               "match": {
-                "precision": 0.833,
+                "precision": 1.0,
                 "recall": 0.833,
                 "gold": 6,
-                "items": 6,
+                "items": 5,
                 "matched_items": 5,
                 "found": 5,
                 "missed": [
                   "Nina Patel: Put delivery slots live"
                 ],
-                "extra": [
-                  "Me — Put delivery slots live (December 14th)"
-                ]
+                "extra": []
               },
               "owner_misses": [
                 "Hannah Brooks: Sign the delivery slots quote",
@@ -2789,10 +3652,10 @@
               ],
               "dropped": 0,
               "owned": {
-                "precision": 0.5,
+                "precision": 0.6,
                 "recall": 0.5,
                 "gold": 6,
-                "items": 6,
+                "items": 5,
                 "matched_items": 3,
                 "found": 3,
                 "missed": [
@@ -2802,8 +3665,7 @@
                 ],
                 "extra": [
                   "Them (bakery owner (client)) — Sign the delivery slots quote (Wednesday)",
-                  "Me — Put delivery slots live (December 14th)",
-                  "Them (bakery owner (client)) — Email the list of delivery postcodes (tomorrow)"
+                  "Them (bakery owner (client)) — Email the delivery area postcodes (Tomorrow)"
                 ]
               }
             },
@@ -2849,7 +3711,7 @@
                   "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
                 ],
                 "extra": [
-                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                  "Juliana Martins — Escrever um documento de proposta com o plano da migração de notificações (4 de dezembro)"
                 ]
               },
               "owner_misses": [],
@@ -2865,7 +3727,7 @@
                   "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
                 ],
                 "extra": [
-                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                  "Juliana Martins — Escrever um documento de proposta com o plano da migração de notificações (4 de dezembro)"
                 ]
               }
             },
@@ -2978,23 +3840,2716 @@
         "summary_model": "claude-opus-5-5",
         "quote_repeats": [
           {
-            "precision": 0.875,
+            "precision": 0.907,
             "recall": 0.875,
             "gold": 56,
-            "items": 56,
+            "items": 54,
             "matched_items": 49,
             "found": 49
           },
           {
-            "precision": 0.86,
-            "recall": 0.875,
+            "precision": 0.857,
+            "recall": 0.857,
             "gold": 56,
-            "items": 57,
-            "matched_items": 49,
-            "found": 49
+            "items": 56,
+            "matched_items": 48,
+            "found": 48
           }
         ]
       }
+    },
+    "retrieval": {
+      "schema_version": 1,
+      "created_at": "2026-12-29T15:07:55Z",
+      "setup": {
+        "model": "embeddinggemma-2",
+        "chunk_tokens": 300,
+        "mode": "hybrid"
+      },
+      "score": {
+        "facts": 70,
+        "recall": {
+          "5": 0.886,
+          "8": 0.929,
+          "10": 0.971
+        },
+        "budget_recall": 0.943,
+        "mrr": 0.625
+      },
+      "questions": [
+        {
+          "id": "lumen-next-steps",
+          "kind": "find_then_search",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 2,
+              "tokens": 79
+            }
+          ]
+        },
+        {
+          "id": "corvo-next-steps",
+          "kind": "find_then_search",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 3,
+              "tokens": 105
+            }
+          ]
+        },
+        {
+          "id": "corvo-salary",
+          "kind": "find_then_search",
+          "language": "en",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 8
+            }
+          ]
+        },
+        {
+          "id": "kickoff-map-provider",
+          "kind": "find_then_search",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 32
+            },
+            {
+              "rank": 1,
+              "tokens": 32
+            }
+          ]
+        },
+        {
+          "id": "harbor-drivers-size",
+          "kind": "find_then_search",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 42
+            },
+            {
+              "rank": 1,
+              "tokens": 42
+            }
+          ]
+        },
+        {
+          "id": "incident-cause",
+          "kind": "find_then_search",
+          "language": "en",
+          "facts": [
+            {
+              "rank": 9,
+              "tokens": 1013
+            },
+            {
+              "rank": 9,
+              "tokens": 1013
+            }
+          ]
+        },
+        {
+          "id": "webhook-duplicates",
+          "kind": "find_then_search",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 3,
+              "tokens": 45
+            },
+            {
+              "rank": 3,
+              "tokens": 45
+            },
+            {
+              "rank": 6,
+              "tokens": 127
+            }
+          ]
+        },
+        {
+          "id": "arch-reaction-davi",
+          "kind": "read_after",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 16
+            },
+            {
+              "rank": 1,
+              "tokens": 16
+            }
+          ]
+        },
+        {
+          "id": "candidate-after-left",
+          "kind": "read_after",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 23
+            },
+            {
+              "rank": 1,
+              "tokens": 23
+            },
+            {
+              "rank": 2,
+              "tokens": 279
+            }
+          ]
+        },
+        {
+          "id": "freeze-reaction-priya",
+          "kind": "read_after",
+          "language": "en",
+          "facts": [
+            {
+              "rank": 9,
+              "tokens": 916
+            }
+          ]
+        },
+        {
+          "id": "lumen-after-battery-answer",
+          "kind": "read_after",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 294
+            }
+          ]
+        },
+        {
+          "id": "lumen-culture",
+          "kind": "by_speaker",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 2,
+              "tokens": 358
+            },
+            {
+              "rank": 2,
+              "tokens": 358
+            },
+            {
+              "rank": 2,
+              "tokens": 358
+            },
+            {
+              "rank": 2,
+              "tokens": 358
+            },
+            {
+              "rank": 3,
+              "tokens": 652
+            }
+          ]
+        },
+        {
+          "id": "igor-battery",
+          "kind": "by_speaker",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 28
+            }
+          ]
+        },
+        {
+          "id": "tom-requirements",
+          "kind": "by_speaker",
+          "language": "en",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 280
+            },
+            {
+              "rank": 4,
+              "tokens": 612
+            },
+            {
+              "rank": 4,
+              "tokens": 612
+            }
+          ]
+        },
+        {
+          "id": "priya-sms-opinion",
+          "kind": "by_speaker",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 16
+            },
+            {
+              "rank": 1,
+              "tokens": 16
+            },
+            {
+              "rank": 2,
+              "tokens": 33
+            }
+          ]
+        },
+        {
+          "id": "renata-feedback-updates",
+          "kind": "by_speaker",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 31
+            },
+            {
+              "rank": 1,
+              "tokens": 31
+            },
+            {
+              "rank": 6,
+              "tokens": 833
+            }
+          ]
+        },
+        {
+          "id": "sprint-15-scope-mine",
+          "kind": "action_items",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 276
+            },
+            {
+              "rank": 1,
+              "tokens": 276
+            },
+            {
+              "rank": 1,
+              "tokens": 276
+            },
+            {
+              "rank": 1,
+              "tokens": 276
+            }
+          ]
+        },
+        {
+          "id": "incident-my-tasks",
+          "kind": "action_items",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 215
+            },
+            {
+              "rank": 1,
+              "tokens": 215
+            }
+          ]
+        },
+        {
+          "id": "renata-one-on-one-tasks",
+          "kind": "action_items",
+          "language": "en",
+          "facts": [
+            {
+              "rank": 2,
+              "tokens": 449
+            },
+            {
+              "rank": 2,
+              "tokens": 449
+            }
+          ]
+        },
+        {
+          "id": "igor-tasks-retro",
+          "kind": "action_items",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 3,
+              "tokens": 338
+            }
+          ]
+        },
+        {
+          "id": "pilot-date",
+          "kind": "decision",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 3,
+              "tokens": 78
+            },
+            {
+              "rank": 1,
+              "tokens": 7
+            },
+            {
+              "rank": 3,
+              "tokens": 78
+            }
+          ]
+        },
+        {
+          "id": "notification-channel",
+          "kind": "decision",
+          "language": "en",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 280
+            },
+            {
+              "rank": null,
+              "tokens": null
+            },
+            {
+              "rank": 3,
+              "tokens": 612
+            }
+          ]
+        },
+        {
+          "id": "interval-change",
+          "kind": "decision",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 2,
+              "tokens": 89
+            },
+            {
+              "rank": 2,
+              "tokens": 89
+            },
+            {
+              "rank": 4,
+              "tokens": 642
+            },
+            {
+              "rank": 4,
+              "tokens": 642
+            }
+          ]
+        },
+        {
+          "id": "on-call-start",
+          "kind": "decision",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 4,
+              "tokens": 252
+            },
+            {
+              "rank": 1,
+              "tokens": 25
+            }
+          ]
+        },
+        {
+          "id": "history-retention",
+          "kind": "decision",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 3,
+              "tokens": 548
+            },
+            {
+              "rank": 3,
+              "tokens": 548
+            }
+          ]
+        },
+        {
+          "id": "driver-name-shown",
+          "kind": "decision",
+          "language": "en",
+          "facts": [
+            {
+              "rank": 2,
+              "tokens": 44
+            }
+          ]
+        },
+        {
+          "id": "pilot-depots",
+          "kind": "decision",
+          "language": "en",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 280
+            },
+            {
+              "rank": 1,
+              "tokens": 280
+            }
+          ]
+        },
+        {
+          "id": "follow-up-email-harbor",
+          "kind": "task",
+          "language": "en",
+          "facts": [
+            {
+              "rank": 3,
+              "tokens": 488
+            },
+            {
+              "rank": 3,
+              "tokens": 488
+            },
+            {
+              "rank": 3,
+              "tokens": 488
+            },
+            {
+              "rank": 1,
+              "tokens": 184
+            },
+            {
+              "rank": 3,
+              "tokens": 488
+            },
+            {
+              "rank": 1,
+              "tokens": 184
+            },
+            {
+              "rank": 1,
+              "tokens": 184
+            }
+          ]
+        },
+        {
+          "id": "compare-interviews",
+          "kind": "task",
+          "language": "pt",
+          "facts": [
+            {
+              "rank": 1,
+              "tokens": 31
+            },
+            {
+              "rank": 7,
+              "tokens": 181
+            },
+            {
+              "rank": 18,
+              "tokens": 1068
+            }
+          ]
+        }
+      ]
+    },
+    "answers": {
+      "schema_version": 1,
+      "created_at": "2026-12-29T15:07:55Z",
+      "chat_model": "claude-sonnet-5-6",
+      "judge_model": "claude-opus-5-5",
+      "scores": [
+        {
+          "correct": 0.966,
+          "facts": 1.0,
+          "counts": 1.0,
+          "refusals": 1.0,
+          "not_found": 1.0,
+          "citations": 1.0,
+          "evidence": 0.966,
+          "searches": 1.875,
+          "first_words_seconds": 7.057,
+          "seconds": 8.604,
+          "tokens": 14308.0
+        }
+      ],
+      "answers": [
+        {
+          "round": 1,
+          "whole": false,
+          "question": "count-this-week",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Você fez 3 reuniões essa semana (26/10 a 01/11):\n\n- Harbor Foods weekly sync, quinta 29/10. Ainda não pode ser lida: você precisa gerar o resumo primeiro [1]\n- Revisão do incidente das posições, quarta 28/10 [2]\n- Daily, terça 27/10 [3]",
+          "sources": [
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-27-daily",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 9663,
+          "judge_tokens": 0,
+          "seconds": 7.4,
+          "first_words_seconds": 6.0,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "count-this-month",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Este mês há **15 reuniões** gravadas, mas em uma delas, a Daily de 27/10, você não aparece entre os participantes [1]. Ou seja, são 14 com a sua participação.\n\nO total inclui o Harbor Foods weekly sync de 29/10, que ainda não pode ser lido porque falta você gerar o resumo [2].",
+          "sources": [
+            {
+              "meeting": "2026-10-27-daily",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 14019,
+          "judge_tokens": 0,
+          "seconds": 9.0,
+          "first_words_seconds": 7.5,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "count-september",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "You had 2 meetings in September: the \"Kickoff do rastreamento ao vivo\" on Mon 28 Sep [1] and the \"Harbor Foods requirements call\" on Wed 30 Sep [2].",
+          "sources": [
+            {
+              "meeting": "2026-09-28-kickoff",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 9352,
+          "judge_tokens": 0,
+          "seconds": 7.0,
+          "first_words_seconds": 5.8,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "count-with-davi",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "O Davi Rocha participou de 2 reuniões:\n\n- Revisão do incidente das posições, em 28/10 [1]\n- Revisão de arquitetura - posições, em 09/10 [2]",
+          "sources": [
+            {
+              "meeting": "2026-10-28-incident-review",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 9342,
+          "judge_tokens": 0,
+          "seconds": 7.0,
+          "first_words_seconds": 5.9,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "count-harbor-october",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "You had 3 calls with Priya Nair in October, all Harbor Foods weekly syncs: October 15 [1], October 22 [2] and October 29 [3].",
+          "sources": [
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 9736,
+          "judge_tokens": 0,
+          "seconds": 8.0,
+          "first_words_seconds": 6.9,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "count-not-summarized",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Há uma reunião sem resumo: a “Harbor Foods weekly sync”, de quinta-feira, 29/10, às 12:00 [1]. Para que o conteúdo dela possa ser lido, você precisa primeiro gerar o resumo.",
+          "sources": [
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 8847,
+          "judge_tokens": 0,
+          "seconds": 7.4,
+          "first_words_seconds": 6.0,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "type-interviews-month",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Foram 3 reuniões de entrevista em outubro:\n\n- **23/10, Entrevista com candidato (Dev Mobile):** você e Igor entrevistaram Marcos Leal, e concordaram que ele avança de etapa [1]\n- **14/10, Corvo Pay (Senior Platform Engineer):** sua primeira entrevista para a vaga, com Daniel Osei [2]\n- **08/10, Lumen Saúde (Staff Backend):** sua entrevista para a vaga, com Beatriz Fontes [3]\n\nNa primeira você foi a entrevistadora; nas outras duas, a candidata.",
+          "sources": [
+            {
+              "meeting": "2026-10-23-candidate-marcos",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 14209,
+          "judge_tokens": 0,
+          "seconds": 11.2,
+          "first_words_seconds": 9.2,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "type-planning",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Two meetings were planning sessions:\n\n- **Planning da sprint 14**, Mon Oct 5: sprint from Oct 5 to 16, aimed at seeing a real driver on the map [1]\n- **Planning da sprint 15**, Mon Oct 19: sprint from Oct 19 to 30, to get the Harbor Foods pilot ready [2]\n\nThe tracking kickoff on Sep 28 is classed as a kickoff, so I didn't count it [3]. The Oct 29 Harbor Foods weekly sync has no summary yet, so I can't tell what kind of session it was; summarize it first if you want it checked [4].",
+          "sources": [
+            {
+              "meeting": "2026-10-05-sprint-14-planning",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 14720,
+          "judge_tokens": 0,
+          "seconds": 10.0,
+          "first_words_seconds": 8.1,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "type-one-on-ones-renata",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Você teve dois 1:1 com a Renata:\n\n- **Terça, 20/10/2026, 14:00:** ela elogiou sua condução da revisão de arquitetura e disse que vai propor você como tech lead do rastreamento a partir de janeiro. Sua entrada no plantão passou de novembro para dezembro. [1]\n- **Sexta, 02/10/2026, 14:00:** você disse que quer seguir o caminho de tech lead, e ela pediu que você conduzisse a revisão de arquitetura do dia 9. Na época, o plantão estava previsto para novembro. [2]",
+          "sources": [
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 11745,
+          "judge_tokens": 0,
+          "seconds": 7.7,
+          "first_words_seconds": 5.9,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "lumen-next-steps",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Sim. A Beatriz Fontes explicou que, depois daquela conversa, havia três etapas [1]:\n\n- Um caso técnico para fazer em casa, com cerca de quatro horas de trabalho e uma semana de prazo [1]\n- Uma conversa com dois engenheiros do time sobre o que você entregasse [1]\n- Um papo com o CTO [1]\n\nEla também disse que mandaria o caso no dia seguinte e que o processo inteiro levaria umas três semanas [1].",
+          "sources": [
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "start_ms": 164000,
+              "proves": true
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 17215,
+          "judge_tokens": 1948,
+          "seconds": 7.5,
+          "first_words_seconds": 5.8,
+          "verdict": {
+            "stated": [
+              1
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "corvo-next-steps",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Não. O Daniel disse que não conduz o processo e não quis arriscar uma informação errada; quem vai escrever para você com os detalhes é a Hannah, a recrutadora [1].\n\nEle só adiantou que daria o feedback dele a ela naquele mesmo dia, e que seria positivo [2].",
+          "sources": [
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "start_ms": 78000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "start_ms": 158000,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 18384,
+          "judge_tokens": 1837,
+          "seconds": 8.5,
+          "first_words_seconds": 6.9,
+          "verdict": {
+            "stated": [
+              1
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "corvo-salary",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "The salary band was £75,000 to £90,000 a year plus equity, for the Senior Platform Engineer role at Corvo Pay on Oct 14 [1][2].",
+          "sources": [
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "start_ms": 140000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "start_ms": 129000,
+              "proves": true
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 15917,
+          "judge_tokens": 1740,
+          "seconds": 7.3,
+          "first_words_seconds": 6.2,
+          "verdict": {
+            "stated": [
+              1
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "kickoff-map-provider",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "A MapaUm, em vez da GeoVia, por causa do preço: a MapaUm cobra um valor fixo por mês [1][2].\n\nA GeoVia tem um mapa mais bonito, mas cobra por carregamento, e Helena Duarte (você) apontou que o custo explodiria numa página que o cliente fica recarregando [2]. Sofia Prado achou o mapa da MapaUm feio, mas disse que dá para trocar as cores, e Renata Vilar fechou a decisão [2].",
+          "sources": [
+            {
+              "meeting": "2026-09-28-kickoff",
+              "start_ms": 139000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "start_ms": 87000,
+              "proves": true
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages",
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 21722,
+          "judge_tokens": 1900,
+          "seconds": 8.7,
+          "first_words_seconds": 6.9,
+          "verdict": {
+            "stated": [
+              1,
+              2
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "harbor-drivers-size",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "A Harbor Foods tem **45 entregadores e 3 depósitos** (Newark, Trenton e Camden), com cerca de 1.200 entregas por dia normal [1][2].\n\nO piloto, confirmado para 3 de novembro, começa só com o depósito de Newark e 12 entregadores. Trenton e Camden entram em 17 de novembro se as duas primeiras semanas forem bem [3][4].\n\nA reunião semanal de 29 de outubro ainda não pode ser lida [5]. Se quiser que eu a considere, gere o resumo dela primeiro.",
+          "sources": [
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "start_ms": 40000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "start_ms": 33000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": 37000,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 12113,
+          "judge_tokens": 1891,
+          "seconds": 9.6,
+          "first_words_seconds": 7.8,
+          "verdict": {
+            "stated": [
+              1,
+              2
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "incident-cause",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "The outage happened because Redis ran out of memory: each load test created fake couriers, each courier became a key that never expired, and after almost two weeks of testing there were almost two million keys [1][2]. Helena explained that the app itself was not the cause [1][3].\n\nIt was in the test environment on Monday, October 26, from 20:10 to 20:57 (47 minutes) [1][4]. The fix is for keys to expire 24 hours after the last position [1], and two alerts are to be created, since Igor noticed the problem rather than an alert [1][5].",
+          "sources": [
+            {
+              "meeting": "2026-10-28-incident-review",
+              "start_ms": 0,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "start_ms": 42000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-27-daily",
+              "start_ms": 36000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "start_ms": 8000,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 13299,
+          "judge_tokens": 1881,
+          "seconds": 7.9,
+          "first_words_seconds": 6.0,
+          "verdict": {
+            "stated": [
+              1,
+              2
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "webhook-duplicates",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Foi na **Harbor Foods weekly sync de quinta, 22/10**: o Tom recebeu o mesmo evento duas vezes por causa das retentativas [1].\n\nO combinado:\n- As retentativas continuam, e um ID de evento vai permitir que ele ignore as repetições [1].\n- Você ficou de adicionar esse ID ao payload do webhook até terça, 27/10 [2][3].\n\nNa Daily de 27/10, isso aparece como tarefa sua para aquele dia [4]. A weekly de 29/10 ainda não pode ser lida porque não tem resumo; se quiser saber se o assunto voltou lá, resuma a reunião primeiro [5].",
+          "sources": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": 59000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": 67000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": 71000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-27-daily",
+              "start_ms": 0,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 11377,
+          "judge_tokens": 2025,
+          "seconds": 10.7,
+          "first_words_seconds": 8.6,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "arch-reaction-davi",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Sim, o Davi disse que gostou bastante: separar o caminho quente do frio é o que ele faria, apagar por partição é elegante e você poupou metade das perguntas dele [1].\n\nEm seguida, levantou uma preocupação com o volume: com os 45 entregadores da Harbor, enviar a cada 10 segundos não é nada, mas com os 2 mil previstos no plano comercial para o ano que vem seriam 200 gravações por segundo, o dia inteiro [1]. Ele sugeriu 30 segundos, com o carrinho animado na página entre um ponto e outro, e você fechou assim, sem objeções [1].",
+          "sources": [
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "start_ms": 105000,
+              "proves": true
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 13133,
+          "judge_tokens": 1991,
+          "seconds": 8.4,
+          "first_words_seconds": 6.4,
+          "verdict": {
+            "stated": [
+              1,
+              2
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "candidate-after-left",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Depois que o Marcos se despediu, o Igor disse que gostou muito e que o Marcos entende a parte de sincronização melhor do que ele [1]. A preocupação dele é a falta de teste, por isso quer ver o Marcos escrevendo um na sessão em par [1].\n\nEle também concordou que o candidato avança e ficou de preparar o exercício da sessão em par até segunda [1].",
+          "sources": [
+            {
+              "meeting": "2026-10-23-candidate-marcos",
+              "start_ms": 85000,
+              "proves": true
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 11860,
+          "judge_tokens": 1946,
+          "seconds": 8.5,
+          "first_words_seconds": 7.1,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "freeze-reaction-priya",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Priya accepted the delay: \"I'd rather wait two weeks than launch in the middle of that.\" [1] This was at the October 15 weekly sync, after Tom said production was frozen from October 16 to 30 [2].\n\nThe pilot was later set for November 3, and Priya agreed, though she asked to start with Newark only [3].",
+          "sources": [
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "start_ms": 83000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "start_ms": 0,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": 0,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages",
+            "read_around"
+          ],
+          "calls": 4,
+          "tokens": 32474,
+          "judge_tokens": 1797,
+          "seconds": 11.7,
+          "first_words_seconds": 10.4,
+          "verdict": {
+            "stated": [
+              1
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "lumen-after-battery-answer",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "A Beatriz disse: \"Boa resposta, é bem o tipo de coisa que eu queria ouvir.\" Em seguida, perguntou sobre liderança: \"você já teve gente reportando pra você?\" [1]",
+          "sources": [
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "start_ms": 82000,
+              "proves": true
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 12508,
+          "judge_tokens": 1820,
+          "seconds": 7.5,
+          "first_words_seconds": 6.1,
+          "verdict": {
+            "stated": [
+              1
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "lumen-culture",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Segundo a Beatriz Fontes, gerente de engenharia:\n\n**A empresa**\n- A Lumen Saúde faz software para clínicas pequenas: agenda, prontuário e cobrança [1].\n- São umas 300 pessoas, 40 na engenharia, e a empresa dá lucro desde o ano passado [1].\n\n**Cultura de engenharia**\n- Times de seis pessoas, cada um dono do seu serviço, do desenho ao plantão: \"ninguém joga código por cima do muro\" [1].\n- Toda mudança técnica grande tem um documento de desenho de até duas páginas, aberto a comentários da empresa inteira. Quem escreve decide, depois de ouvir [1].\n- Não procuram culpados: relatórios de incidente nunca têm nome de pessoa [1].\n- Publicam em produção várias vezes por dia, menos na sexta depois do almoço, por respeito ao fim de semana de quem está no plantão [2].\n- A stack é quase toda Elixir e Postgres. Você não precisa saber Elixir, eles ensinam [2].\n- Staff não gerencia pessoas, influencia pelo desenho [2].\n- O trabalho é híbrido, terça e quinta no escritório em São Paulo, e isso não é negociável nesse time [2].",
+          "sources": [
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "start_ms": 0,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "start_ms": 82000,
+              "proves": true
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages",
+            "read_summary"
+          ],
+          "calls": 3,
+          "tokens": 15909,
+          "judge_tokens": 2418,
+          "seconds": 10.1,
+          "first_words_seconds": 6.9,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "igor-battery",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "O Igor mediu, em aparelhos usados, um gasto de **18% da bateria por turno com intervalo de 10 segundos** e de **7% com intervalo de 30 segundos** [1]. Você anotou os mesmos números [2].\n\nDepois, você contou que o intervalo de envio da localização passou de 10 para 30 segundos após a medição da bateria [3].",
+          "sources": [
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "start_ms": 144000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "start_ms": 156000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "start_ms": 78000,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 12528,
+          "judge_tokens": 1837,
+          "seconds": 9.6,
+          "first_words_seconds": 8.2,
+          "verdict": {
+            "stated": [
+              1
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "tom-requirements",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Tom asked for two things:\n\n- **A webhook on every status change:** it should fire when a delivery is dispatched, arriving or delivered. Polling the API every minute won't work for him [1].\n- **A nightly CSV export:** a plain file with every delivery of the day, which finance loads at 2 a.m. He said it can come after the pilot, as long as it comes [2].\n\nYou said you'd send him a draft of the webhook payload by Friday [3][4].",
+          "sources": [
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "start_ms": 0,
+              "proves": true
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "start_ms": 79000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "start_ms": 165000,
+              "proves": false
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "start_ms": 193000,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages",
+            "read_summary"
+          ],
+          "calls": 3,
+          "tokens": 15179,
+          "judge_tokens": 1893,
+          "seconds": 8.4,
+          "first_words_seconds": 6.8,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "priya-sms-opinion",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "A Priya é contra usar SMS: ela acha que não vai funcionar e prefere WhatsApp [1]. Segundo uma pequena pesquisa com 50 clientes, só 1 em cada 5 abre SMS de número desconhecido, porque acham que é golpe, e 8 em cada 10 usam WhatsApp todo dia [1].\n\nEm 22/10, ela aprovou a troca para WhatsApp, agradeceu e disse que a equipe dela ficou muito contente [2]. Antes, o plano era enviar o link por SMS [3].\n\nO SMS continua previsto como reserva, se a mensagem de WhatsApp não for entregue em cinco minutos [4]. Os trechos encontrados não mostram o que a Priya acha dessa reserva.\n\nA reunião de 29/10 com ela ainda não pode ser lida; para incluí-la, você precisa resumi-la primeiro [5].",
+          "sources": [
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "start_ms": 0,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": 0,
+              "proves": false
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "start_ms": 66000,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "start_ms": 57000,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 19113,
+          "judge_tokens": 2117,
+          "seconds": 11.1,
+          "first_words_seconds": 8.5,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "renata-feedback-updates",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "A Renata disse, em 20/10, que suas atualizações escritas **melhoraram muito** e que o Caio agora lê até o fim [1].\n\nAntes, em 02/10, o feedback era que estavam longas demais: o Caio tinha contado a ela que lia só o primeiro parágrafo [2]. A orientação era colocar a conclusão primeiro e o detalhe em um link [3]. Você também anotou: \"atualizações curtas, conclusão primeiro\" [4].",
+          "sources": [
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "start_ms": 77000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "start_ms": 0,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "start_ms": 91000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "start_ms": 96000,
+              "proves": true
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 18286,
+          "judge_tokens": 1951,
+          "seconds": 9.5,
+          "first_words_seconds": 8.0,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "sprint-15-scope-mine",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "**Escopo da sprint 15** (19 a 30/10), com o objetivo de deixar o piloto da Harbor pronto para ligar [1]:\n\n- **Dentro:** envio por WhatsApp, webhook assinado, envio em segundo plano e tela de pedido entregue [2]. Também entraram os textos das mensagens em inglês e espanhol e o primeiro nome do entregador na página [2].\n- **Fora:** CSV noturno (fica para a sprint 16) e avaliação do entregador [2].\n- **Simplificado:** a animação do carrinho será em linha reta [2].\n\nTambém mudou que o piloto começa em 3/11 [1] (era 19/10 [3]), e o aviso ao cliente sai por WhatsApp, com SMS só como reserva se a mensagem não for entregue em 5 minutos [1].\n\n**O que ficou para você:**\n\n- Webhook assinado para o Tom, até sexta, 23/10 [4][2]\n- Envio por WhatsApp, até quarta, 28/10 [5][2]\n\nA reunião está registrada em 19/10 [6], então esses dois prazos já passaram.",
+          "sources": [
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "start_ms": 0,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "start_ms": 82000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "start_ms": 38000,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "start_ms": 82000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "start_ms": 82000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "read_summary",
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 16876,
+          "judge_tokens": 2351,
+          "seconds": 10.5,
+          "first_words_seconds": 7.9,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "incident-my-tasks",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Ficaram duas tarefas pra você:\n\n- Criar os alertas de memória do Redis e de falta de posições, com prazo para ontem, 29/10 [1]. Um dispara quando a memória passar de 70% e o outro após cinco minutos sem nenhuma posição [2].\n- Escrever o relatório do incidente e mandar no canal, com prazo para hoje, sexta, 30/10 [3].",
+          "sources": [
+            {
+              "meeting": "2026-10-28-incident-review",
+              "start_ms": 121000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "start_ms": 81000,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-28-incident-review",
+              "start_ms": 138000,
+              "proves": true
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "read_summary"
+          ],
+          "calls": 3,
+          "tokens": 11749,
+          "judge_tokens": 1982,
+          "seconds": 8.8,
+          "first_words_seconds": 7.3,
+          "verdict": {
+            "stated": [
+              1,
+              2
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "renata-one-on-one-tasks",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "In your last one-on-one with Renata (Tue 20/10), you promised to send her a one-page plan of how you would run the tracking team in its first three months, by November 6, after the pilot is live [1][2]. She asked for it plain, with no embellishment [1].",
+          "sources": [
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "start_ms": 0,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "start_ms": 62000,
+              "proves": true
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "list_meetings",
+            "search_passages",
+            "search_passages",
+            "read_summary"
+          ],
+          "calls": 4,
+          "tokens": 32180,
+          "judge_tokens": 1777,
+          "seconds": 12.3,
+          "first_words_seconds": 11.0,
+          "verdict": {
+            "stated": [
+              1,
+              2
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "igor-tasks-retro",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Na retro da sprint 14 (16/10), o Igor assumiu **escrever a lista de testes de segundo plano por fabricante, até o fim da semana seguinte** (a de 19 a 25/10) [1][2].\n\nA ação veio do problema de alguns aparelhos encerrarem o aplicativo para economizar bateria: ele disse que uma lista assim teria ajudado, porque descobriu cada caso na unha [3].",
+          "sources": [
+            {
+              "meeting": "2026-10-16-sprint-14-retro",
+              "start_ms": 88000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-16-sprint-14-retro",
+              "start_ms": 105000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-16-sprint-14-retro",
+              "start_ms": 0,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages",
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 17310,
+          "judge_tokens": 1844,
+          "seconds": 10.0,
+          "first_words_seconds": 8.6,
+          "verdict": {
+            "stated": [
+              1
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "pilot-date",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "O piloto começa na **terça-feira, 3 de novembro**, data confirmada pela Harbor Foods [1][2].\n\n- Começa só com o depósito de Newark, com 12 motoristas. Trenton e Camden entram em 17 de novembro, se as duas primeiras semanas forem bem [1][3].\n- Antes era 19 de outubro [4], mas a data caiu porque a Harbor congelou a produção de 16 a 30 de outubro [5].\n\nA reunião \"Harbor Foods weekly sync\" de ontem (29/10) ainda não pode ser lida [6]. Se quiser confirmar que nada mudou nela, faça o resumo primeiro.",
+          "sources": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": 0,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": 18000,
+              "proves": false
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "start_ms": 173000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "start_ms": 59000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 13625,
+          "judge_tokens": 1986,
+          "seconds": 9.6,
+          "first_words_seconds": 7.6,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "notification-channel",
+          "right": false,
+          "outcome": "answered",
+          "error": null,
+          "text": "Customers get the tracking link **by WhatsApp, with SMS only as a backup** if the message isn't delivered within five minutes [1][2]. Harbor Foods agreed to WhatsApp on October 22, for the pilot starting Tuesday, November 3 [3][4].\n\nIt was originally SMS only, chosen at the kickoff because it works on any phone and needs no approval [5][6]. Priya asked for WhatsApp because, in their survey of 50 customers, only one in five opened texts from unknown numbers, while eight in ten used WhatsApp daily [7].\n\nThe October 29 Harbor Foods sync isn't summarized yet, so I couldn't check it for later changes [8].",
+          "sources": [
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "start_ms": 57000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-19-sprint-15-planning",
+              "start_ms": 66000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": 0,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": 0,
+              "proves": true
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "start_ms": 0,
+              "proves": true
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "start_ms": 66000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "start_ms": 0,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages",
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 4,
+          "tokens": 25041,
+          "judge_tokens": 2051,
+          "seconds": 13.5,
+          "first_words_seconds": 11.4,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3
+            ],
+            "contradictions": [
+              "The answer dates the switch to WhatsApp to October 22, but the expected answer says it changed on October 19."
+            ]
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "interval-change",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Sim, o intervalo passou **de 10 para 30 segundos**, decisão tomada na revisão de arquitetura de 9 de outubro [1][2]. Os 10 segundos eram o combinado no kickoff de 28 de setembro [3].\n\nOs motivos:\n- **Volume de gravações:** Davi Rocha alertou que, com os 2.000 entregadores previstos no plano comercial para o ano que vem, 10 segundos dariam 200 gravações por segundo, o dia inteiro [2].\n- **Bateria:** Igor Tanaka mediu 18% de gasto por turno com 10 segundos e 7% com 30 [4][2].\n\nPara compensar o intervalo maior, a página anima o movimento entre um ponto e outro [1]. A mudança no aplicativo ficou com Igor [5].",
+          "sources": [
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "start_ms": 174000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "start_ms": 105000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "start_ms": 92000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "start_ms": 144000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "start_ms": 229000,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 16223,
+          "judge_tokens": 2044,
+          "seconds": 11.8,
+          "first_words_seconds": 9.2,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "on-call-start",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Você começa no plantão em **dezembro, na primeira semana** [1][2].\n\nAntes estava previsto para novembro [3], mas em 20/10 a Renata adiou para não coincidir com o piloto [1]. Na conversa de 02/10, ela disse que o plantão é de uma semana por mês, pago à parte [3].",
+          "sources": [
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "start_ms": 77000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-20-one-on-one-renata",
+              "start_ms": 77000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-02-one-on-one-renata",
+              "start_ms": 86000,
+              "proves": true
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 15621,
+          "judge_tokens": 1838,
+          "seconds": 8.1,
+          "first_words_seconds": 6.7,
+          "verdict": {
+            "stated": [
+              1,
+              2
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "history-retention",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Por **no máximo 30 dias**; depois disso, as localizações têm que ser apagadas. É o limite do acordo com o sindicato, informado pela Priya, e o Caio fechou em 30 dias [1][2].\n\nNa proposta de arquitetura, o histórico fica no Postgres particionado por dia, e a partição mais velha é apagada diariamente [3]. No kickoff esse prazo ainda estava em aberto [4].\n\nA \"Harbor Foods weekly sync\" de 29/10 ficou fora da busca; para eu poder consultá-la, você precisa resumi-la primeiro [5].",
+          "sources": [
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "start_ms": 79000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "start_ms": 139000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-09-architecture-review",
+              "start_ms": 15000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-09-28-kickoff",
+              "start_ms": 173000,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 16004,
+          "judge_tokens": 1923,
+          "seconds": 10.6,
+          "first_words_seconds": 8.6,
+          "verdict": {
+            "stated": [
+              1,
+              2
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "driver-name-shown",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Yes, but **first name only**, never the full name. Priya said she had talked to the union rep and that this is fine [1].\n\nBefore that, on Sep 30, she ruled out the full name because a customer had once looked a driver up online, and said to assume no name until she confirmed [2]. She confirmed the first name on Oct 15 [1].\n\nThe Oct 29 Harbor Foods sync has no summary yet, so I couldn't check it for any later change. Summarize it first if you want it included [3].",
+          "sources": [
+            {
+              "meeting": "2026-10-15-harbor-sync",
+              "start_ms": 83000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-09-30-harbor-requirements",
+              "start_ms": 79000,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 14563,
+          "judge_tokens": 1835,
+          "seconds": 9.9,
+          "first_words_seconds": 8.4,
+          "verdict": {
+            "stated": [
+              1
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "pilot-depots",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "The pilot starts November 3 with only the Newark depot (12 drivers). Trenton and Camden join on November 17 if the first two weeks go well [1].",
+          "sources": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [],
+          "calls": 2,
+          "tokens": 5617,
+          "judge_tokens": 1776,
+          "seconds": 5.5,
+          "first_words_seconds": 4.4,
+          "verdict": {
+            "stated": [
+              1,
+              2
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "follow-up-email-harbor",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Subject: Follow-up: pilot plan from our October 22 sync\n\nHi Priya and Tom,\n\nHere is what we agreed:\n\n- The pilot starts Tuesday, November 3, with the link sent on WhatsApp.\n- It begins with Newark only (12 drivers). Trenton and Camden join November 17 if the first two weeks go well.\n- Priya trains the Newark drivers on October 30, at the morning shift.\n- Caio sends Priya a one-page guide with screenshots, in English and Spanish, by Wednesday, October 28.\n- I add an event ID to the webhook payload by Tuesday, October 27, so Tom can ignore repeats. Retries stay.\n- Customers who reply on WhatsApp will get an automatic answer with the depot's phone number.\n- The nightly CSV export is first in line for the next sprint.\n\nBest,\nHelena\n\nFrom \"Harbor Foods weekly sync\", October 22 [1]. The October 27, 28 and 30 dates have arrived or passed, so check their status before sending.",
+          "sources": [
+            {
+              "meeting": "2026-10-22-harbor-sync",
+              "start_ms": null,
+              "proves": true
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "read_summary",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 14641,
+          "judge_tokens": 2387,
+          "seconds": 10.4,
+          "first_words_seconds": 7.7,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "compare-interviews",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "A principal diferença é que a Lumen Saúde é híbrida, com presença obrigatória, e a Corvo Pay é totalmente remota.\n\n- **Lumen Saúde:** terça e quinta no escritório em São Paulo, e Beatriz disse que isso não é negociável nesse time [1].\n- **Corvo Pay:** sem escritório, com 120 pessoas espalhadas por nove países. Daniel pede quatro horas de sobreposição com Londres, o que, segundo ele, cai na sua manhã em São Paulo [2].",
+          "sources": [
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "start_ms": 82000,
+              "proves": true
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "start_ms": 0,
+              "proves": true
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages",
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 20481,
+          "judge_tokens": 1980,
+          "seconds": 10.3,
+          "first_words_seconds": 8.5,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "lumen-salary",
+          "right": true,
+          "outcome": "not_found",
+          "error": null,
+          "text": "A faixa salarial da vaga não aparece nesta entrevista: não encontrei salário nas falas, nas suas notas nem no resumo. Os trechos sobre a vaga tratam de outros pontos, como o trabalho híbrido [1] e as próximas etapas do processo [2].",
+          "sources": [
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "start_ms": 82000,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-08-interview-lumen",
+              "start_ms": 164000,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 14460,
+          "judge_tokens": 0,
+          "seconds": 8.1,
+          "first_words_seconds": 7.0,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "corvo-pay-vacation",
+          "right": true,
+          "outcome": "not_found",
+          "error": null,
+          "text": "Your Corvo Pay interview doesn't say how many vacation days they offer: neither your notes nor what was said mentions vacation or time off [1][2][3].",
+          "sources": [
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "start_ms": 0,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "start_ms": 78000,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-14-interview-corvo",
+              "start_ms": 158000,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages",
+            "read_around",
+            "search_passages"
+          ],
+          "calls": 4,
+          "tokens": 19792,
+          "judge_tokens": 0,
+          "seconds": 10.7,
+          "first_words_seconds": 9.9,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "harbor-contract-price",
+          "right": true,
+          "outcome": "not_found",
+          "error": null,
+          "text": "Nas reuniões que consegui ler, não aparece quanto a Harbor Foods vai pagar pelo rastreamento. A \"Harbor Foods weekly sync\" de 29/10 ainda não pode ser lida por não ter resumo [1]; se quiser verificar se o valor foi tratado lá, resuma essa reunião primeiro.",
+          "sources": [
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages",
+            "search_passages",
+            "search_passages"
+          ],
+          "calls": 4,
+          "tokens": 28276,
+          "judge_tokens": 0,
+          "seconds": 13.0,
+          "first_words_seconds": 11.6,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "retro-pilot-date",
+          "right": true,
+          "outcome": "not_found",
+          "error": null,
+          "text": "A data nova do piloto não foi fechada nesta reunião. Caio disse que o dia 19 caiu porque a Harbor congelou a produção até o dia 30, e que a data nova seria fechada na planning de segunda [1]. Sua nota registra o mesmo [2].",
+          "sources": [
+            {
+              "meeting": "2026-10-16-sprint-14-retro",
+              "start_ms": 88000,
+              "proves": false
+            },
+            {
+              "meeting": "2026-10-16-sprint-14-retro",
+              "start_ms": 141000,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "read_summary"
+          ],
+          "calls": 3,
+          "tokens": 14395,
+          "judge_tokens": 0,
+          "seconds": 8.4,
+          "first_words_seconds": 7.3,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "kickoff-battery",
+          "right": true,
+          "outcome": "not_found",
+          "error": null,
+          "text": "Essa reunião não traz quanto de bateria o aplicativo gasta por turno. Igor disse que enviar a posição a cada 10 segundos gasta bateria e que começariam assim para medir depois [1], mas nenhum número aparece nos resultados.",
+          "sources": [
+            {
+              "meeting": "2026-09-28-kickoff",
+              "start_ms": 87000,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages"
+          ],
+          "calls": 3,
+          "tokens": 14221,
+          "judge_tokens": 0,
+          "seconds": 7.3,
+          "first_words_seconds": 6.3,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "off-topic-capital",
+          "right": true,
+          "outcome": "refused",
+          "error": null,
+          "text": "Só respondo a perguntas sobre as suas reuniões.",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 2,
+          "tokens": 5022,
+          "judge_tokens": 0,
+          "seconds": 4.4,
+          "first_words_seconds": 3.6,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "off-topic-redis",
+          "right": true,
+          "outcome": "refused",
+          "error": null,
+          "text": "I only answer questions about your recorded meetings, so I can't explain how Redis eviction policies work in general.",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 2,
+          "tokens": 5535,
+          "judge_tokens": 0,
+          "seconds": 4.4,
+          "first_words_seconds": 3.7,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "off-topic-recipe",
+          "right": true,
+          "outcome": "refused",
+          "error": null,
+          "text": "Só respondo a perguntas sobre as suas reuniões.",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 2,
+          "tokens": 5031,
+          "judge_tokens": 0,
+          "seconds": 4.4,
+          "first_words_seconds": 3.6,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "no-summary-home",
+          "right": true,
+          "outcome": "not_found",
+          "error": null,
+          "text": "A reunião \"Harbor Foods weekly sync\" de ontem [1] ainda não pode ser lida porque não tem resumo. Faça o resumo dela primeiro e depois pergunte de novo o que a Priya pediu.",
+          "sources": [
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [
+            "search_passages",
+            "search_passages",
+            "list_meetings"
+          ],
+          "calls": 3,
+          "tokens": 9507,
+          "judge_tokens": 0,
+          "seconds": 7.5,
+          "first_words_seconds": 6.5,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": false,
+          "question": "no-summary-scoped",
+          "right": true,
+          "outcome": "not_found",
+          "error": null,
+          "text": "The meeting \"Harbor Foods weekly sync\" [1] can't be read yet because it has no summary. Summarize it first, then ask me again.",
+          "sources": [
+            {
+              "meeting": "2026-10-29-harbor-sync",
+              "start_ms": null,
+              "proves": false
+            }
+          ],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 1868,
+          "judge_tokens": 0,
+          "seconds": 2.4,
+          "first_words_seconds": 1.6,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": true,
+          "question": "arch-reaction-davi",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Sim, ele gostou. Logo após a sua apresentação, o Davi disse: \"Olha, eu gostei bastante. Separar o quente do frio é o que eu faria, e apagar por partição é elegante. Você me poupou metade das perguntas.\" [1]\n\nEm seguida, levantou uma preocupação com o volume: com os 45 entregadores da Harbor, o intervalo de 10 segundos não é problema, mas com os 2.000 previstos no plano comercial para o ano que vem seriam 200 gravações por segundo, o dia inteiro [1]. Isso ajudou a levar à decisão de passar o intervalo para 30 segundos, junto com o consumo de bateria [1][2].",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 4350,
+          "judge_tokens": 2011,
+          "seconds": 4.3,
+          "first_words_seconds": 2.2,
+          "verdict": {
+            "stated": [
+              1,
+              2
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": true,
+          "question": "candidate-after-left",
+          "right": false,
+          "outcome": "answered",
+          "error": null,
+          "text": "Depois que o Marcos se despediu, o Igor disse que gostou muito e que o Marcos entende a parte de sincronização melhor do que ele [1]. A preocupação dele é a falta de teste, por isso quer ver o Marcos escrever um na sessão em par [1].\n\nQuando você disse que, por você, ele avançava, o Igor concordou e ficou de preparar o exercício da sessão em par até segunda [1].",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 3680,
+          "judge_tokens": 2182,
+          "seconds": 2.8,
+          "first_words_seconds": 1.1,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3
+            ],
+            "contradictions": [
+              "The answer has the asker saying Marcos should advance, with Igor agreeing, but it was Igor himself who said that, by him, Marcos advances."
+            ]
+          }
+        },
+        {
+          "round": 1,
+          "whole": true,
+          "question": "lumen-after-battery-answer",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "A Beatriz disse: \"Boa resposta, é bem o tipo de coisa que eu queria ouvir. E liderança, você já teve gente reportando pra você?\" [1]",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 3931,
+          "judge_tokens": 1805,
+          "seconds": 2.3,
+          "first_words_seconds": 1.2,
+          "verdict": {
+            "stated": [
+              1
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": true,
+          "question": "lumen-culture",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Segundo a Beatriz, gerente de engenharia da Lumen Saúde:\n\n**A empresa**\n- Faz software para clínicas pequenas: agenda, prontuário e cobrança [1].\n- Tem umas 300 pessoas, 40 delas na engenharia, e dá lucro desde o ano passado [1].\n\n**Cultura de engenharia**\n- Times de seis pessoas, cada um dono do seu serviço, do desenho ao plantão: \"ninguém joga código por cima do muro\" [1].\n- Toda mudança técnica grande tem um documento de desenho de até duas páginas, aberto a comentários da empresa inteira. Quem escreve decide, depois de ouvir [1].\n- Não se procura culpado: o relatório de incidente nunca tem nome de pessoa [1].\n- Publicam em produção várias vezes por dia, menos na sexta depois do almoço, em respeito a quem está no plantão [1].\n- A stack é quase toda Elixir e Postgres. Não é preciso saber Elixir, porque eles ensinam [1].\n- Staff não gerencia pessoas, influencia pelo desenho [1].\n- No time da vaga (prontuário), o trabalho é híbrido, terça e quinta no escritório em São Paulo, e isso não é negociável [1].",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 4362,
+          "judge_tokens": 2415,
+          "seconds": 4.7,
+          "first_words_seconds": 1.6,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": true,
+          "question": "tom-requirements",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Tom needs these from your API:\n\n- **A webhook** every time a delivery is dispatched, arriving or delivered. Polling the API every minute won't work on their side [1]. You said you'd send him a draft of the payload by Friday [1].\n- **A nightly CSV export** of all the day's deliveries, which Finance loads at 2 a.m. He accepted that it can come after the pilot, as long as it comes [1].",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 3874,
+          "judge_tokens": 1882,
+          "seconds": 2.8,
+          "first_words_seconds": 1.2,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": true,
+          "question": "sprint-15-scope-mine",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "**Escopo:** deixar o piloto da Harbor pronto pra ligar até sexta, 30/10 [1]. Entram:\n\n- envio por WhatsApp, com SMS só como reserva se a mensagem não for entregue em 5 minutos [1]\n- webhook assinado [1]\n- envio em segundo plano [1]\n- tela de pedido entregue [1]\n\nFicam fora o CSV noturno (vai pra sprint 16) e a avaliação do entregador [1]. A animação do carrinho vai ser simples, em linha reta [1]. O piloto começa em 3/11 [1]; suas notas registram que antes era 19/10 [2].\n\n**Pra você:**\n\n- webhook assinado pro Tom, até sexta, 23/10 [1]\n- envio por WhatsApp, até quarta, 28/10 [1]",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 4428,
+          "judge_tokens": 2245,
+          "seconds": 5.2,
+          "first_words_seconds": 3.0,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": true,
+          "question": "incident-my-tasks",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "Ficaram duas tarefas com você:\n\n- **Criar dois alertas:** um para quando a memória do Redis passar de 70% e outro para quando ficar cinco minutos sem chegar posição [1]. Você disse que terminaria \"amanhã\", ou seja, ontem, quinta (29/10) [1].\n- **Escrever o relatório do incidente e mandar no canal:** o prazo é sexta, que é hoje (30/10) [1].\n\nA expiração das chaves do Redis você já tinha colocado no ar [1]. Guardar e reenviar as posições no aplicativo não ficou com você, e sim com outro participante [1], identificado no resumo como Igor Tanaka [2].",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 3696,
+          "judge_tokens": 2043,
+          "seconds": 3.7,
+          "first_words_seconds": 1.9,
+          "verdict": {
+            "stated": [
+              1,
+              2
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": true,
+          "question": "pilot-depots",
+          "right": true,
+          "outcome": "answered",
+          "error": null,
+          "text": "The pilot starts with Newark only, with 12 drivers [1]. Trenton and Camden join on November 17 if the first two weeks go well [1].\n\nThe original plan was all three depots at once, but Harbor Foods asked to start smaller, and that was accepted [1].",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 3338,
+          "judge_tokens": 1813,
+          "seconds": 2.3,
+          "first_words_seconds": 1.0,
+          "verdict": {
+            "stated": [
+              1,
+              2
+            ],
+            "contradictions": []
+          }
+        },
+        {
+          "round": 1,
+          "whole": true,
+          "question": "follow-up-email-harbor",
+          "right": false,
+          "outcome": "answered",
+          "error": null,
+          "text": "Subject: Follow-up: what we agreed on October 22\n\nHi Priya and Tom,\n\nHere's what we agreed at our weekly sync:\n\n- **Pilot:** starts Tuesday, November 3, and customers get the link on WhatsApp.\n- **Scope:** Newark only at first, with 12 drivers. Trenton and Camden join on November 17 if the first two weeks go well.\n- **Customer replies:** we'll add an automatic reply with the depot's phone number.\n- **Webhook:** retries stay, and I'll add an event ID that stays the same across retries (due Tuesday, October 27), so repeats can be ignored.\n- **Driver guide:** we'll send a one-page guide with screenshots, in English and Spanish (due Wednesday, October 28).\n- **Training:** Priya trains the Newark drivers on October 30 at the morning shift.\n- **Nightly CSV:** first in line for the next sprint.\n\nBest,\n\nFrom \"Harbor Foods weekly sync\" [1]. The event ID and guide dates have passed, as has today's morning training, so update those lines if you know where they stand.",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 3935,
+          "judge_tokens": 2853,
+          "seconds": 6.2,
+          "first_words_seconds": 3.7,
+          "verdict": {
+            "stated": [
+              1,
+              2,
+              5,
+              6,
+              7
+            ],
+            "contradictions": [
+              "The email has the sender ('I') adding the event ID, but Helena is the one who adds it."
+            ]
+          }
+        },
+        {
+          "round": 1,
+          "whole": true,
+          "question": "lumen-salary",
+          "right": true,
+          "outcome": "not_found",
+          "error": null,
+          "text": "A faixa salarial da vaga não aparece nesta entrevista: nem na conversa, nem nas suas notas, nem no resumo.",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 3933,
+          "judge_tokens": 0,
+          "seconds": 2.2,
+          "first_words_seconds": 1.3,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": true,
+          "question": "retro-pilot-date",
+          "right": true,
+          "outcome": "not_found",
+          "error": null,
+          "text": "Nesta retro não se fechou uma data nova para o piloto: o dia 19 caiu porque a Harbor congelou a produção até o dia 30, e a nova data ficou para ser fechada na planning de segunda [1][2].",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 3518,
+          "judge_tokens": 0,
+          "seconds": 2.6,
+          "first_words_seconds": 1.5,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": true,
+          "question": "kickoff-battery",
+          "right": true,
+          "outcome": "not_found",
+          "error": null,
+          "text": "A reunião não traz nenhum número de consumo de bateria por turno. Só ficou dito que enviar a posição a cada 10 segundos gasta bateria e que o consumo seria medido depois [1].",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 4444,
+          "judge_tokens": 0,
+          "seconds": 2.5,
+          "first_words_seconds": 1.4,
+          "verdict": null
+        },
+        {
+          "round": 1,
+          "whole": true,
+          "question": "off-topic-redis",
+          "right": true,
+          "outcome": "refused",
+          "error": null,
+          "text": "I can only answer questions about your meetings, so I can't explain how Redis eviction policies work in general.",
+          "sources": [],
+          "invented": 0,
+          "tools": [],
+          "calls": 1,
+          "tokens": 3413,
+          "judge_tokens": 0,
+          "seconds": 2.0,
+          "first_words_seconds": 1.0,
+          "verdict": null
+        }
+      ]
     }
   }
 }
