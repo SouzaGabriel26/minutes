@@ -64,10 +64,14 @@ struct MarkdownView: View {
         return blocks
     }
 
-    /// Bold, italics, code and links.
+    /// Bold, italics and code. A link keeps only its text: these texts come from what people
+    /// said in meetings, which must not be able to send the user anywhere. The app's own links,
+    /// the citations, are added later.
     static func inline(_ text: String) -> AttributedString {
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
+        var result = (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
+        result.link = nil
+        return result
     }
 
     /// "12" for "12. Something", nil otherwise.

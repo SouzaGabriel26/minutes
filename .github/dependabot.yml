@@ -1,0 +1,16 @@
+# Only the workflows' actions, which are pinned to commit hashes. The Python dependencies are
+# left out on purpose: a change to uv.lock can move any eval, so they all have to be recorded
+# again on a Mac.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7  # time for a bad release to be noticed
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci

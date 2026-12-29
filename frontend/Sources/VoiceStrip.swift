@@ -45,7 +45,8 @@ struct Glimpse: Sendable {
     }
 
     private func slice(_ second: Double) -> Int {
-        min(Self.slices - 1, max(0, Int(second / seconds * Double(Self.slices))))
+        guard seconds > 0 else { return 0 }  // Int() crashes on what a division by zero gives
+        return min(Self.slices - 1, max(0, Int(second / seconds * Double(Self.slices))))
     }
 
     /// The text under the first section's heading, which is the TL;DR in any language.
