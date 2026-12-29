@@ -15,6 +15,7 @@ import shutil
 import time
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
+from enum import StrEnum
 from pathlib import Path
 
 from minutes.domain.evaluation import Metrics, Summary
@@ -141,6 +142,28 @@ def aggregate(scores: Iterable[FixtureScore]) -> Metrics:
     }
 
 
+class AttendeeList(StrEnum):
+    """How well the attendee list the pipeline reads matches who is in the meeting."""
+
+    EXACT = "exact"
+    ONE_SHORT = "one-short"  # the last one is missing, as when somebody joins late
+    ONE_EXTRA = "one-extra"  # somebody on the list never spoke
+    NONE = "none"  # nobody filled it in
+
+
+def listed(attendees: Sequence[str], how: AttendeeList) -> tuple[str, ...]:
+    """The attendees as the user would have left them, the person recording first."""
+    match how:
+        case AttendeeList.EXACT:
+            return tuple(attendees)
+        case AttendeeList.ONE_SHORT:
+            return tuple(attendees[:-1])
+        case AttendeeList.ONE_EXTRA:
+            return (*attendees, "Somebody Else")
+        case AttendeeList.NONE:
+            return ()
+
+
 class FixtureError(RuntimeError):
     """A rendered fixture folder cannot be used."""
 
@@ -169,18 +192,23 @@ def run_fixture(
     source: Path,
     work: Path,
     clock: Callable[[], float] = time.perf_counter,
+    attendees: AttendeeList = AttendeeList.EXACT,
 ) -> FixtureScore:
-    """Transcribes a copy of `source` in `work` and scores it. Raises
+    """Transcribes a copy of `source` in `work` and scores it. `attendees` says how
+    the copy's list differs from who is in the script. Raises
     `FixtureError`, `TranscriptionError`, or `ValueError` for unreadable files."""
     prepare(source, work)
     script = decode_script((work / "script.json").read_text(encoding="utf-8"))
     if any(t.start_ms is None for t in script.turns):
         raise FixtureError(f"{source}: script.json has no turn times; it is not a rendering")
-    meeting = decode_meta((work / "meta.json").read_text(encoding="utf-8"))
+    meta = (work / "meta.json").read_text(encoding="utf-8")
+    meeting = decode_meta(meta)
     if not meeting.attendees:
         # Rendered before meta.json had attendees: give the copy the script's, so
         # every rendering is scored the same way without rendering it again.
         meeting = replace(meeting, attendees=attendees_of(script))
+    if attendees != AttendeeList.EXACT or meeting != decode_meta(meta):
+        meeting = replace(meeting, attendees=listed(meeting.attendees, attendees))
         (work / "meta.json").write_text(encode_meta(meeting), encoding="utf-8")
     started = clock()
     transcriber.transcribe(work, meeting.language)

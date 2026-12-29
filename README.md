@@ -158,6 +158,9 @@ uv run --directory backend minutes eval transcription
    them) turns a step off, to see what it is worth. The table
    compares the run with the baseline as usual, but a worse number is the result, not a failure;
    the run goes to `fixtures/rendered/eval/transcription-without-<steps>.json`.
+6. **Attendee list:** the fixtures give the pipeline the exact list, which real meetings often do not
+   have. `--attendees one-short` (the last one missing, as when somebody joins late), `one-extra` or
+   `none` measures the voices with a wrong one. Like an ablation, it is reported, not gated.
 
 Baseline (`evals/baselines/transcription.json`, 2026-12-22, `minutes transcribe` with the
 fixtures' attendees, Apple M2,
