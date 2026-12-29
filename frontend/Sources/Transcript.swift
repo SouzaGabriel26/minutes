@@ -11,17 +11,20 @@ enum Transcript {
         var seconds: Int? { Transcript.seconds(time) }
     }
 
-    /// Of "HH:MM:SS".
+    /// Of "HH:MM:SS", nil for anything else. The file can be edited by hand: hours of any
+    /// length would overflow, and crash the app.
     static func seconds(_ time: String) -> Int? {
-        let parts = time.split(separator: ":").compactMap { Int($0) }
-        return parts.count == 3 ? (parts[0] * 60 + parts[1]) * 60 + parts[2] : nil
+        guard let match = time.wholeMatch(of: #/([0-9]{1,3}):([0-5][0-9]):([0-5][0-9])/#),
+              let hours = Int(match.1), let minutes = Int(match.2), let seconds = Int(match.3) else { return nil }
+        return (hours * 60 + minutes) * 60 + seconds
     }
 
     /// Lines look like: **[00:01:44] You:** text, or **[00:01:50] Them (Speaker 2):** text
     static func parse(_ markdown: String) -> [Turn] {
         var turns: [Turn] = []
         for line in markdown.components(separatedBy: .newlines) where line.hasPrefix("**[") {
-            guard let close = line.range(of: "]"), let end = line.range(of: ":** ") else { continue }
+            guard let close = line.range(of: "]"), let end = line.range(of: ":** "),
+                  close.upperBound <= end.lowerBound else { continue }
             let time = String(line[line.index(line.startIndex, offsetBy: 3)..<close.lowerBound])
             let speaker = line[close.upperBound..<end.lowerBound].trimmingCharacters(in: .whitespaces)
             turns.append(Turn(id: turns.count, time: time, speaker: speaker, text: String(line[end.upperBound...])))
