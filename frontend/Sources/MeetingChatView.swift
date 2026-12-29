@@ -5,8 +5,8 @@ final class MeetingChatState: ObservableObject {
 }
 
 /// The chat inside a meeting, next to its summary, transcript and notes. It is Ask's
-/// conversation view, but the server reads only this meeting for it. The question is typed
-/// in the capsule, as everywhere.
+/// conversation view, but the server reads only this meeting for it. Next to the page it has
+/// its own question field; over the whole page, the capsule is right under it and asks.
 struct MeetingChatView: View {
     @EnvironmentObject private var chats: ChatStore
     @EnvironmentObject private var store: MeetingStore
@@ -50,12 +50,16 @@ struct MeetingChatView: View {
                     .padding(.bottom, 12)
             }
             if let conversation {
-                ConversationView(conversation: conversation, ui: ui)
+                ConversationView(conversation: conversation, ui: ui, clearance: clearance)
                     .id(conversation.id)
             } else if reason == nil {
                 start
             } else {
                 Spacer(minLength: 0)
+            }
+            // An answer being written keeps its Stop button.
+            if !isCovering, reason == nil || conversation?.isAnswering == true {
+                MeetingQuestion(ui: ui, meeting: meeting, conversation: conversation)
             }
         }
         .background(Color(nsColor: .textBackgroundColor))
@@ -69,6 +73,9 @@ struct MeetingChatView: View {
             Text("It can't be recovered. The meeting is not touched.")
         }
     }
+
+    /// Under what scrolls: the capsule, or nothing when the field has its own place.
+    private var clearance: CGFloat { isCovering ? Theme.capsuleClearance : 20 }
 
     private func header(_ conversation: Conversation?) -> some View {
         HStack(spacing: 4) {
@@ -107,7 +114,7 @@ struct MeetingChatView: View {
             .frame(maxWidth: Theme.pageWidth, alignment: .leading)
             .padding(.horizontal, 20)
             .padding(.top, 4)
-            .padding(.bottom, Theme.capsuleClearance)
+            .padding(.bottom, clearance)
             .frame(maxWidth: .infinity)
         }
     }
@@ -135,5 +142,58 @@ struct MeetingChatView: View {
         .notice()
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
+    }
+}
+
+/// Asks this meeting, from the bottom of its chat.
+private struct MeetingQuestion: View {
+    private enum Field { case question }
+
+    @EnvironmentObject private var chats: ChatStore
+    @ObservedObject var ui: ViewState
+    let meeting: Meeting
+    let conversation: Conversation?
+    @FocusState private var focused: Field?
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(alignment: .bottom, spacing: 8) {
+                AskField(draft: ui.question(in: meeting),
+                         prompt: conversation == nil ? "Ask this meeting" : "Ask a follow-up",
+                         focus: $focused, field: .question, buttonSize: 32, onAsk: ask,
+                         onStop: conversation.flatMap { open in open.isAnswering ? { chats.stop(open.id) } : nil })
+                    .frame(minHeight: 32)
+            }
+            .padding(.leading, 16)
+            .padding([.trailing, .vertical], 6)
+            .background(Theme.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            if let usage = conversation?.usage {
+                UsageLine(usage: usage, showsBar: false).padding(.horizontal, 6)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, conversation?.usage == nil ? 20 : 12)
+        .onAppear {
+            // The chat was opened to ask, not left open from another meeting.
+            if Date.now.timeIntervalSince(ui.questionFocus) < 1 { focus() }
+        }
+        .onChange(of: ui.questionFocus) { focus() }
+    }
+
+    private func focus() {
+        DispatchQueue.main.async {
+            focused = .question
+            moveToEndOfField()
+        }
+    }
+
+    private func ask() {
+        let question = ui.question(in: meeting)
+        if chats.ask(question.text, inside: meeting) {
+            question.text = ""
+        } else {
+            moveToEndOfField()
+        }
     }
 }
