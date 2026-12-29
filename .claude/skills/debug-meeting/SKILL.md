@@ -46,7 +46,7 @@ SRC="<absolute recordings folder>/<meeting>"; WORK="<scratchpad>/replay/meeting"
 rm -rf "<scratchpad>/replay" && mkdir -p "<scratchpad>/replay" && cp -R "$SRC" "$WORK"
 ```
 
-Voice separation reuses its per-file results in `audio/speakers/them.*.json`. They depend on `DIARIZE`, `EMBED` (`adapters/speech_cli.py`), `EMBED_SECONDS`, `MIN_EMBED_SECONDS` (`voices/stage.py`) and the `speech` version. When you change one of those, delete them in the copy first, or the replay won't show your change: `rm -f "$WORK"/audio/speakers/them.*`. `SAME_VOICE` and the clustering in `voices/linking.py`, and `MARGIN` and `VOICE_MS` in `voices/check.py`, are applied after the cache, so they need no wipe. A wipe re-diarizes every chunk, which takes minutes and needs the network.
+Voice separation reuses its per-file results in `audio/speakers/them.*.json`. They depend on `DIARIZE`, `EMBED` (`adapters/speech_cli.py`), `EMBED_SECONDS`, `MIN_EMBED_SECONDS` (`voices/stage.py`) and the `speech` version. When you change one of those, delete them in the copy first, or the replay won't show your change: `rm -f "$WORK"/audio/speakers/them.*`. `SAME_VOICE` and the clustering in `voices/linking.py`, and `MARGIN` and `VOICE_MS` in `voices/check.py`, are applied after the cache, so they need no wipe. A wipe re-diarizes every chunk, which takes minutes.
 
 Pick the replay that covers the stage:
 
