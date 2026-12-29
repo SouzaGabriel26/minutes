@@ -214,9 +214,11 @@ struct MeetingDetailView: View {
         } label: {
             Label(meeting.type?.name ?? "Add a type", systemImage: "tag")
                 .font(.callout)
-                .foregroundStyle(meeting.type == nil ? Color.accentColor : Color.secondary)
+                .foregroundStyle(meeting.type == nil ? Theme.accent : Color.secondary)
         }
-        .menuStyle(.borderlessButton)
+        // Not .borderlessButton, which draws the label in its own color, size and margin.
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
         .help("The type of meeting, for questions such as “which planning meetings did I have?”. Rename and merge types in Settings.")
@@ -234,7 +236,7 @@ struct MeetingDetailView: View {
             Label(meeting.others.isEmpty ? "Add who took part" : meeting.others.joined(separator: ", "),
                   systemImage: "person.2")
                 .font(.callout)
-                .foregroundStyle(meeting.others.isEmpty ? Color.accentColor : Color.secondary)
+                .foregroundStyle(meeting.others.isEmpty ? Theme.accent : Color.secondary)
                 .lineLimit(1)
         }
         .buttonStyle(.plain)
@@ -625,7 +627,7 @@ struct TranscriptView: View {
                     } else {
                         Text(turn.speaker).font(.callout.bold()).foregroundStyle(color)
                     }
-                    Text(turn.time).font(.caption.monospacedDigit()).foregroundStyle(.tertiary)
+                    Text(turn.time).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
                 Text(turn.text)
                     .lineSpacing(3)
@@ -698,7 +700,9 @@ struct SpeakerMenu<Title: View>: View {
         } label: {
             title()
         }
-        .menuStyle(.borderlessButton)
+        // Not .borderlessButton, which draws the label in its own color, size and margin.
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
         .help("Who is this?")
