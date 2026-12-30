@@ -3,6 +3,7 @@
 import json
 import subprocess
 import wave
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -11,11 +12,13 @@ import pytest
 from minutes.adapters.local_folder import LocalFolderRepository
 from minutes.adapters.whisper_cpp import WhisperCpp
 from minutes.domain.audio import AudioChunk, Channel
+from minutes.domain.transcript import ChunkTranscript
 from minutes.ports.chunk_transcriber import ChunkAudio, ChunkTranscriber
 from minutes.ports.transcriber import TranscriptionError
 from minutes.transcription.stage import transcribe_audio
 
 RATE = 16_000
+THEM = [AudioChunk(Channel.THEM, 0), AudioChunk(Channel.THEM, 300_000)]
 
 # Speech per chunk stem, as whisper-vad-speech-segments prints it (centiseconds).
 VAD = {
@@ -205,3 +208,26 @@ def test_without_vad_whisper_hears_fixed_windows(tmp_path: Path) -> None:
     # 60 s in 28 s windows: 28 + 28 + 4, and the VAD tool never runs.
     assert result.speech_clips == 3
     assert not [c for c in run.calls if Path(c[3]).name == "whisper-vad-speech-segments"]
+
+
+def test_a_file_heard_before_is_kept_unless_the_language_changed(tmp_path: Path) -> None:
+    folder = make_meeting(tmp_path)
+    paths = {c: folder / "audio" / f"them.{c.offset_ms}.wav" for c in THEM}
+    first, second = THEM
+    engine = whisper(tmp_path, FakeWhisper())
+    whole = engine.transcribe([ChunkAudio(c, paths[c]) for c in THEM], "auto", lambda _: None)
+    heard = {r.chunk: r for r in whole}
+    assert heard[first].speech_clips == 3
+
+    # Its clips still count for the language, and only the other file is worked on.
+    run = FakeWhisper()
+    audio = [ChunkAudio(first, paths[first], heard[first]), ChunkAudio(second, paths[second])]
+    assert whisper(tmp_path, run).transcribe(audio, "auto", lambda _: None) == whole
+    assert [c.count("-f") for c in run.calls] == [1, 1, 1]  # VAD, language, one clip
+
+    english = replace(heard[first], transcript=ChunkTranscript("en", ()))
+    audio[0] = ChunkAudio(first, paths[first], english)
+    assert whisper(tmp_path, FakeWhisper()).transcribe(audio, "auto", lambda _: None) == whole
+    audio[0] = ChunkAudio(first, paths[first], english, settled=True)
+    settled = whisper(tmp_path, FakeWhisper()).transcribe(audio, "auto", lambda _: None)
+    assert settled == [english, whole[1]]

@@ -16,19 +16,35 @@ Log = Callable[[str], None]
 
 
 @dataclass(frozen=True, slots=True)
-class ChunkAudio:
-    chunk: AudioChunk
-    path: Path  # a local WAV file whisper.cpp can open
-
-
-@dataclass(frozen=True, slots=True)
 class TranscribedChunk:
     chunk: AudioChunk
     transcript: ChunkTranscript  # segments already on the meeting timeline
-    speech_clips: int  # stretches of speech sent to the recognizer, for the log line
+    clips: tuple[tuple[int, int], ...]  # speech sent to the recognizer, in ms of the chunk
+
+    @property
+    def speech_clips(self) -> int:
+        return len(self.clips)
+
+
+@dataclass(frozen=True, slots=True)
+class ChunkAudio:
+    """`heard` is what an earlier run made of the file: with `auto`, its clips count for
+    the language like any other's, and it is transcribed again only if its channel turns
+    out to be in another one. `settled` files are never transcribed again, whatever the
+    language: they are there for their clips."""
+
+    chunk: AudioChunk
+    path: Path  # a local WAV file whisper.cpp can open
+    heard: TranscribedChunk | None = None
+    settled: bool = False
 
 
 class ChunkTranscriber(Protocol):
+    @property
+    def model(self) -> str:
+        """Names what does the work: the output of two models is never mixed."""
+        ...
+
     def transcribe(
         self, audio: Sequence[ChunkAudio], language: str, log: Log
     ) -> list[TranscribedChunk]:

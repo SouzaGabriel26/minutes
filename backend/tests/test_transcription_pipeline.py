@@ -32,6 +32,8 @@ def write_wav(path: Path, seconds: float = 2) -> None:
 class Words:
     """Says one line per chunk, or nothing with `silent`."""
 
+    model = "fake"
+
     def __init__(self, silent: bool = False) -> None:
         self.silent = silent
         self.language = ""
@@ -47,7 +49,8 @@ class Words:
             segments = (
                 () if self.silent else (Segment(c.channel, c.offset_ms, c.offset_ms + 900, text),)
             )
-            results.append(TranscribedChunk(c, ChunkTranscript("en", segments), len(segments)))
+            clips = tuple((0, 900) for _ in segments)
+            results.append(TranscribedChunk(c, ChunkTranscript("en", segments), clips))
         return results
 
 
