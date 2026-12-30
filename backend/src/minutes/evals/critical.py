@@ -90,6 +90,7 @@ CRITICAL: dict[str, tuple[str, ...]] = {
         *(
             f"{_SRC}formats/{name}.py"
             for name in (
+                "ahead_json",
                 "audio_names",
                 "eval_json",
                 "meta_json",
