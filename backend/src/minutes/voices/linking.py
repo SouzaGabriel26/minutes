@@ -15,10 +15,12 @@ SAME_VOICE = 0.7
 # With more voices than attendees, voices less alike than this stay apart anyway: the
 # list is then more likely one person short (somebody joined late) than one person
 # split in two. A voice too many can be named; two people in one voice cannot be told
-# apart again once the audio is deleted. Between the pieces of one split voice (above
-# it on the fixtures) and two real people (below 0.1 on a real call); the merges under
-# SAME_VOICE are logged, to check it against real meetings.
-CAP_FLOOR = 0.4
+# apart again once the audio is deleted. For voices of different files: noisy audio can
+# leave one person's voice under SAME_VOICE there. Two voices of the same file need
+# SAME_VOICE itself, as the diarizer, which heard them together, told them apart: the
+# pieces of one split voice are 0.72 to 0.82 alike on the fixtures, two people of the
+# same engine 0.58 to 0.66. Every merge the list causes is logged.
+CAP_FLOOR = 0.6
 # Unless one of the two spoke less than this in the whole meeting: a laugh, a
 # notification or a shared video is no reason to doubt the list.
 EXTRA_VOICE_SECONDS = 20.0
@@ -95,8 +97,8 @@ def link_voices(
     two voices, so while there are more voices than that, the closest ones are
     merged even below SAME_VOICE, and as a last resort two speakers of the same
     file too (the diarizer split one voice inside a file). It is not a promise:
-    voices that sound like different people stay apart (CAP_FLOOR), since the list
-    can miss somebody."""
+    voices that sound like different people stay apart (CAP_FLOOR, SAME_VOICE in one
+    file), since the list can miss somebody."""
     clusters = [[i] for i, item in enumerate(items) if item.embedding]
     while len(clusters) > 1:
         over = max_voices is not None and len(clusters) > max_voices
@@ -110,7 +112,7 @@ def link_voices(
             pair, best = _closest(clusters, items, same_file=True, at_least=-2.0, brief=True)
         if pair is None and over:
             where = "in one file"
-            pair, best = _closest(clusters, items, same_file=True, at_least=floor)
+            pair, best = _closest(clusters, items, same_file=True, at_least=SAME_VOICE)
         if pair is None:
             break
         if best < SAME_VOICE or where != "across files":

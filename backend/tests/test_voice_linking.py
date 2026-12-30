@@ -77,12 +77,12 @@ def test_different_people_stay_apart_when_the_list_misses_one() -> None:
 def test_a_split_voice_is_joined_even_when_the_list_misses_one() -> None:
     items = [
         LocalSpeaker("a", unit(1, 0, 0), 60),
-        LocalSpeaker("a", unit(1, 1.5, 0), 30),  # a piece of the first (0.55)
+        LocalSpeaker("a", unit(1, 0.8, 0), 30),  # a piece of the first (0.78)
         LocalSpeaker("a", unit(0, 0, 1), 60),
     ]
     log: list[str] = []
     assert link_voices(items, 1, log.append) == [0, 0, 1]
-    assert log[0] == "More voices than attendees: merged two, in one file (similarity 0.55)"
+    assert log[0] == "More voices than attendees: merged two, in one file (similarity 0.78)"
 
 
 def test_a_laugh_does_not_join_two_people() -> None:
@@ -142,3 +142,12 @@ def test_speech_output_is_read_after_its_progress_lines() -> None:
     output = 'Loading...\n{"segments": [{"start": 1, "end": 2.5, "speaker": 3, "x": 1}]}'
     assert decode_diarization(output) == [LocalTurn(1, 2.5, 3)]
     assert decode_embedding('{"embedding": [1, 2]}') == [1, 2]
+
+
+def test_with_too_many_voices_a_file_of_its_own_needs_less_likeness() -> None:
+    # 0.64 alike: noise between two files, but two people when the diarizer heard both.
+    first, second = unit(1, 0, 0), unit(1, 1.2, 0)
+    apart = [LocalSpeaker("a", first, 60), LocalSpeaker("b", second, 60)]
+    assert link_voices(apart, 1) == [0, 0]
+    together = [LocalSpeaker("a", first, 60), LocalSpeaker("a", second, 60)]
+    assert link_voices(together, 1) == [0, 1]
