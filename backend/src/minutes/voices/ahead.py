@@ -24,7 +24,8 @@ SILENT_PEAK = 100
 
 
 class VoicesAhead:
-    """A context: starts with it, and its end waits for the file being done."""
+    """A context, whose end waits for the file being done. `start` is called inside
+    it: a cancel that lands while the thread starts must meet that wait too."""
 
     def __init__(self, repo: MeetingRepository, meeting_id: MeetingId, engine: VoiceEngine) -> None:
         self._repo = repo
@@ -34,11 +35,15 @@ class VoicesAhead:
         self._thread = threading.Thread(target=self._run, daemon=True)
 
     def __enter__(self) -> "VoicesAhead":
-        self._thread.start()
         return self
+
+    def start(self) -> None:
+        self._thread.start()
 
     def __exit__(self, *_: object) -> None:
         self._engine.stopped.set()
+        if self._thread.ident is None:
+            return  # it never ran, or is only starting and will see that it is stopped
         # Twice, and not `join`, which does not wait again once interrupted: a cancel
         # raises in here, and leaving then would end the process with samples of
         # people's voices still in the temp folder.
@@ -55,7 +60,7 @@ class VoicesAhead:
 
     def _separate(self) -> None:
         try:
-            if not self._engine.available():
+            if self._engine.stopped.is_set() or not self._engine.available():
                 return
             with tempfile.TemporaryDirectory(prefix="minutes-ahead-") as work:
                 for chunk in self._repo.audio_chunks(self._meeting_id):

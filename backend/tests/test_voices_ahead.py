@@ -1,5 +1,7 @@
 """Voice separation started while Whisper runs: same result, only sooner."""
 
+import tempfile
+import time
 from pathlib import Path
 
 import pytest
@@ -13,6 +15,7 @@ from test_voices_stage import DIARIZATION, PERSON, FakeSpeech, make_meeting, spe
 def run_ahead(root: Path, fake: FakeSpeech) -> LocalFolderRepository:
     repo = LocalFolderRepository(root)
     with VoicesAhead(repo, "m", speech(fake)) as ahead:
+        ahead.start()
         ahead._thread.join()  # Whisper takes longer than the voices
     return repo
 
@@ -54,3 +57,36 @@ def test_a_failure_saves_nothing_and_is_met_again(tmp_path: Path, failing: str) 
     lines: list[str] = []
     separate_voices(repo, "m", speech(FakeSpeech({failing: "error"})), lines.append)
     assert any("bad audio" in line for line in lines)
+
+
+def test_a_cancel_before_it_runs_starts_nothing(tmp_path: Path) -> None:
+    make_meeting(tmp_path)
+    fake = FakeSpeech()
+    with VoicesAhead(LocalFolderRepository(tmp_path), "m", speech(fake)) as ahead:
+        pass
+    ahead.start()  # it was only starting when the cancel came
+    ahead._thread.join()
+    assert fake.calls == []
+
+
+def test_a_cancel_as_it_starts_leaves_no_temp_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    make_meeting(tmp_path / "meetings")
+    temp = tmp_path / "temp"
+    temp.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(temp))
+    fake = FakeSpeech()
+    ahead = VoicesAhead(LocalFolderRepository(tmp_path / "meetings"), "m", speech(fake))
+    start = ahead._thread.start
+
+    def cancelled_while_starting() -> None:
+        start()
+        while not list(temp.iterdir()):
+            time.sleep(0.001)
+        raise SystemExit(143)
+
+    monkeypatch.setattr(ahead._thread, "start", cancelled_while_starting)
+    with pytest.raises(SystemExit), ahead:
+        ahead.start()
+    assert list(temp.iterdir()) == []
