@@ -265,3 +265,25 @@ def test_prepare_audio_repairs_before_removing_echo(
     assert log[0].startswith("them.40000.wav: no readable audio")
     assert log[1] == "STATUS Removing speaker echo"
     assert log[2].startswith("me.0.wav: removed echo")
+
+
+def test_a_file_at_a_time_ends_like_all_at_once(tmp_path: Path, leaky: tuple[array, array]) -> None:
+    """The second file is too short to measure the delay, and continues the first."""
+    them, mic = leaky
+    cut = 28 * RATE
+    chunks = {"them.0.wav": them, "me.0.wav": mic[:cut], "me.28000.wav": mic[cut:]}
+    at_once, whole = Canceller(removes=True), []
+    remove_echo(meeting(tmp_path / "whole", chunks), "m", at_once, whole.append)
+    assert whole[1].endswith("delay 80 ms)")
+
+    repo = meeting(tmp_path / "parts", chunks)
+    parts, log = Canceller(removes=True), []
+    first, second = ME0, AudioChunk(Channel.ME, 28_000)
+    prepared: dict[AudioChunk, int | None] = {}
+    system = AudioChunk(Channel.THEM, 0)
+    remove_echo(repo, "m", parts, log.append, [first, system], prepared)
+    assert prepared == {first: 1280}
+    remove_echo(repo, "m", parts, log.append, prepared=prepared)
+    assert prepared == {first: 1280, second: 1280}
+    assert log == whole
+    assert (parts.calls, parts.mics) == (at_once.calls, at_once.mics)
