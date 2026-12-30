@@ -25,7 +25,7 @@ Originals are kept in audio/original/ so re-running is safe.
 
 import math
 from array import array
-from collections.abc import Callable
+from collections.abc import Callable, MutableMapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -46,6 +46,8 @@ NOISE_MARGIN = 4  # 12 dB above the mic's noise floor
 MIN_ECHO_FRAMES = 250  # 5 s of audible echo before trusting the measurement
 WARMUP_MS = 10_000  # previous mic audio fed to the canceller so it has adapted when the file starts
 CONTIGUOUS_MS = 50  # files this close are one continuous recording split in two
+# How far past a mic file's end its reference is read: the echo can only be that much off.
+REACH_MS = MAX_DELAY_MS + LEAD_MS
 # Correlate up to this many windows of this many envelope steps (60 s) where
 # the reference is busiest.
 DELAY_WINDOWS = 3
@@ -152,15 +154,23 @@ def remove_echo(
     meeting_id: MeetingId,
     canceller: EchoCanceller | None,
     log: Log,
+    chunks: Sequence[AudioChunk] | None = None,
+    prepared: MutableMapping[AudioChunk, int | None] | None = None,
 ) -> dict[AudioChunk, EchoDecision]:
     """Cleans every mic chunk that has speaker echo, as aec.py does, and returns
     what was decided for each. `canceller` is None when speexdsp is missing.
 
     Cancel can stop the job at any point, so neither a chunk nor its copy in
     original/ is ever partial: the repository writes each aside and renames it
-    into place."""
+    into place.
+
+    During a recording, `chunks` holds the files to look at, since the newest ones are
+    still being written, and only those are read. `prepared` has the mic files done
+    before, which are skipped, each with the delay known after it; the ones done here
+    are added to it."""
+    prepared = {} if prepared is None else prepared
     repo.discard_audio_temps(meeting_id)  # left by a cancelled run
-    chunks = repo.audio_chunks(meeting_id)
+    chunks = repo.audio_chunks(meeting_id) if chunks is None else chunks
     system = [
         _SystemChunk(ms_to_samples(c.offset_ms), frame_count(path), path)
         for c in chunks
@@ -178,6 +188,11 @@ def remove_echo(
     last_delay: int | None = None
     previous: _MicChunk | None = None
     for chunk in mic_chunks:
+        if chunk in prepared:
+            last_delay = prepared[chunk]
+            frames = frame_count(repo.audio_path(meeting_id, chunk))
+            previous = _MicChunk(chunk, ms_to_samples(chunk.offset_ms), frames)
+            continue
         name = repo.audio_path(meeting_id, chunk).name
         source = _recording(repo, meeting_id, chunk)
         mic = read_samples(source)
@@ -192,6 +207,7 @@ def remove_echo(
         if delay is None:
             log(f"{name}: too short to check for echo")
             decisions[chunk] = EchoDecision.TOO_SHORT
+            prepared[chunk] = last_delay
             previous = current
             continue
         last_delay = delay
@@ -215,6 +231,7 @@ def remove_echo(
         if reduction < MIN_ECHO_REDUCTION_DB:
             log(f"{name}: no echo found ({reduction:.1f} dB), kept original")
             decisions[chunk] = EchoDecision.KEPT
+            prepared[chunk] = delay
             if source != repo.audio_path(meeting_id, chunk):  # an earlier run cleaned it
                 repo.restore_original_audio(meeting_id, chunk)
             continue
@@ -224,6 +241,7 @@ def remove_echo(
         cleaned = canceller.cancel(full_mic, full_ref, suppress_residual=True)[len(warmup) :]
         repo.replace_audio(meeting_id, chunk, _writer(cleaned))
         decisions[chunk] = EchoDecision.REMOVED
+        prepared[chunk] = delay
         log(f"{name}: removed echo ({reduction:.1f} dB, delay {delay * 1000 // RATE} ms)")
     return decisions
 

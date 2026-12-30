@@ -15,7 +15,7 @@ Pick the meeting and read its files in this order. For the newest meeting, sort 
 grep -H '"startedAt"' recordings/*/meta.json | sort -t'"' -k4 | tail -1 | sed 's|/meta.json:.*||'
 ```
 
-1. `process.log`: every transcribe/summarize run with its `STATUS` lines and errors. The last line of a failed run is what the app displayed. A run the user stopped ends with `== cancelled`.
+1. `process.log`: every transcribe/summarize run with its `STATUS` lines and errors. The last line of a failed run is what the app displayed. A run the user stopped ends with `== cancelled`. `== transcribe-ahead` lines are what was done during the recording, when that setting is on.
 2. `audio/capture.log`: device changes, segment starts, 5-minute file cuts (`me chunk at …`), sample-rate corrections during recording.
 3. `ls -la audio/`: which `<me|them>.<offset-ms>.wav` segments exist, which have a `.json`, and whether `audio/original/` exists (echo removal ran and changed the mic audio).
 
@@ -47,6 +47,8 @@ rm -rf "<scratchpad>/replay" && mkdir -p "<scratchpad>/replay" && cp -R "$SRC" "
 ```
 
 Voice separation reuses its per-file results in `audio/speakers/them.*.json`. They depend on `DIARIZE`, `EMBED` (`adapters/speech_cli.py`), `EMBED_SECONDS`, `MIN_EMBED_SECONDS` (`voices/stage.py`) and the `speech` version. When you change one of those, delete them in the copy first, or the replay won't show your change: `rm -f "$WORK"/audio/speakers/them.*`. `SAME_VOICE` and the clustering in `voices/linking.py`, and `MARGIN` and `VOICE_MS` in `voices/check.py`, are applied after the cache, so they need no wipe. A wipe re-diarizes every chunk, which takes minutes.
+
+A meeting recorded with *Transcribe during the meeting* on, and not transcribed since, has `audio/ahead.json`: the replay then keeps the Whisper output and the cleaned mic files it lists. Before replaying a change to echo removal, VAD, clips or Whisper, delete it in the copy: `rm -f "$WORK"/audio/ahead.json`.
 
 Pick the replay that covers the stage:
 

@@ -47,7 +47,7 @@ The installed app is the user's real recorder. Every step keeps it pointed at th
    ```
    (Prefix `./frontend/build.sh` with `MINUTES_ALLOW_BRANCH=1` for a branch, as in step 3.)
    - A WAV written in the last minute means a recording is in progress.
-   - A `…/pipeline/<commit>/backend/.venv/bin/minutes transcribe`, `summarize`, `enrich`, `index` or `prepare` process means a job is running.
+   - A `…/pipeline/<commit>/backend/.venv/bin/minutes transcribe`, `transcribe-ahead` (during a recording), `summarize`, `enrich`, `index` or `prepare` process means a job is running.
    - The first build of a commit runs `uv sync`, which needs the network and takes a little longer; later builds of the same commit reuse the copy.
 
    On `BUSY: built, not relaunched`:
@@ -64,7 +64,7 @@ The installed app is the user's real recorder. Every step keeps it pointed at th
      ```
      Then Read the image. Error -1719 means the main window isn't open: ask the user to open it. If the bounds lookup fails another way (it needs Accessibility permission), or the image is black (it needs Screen Recording permission), ask the user to grant the permission. Don't fall back to a full-screen capture.
    - Runtime logs: `log stream --predicate 'process == "Minutes"' --style compact` (run it in the background).
-   - Job output: `<meeting>/process.log`, written when each job exits. Capture diagnostics: `<meeting>/audio/capture.log`.
+   - Job output: `<meeting>/process.log`, written when each job exits, and by `transcribe-ahead` as it goes. Capture diagnostics: `<meeting>/audio/capture.log`.
 
 ## Gotchas
 

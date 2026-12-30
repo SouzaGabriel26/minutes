@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from minutes.domain.ahead import HeardAhead
 from minutes.domain.audio import AudioChunk
 from minutes.domain.meeting import Meeting
 from minutes.domain.meeting_type import MeetingType
@@ -141,6 +142,16 @@ class MeetingRepository(Protocol):
     def save_chunk_transcript(
         self, meeting_id: MeetingId, chunk: AudioChunk, transcript: ChunkTranscript
     ) -> None: ...
+
+    def load_heard_ahead(self, meeting_id: MeetingId) -> HeardAhead | None:
+        """What was transcribed during the recording, if anything."""
+        ...
+
+    def save_heard_ahead(self, meeting_id: MeetingId, ahead: HeardAhead) -> None: ...
+
+    def delete_heard_ahead(self, meeting_id: MeetingId) -> None:
+        """Forget it, once it is in a transcript: the next one starts from the audio."""
+        ...
 
     def load_voice_turns(self, meeting_id: MeetingId) -> list[VoiceTurn] | None: ...
 

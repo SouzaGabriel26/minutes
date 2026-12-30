@@ -3,6 +3,7 @@
     <root>/<id>/meta.json, notes.md, transcript.md, summary.md (+ summary.json), speakers.json,
                 type.json
     <root>/<id>/audio/<me|them>.<offset-ms>.wav (+ .json from Whisper, or .wav.broken)
+    <root>/<id>/audio/ahead.json (what was transcribed during the recording)
     <root>/<id>/audio/original/<me|them>.<offset-ms>.wav (recordings echo removal replaced)
     <root>/<id>/audio/speakers/turns.json, them.<offset-ms>.json (voice separation's cache)
 
@@ -16,12 +17,14 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 
+from minutes.domain.ahead import HeardAhead
 from minutes.domain.audio import AudioChunk
 from minutes.domain.meeting_type import MeetingType
 from minutes.domain.speakers import SpeakerName
 from minutes.domain.summary import StructuredSummary, Summary
 from minutes.domain.transcript import ChunkTranscript, Turn, VoiceTurn
 from minutes.domain.voices import ChunkVoices
+from minutes.formats.ahead_json import decode_ahead, encode_ahead
 from minutes.formats.audio_names import chunk_sort_key, chunk_stem, parse_chunk_filename
 from minutes.formats.meta_json import decode_meta
 from minutes.formats.notes_md import decode_notes
@@ -46,6 +49,7 @@ SPEAKER_NAMES = "speakers.json"
 # What kind of meeting it was, by `minutes summarize`.
 TYPE = "type.json"
 AUDIO = "audio"
+AHEAD = Path(AUDIO, "ahead.json")  # not a chunk's name, so `transcribed_chunks` skips it
 ORIGINALS = "original"  # under audio/; the *.wav globs and `_scan_audio` skip folders
 SPEAKERS = Path(AUDIO, "speakers")  # outside the audio/*.json and *.wav globs
 TURNS = SPEAKERS / "turns.json"
@@ -136,6 +140,10 @@ class LocalFolderRepository:
                 continue  # not Whisper output (a hidden temp has a .tmp suffix anyway)
         return tuple(sorted(chunks, key=chunk_sort_key))
 
+    def load_heard_ahead(self, meeting_id: MeetingId) -> HeardAhead | None:
+        text = _read_optional(self._folder(meeting_id) / AHEAD)
+        return None if text is None else decode_ahead(text)
+
     def load_voice_turns(self, meeting_id: MeetingId) -> list[VoiceTurn] | None:
         text = _read_optional(self._folder(meeting_id) / TURNS)
         return None if text is None else decode_turns(text)
@@ -222,6 +230,12 @@ class LocalFolderRepository:
         self, meeting_id: MeetingId, chunk: AudioChunk, transcript: ChunkTranscript
     ) -> None:
         write_atomically(self._chunk_json(meeting_id, chunk), encode_whisper(transcript, chunk))
+
+    def save_heard_ahead(self, meeting_id: MeetingId, ahead: HeardAhead) -> None:
+        write_atomically(self._folder(meeting_id) / AHEAD, encode_ahead(ahead))
+
+    def delete_heard_ahead(self, meeting_id: MeetingId) -> None:
+        (self._folder(meeting_id) / AHEAD).unlink(missing_ok=True)
 
     def save_voice_turns(self, meeting_id: MeetingId, turns: list[VoiceTurn]) -> None:
         path = self._folder(meeting_id) / TURNS

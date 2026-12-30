@@ -75,48 +75,71 @@ class WhisperCpp:
         self._timeout_s = timeout_s
         self._use_vad = vad
 
+    @property
+    def model(self) -> str:
+        return self._model.name
+
     def transcribe(
         self, audio: Sequence[ChunkAudio], language: str, log: Log
     ) -> list[TranscribedChunk]:
         self.check_installed()
         with tempfile.TemporaryDirectory(prefix="minutes-") as tmp:
             work = Path(tmp)
-            found: list[tuple[AudioChunk, list[Clip], list[Path]]] = []
-            for i, item in enumerate(audio, 1):
-                log(f"STATUS Finding speech ({i}/{len(audio)})")
-                clips = self._find_clips(item.path)
-                # Clips go to their own folder per chunk, so names never collide.
-                out = work / chunk_stem(item.chunk)
-                out.mkdir()
-                found.append((item.chunk, clips, _slice_clips(item.path, clips, out)))
+            new = sum(item.heard is None for item in audio)
+            found: list[tuple[ChunkAudio, list[Clip]]] = []
+            for item in audio:
+                if item.heard is not None:
+                    found.append((item, [Clip(*c) for c in item.heard.clips]))
+                    continue
+                i = sum(done.heard is None for done, _ in found) + 1
+                log(f"STATUS Finding speech ({i}/{new})")
+                found.append((item, self._find_clips(item.path)))
 
             # Once per channel, from its longest clips across all chunks, so the
             # 5-minute split neither repeats the work nor flips the language mid-meeting.
             languages: dict[Channel, str] = {}
-            for channel in sorted({chunk.channel for chunk, _, _ in found}):
-                clips = [c for chunk, cs, _ in found if chunk.channel == channel for c in cs]
-                paths = [p for chunk, _, ps in found if chunk.channel == channel for p in ps]
+            for channel in sorted({item.chunk.channel for item in audio}):
+                own = [(item, cs) for item, cs in found if item.chunk.channel == channel]
                 languages[channel] = language
-                if language == "auto" and clips:
+                # With nothing left to transcribe in it, nothing depends on the answer.
+                if language == "auto" and any(cs and not item.settled for item, cs in own):
                     log(f"STATUS Detecting language ({channel.value})")
-                    languages[channel] = self._detect_language(clips, paths, work)
+                    clips = [(item.path, c) for item, cs in own for c in cs]
+                    languages[channel] = self._detect_language(clips, work)
+
+            kept: dict[AudioChunk, TranscribedChunk] = {}
+            sliced: dict[AudioChunk, list[Path]] = {}
+            for item, clips in found:
+                chunk = item.chunk
+                language_held = item.settled or (
+                    item.heard is not None
+                    and item.heard.transcript.language == languages[chunk.channel]
+                )
+                if item.heard is not None and language_held:
+                    kept[chunk] = item.heard
+                    continue
+                # Clips go to their own folder per chunk, so names never collide.
+                out = work / chunk_stem(chunk)
+                out.mkdir()
+                sliced[chunk] = _slice_clips(item.path, clips, out)
 
             for lang in sorted(set(languages.values())):
-                paths = [
-                    p for chunk, _, ps in found if languages[chunk.channel] == lang for p in ps
-                ]
+                paths = [p for c, ps in sliced.items() if languages[c.channel] == lang for p in ps]
                 if paths:
                     log(f"STATUS Transcribing {len(paths)} speech clips")
                     self._run_whisper(lang, paths)
 
-            return [
-                TranscribedChunk(
-                    chunk,
-                    ChunkTranscript(languages[chunk.channel], _read_segments(chunk, clips, paths)),
-                    len(clips),
-                )
-                for chunk, clips, paths in found
-            ]
+            results = []
+            for item, clips in found:
+                chunk = item.chunk
+                if chunk in kept:
+                    results.append(kept[chunk])
+                    continue
+                segments = _read_segments(chunk, clips, sliced[chunk])
+                transcript = ChunkTranscript(languages[chunk.channel], segments)
+                spans = tuple((c.start_ms, c.end_ms) for c in clips)
+                results.append(TranscribedChunk(chunk, transcript, spans))
+            return results
 
     def check_installed(self) -> None:
         """Raises `TranscriptionError` naming the first missing tool or model."""
@@ -144,14 +167,15 @@ class WhisperCpp:
         output = self._checked(command, wav.name).stdout
         return group_into_clips(parse_speech_regions(output), duration_ms)
 
-    def _detect_language(self, clips: list[Clip], paths: list[Path], work: Path) -> str:
+    def _detect_language(self, clips: list[tuple[Path, Clip]], work: Path) -> str:
         sample = work / "language-sample.wav"
         with wave.open(str(sample), "wb") as out:
-            for n, i in enumerate(language_sample(clips)):
-                with wave.open(str(paths[i])) as clip:
+            for n, i in enumerate(language_sample([clip for _, clip in clips])):
+                path, clip = clips[i]
+                with wave.open(str(path)) as source:
                     if n == 0:
-                        out.setparams(clip.getparams())
-                    out.writeframes(clip.readframes(clip.getnframes()))
+                        out.setparams(source.getparams())
+                    out.writeframes(_read_clip(source, clip))
         # Not checked: a failed detection falls back to `auto`, as in transcribe.py.
         result = self._call([*self._whisper_command(), "-l", "auto", "-dl", "-f", str(sample)])
         return parse_detected_language(result.stdout + result.stderr)
@@ -181,15 +205,19 @@ class WhisperCpp:
         return result
 
 
+def _read_clip(source: wave.Wave_read, clip: Clip) -> bytes:
+    rate = source.getframerate()
+    source.setpos(clip.start_ms * rate // 1000)
+    return source.readframes(clip.duration_ms * rate // 1000)
+
+
 def _slice_clips(wav: Path, clips: list[Clip], out: Path) -> list[Path]:
     """Each clip as its own WAV with the source's parameters."""
     paths = []
     with wave.open(str(wav)) as source:
-        rate = source.getframerate()
         params = source.getparams()
         for i, clip in enumerate(clips):
-            source.setpos(clip.start_ms * rate // 1000)
-            frames = source.readframes(clip.duration_ms * rate // 1000)
+            frames = _read_clip(source, clip)
             path = out / f"clip{i:05d}.wav"
             with wave.open(str(path), "wb") as w:
                 w.setparams(params)

@@ -70,7 +70,7 @@ def check_voices(
         for i, chunk in enumerate(chunks, 1):
             log(f"STATUS Checking voices ({i}/{len(chunks)})")
             try:
-                heard = _line_voices(repo, meeting_id, chunk, engine, Path(tmp), log, workers)
+                heard = line_voices(repo, meeting_id, chunk, engine, Path(tmp), log, workers)
             except VoiceEngineUnavailableError as error:
                 # Half the lines would skew the averages: the labels stay as they are.
                 log(f"Voice check stopped: speech can't run ({error})")
@@ -137,7 +137,7 @@ def give_to(turns: Sequence[VoiceTurn], start_ms: int, end_ms: int, voice: int) 
     return sorted(kept, key=lambda t: (t.start_ms, t.end_ms))
 
 
-def _line_voices(
+def line_voices(
     repo: MeetingRepository,
     meeting_id: MeetingId,
     chunk: AudioChunk,

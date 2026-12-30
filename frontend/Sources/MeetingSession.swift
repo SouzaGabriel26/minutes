@@ -24,7 +24,8 @@ final class Draft: ObservableObject {
 }
 
 /// The meeting being recorded right now. Stop only closes the files: the user
-/// starts transcription from the meeting, when the Mac can spare the work.
+/// starts transcription from the meeting, when the Mac can spare the work. With
+/// "Transcribe during the meeting" on, part of it is done by then (`EarlyTranscriber`).
 @MainActor
 final class MeetingSession: ObservableObject {
     enum State: Equatable {
@@ -47,12 +48,14 @@ final class MeetingSession: ObservableObject {
     let mic = MicRecorder()
     let system = SystemAudioRecorder()
     private let store: MeetingStore
+    private let early: EarlyTranscriber
     private var folder: URL?
     /// The title in the folder's name.
     private var startedAs = ""
 
-    init(store: MeetingStore) {
+    init(store: MeetingStore, health: SystemHealth) {
         self.store = store
+        early = EarlyTranscriber(health: health)
     }
 
     var isRecording: Bool {
@@ -97,12 +100,16 @@ final class MeetingSession: ObservableObject {
         saveNotes()
         store.recordingFolder = folder.path
         store.refresh()
+        early.start(folder: folder, since: startedAt,
+                    language: { [weak self] in self?.language.rawValue ?? "auto" },
+                    isBusy: { [weak store] in store?.isTranscribing ?? false })
     }
 
     /// Returns the folder of the meeting that just ended.
     @discardableResult
     func stop() -> URL? {
         guard case .recording(let startedAt) = state, let folder else { return nil }
+        early.stop()
         addDraft()  // typed, but without the Enter; first, since closing the audio can take a while
         mic.stop()
         system.stop()

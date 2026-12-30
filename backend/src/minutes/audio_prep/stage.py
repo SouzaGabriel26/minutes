@@ -1,7 +1,7 @@
 """The audio preparation stage of `minutes transcribe`: repair, then echo removal.
 Same order, log lines and `STATUS` line as `scripts/transcribe.sh`."""
 
-from collections.abc import Callable
+from collections.abc import Callable, MutableMapping
 from dataclasses import dataclass
 
 from minutes.audio_prep.echo import EchoDecision, remove_echo
@@ -28,13 +28,15 @@ def prepare_audio(
     meeting_id: MeetingId,
     canceller: EchoCanceller | None,
     log: Callable[[str], None] = print_flushed,
+    prepared: MutableMapping[AudioChunk, int | None] | None = None,
 ) -> Preparation:
     """Runs on a meeting at any state: every step is safe to re-run, and a run
-    cancelled at any point leaves only whole files behind."""
+    cancelled at any point leaves only whole files behind. `prepared` has the mic files
+    cleaned during the recording (`remove_echo`)."""
     # A crash mid-recording leaves the open file declaring 0 frames; recover its audio.
     repaired = repair_audio(repo, meeting_id, log)
     # Without headphones the mic also hears the speakers; cancel that echo using
     # the system audio as reference. Headset recordings come through untouched.
     log("STATUS Removing speaker echo")
-    echo = remove_echo(repo, meeting_id, canceller, log)
+    echo = remove_echo(repo, meeting_id, canceller, log, prepared=prepared)
     return Preparation(repaired, echo)

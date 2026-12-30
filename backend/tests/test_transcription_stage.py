@@ -13,6 +13,8 @@ from minutes.transcription.stage import transcribe_audio
 
 
 class FakeRecognizer:
+    model = "fake"
+
     def __init__(self) -> None:
         self.seen: list[ChunkAudio] = []
 
@@ -28,7 +30,7 @@ class FakeRecognizer:
                     language,
                     (Segment(a.chunk.channel, a.chunk.offset_ms, a.chunk.offset_ms + 900, " oi"),),
                 ),
-                3,
+                ((0, 1), (2, 3), (4, 5)),
             )
             for a in audio
         ]

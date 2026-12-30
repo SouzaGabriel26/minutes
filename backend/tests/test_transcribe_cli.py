@@ -95,8 +95,8 @@ def meeting(root: Path, sample: int = 0) -> Path:
     return folder
 
 
-def command(folder: Path) -> list[str]:
-    return [sys.executable, "-c", "from minutes.cli import app; app()", "transcribe", str(folder)]
+def command(folder: Path, name: str = "transcribe") -> list[str]:
+    return [sys.executable, "-c", "from minutes.cli import app; app()", name, str(folder)]
 
 
 def transcribe(folder: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
@@ -227,3 +227,45 @@ def test_sigterm_at_any_step_leaves_a_folder_a_second_run_completes(
     assert done.returncode == 0, done.stdout + done.stderr
     assert (folder / "transcript.md").exists()
     assert not list(folder.rglob("*.wav"))
+
+
+@pytest.mark.parametrize("hang", ["whisper-cli", "speech", "speech embed-speaker"])
+def test_a_cancelled_transcribe_ahead_leaves_the_file_for_the_job(
+    tmp_path: Path, env: dict[str, str], hang: str
+) -> None:
+    folder = meeting(tmp_path, sample=9_000)
+    mark, temp = tmp_path / "hanging", tmp_path / "temp"
+    temp.mkdir()
+    hang_env = {**env, "FAKE_HANG": hang, "FAKE_HANG_MARK": str(mark), "TMPDIR": str(temp)}
+    with subprocess.Popen(
+        command(folder, "transcribe-ahead"),
+        env=hang_env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    ) as job:
+        while not mark.exists():
+            assert job.poll() is None
+            time.sleep(0.01)
+        os.killpg(job.pid, signal.SIGTERM)
+        assert job.wait(timeout=30) == 143
+    assert_consistent(folder)
+    assert not list(temp.iterdir())
+    assert not list(folder.glob("audio/speakers/them.*.json"))
+    assert (folder / "audio" / "ahead.json").exists() == (hang != "whisper-cli")
+    assert transcribe(folder, env).returncode == 0
+    assert (folder / "transcript.md").exists()
+
+
+def test_transcribe_ahead_says_what_it_did(tmp_path: Path, env: dict[str, str]) -> None:
+    folder = meeting(tmp_path, sample=9_000)
+    last = []
+    for _ in range(2):
+        done = subprocess.run(
+            command(folder, "transcribe-ahead"), env=env, capture_output=True, text=True, timeout=60
+        )
+        assert done.returncode == 0, done.stdout + done.stderr
+        last.append(done.stdout.splitlines()[-1])
+    # The microphone's own comes when speexdsp is there to clean it.
+    assert last[0] == "AHEAD them.0.wav" and last[1] in ("AHEAD me.0.wav", "AHEAD none")
+    assert not (folder / "transcript.md").exists()

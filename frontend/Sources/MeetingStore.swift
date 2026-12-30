@@ -158,6 +158,11 @@ final class Preferences: ObservableObject {
     @Published var keepAudio = UserDefaults.standard.bool(forKey: "keepAudio") {
         didSet { UserDefaults.standard.set(keepAudio, forKey: "keepAudio") }
     }
+    /// Transcribe each finished part of a meeting during the recording. Off by default: it
+    /// uses the GPU while the call needs the Mac too.
+    @Published var transcribeEarly = UserDefaults.standard.bool(forKey: "transcribeEarly") {
+        didSet { UserDefaults.standard.set(transcribeEarly, forKey: "transcribeEarly") }
+    }
     /// How the person recording is listed first in each meeting's attendees.
     @Published var yourName = UserDefaults.standard.string(forKey: "yourName") ?? "" {
         didSet { UserDefaults.standard.set(yourName, forKey: "yourName") }
@@ -311,6 +316,9 @@ final class MeetingStore: ObservableObject {
         search.prepareToQuit()
         queue.removeAll()
     }
+
+    /// One can still be running when a recording starts.
+    var isTranscribing: Bool { transcribing != nil }
 
     func isQueued(_ meeting: Meeting) -> Bool {
         queue.contains { $0.folder.path == meeting.id }
@@ -549,7 +557,7 @@ final class MeetingStore: ObservableObject {
         }
     }
 
-    private static func appendLog(_ text: String, to folder: URL) {
+    static func appendLog(_ text: String, to folder: URL) {
         let url = folder.appendingPathComponent("process.log")
         if let handle = try? FileHandle(forWritingTo: url) {
             handle.seekToEndOfFile()

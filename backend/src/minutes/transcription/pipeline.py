@@ -9,7 +9,9 @@ cancel safety.
    each line's voice (`voices/`). Optional: if it breaks, the transcript still gets written with a
    single "Them".
 5. The merge into transcript.md (`transcription/merge.py`).
-6. Unless audio is kept, the audio is deleted, last and only once the transcript
+6. What `minutes transcribe-ahead` did during the recording (`transcription/ahead.py`)
+   is reused in steps 2 to 4, and forgotten once the transcript is saved.
+7. Unless audio is kept, the audio is deleted, last and only once the transcript
    has a line, so a run cancelled at any point can be run again.
 """
 
@@ -20,6 +22,8 @@ from dataclasses import dataclass
 from functools import partial
 
 from minutes.audio_prep.stage import prepare_audio, print_flushed
+from minutes.domain.ahead import HeardAhead
+from minutes.domain.audio import Channel
 from minutes.domain.transcript import Turn
 from minutes.ports.audio_converter import AudioConverter
 from minutes.ports.chunk_transcriber import ChunkTranscriber, Log
@@ -45,12 +49,22 @@ class Engines:
 
 
 @contextmanager
-def _timed(step: str, log: Log) -> Iterator[None]:
+def timed(step: str, log: Log) -> Iterator[None]:
     """Says in the job's log how long a step took: where the time went on a real
     meeting cannot be measured again once its audio is deleted."""
     started = time.monotonic()
     yield
     log(f"{step} took {time.monotonic() - started:.0f} s")
+
+
+def load_ahead(repo: MeetingRepository, meeting_id: MeetingId, model: str, log: Log) -> HeardAhead:
+    """What was transcribed during the recording, by the same model. Empty otherwise."""
+    try:
+        ahead = repo.load_heard_ahead(meeting_id)
+    except (ValueError, OSError) as e:
+        log(f"cannot read ahead.json, starting from the audio: {e}")
+        ahead = None
+    return ahead if ahead is not None and ahead.model == model else HeardAhead(model)
 
 
 def remote_attendees(repo: MeetingRepository, meeting_id: MeetingId) -> int | None:
@@ -81,8 +95,12 @@ def transcribe_meeting(
         repo.replace_audio(meeting_id, chunk, partial(engines.converter.to_wav, source))
         repo.delete_legacy_audio(meeting_id, chunk)
 
-    with _timed("Audio preparation", log):
-        prepare_audio(repo, meeting_id, engines.canceller, log)
+    ahead_files = load_ahead(repo, meeting_id, engines.recognizer.model, log).files
+    if ahead_files:
+        log(f"{len(ahead_files)} files were transcribed during the recording")
+    with timed("Audio preparation", log):
+        prepared = {c: f.echo_delay for c, f in ahead_files.items() if c.channel is Channel.ME}
+        prepare_audio(repo, meeting_id, engines.canceller, log, prepared)
     # The voices are looked for at the same time: the two use different parts of the
     # chip, and what is not ready when Whisper ends is done below.
     ahead = nullcontext()
@@ -92,7 +110,7 @@ def transcribe_meeting(
     with ahead as voices:
         if voices is not None:
             voices.start()
-        transcribe_audio(repo, meeting_id, engines.recognizer, language, log)
+        transcribe_audio(repo, meeting_id, engines.recognizer, language, log, ahead_files)
         heard = time.monotonic()
         log(f"Speech to text took {heard - started:.0f} s")
         if engines.voices is not None:
@@ -106,10 +124,10 @@ def transcribe_meeting(
     if engines.voices is None:
         log('Voice separation off; the other side stays "Them"')
     else:
-        with _timed("Voice separation after it", log):
+        with timed("Voice separation after it", log):
             _separate(repo, meeting_id, engines.voices, log)
         if engines.check_voices:
-            with _timed("Voice check", log):
+            with timed("Voice check", log):
                 _check(repo, meeting_id, engines.voices, log)
 
     log("STATUS Merging transcript")
@@ -123,6 +141,7 @@ def transcribe_meeting(
     voice_turns = repo.load_voice_turns(meeting_id) if engines.voices is not None else None
     turns = merge_transcript(chunks, voice_turns or [])
     repo.save_transcript(meeting_id, turns)
+    repo.delete_heard_ahead(meeting_id)
     # A new transcript can number the voices differently, so names given to the old
     # labels would land on other people: they are dropped, and the next summary
     # names the new labels.
