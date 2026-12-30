@@ -42,7 +42,7 @@ needs_transcription = pytest.mark.skipif(
         # The baseline was made with the default model; another one moves the WER.
         and default_model().name == "ggml-large-v3-turbo-q5_0.bin"
     ),
-    # `speech` also needs the network to start: offline, speaker accuracy drops.
+    # `speech` also needs the network the first time, to get its models.
     reason="needs macOS say, whisper.cpp, ffmpeg, speech and the Whisper models (setup.sh)",
 )
 needs_claude = pytest.mark.skipif(not installed("claude"), reason="needs the claude CLI")

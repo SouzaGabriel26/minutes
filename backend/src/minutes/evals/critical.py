@@ -65,7 +65,14 @@ CRITICAL: dict[str, tuple[str, ...]] = {
         f"{_SRC}fixtures/",  # how the fixtures are rendered
         *(
             f"{_SRC}adapters/{name}.py"
-            for name in ("whisper_cpp", "speech_cli", "speexdsp", "ffmpeg", "macos_say")
+            for name in (
+                "whisper_cpp",
+                "speech_cli",
+                "hub_mirror",
+                "speexdsp",
+                "ffmpeg",
+                "macos_say",
+            )
         ),
         *(
             f"{_SRC}ports/{name}.py"

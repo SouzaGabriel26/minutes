@@ -13,7 +13,7 @@ The typed versions of these formats live in `backend/src/minutes/formats/`, with
   - The Python minor version is `backend/.python-version`, the same one `check.sh` and CI test (`UV_PYTHON` is ignored for the copy).
   - The build checks a ready copy again before reusing it (removing uv's managed Python breaks the venv) and rebuilds it if it no longer runs.
   - The build removes older `pipeline/` folders, except the one the installed app pointed to (a running app keeps the path it read at launch until it is relaunched) and any a running job's command line names. While Minutes is running it removes none.
-  - Only the build needs `uv` and the package downloads. Jobs still use the network: `speech` at start-up and `claude -p`.
+  - Only the build needs `uv` and the package downloads. Jobs still use the network: `speech` to download its models (after that, one optional check of each per job) and `claude -p`.
 
 ## Jobs
 
