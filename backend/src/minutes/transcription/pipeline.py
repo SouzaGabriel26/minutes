@@ -89,7 +89,9 @@ def transcribe_meeting(
     if engines.voices is not None:
         ahead = VoicesAhead(repo, meeting_id, engines.voices)
     started = time.monotonic()
-    with ahead:
+    with ahead as voices:
+        if voices is not None:
+            voices.start()
         transcribe_audio(repo, meeting_id, engines.recognizer, language, log)
         heard = time.monotonic()
         log(f"Speech to text took {heard - started:.0f} s")
