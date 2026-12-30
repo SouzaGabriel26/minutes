@@ -11,8 +11,8 @@ from pathlib import Path
 from minutes.ports.voice_engine import VoiceEngine
 from minutes.voices.linking import normalized
 
-# Processes at a time. More would only wait for the same GPU, each with its own copy
-# of the model in memory.
+# Processes at a time for files as short as a transcript line: together they take
+# about 0.3 GB, and more would only wait for the same GPU.
 EMBED_WORKERS = 3
 
 
@@ -21,7 +21,7 @@ def embed_each(
     wavs: Sequence[Path],
     done: Callable[[int, tuple[float, ...] | Exception], None],
     failures: tuple[type[Exception], ...],
-    workers: int = EMBED_WORKERS,
+    workers: int,
 ) -> None:
     """Calls `done` in this thread, in order, with each file's embedding (unit length)
     or the one of `failures` it raised. Anything else, `VoiceEngineUnavailableError`
