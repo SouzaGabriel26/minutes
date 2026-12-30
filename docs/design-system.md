@@ -4,7 +4,7 @@ How Minutes looks and moves. Read it before changing a screen in `frontend/Sourc
 
 ## The idea
 
-A native Mac app with one thing of its own: **the capsule** (`CapsuleBar.swift`). It floats at the bottom of every page, always in the same place, and changes shape with what is going on:
+A native Mac app with one thing of its own: **the capsule** (`CapsuleBar.swift`). It floats at the bottom of every page, centered under it, and changes shape with what is going on:
 
 | When | The capsule is |
 |---|---|
@@ -12,7 +12,7 @@ A native Mac app with one thing of its own: **the capsule** (`CapsuleBar.swift`)
 | Recording | Stop, the clock, both channels live, and the note field |
 | The open meeting has a job | The step, how far it is, and Cancel |
 | A chat is open in Ask, or covers a meeting's page | The question, also in the two cases above. Not for a meeting that can't be asked yet |
-| A meeting's chat is open next to its page | As in the first three rows, centered under the page, without a question: the chat has its own field. While recording on a narrow page, only Stop and the clock |
+| A meeting's chat is open next to its page | As in the first three rows, centered under the page, without a question: the chat has its own field. While recording it drops the levels, then the note field, as the page gets narrower |
 
 So the main action is never looked for, and pages have no big buttons of their own. Everything else stays quiet: the system's sidebar, toolbar, text and separators, and white (or dark) pages.
 

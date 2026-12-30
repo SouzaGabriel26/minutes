@@ -536,8 +536,8 @@ ready for questions, when search could not be brought up to date, and which meet
 transcript changed after their summary: those are out of search until you click **Summarize Again**.
 
 **Inside a meeting**, the capsule asks only that meeting. The answer opens in a chat next to the summary,
-transcript and notes, with its own question field at the bottom, and the capsule only records until you
-close the chat. When the window is too narrow for both, the chat covers the page and the capsule keeps
+transcript and notes, with its own question field at the bottom, and the capsule only records, or shows
+the meeting's job, until you close the chat. When the window is too narrow for both, the chat covers the page and the capsule keeps
 the question. The **Ask** button in the toolbar opens and closes the chat. A citation scrolls the transcript to the moment. When the answer is not there,
 **Ask all your meetings** opens **Ask** with the question in the field, for you to send or change. For a meeting
 without a summary, or transcribed again after it, the chat has a **Summarize** button instead. Each meeting has
