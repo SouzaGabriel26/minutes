@@ -84,23 +84,26 @@ only compete for it. While a meeting is recording, queued transcriptions wait un
    attendees, the other side should not have more voices than attendees minus you: the closest voices
    are merged until it fits, since the usual fault is one person split in two. Voices that sound like
    different people stay apart all the same, each with 20 seconds of speech or more, because the list
-   may miss somebody who joined late. One file at a time keeps
-   memory near 550 MB, however long the meeting. Results go to `audio/speakers/` and are reused if the
+   may miss somebody who joined late. It runs while
+   Whisper does (`voices/ahead.py`), one file and one 30-second voice sample at a time, since a sample
+   takes about 1 GB for a second: with Whisper, the job peaks at about 2.3 GB, GPU memory included
+   (12-minute meeting). Results go to `audio/speakers/` and are reused if the
    job is cancelled and started again. Without `speech` installed, this step is skipped.
 7. **Voice check** (`voices/check.py`): the diarizer sometimes gives a clean line, one person speaking
    for a few seconds, to somebody else. When there are two or more voices, each Whisper line of half a
    second or more gets its own voice embedding and is compared with the average of each voice's lines;
    a line that sounds clearly more like another voice moves to it. It runs `speech embed-speaker` once
-   per line, and the embeddings are cached with the rest of the voice separation.
+   per line, three at a time, and the embeddings are cached with the rest of the voice separation.
 8. The merge (`transcription/merge.py`) puts both channels on one timeline. It drops Whisper repetition loops and "You" lines
    that echo what the other side said at the same moment (your mic hearing your speakers). Each line
    from the system audio goes to the voice that speaks most during it: **Them (Speaker 1)**,
    **Them (Speaker 2)**…, numbered in order of appearance, or just **Them** when only one voice was
    found. Consecutive lines from the same speaker are joined.
 
-It runs at low priority. A real 30-minute call took about 6 minutes on an M2, about 2 of them to
-separate the voices, before the voice check existed; the check adds roughly a tenth of the
-meeting's length (about 3 minutes here) when there are two or more remote voices.
+It runs at low priority. On an M2, a 12-minute test meeting with four remote voices took 165 seconds,
+nearly all of it Whisper, against 200 when the voices were separated after it and the voice check ran
+one line at a time (2026-12-29, two interleaved runs each, same transcript). The job logs how long
+each step took.
 
 No audio leaves your Mac. `speech` checks its models against the Hugging Face Hub each time it
 starts, even with them downloaded, and a long meeting starts it hundreds of times, more than the Hub
@@ -948,7 +951,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: transcription, summary, search and the chat's answers, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread; `minutes eval retrieval`: search scored on the question dataset, with no LLM call (`retrieval.py`, `retrieval_cli.py`, `retrieval_json.py`); `minutes eval answers`: the real chat asked the question dataset (`answers_run.py`), judged (`answer_judge.py`) and scored (`answers.py`, `answers_cli.py`, `answers_json.py`); `minutes eval memory`: questions about the start of a long conversation (`memory.py`), without a baseline. Each of the others has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
 | `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
-| `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`), the clustering of voices across files (`linking.py`) and the second look at each line's voice (`check.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool, which `adapters/hub_mirror.py` keeps from asking Hugging Face at every start |
+| `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`), the same work started while Whisper runs (`ahead.py`), the voice embeddings, a few at a time (`embedding.py`), the clustering of voices across files (`linking.py`) and the second look at each line's voice (`check.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool, which `adapters/hub_mirror.py` keeps from asking Hugging Face at every start |
 | `docs/granola-research.md` | How Granola works, from inspecting the installed app |
 | `docs/ideas.md` | Feature ideas and the decisions taken on each (Portuguese) |
 | `docs/stack.md` | Stack choices for the Python backend (`uv`, `pytest`, `ruff`, dataclasses/Pydantic, Typer) |

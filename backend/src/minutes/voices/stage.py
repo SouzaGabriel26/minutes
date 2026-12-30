@@ -168,5 +168,7 @@ def _embed(
         else:
             embeddings[speakers[i]] = result
 
-    embed_each(engine, list(samples.values()), done, FILE_ERRORS)
+    # One at a time: a sample this long takes about 1 GB, and Whisper may be running too
+    # (`ahead.py`). More of them peaked at 3.6 GB to save under a second per file.
+    embed_each(engine, list(samples.values()), done, FILE_ERRORS, workers=1)
     return ChunkVoices(turns, embeddings, seconds)
