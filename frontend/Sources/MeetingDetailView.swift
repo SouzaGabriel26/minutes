@@ -329,18 +329,25 @@ struct MeetingDetailView: View {
     private func unnamedBar(_ turns: [Transcript.Turn]) -> some View {
         let labels = Transcript.speakers(turns).filter { $0.hasPrefix("Them") && shownNames[$0] == nil }
         if !labels.isEmpty && !state.hideUnnamed {
-            HStack(spacing: 10) {
+            let text = labels.count == 1 ? "One voice has no name yet:" : "\(labels.count) voices have no name yet:"
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(systemName: "person.crop.circle.badge.questionmark").foregroundStyle(.secondary)
-                Text(labels.count == 1 ? "One voice has no name yet:" : "\(labels.count) voices have no name yet:")
-                    .foregroundStyle(.secondary)
-                ForEach(labels, id: \.self) { label in
-                    SpeakerMenu(label: label, current: nil, suggestion: suggestions[label],
-                                attendees: meeting.others,
-                                onName: { nameSpeaker($0, $1) }, onOther: { askName($0) }) {
-                        Text(Self.shortLabel(label)).foregroundStyle(Theme.color(forSpeaker: label))
+                // Next to the chat one row may not fit: then the voices go under the text.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        Text(text).foregroundStyle(.secondary).lineLimit(1)
+                        unnamedVoices(labels)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(text).foregroundStyle(.secondary)
+                        HStack(spacing: 10) { unnamedVoices(labels) }
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(text).foregroundStyle(.secondary)
+                        unnamedVoices(labels)
                     }
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 Button {
                     state.hideUnnamed = true
                 } label: {
@@ -351,6 +358,16 @@ struct MeetingDetailView: View {
             }
             .notice()
             .padding(.bottom, 18)
+        }
+    }
+
+    private func unnamedVoices(_ labels: [String]) -> some View {
+        ForEach(labels, id: \.self) { label in
+            SpeakerMenu(label: label, current: nil, suggestion: suggestions[label],
+                        attendees: meeting.others,
+                        onName: { nameSpeaker($0, $1) }, onOther: { askName($0) }) {
+                Text(Self.shortLabel(label)).lineLimit(1).foregroundStyle(Theme.color(forSpeaker: label))
+            }
         }
     }
 
