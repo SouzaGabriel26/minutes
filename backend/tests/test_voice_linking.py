@@ -85,6 +85,23 @@ def test_a_split_voice_is_joined_even_when_the_list_misses_one() -> None:
     assert log[0] == "More voices than attendees: merged two, in one file (similarity 0.55)"
 
 
+def test_a_laugh_does_not_join_two_people() -> None:
+    items = [
+        LocalSpeaker("a", unit(1, 0, 0), 60),
+        LocalSpeaker("a", unit(1, 1.7, 0), 60),  # alike (0.51), but as many as listed
+        LocalSpeaker("a", unit(0, 0, 1), 5),
+    ]
+    voices = link_voices(items, max_voices=2)
+    assert voices[0] != voices[1]
+    assert len(set(voices)) == 2
+
+
+def test_one_remote_attendee_can_still_have_two_voices() -> None:
+    # Somebody else came to a one-to-one: the list is no proof against 20 s of speech.
+    items = [LocalSpeaker("a", unit(1, 0), 60), LocalSpeaker("a", unit(0, 1), 60)]
+    assert link_voices(items, max_voices=1) == [0, 1]
+
+
 def test_a_brief_sound_is_no_extra_voice() -> None:
     items = [LocalSpeaker("a", unit(1, 0), 60), LocalSpeaker("a", unit(0, 1), 5)]
     assert link_voices(items, max_voices=1) == [0, 0]

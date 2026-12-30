@@ -88,11 +88,16 @@ def transcribe_meeting(
     ahead = nullcontext()
     if engines.voices is not None:
         ahead = VoicesAhead(repo, meeting_id, engines.voices)
+    started = time.monotonic()
     with ahead:
-        with _timed("Speech to text", log):
-            transcribe_audio(repo, meeting_id, engines.recognizer, language, log)
+        transcribe_audio(repo, meeting_id, engines.recognizer, language, log)
+        heard = time.monotonic()
+        log(f"Speech to text took {heard - started:.0f} s")
         if engines.voices is not None:
             log("STATUS Separating voices")  # leaving waits for the file being done
+
+    if engines.voices is not None:
+        log(f"Waiting for the voices took {time.monotonic() - heard:.0f} s")
 
     # Tell the voices on the other side apart, so "Them" becomes Speaker 1, 2...
     # After Whisper, so files without speech are skipped.
