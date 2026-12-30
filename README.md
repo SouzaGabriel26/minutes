@@ -807,9 +807,9 @@ are reported, not gated. It never writes a baseline: re-baseline with the parts'
 `--no-summary` skips the summary eval and `--no-chat` search and the answers; with both, nothing
 calls `claude -p`.
 
-**The gate in CI** (`.github/workflows/evals.yml`) runs on pull requests from `release/*` into
-`main`, on a pull request with the `eval` label (from its next push: adding the label starts no
-run), and by hand (Actions > Evals > Run workflow, on any branch). CI runs no eval: Whisper on a
+**The gate in CI** (`.github/workflows/evals.yml`) runs on every pull request into
+`main`, on one into another branch with the `eval` label (from its next push: adding the label starts
+no run), and by hand (Actions > Evals > Run workflow, on any branch). CI runs no eval: Whisper on a
 GitHub runner is more than 20x slower than on a Mac, and the `claude -p` of the summary and of the
 chat runs on your Claude subscription, with no API key and no secret in the repository. So the evals
 run on a Mac with `minutes eval --record`, and CI only checks the committed result, in seconds and

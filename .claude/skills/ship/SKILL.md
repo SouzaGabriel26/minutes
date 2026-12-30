@@ -69,6 +69,8 @@ Done when the latest reviewer reports **NO BLOCKING FINDINGS** and `./check.sh` 
 
 ## 6. Merge
 
+Wait for **CI gate** and **Evals gate** to pass. When Evals gate asks for a recorded run, make it on a Mac as its log says (about an hour for the transcription), or stop and ask the user when you are not on one.
+
 Merge with a merge commit (the owner's preference): the atomic commits land as they are, and the merge commit keeps the PR together in the history:
 
 ```bash
