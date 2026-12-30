@@ -536,8 +536,9 @@ ready for questions, when search could not be brought up to date, and which meet
 transcript changed after their summary: those are out of search until you click **Summarize Again**.
 
 **Inside a meeting**, the capsule asks only that meeting. The answer opens in a chat next to the summary,
-transcript and notes, or over them when the window is too narrow for both, and the **Ask** button in the
-toolbar opens and closes it. A citation scrolls the transcript to the moment. When the answer is not there,
+transcript and notes, with its own question field at the bottom, and the capsule only records, or shows
+the meeting's job, until you close the chat. When the window is too narrow for both, the chat covers the page and the capsule keeps
+the question. The **Ask** button in the toolbar opens and closes the chat. A citation scrolls the transcript to the moment. When the answer is not there,
 **Ask all your meetings** opens **Ask** with the question in the field, for you to send or change. For a meeting
 without a summary, or transcribed again after it, the chat has a **Summarize** button instead. Each meeting has
 one conversation, which is not listed in **Ask**.
@@ -606,8 +607,8 @@ summarized it shows the step and cancels it.
 6. Under the title, say who took part, and pick the meeting's type or make a new one. Settings renames and
    merges types.
 
-To ask about your meetings, type in the capsule. On a meeting's page it asks only that meeting
-([Ask your meetings](#6-ask-your-meetings)).
+To ask about your meetings, type in the capsule. On a meeting's page it asks only that meeting,
+and the chat that opens has its own field ([Ask your meetings](#6-ask-your-meetings)).
 
 The window behaves like any other window. Use the pin button in the toolbar to keep it above other
 apps during a call. The setting is remembered. The gear at the bottom of the sidebar opens Settings
@@ -928,7 +929,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `frontend/Sources/MeetingStore.swift` | Saved meetings, the transcription queue and the summarize jobs |
 | `frontend/Sources/SearchUpdater.swift` | Updates the search index after a change in the app, and gets older meetings ready for questions |
 | `frontend/Sources/ChatView.swift` | The list of chats, a conversation with its citations |
-| `frontend/Sources/MeetingChatView.swift` | The chat next to a meeting |
+| `frontend/Sources/MeetingChatView.swift` | The chat next to a meeting, and its question field |
 | `frontend/Sources/ChatStore.swift`, `frontend/Sources/Conversation.swift` | The conversations, read from their files, and the answers being written; their data and the lines of the stream |
 | `frontend/Sources/ChatServer.swift` | Starts `minutes serve` and reads its answers |
 | `frontend/Sources/Backend.swift` | Starts and stops the pinned backend's commands |

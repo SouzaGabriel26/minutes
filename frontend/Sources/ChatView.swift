@@ -7,13 +7,17 @@ final class ChatViewState: ObservableObject {
 /// Under the question field: how much of the conversation Claude reads, and what it spent.
 struct UsageLine: View {
     let usage: ChatUsage
+    /// Not where it is narrow: the numbers say the same.
+    var showsBar = true
 
     var body: some View {
         HStack(spacing: 8) {
-            ProgressView(value: Double(min(usage.contextTokens, usage.contextLimit)), total: Double(usage.contextLimit))
-                .progressViewStyle(.linear)
-                .controlSize(.mini)
-                .frame(width: 70)
+            if showsBar {
+                ProgressView(value: Double(min(usage.contextTokens, usage.contextLimit)), total: Double(usage.contextLimit))
+                    .progressViewStyle(.linear)
+                    .controlSize(.mini)
+                    .frame(width: 70)
+            }
             Text("Context \(Self.short(usage.contextTokens)) of \(Self.short(usage.contextLimit)) tokens")
                 .help("About how much of this chat goes to Claude with your next question. Past \(Self.short(usage.contextLimit)), older messages are summarized for Claude, all but the last 3 questions and answers. You still see everything.")
             Spacer()
@@ -22,6 +26,8 @@ struct UsageLine: View {
         }
         .font(.system(size: 11))
         .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
         .foregroundStyle(.secondary)
     }
 
@@ -153,6 +159,8 @@ struct ConversationView: View {
     @EnvironmentObject private var chats: ChatStore
     let conversation: Conversation
     @ObservedObject var ui: ViewState
+    /// Left free at the end of the page, for what floats over it.
+    var clearance = Theme.capsuleClearance
 
     /// Next to a meeting, where there is less room and no need to name it.
     private var isInMeeting: Bool { conversation.meetingId != nil }
@@ -168,14 +176,14 @@ struct ConversationView: View {
                                          onAskAgain: isLast ? { chats.askAgain(in: conversation.id) } : nil)
                                 // Tall enough for a new question to go to the top, with
                                 // its answer growing under it instead of moving the text.
-                                .frame(minHeight: isLast ? max(0, geometry.size.height - 20 - Theme.capsuleClearance) : nil,
+                                .frame(minHeight: isLast ? max(0, geometry.size.height - 20 - clearance) : nil,
                                        alignment: .top)
                         }
                     }
                     .frame(maxWidth: Theme.pageWidth)
                     .padding(.horizontal, isInMeeting ? 20 : 40)
                     .padding(.top, 20)
-                    .padding(.bottom, Theme.capsuleClearance)
+                    .padding(.bottom, clearance)
                     .frame(maxWidth: .infinity)
                 }
                 .onAppear { show(conversation.exchanges.last, proxy) }
