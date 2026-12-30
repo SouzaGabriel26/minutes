@@ -48,6 +48,17 @@ class HeaderRepair(StrEnum):
     BROKEN = "broken"
 
 
+def is_closed(path: Path) -> bool:
+    """Whether the app finished writing the file: its header states the size it has,
+    which AVAudioFile writes only on closing it. Only reads: the file may be recording."""
+    file_size = path.stat().st_size
+    with open(path, "rb") as f:
+        if f.read(4) != b"RIFF" or f.seek(8) != 8 or f.read(4) != b"WAVE":
+            return False
+        found = _data_chunk(f, file_size)
+    return found is not None and found[1] == file_size - (found[0] + 4)
+
+
 def repair_header(path: Path) -> HeaderRepair | None:
     """Fix, in place, the sizes of a WAV the app never closed; None if already right.
 

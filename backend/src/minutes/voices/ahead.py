@@ -1,4 +1,4 @@
-"""Voice separation while Whisper runs.
+"""Voice separation ahead of its step: while Whisper runs, or during the recording.
 
 Diarization runs mostly on the Neural Engine and Whisper on the GPU, so the two share
 the wait. This only fills the per-file voice caches that `separate_voices` reads, with
@@ -12,8 +12,8 @@ import wave
 from array import array
 from pathlib import Path
 
-from minutes.domain.audio import Channel
-from minutes.domain.voices import LocalTurn
+from minutes.domain.audio import AudioChunk, Channel
+from minutes.domain.voices import ChunkVoices, LocalTurn
 from minutes.ports.repository import MeetingId, MeetingRepository
 from minutes.ports.voice_engine import VoiceEngine, VoiceEngineUnavailableError
 from minutes.voices.stage import FILE_ERRORS, long_enough, separate_file
@@ -30,7 +30,7 @@ class VoicesAhead:
     def __init__(self, repo: MeetingRepository, meeting_id: MeetingId, engine: VoiceEngine) -> None:
         self._repo = repo
         self._meeting_id = meeting_id
-        self._engine = _Stoppable(engine)
+        self._engine = Stoppable(engine)
         self._finished = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
 
@@ -71,16 +71,28 @@ class VoicesAhead:
                         continue
                     if self._repo.load_speaker_cache(self._meeting_id, chunk) is not None:
                         continue
-                    wav = self._repo.audio_path(self._meeting_id, chunk)
-                    if not long_enough(wav) or _is_silent(wav):
-                        continue
-                    voices = separate_file(self._engine, wav, Path(work), lambda _: None)
-                    self._repo.save_speaker_cache(self._meeting_id, chunk, voices)
+                    separate_ahead(self._repo, self._meeting_id, self._engine, chunk, Path(work))
         except (VoiceEngineUnavailableError, *FILE_ERRORS):
             pass  # `separate_voices` meets the same error, and says so
 
 
-class _Stoppable:
+def separate_ahead(
+    repo: MeetingRepository,
+    meeting_id: MeetingId,
+    engine: "Stoppable",
+    chunk: AudioChunk,
+    work: Path,
+) -> ChunkVoices | None:
+    """One file's voices, saved for `separate_voices`; None when nothing was played."""
+    wav = repo.audio_path(meeting_id, chunk)
+    if not long_enough(wav) or _is_silent(wav):
+        return None
+    voices = separate_file(engine, wav, work, lambda _: None)
+    repo.save_speaker_cache(meeting_id, chunk, voices)
+    return voices
+
+
+class Stoppable:
     """The engine, giving up at the first failure or once stopped. A cancel kills the
     processes of the job, which looks like a file that failed: going on would start new
     ones, or save a file without the voices it has."""

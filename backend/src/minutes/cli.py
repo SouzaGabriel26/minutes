@@ -15,7 +15,7 @@ from minutes.rag.chat_cli import ask, serve
 from minutes.rag.cli import index, search
 from minutes.rag.enrich_cli import enrich, prepare
 from minutes.summary.cli import summarize
-from minutes.transcription.cli import transcribe
+from minutes.transcription.cli import transcribe, transcribe_ahead
 
 app = typer.Typer(
     name="minutes",
@@ -33,6 +33,7 @@ def main() -> None:
 app.add_typer(fixtures_app, name="fixtures")
 app.add_typer(eval_app, name="eval")
 app.command()(transcribe)
+app.command()(transcribe_ahead)
 app.command()(summarize)
 app.command()(run)
 app.command()(enrich)
