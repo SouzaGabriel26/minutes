@@ -9,6 +9,35 @@ from minutes.evals.critical import ANSWERS, RETRIEVAL, SUMMARY, TRANSCRIPTION
 MERGE = "backend/src/minutes/transcription/merge.py"
 PROMPT = "scripts/summary-prompt.md"
 README = "README.md"
+ROOT = Path(__file__).resolve().parents[2]
+PACKAGE = "backend/src/minutes/"
+# Modules no recorded eval vouches for, and why. A new module goes in `critical.CRITICAL`
+# when it can move an eval's numbers, and here only when it cannot.
+NOT_MEASURED = {
+    "cli.py": "wires the commands together",
+    "rag/cli.py": "wires `minutes index` and `minutes search`",
+    "rag/chat_cli.py": "wires `minutes ask` and `minutes serve`",
+    "rag/enrich_cli.py": "wires `minutes enrich` and `minutes prepare`",
+    # The answer eval asks each question alone. `minutes eval memory` measures long
+    # conversations, but it only reports.
+    "api.py": "the chat's server: tests only",
+    "rag/memory.py": "long conversations: `minutes eval memory`, not gated",
+    "rag/conversations.py": "long conversations: `minutes eval memory`, not gated",
+    "ports/conversations.py": "saved conversations: tests only",
+    "adapters/chats_folder.py": "saved conversations: tests only",
+    "formats/chat_json.py": "the chat's protocol: tests only",
+    "formats/conversation_json.py": "saved conversations: tests only",
+    # Around the evals, not in the numbers they record.
+    "evals/calibration.py": "reported only",
+    "evals/ci_cli.py": "checks the recorded run",
+    "evals/critical.py": "lists the critical files",
+    "evals/end_to_end.py": "`minutes run`",
+    "evals/history.py": "shows the recorded runs",
+    "evals/memory.py": "reported only",
+    "evals/recorded.py": "writes and checks the recorded run",
+    "evals/report.py": "prints the summary eval",
+    "evals/run_cli.py": "`minutes run`",
+}
 
 
 def git(repo: Path, *args: str) -> None:
@@ -48,10 +77,25 @@ def test_a_transcription_change_moves_the_summary_too() -> None:
 
 
 def test_every_critical_path_exists_in_this_repository() -> None:
-    root = Path(__file__).resolve().parents[2]
     for patterns in critical.CRITICAL.values():
         for p in patterns:
-            assert (root / p).exists(), p
+            assert (ROOT / p).exists(), p
+
+
+def test_every_module_is_critical_or_says_why_not() -> None:
+    # Critical for one eval is enough here: this does not see that a second one uses the
+    # module too. It reads tracked files, so a new one counts once it is in git.
+    modules = {
+        path.removeprefix(PACKAGE)
+        for path in critical.tracked(ROOT, [PACKAGE])
+        if path.endswith(".py") and not path.endswith("__init__.py")
+    }
+    measured = {
+        m
+        for m in modules
+        if any(critical.matches(PACKAGE + m, p) for p in critical.CRITICAL.values())
+    }
+    assert modules - measured == set(NOT_MEASURED)
 
 
 def test_the_fingerprint_follows_critical_content_only(repo: Path) -> None:

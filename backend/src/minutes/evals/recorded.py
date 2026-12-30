@@ -2,8 +2,8 @@
 
 `minutes eval --record` writes `evals/results/latest.json`: the run's results
 file (`eval_report.py`) with, per eval, the fingerprint of the critical files it
-measured (`critical.py`) and its verdict. Committed, it is what lets a release
-pull request that changed eval-critical code pass CI, which runs neither Whisper
+measured (`critical.py`) and its verdict. Committed, it is what lets a pull
+request into main that changed eval-critical code pass CI, which runs neither Whisper
 (too slow without a Mac) nor `claude -p` (no API key): its git history is the
 eval history (#92).
 """
