@@ -151,3 +151,13 @@ def test_with_too_many_voices_a_file_of_its_own_needs_less_likeness() -> None:
     assert link_voices(apart, 1) == [0, 0]
     together = [LocalSpeaker("a", first, 60), LocalSpeaker("a", second, 60)]
     assert link_voices(together, 1) == [0, 1]
+
+
+def test_a_split_voice_is_joined_before_somebody_who_spoke_little() -> None:
+    items = [
+        LocalSpeaker("a", unit(1, 0, 0), 60),
+        LocalSpeaker("a", unit(1, 0.75, 0), 30),  # a piece of the first (0.80)
+        LocalSpeaker("a", unit(0, 0, 1), 60),
+        LocalSpeaker("a", unit(0, 1, 0.05), 15),  # on the list too
+    ]
+    assert link_voices(items, 3) == [0, 0, 1, 2]

@@ -106,13 +106,13 @@ def link_voices(
         floor = CAP_FLOOR if over else SAME_VOICE
         pair, best = _closest(clusters, items, same_file=False, at_least=floor)
         if pair is None and over:
-            # Before two long voices of one file: a laugh too many is no reason to
-            # join two people.
-            where = "one of them brief"
-            pair, best = _closest(clusters, items, same_file=True, at_least=-2.0, brief=True)
-        if pair is None and over:
             where = "in one file"
             pair, best = _closest(clusters, items, same_file=True, at_least=SAME_VOICE)
+        if pair is None and over:
+            # Last, as it joins voices however different they are: somebody who spoke
+            # little may be on the list, and the voice too many a split one.
+            where = "one of them brief"
+            pair, best = _closest(clusters, items, same_file=True, at_least=-2.0, brief=True)
         if pair is None:
             break
         if best < SAME_VOICE or where != "across files":
