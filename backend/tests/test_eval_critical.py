@@ -30,6 +30,10 @@ NOT_MEASURED = {
     # Around the evals, not in the numbers they record.
     "evals/calibration.py": "reported only",
     "evals/ci_cli.py": "checks the recorded run",
+    "evals/cost_cli.py": "`minutes eval cost`, reported only",
+    "evals/job_cost.py": "`minutes eval cost`, reported only",
+    "ports/process_memory.py": "`minutes eval cost`, reported only",
+    "adapters/macos_footprint.py": "`minutes eval cost`, reported only",
     "evals/critical.py": "lists the critical files",
     "evals/end_to_end.py": "`minutes run`",
     "evals/history.py": "shows the recorded runs",

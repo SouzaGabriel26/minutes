@@ -9,6 +9,7 @@ import typer
 
 # all_cli registers `minutes eval` itself on the eval app, so import it from there.
 from minutes.evals.all_cli import app as eval_app
+from minutes.evals.cost_cli import cost
 from minutes.evals.run_cli import run
 from minutes.fixtures.cli import app as fixtures_app
 from minutes.rag.chat_cli import ask, serve
@@ -31,6 +32,9 @@ def main() -> None:
 
 
 app.add_typer(fixtures_app, name="fixtures")
+# Registered here, not with the other evals: a change to their modules asks for a new
+# recorded run of evals whose numbers this command cannot move.
+eval_app.command()(cost)
 app.add_typer(eval_app, name="eval")
 app.command()(transcribe)
 app.command()(summarize)
