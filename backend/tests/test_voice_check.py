@@ -1,6 +1,7 @@
 """The voice check: lines given to the wrong voice move to the one they sound like."""
 
 import json
+import threading
 import wave
 from array import array
 from collections.abc import Callable
@@ -72,7 +73,7 @@ def repo(tmp_path: Path) -> LocalFolderRepository:
 
 def test_a_line_moves_to_the_voice_it_sounds_like(repo: LocalFolderRepository) -> None:
     log: list[str] = []
-    check_voices(repo, "m", Engine(), log.append)
+    check_voices(repo, "m", Engine(), log.append, workers=1)
     assert repo.load_voice_turns("m") == [
         VoiceTurn(300_000, 304_000, 0),
         VoiceTurn(304_000, 309_000, 1),
@@ -86,11 +87,11 @@ def test_a_line_moves_to_the_voice_it_sounds_like(repo: LocalFolderRepository) -
 
 
 def test_a_second_run_reads_the_embeddings_from_the_cache(repo: LocalFolderRepository) -> None:
-    check_voices(repo, "m", Engine(), lambda _: None)
+    check_voices(repo, "m", Engine(), lambda _: None, workers=1)
     first = repo.load_voice_turns("m")
     repo.save_voice_turns("m", TURNS)  # what separation writes again from its own cache
     again = Engine()
-    check_voices(repo, "m", again, lambda _: None)
+    check_voices(repo, "m", again, lambda _: None, workers=1)
     assert again.calls == 0
     assert repo.load_voice_turns("m") == first
 
@@ -103,18 +104,20 @@ def test_a_stopped_check_changes_no_label_and_keeps_its_work(
         return stop if call == 3 else None
 
     try:
-        check_voices(repo, "m", Engine(fail), lambda _: None)  # type: ignore[arg-type]
+        check_voices(repo, "m", Engine(fail), lambda _: None, workers=1)  # type: ignore[arg-type]
     except SystemExit:
         pass
     assert repo.load_voice_turns("m") == TURNS
     again = Engine()
-    check_voices(repo, "m", again, lambda _: None)
+    check_voices(repo, "m", again, lambda _: None, workers=1)
     assert again.calls == 1  # only the line it had not reached
 
 
 def test_a_line_without_an_embedding_keeps_its_voice(repo: LocalFolderRepository) -> None:
     log: list[str] = []
-    check_voices(repo, "m", Engine(lambda n: ValueError("bad") if n == 3 else None), log.append)
+    check_voices(
+        repo, "m", Engine(lambda n: ValueError("bad") if n == 3 else None), log.append, workers=1
+    )
     assert repo.load_voice_turns("m") == TURNS
     assert "them.300000.wav: no voice for the line at 9000 ms (bad)" in log
 
@@ -122,7 +125,7 @@ def test_a_line_without_an_embedding_keeps_its_voice(repo: LocalFolderRepository
 def test_a_single_voice_is_not_checked(repo: LocalFolderRepository) -> None:
     repo.save_voice_turns("m", [VoiceTurn(300_000, 312_300, 0), VoiceTurn(312_300, 312_400, None)])
     engine = Engine()
-    check_voices(repo, "m", engine, lambda _: None)
+    check_voices(repo, "m", engine, lambda _: None, workers=1)
     assert engine.calls == 0
 
 
@@ -143,9 +146,15 @@ def test_giving_a_stretch_to_a_voice_cuts_the_turns_around_it() -> None:
 
 
 def test_a_failed_line_is_not_asked_again(repo: LocalFolderRepository) -> None:
-    check_voices(repo, "m", Engine(lambda n: ValueError("bad") if n == 2 else None), lambda _: None)
+    check_voices(
+        repo,
+        "m",
+        Engine(lambda n: ValueError("bad") if n == 2 else None),
+        lambda _: None,
+        workers=1,
+    )
     again = Engine()
-    check_voices(repo, "m", again, lambda _: None)
+    check_voices(repo, "m", again, lambda _: None, workers=1)
     assert again.calls == 0
 
 
@@ -158,7 +167,7 @@ def test_music_and_whisper_loops_are_not_voices(repo: LocalFolderRepository) -> 
     loop = tuple(Segment(Channel.THEM, 304_000 + n, 309_000 + n, " so we go on") for n in (10, 20))
     repo.save_chunk_transcript("m", CHUNK, ChunkTranscript("en", segments + loop))
     engine = Engine()
-    check_voices(repo, "m", engine, lambda _: None)
+    check_voices(repo, "m", engine, lambda _: None, workers=1)
     assert engine.calls == 1  # the first "so we go on"; " hi" is too short
     assert repo.load_voice_turns("m") == TURNS
 
@@ -175,7 +184,24 @@ def test_a_moved_line_does_not_relabel_the_line_it_overlaps(repo: LocalFolderRep
         Segment(Channel.THEM, 300_000 + a, 300_000 + b, f" line {a}") for a, b in spans
     )
     repo.save_chunk_transcript("m", CHUNK, ChunkTranscript("en", segments))
-    check_voices(repo, "m", LastLineIsPerson2(), lambda _: None)
+    check_voices(repo, "m", LastLineIsPerson2(), lambda _: None, workers=1)
     turns = repo.load_voice_turns("m") or []
     assert voice_of(309_000, 312_000, turns) == 0
     assert voice_of(311_400, 312_300, turns) == 1
+
+
+def test_several_at_once_give_the_same_voices(repo: LocalFolderRepository) -> None:
+    check_voices(repo, "m", Engine(), lambda _: None, workers=1)
+    one = repo.load_voice_turns("m"), repo.load_speaker_cache("m", CHUNK)
+    repo.save_voice_turns("m", TURNS)
+    repo.save_speaker_cache("m", CHUNK, ChunkVoices((LocalTurn(0.0, 4.0, 0),)))
+    # Each waits for the others: this only ends if the three lines run side by side.
+    together = threading.Barrier(3, timeout=10)
+
+    class SideBySide(Engine):
+        def embed(self, wav: Path) -> list[float]:
+            together.wait()
+            return super().embed(wav)
+
+    check_voices(repo, "m", SideBySide(), lambda _: None, workers=3)
+    assert (repo.load_voice_turns("m"), repo.load_speaker_cache("m", CHUNK)) == one

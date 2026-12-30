@@ -50,6 +50,7 @@ class HubMirror:
         self._upstream = hub_endpoint()
         self._listings: dict[str, bytes] = {}  # this run's, by request path
         self._lock = threading.Lock()
+        self._starting = threading.Lock()
         self._server: socketserver.TCPServer | None = None
 
     def has_listings(self) -> bool:
@@ -57,10 +58,11 @@ class HubMirror:
         return any(self._folder.glob("*.json"))
 
     def url(self) -> str:
-        if self._server is None:
-            self._server = _Server(("127.0.0.1", 0), _handler(self))
-            threading.Thread(target=self._server.serve_forever, daemon=True).start()
-        return f"http://127.0.0.1:{self._server.server_address[1]}"
+        with self._starting:  # several `speech` start at once
+            if self._server is None:
+                self._server = _Server(("127.0.0.1", 0), _handler(self))
+                threading.Thread(target=self._server.serve_forever, daemon=True).start()
+            return f"http://127.0.0.1:{self._server.server_address[1]}"
 
     def redirect(self, path: str) -> str:
         return self._upstream + path

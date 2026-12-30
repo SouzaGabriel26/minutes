@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// The one control that floats over every page, always in the same place. It records and
+/// The one control that floats at the bottom of every page. It records and
 /// asks: the open meeting on its page, every meeting anywhere else. While recording it is the
 /// timer, the levels and the note field; on a meeting with a running job it is the progress.
-/// Where a chat is open, it keeps the question instead.
+/// Where a chat is open, it keeps the question instead, unless the chat has its own field:
+/// next to a meeting's page, the capsule stays under the page and only records.
 struct CapsuleBar: View {
     @EnvironmentObject private var session: MeetingSession
     @EnvironmentObject private var store: MeetingStore
@@ -11,10 +12,12 @@ struct CapsuleBar: View {
     @EnvironmentObject private var search: SearchUpdater  // decides if a meeting can be asked about
     @EnvironmentObject private var preferences: Preferences
     @ObservedObject var ui: ViewState
+    /// How wide the page under it is, the chat next to a meeting included.
+    let width: CGFloat
     @FocusState private var focused: Field?
 
     fileprivate enum Field { case note, question }
-    private enum Shape: Equatable { case recording, working, asking }
+    private enum Shape: Equatable { case recording, working, asking, small }
 
     /// The meeting on screen.
     private var meeting: Meeting? {
@@ -32,15 +35,32 @@ struct CapsuleBar: View {
     /// The meeting that a question is about. nil when it is about every meeting.
     private var asked: Meeting? { isRecorderOpen ? nil : meeting }
 
+    /// Taken by the chat next to the meeting's page, which has the question field.
+    private var chatWidth: CGFloat {
+        guard asked != nil, ui.isMeetingChatOpen else { return 0 }
+        let chat = MeetingChatView.width(in: width)
+        return chat < width ? chat : 0
+    }
+
+    private var isBesideChat: Bool { chatWidth > 0 }
+
+    /// Whether the note field, and then the levels, fit next to Stop and the clock.
+    private var hasRoomForNotes: Bool { !isBesideChat || width - chatWidth >= 440 }
+    private var hasRoomForLevels: Bool { !isBesideChat || width - chatWidth >= 560 }
+
     /// A chat is on screen and can be asked, which is then what the capsule is for.
     private var isChatting: Bool {
         if ui.selection == .chats { return true }
-        guard let asked, ui.isMeetingChatOpen else { return false }
+        guard let asked, ui.isMeetingChatOpen, !isBesideChat else { return false }
         // An answer being written keeps its Stop button.
         return store.reasonNotToAsk(asked) == nil || conversation?.isAnswering == true
     }
 
-    private var shape: Shape { session.isRecording ? .recording : job != nil && !isChatting ? .working : .asking }
+    private var shape: Shape {
+        if session.isRecording { return hasRoomForNotes ? .recording : .small }
+        if job != nil && !isChatting { return .working }
+        return isBesideChat ? .small : .asking
+    }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -50,18 +70,18 @@ struct CapsuleBar: View {
                 if isChatting {
                     Divider().frame(height: 24)
                     asking
-                } else {
+                } else if shape == .recording {
                     recording
                 }
             } else if let job, !isChatting {
                 working(job.meeting, job.status)
-            } else {
+            } else if !isBesideChat {
                 asking
             }
         }
         .padding(8)
         .frame(minHeight: 58)
-        .frame(maxWidth: shape == .working ? 440 : 620)
+        .frame(maxWidth: shape == .small ? nil : shape == .working ? 440 : 620)
         .glass(cornerRadius: 29)
         .motion(Motion.morph, value: shape)
         .padding(.bottom, 20)
@@ -82,14 +102,16 @@ struct CapsuleBar: View {
                     .allowsHitTesting(false)
             }
         }
+        .padding(.trailing, chatWidth)
         .onChange(of: session.isRecording) {
             // Once the field is there.
             if session.isRecording { DispatchQueue.main.async { focused = .note } }
         }
-        .onChange(of: ui.questionFocuses) {
+        .onChange(of: ui.questionFocus) {
+            guard !isBesideChat else { return }  // the chat has the field
             DispatchQueue.main.async {
                 focused = .question
-                moveToEnd()
+                moveToEndOfField()
             }
         }
     }
@@ -120,7 +142,7 @@ struct CapsuleBar: View {
 
     @ViewBuilder
     private var recording: some View {
-        LiveWave().frame(width: 112, height: 38)
+        if hasRoomForLevels { LiveWave().frame(width: 112, height: 38) }
         Divider().frame(height: 24)
         DraftField(prompt: "Add a note", draft: session.draft, onSubmit: addNote)
             .focused($focused, equals: .note)
@@ -173,12 +195,14 @@ struct CapsuleBar: View {
     }
 
     private var prompt: String {
-        if isChatting && conversation != nil { return "Ask a follow-up" }
+        if isChatting && conversation != nil {
+            return asked == nil ? "Ask a follow-up" : "Follow up on this meeting"
+        }
         return asked == nil ? "Ask anything about your meetings" : "Ask about this meeting"
     }
 
     private var asking: some View {
-        AskField(draft: question, prompt: prompt, focus: $focused, onAsk: ask,
+        AskField(draft: question, prompt: prompt, focus: $focused, field: .question, onAsk: ask,
                  onStop: conversation.flatMap { open in open.isAnswering ? { chats.stop(open.id) } : nil })
     }
 
@@ -188,7 +212,10 @@ struct CapsuleBar: View {
         if let asked {
             guard !question.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
             // Also when it can't be asked: the chat says why, and what to do.
+            let wasOpen = ui.isMeetingChatOpen
             ui.isMeetingChatOpen = true
+            // What comes next is typed there.
+            if !wasOpen { ui.focusQuestion() }
             if store.reasonNotToAsk(asked) == nil, chats.ask(question.text, inside: asked) {
                 question.text = ""
                 return
@@ -199,14 +226,15 @@ struct CapsuleBar: View {
             ui.selection = .chats
             return
         }
-        moveToEnd()
+        moveToEndOfField()
     }
+}
 
-    /// Enter and focus select the whole field, so the next letter would erase what is there.
-    private func moveToEnd() {
-        DispatchQueue.main.async {
-            (NSApp.keyWindow?.firstResponder as? NSTextView)?.moveToEndOfDocument(nil)
-        }
+/// Enter and focus select the whole field, so the next letter would erase what is there.
+@MainActor
+func moveToEndOfField() {
+    DispatchQueue.main.async {
+        (NSApp.keyWindow?.firstResponder as? NSTextView)?.moveToEndOfDocument(nil)
     }
 }
 
@@ -226,10 +254,12 @@ struct DraftField: View {
 }
 
 /// The question, and the button that asks it or stops the answer being written.
-private struct AskField: View {
+struct AskField<Field: Hashable>: View {
     @ObservedObject var draft: Draft
     let prompt: String
-    let focus: FocusState<CapsuleBar.Field?>.Binding
+    let focus: FocusState<Field?>.Binding
+    let field: Field
+    var buttonSize: CGFloat = 42
     let onAsk: () -> Void
     /// nil when nothing is being answered.
     let onStop: (() -> Void)?
@@ -237,19 +267,19 @@ private struct AskField: View {
     var body: some View {
         let isEmpty = draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         DraftField(prompt: prompt, draft: draft, onSubmit: onAsk)
-            .focused(focus, equals: .question)
+            .focused(focus, equals: field)
         if let onStop {
             Button(action: onStop) {
                 Label("Stop answering", systemImage: "stop.fill")
             }
-            .buttonStyle(IconButtonStyle(size: 42, fill: Theme.fillStrong, tint: .primary))
+            .buttonStyle(IconButtonStyle(size: buttonSize, fill: Theme.fillStrong, tint: .primary))
             // No Esc: it also closes a suggestion or the accents menu while typing.
             .help("Stop answering")
         } else {
             Button(action: onAsk) {
                 Label("Ask", systemImage: "arrow.up")
             }
-            .buttonStyle(IconButtonStyle(size: 42, fill: isEmpty ? Theme.fillStrong : Theme.accent,
+            .buttonStyle(IconButtonStyle(size: buttonSize, fill: isEmpty ? Theme.fillStrong : Theme.accent,
                                          tint: isEmpty ? .secondary : Theme.onFill))
             .disabled(isEmpty)
             .help("Ask (Enter)")

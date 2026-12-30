@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "recorded_at": "2026-12-29T22:56:17Z",
-  "commit": "a90cecab4e2f6821509205a0e7d2bf8fd57ebe64",
+  "recorded_at": "2026-12-30T02:53:28Z",
+  "commit": "41e2ec20d2fb83efcaf1f4f1627e256e685a5729",
   "fingerprints": {
     "retrieval": "e1ff1973ebafe2f38e90798e951358e3640e5c4472ff28f06a8f390bc2ca7145",
     "answers": "7f1277c23b21ef5708af3c9c400ab48e37e88a2c08a4d20466335854cf5935b2",
-    "transcription": "8a36977f82aba1ef2fd61b1a951bc703c221a9aacf9af8f1f7a048c3e2a0a835",
+    "transcription": "c3c0db547068525cf3c8775b902b3007a0c36c10c1380473f843e456386b85e0",
     "summary": "2fee232e8fecc3996f3427b715cf2afd29da69ded0f8abba6de3e19fb762aa81"
   },
   "passed": {
@@ -16,7 +16,7 @@
   },
   "results": {
     "schema_version": 1,
-    "created_at": "2026-12-29T22:56:17Z",
+    "created_at": "2026-12-30T02:53:28Z",
     "passed": true,
     "errors": [],
     "metrics": [
@@ -133,9 +133,9 @@
         "gated": false,
         "status": "report",
         "note": "not gated",
-        "current": 0.3814,
+        "current": 0.2891,
         "baseline": 0.8146,
-        "delta": -0.4332,
+        "delta": -0.5255,
         "tolerance": 0.2036,
         "min": null,
         "max": null
@@ -143,11 +143,11 @@
       {
         "id": "summary.ideal.quote_recall",
         "gated": true,
-        "status": "better",
+        "status": "pass",
         "note": "",
-        "current": 0.9643,
+        "current": 0.9286,
         "baseline": 0.9107,
-        "delta": 0.0536,
+        "delta": 0.0179,
         "tolerance": 0.0179,
         "min": 0.75,
         "max": null
@@ -155,11 +155,11 @@
       {
         "id": "summary.ideal.quote_precision",
         "gated": true,
-        "status": "better",
+        "status": "pass",
         "note": "",
-        "current": 0.931,
+        "current": 0.8669,
         "baseline": 0.8473,
-        "delta": 0.0837,
+        "delta": 0.0196,
         "tolerance": 0.0283,
         "min": 0.75,
         "max": null
@@ -180,10 +180,10 @@
         "id": "summary.ideal.judge_precision",
         "gated": false,
         "status": "report",
-        "note": "not gated",
-        "current": 0.9655,
+        "note": "worse than the baseline by 3.1 pp (tolerance 2.0 pp)",
+        "current": 0.918,
         "baseline": 0.9492,
-        "delta": 0.0164,
+        "delta": -0.0311,
         "tolerance": 0.02,
         "min": null,
         "max": null
@@ -193,9 +193,9 @@
         "gated": true,
         "status": "pass",
         "note": "",
-        "current": 0.9018,
+        "current": 0.875,
         "baseline": 0.8893,
-        "delta": 0.0125,
+        "delta": -0.0143,
         "tolerance": 0.0357,
         "min": 0.7,
         "max": null
@@ -205,9 +205,9 @@
         "gated": true,
         "status": "pass",
         "note": "",
-        "current": 0.8936,
+        "current": 0.875,
         "baseline": 0.8992,
-        "delta": -0.0056,
+        "delta": -0.0242,
         "tolerance": 0.0694,
         "min": 0.7,
         "max": null
@@ -443,7 +443,7 @@
     ],
     "transcription": {
       "schema_version": 1,
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "transcriber": "minutes transcribe",
       "environment": {
         "machine": "arm64",
@@ -465,8 +465,8 @@
             "shared_line": 0.1136,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 67.0959,
-            "realtime_factor": 0.3476
+            "seconds": 51.1875,
+            "realtime_factor": 0.2652
           },
           "spread": {
             "wer": 0.0,
@@ -480,8 +480,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 16.7643,
-            "realtime_factor": 0.0869
+            "seconds": 17.5337,
+            "realtime_factor": 0.0908
           },
           "runs": [
             {
@@ -496,8 +496,8 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 56.2095,
-              "realtime_factor": 0.2912
+              "seconds": 39.5959,
+              "realtime_factor": 0.2052
             },
             {
               "wer": 0.1358,
@@ -511,8 +511,8 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 72.1044,
-              "realtime_factor": 0.3736
+              "seconds": 57.1296,
+              "realtime_factor": 0.296
             },
             {
               "wer": 0.1358,
@@ -526,8 +526,8 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 72.9738,
-              "realtime_factor": 0.3781
+              "seconds": 56.8368,
+              "realtime_factor": 0.2945
             }
           ]
         },
@@ -544,8 +544,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 40.0749,
-            "realtime_factor": 0.3036
+            "seconds": 30.3867,
+            "realtime_factor": 0.2302
           },
           "spread": {
             "wer": 0.0,
@@ -559,8 +559,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 10.4531,
-            "realtime_factor": 0.0792
+            "seconds": 10.359,
+            "realtime_factor": 0.0785
           },
           "runs": [
             {
@@ -575,8 +575,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 33.2366,
-              "realtime_factor": 0.2518
+              "seconds": 23.8196,
+              "realtime_factor": 0.1805
             },
             {
               "wer": 0.0113,
@@ -590,8 +590,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 43.2985,
-              "realtime_factor": 0.328
+              "seconds": 33.1621,
+              "realtime_factor": 0.2512
             },
             {
               "wer": 0.0113,
@@ -605,8 +605,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 43.6897,
-              "realtime_factor": 0.331
+              "seconds": 34.1785,
+              "realtime_factor": 0.2589
             }
           ]
         },
@@ -623,8 +623,8 @@
             "shared_line": 0.0333,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 114.7968,
-            "realtime_factor": 0.3447
+            "seconds": 83.738,
+            "realtime_factor": 0.2515
           },
           "spread": {
             "wer": 0.0,
@@ -638,8 +638,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 7.9616,
-            "realtime_factor": 0.0239
+            "seconds": 28.5649,
+            "realtime_factor": 0.0858
           },
           "runs": [
             {
@@ -654,8 +654,8 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 109.8871,
-              "realtime_factor": 0.33
+              "seconds": 64.8205,
+              "realtime_factor": 0.1947
             },
             {
               "wer": 0.036,
@@ -669,8 +669,8 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 117.8487,
-              "realtime_factor": 0.3539
+              "seconds": 93.3854,
+              "realtime_factor": 0.2804
             },
             {
               "wer": 0.036,
@@ -684,8 +684,8 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 116.6545,
-              "realtime_factor": 0.3503
+              "seconds": 93.0081,
+              "realtime_factor": 0.2793
             }
           ]
         },
@@ -702,8 +702,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 96.9642,
-            "realtime_factor": 0.3926
+            "seconds": 72.0042,
+            "realtime_factor": 0.2915
           },
           "spread": {
             "wer": 0.0,
@@ -717,8 +717,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 20.1214,
-            "realtime_factor": 0.0815
+            "seconds": 2.1851,
+            "realtime_factor": 0.0088
           },
           "runs": [
             {
@@ -733,8 +733,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 108.4694,
-              "realtime_factor": 0.4391
+              "seconds": 73.4488,
+              "realtime_factor": 0.2974
             },
             {
               "wer": 0.055,
@@ -748,8 +748,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 88.348,
-              "realtime_factor": 0.3577
+              "seconds": 71.2637,
+              "realtime_factor": 0.2885
             },
             {
               "wer": 0.055,
@@ -763,8 +763,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 94.0752,
-              "realtime_factor": 0.3809
+              "seconds": 71.3001,
+              "realtime_factor": 0.2887
             }
           ]
         },
@@ -781,8 +781,8 @@
             "shared_line": 0.0085,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 273.8147,
-            "realtime_factor": 0.3761
+            "seconds": 198.0231,
+            "realtime_factor": 0.272
           },
           "spread": {
             "wer": 0.0,
@@ -796,8 +796,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 117.7216,
-            "realtime_factor": 0.1617
+            "seconds": 17.1648,
+            "realtime_factor": 0.0236
           },
           "runs": [
             {
@@ -812,8 +812,8 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 224.4564,
-              "realtime_factor": 0.3083
+              "seconds": 187.2265,
+              "realtime_factor": 0.2572
             },
             {
               "wer": 0.0807,
@@ -827,8 +827,8 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 254.8097,
-              "realtime_factor": 0.35
+              "seconds": 202.4514,
+              "realtime_factor": 0.2781
             },
             {
               "wer": 0.0807,
@@ -842,8 +842,8 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 342.178,
-              "realtime_factor": 0.47
+              "seconds": 204.3913,
+              "realtime_factor": 0.2808
             }
           ]
         },
@@ -860,8 +860,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 109.0859,
-            "realtime_factor": 0.4662
+            "seconds": 77.9805,
+            "realtime_factor": 0.3333
           },
           "spread": {
             "wer": 0.0,
@@ -875,8 +875,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 49.0755,
-            "realtime_factor": 0.2097
+            "seconds": 6.7351,
+            "realtime_factor": 0.0288
           },
           "runs": [
             {
@@ -891,8 +891,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 88.8382,
-              "realtime_factor": 0.3797
+              "seconds": 73.5842,
+              "realtime_factor": 0.3145
             },
             {
               "wer": 0.0591,
@@ -906,8 +906,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 100.5059,
-              "realtime_factor": 0.4295
+              "seconds": 80.0381,
+              "realtime_factor": 0.342
             },
             {
               "wer": 0.0591,
@@ -921,8 +921,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 137.9137,
-              "realtime_factor": 0.5894
+              "seconds": 80.3193,
+              "realtime_factor": 0.3432
             }
           ]
         },
@@ -939,8 +939,8 @@
             "shared_line": 0.1,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 69.6959,
-            "realtime_factor": 0.3574
+            "seconds": 55.5176,
+            "realtime_factor": 0.2847
           },
           "spread": {
             "wer": 0.0,
@@ -954,8 +954,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 5.0799,
-            "realtime_factor": 0.0261
+            "seconds": 7.4276,
+            "realtime_factor": 0.0381
           },
           "runs": [
             {
@@ -970,8 +970,8 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 67.1003,
-              "realtime_factor": 0.3441
+              "seconds": 51.5238,
+              "realtime_factor": 0.2642
             },
             {
               "wer": 0.1049,
@@ -985,8 +985,8 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 69.8072,
-              "realtime_factor": 0.358
+              "seconds": 58.9514,
+              "realtime_factor": 0.3023
             },
             {
               "wer": 0.1049,
@@ -1000,8 +1000,8 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 72.1802,
-              "realtime_factor": 0.3702
+              "seconds": 56.0776,
+              "realtime_factor": 0.2876
             }
           ]
         },
@@ -1018,8 +1018,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 61.0291,
-            "realtime_factor": 0.3721
+            "seconds": 50.0589,
+            "realtime_factor": 0.3052
           },
           "spread": {
             "wer": 0.0,
@@ -1033,8 +1033,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 9.2227,
-            "realtime_factor": 0.0562
+            "seconds": 4.9957,
+            "realtime_factor": 0.0305
           },
           "runs": [
             {
@@ -1049,8 +1049,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 56.3359,
-              "realtime_factor": 0.3435
+              "seconds": 46.9394,
+              "realtime_factor": 0.2862
             },
             {
               "wer": 0.0629,
@@ -1064,8 +1064,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 61.1928,
-              "realtime_factor": 0.3731
+              "seconds": 51.9351,
+              "realtime_factor": 0.3167
             },
             {
               "wer": 0.0629,
@@ -1079,8 +1079,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 65.5586,
-              "realtime_factor": 0.3997
+              "seconds": 51.3022,
+              "realtime_factor": 0.3128
             }
           ]
         },
@@ -1097,8 +1097,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 80.8505,
-            "realtime_factor": 0.4442
+            "seconds": 61.4115,
+            "realtime_factor": 0.3374
           },
           "spread": {
             "wer": 0.0,
@@ -1112,8 +1112,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 18.5682,
-            "realtime_factor": 0.102
+            "seconds": 4.285,
+            "realtime_factor": 0.0235
           },
           "runs": [
             {
@@ -1128,8 +1128,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 74.1366,
-              "realtime_factor": 0.4073
+              "seconds": 58.6227,
+              "realtime_factor": 0.3221
             },
             {
               "wer": 0.0537,
@@ -1143,8 +1143,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 75.7103,
-              "realtime_factor": 0.416
+              "seconds": 62.7042,
+              "realtime_factor": 0.3445
             },
             {
               "wer": 0.0537,
@@ -1158,8 +1158,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 92.7047,
-              "realtime_factor": 0.5094
+              "seconds": 62.9077,
+              "realtime_factor": 0.3456
             }
           ]
         },
@@ -1176,8 +1176,8 @@
             "shared_line": 0.3077,
             "split_voice": 0.0,
             "merged_voices": 0.0192,
-            "seconds": 44.9452,
-            "realtime_factor": 0.3977
+            "seconds": 34.3846,
+            "realtime_factor": 0.3043
           },
           "spread": {
             "wer": 0.0,
@@ -1191,8 +1191,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 15.4348,
-            "realtime_factor": 0.1366
+            "seconds": 2.1603,
+            "realtime_factor": 0.0191
           },
           "runs": [
             {
@@ -1207,8 +1207,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 38.421,
-              "realtime_factor": 0.34
+              "seconds": 33.0259,
+              "realtime_factor": 0.2923
             },
             {
               "wer": 0.4838,
@@ -1222,8 +1222,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 42.559,
-              "realtime_factor": 0.3766
+              "seconds": 35.1862,
+              "realtime_factor": 0.3114
             },
             {
               "wer": 0.4838,
@@ -1237,8 +1237,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 53.8558,
-              "realtime_factor": 0.4766
+              "seconds": 34.9416,
+              "realtime_factor": 0.3092
             }
           ]
         },
@@ -1255,8 +1255,8 @@
             "shared_line": 0.1136,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 74.2334,
-            "realtime_factor": 0.3846
+            "seconds": 56.9657,
+            "realtime_factor": 0.2952
           },
           "spread": {
             "wer": 0.0,
@@ -1270,8 +1270,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 16.1868,
-            "realtime_factor": 0.0839
+            "seconds": 4.7822,
+            "realtime_factor": 0.0248
           },
           "runs": [
             {
@@ -1286,8 +1286,8 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 66.5512,
-              "realtime_factor": 0.3448
+              "seconds": 53.9644,
+              "realtime_factor": 0.2796
             },
             {
               "wer": 0.1396,
@@ -1301,8 +1301,8 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 73.411,
-              "realtime_factor": 0.3804
+              "seconds": 58.7465,
+              "realtime_factor": 0.3044
             },
             {
               "wer": 0.1396,
@@ -1316,8 +1316,8 @@
               "shared_line": 0.1136,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 82.738,
-              "realtime_factor": 0.4287
+              "seconds": 58.1863,
+              "realtime_factor": 0.3015
             }
           ]
         },
@@ -1334,8 +1334,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 47.4294,
-            "realtime_factor": 0.3593
+            "seconds": 36.5297,
+            "realtime_factor": 0.2767
           },
           "spread": {
             "wer": 0.0,
@@ -1349,8 +1349,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 11.406,
-            "realtime_factor": 0.0864
+            "seconds": 2.952,
+            "realtime_factor": 0.0224
           },
           "runs": [
             {
@@ -1365,8 +1365,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 42.382,
-              "realtime_factor": 0.3211
+              "seconds": 34.6727,
+              "realtime_factor": 0.2627
             },
             {
               "wer": 0.0113,
@@ -1380,8 +1380,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 46.118,
-              "realtime_factor": 0.3494
+              "seconds": 37.6246,
+              "realtime_factor": 0.285
             },
             {
               "wer": 0.0113,
@@ -1395,8 +1395,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 53.788,
-              "realtime_factor": 0.4075
+              "seconds": 37.2917,
+              "realtime_factor": 0.2825
             }
           ]
         },
@@ -1413,8 +1413,8 @@
             "shared_line": 0.0333,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 126.6371,
-            "realtime_factor": 0.3803
+            "seconds": 96.8769,
+            "realtime_factor": 0.2909
           },
           "spread": {
             "wer": 0.0,
@@ -1428,8 +1428,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 30.3669,
-            "realtime_factor": 0.0912
+            "seconds": 5.6215,
+            "realtime_factor": 0.0169
           },
           "runs": [
             {
@@ -1444,8 +1444,8 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 113.0335,
-              "realtime_factor": 0.3394
+              "seconds": 93.6987,
+              "realtime_factor": 0.2814
             },
             {
               "wer": 0.0808,
@@ -1459,8 +1459,8 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 123.4774,
-              "realtime_factor": 0.3708
+              "seconds": 99.3203,
+              "realtime_factor": 0.2983
             },
             {
               "wer": 0.0808,
@@ -1474,8 +1474,8 @@
               "shared_line": 0.0333,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 143.4003,
-              "realtime_factor": 0.4306
+              "seconds": 97.6117,
+              "realtime_factor": 0.2931
             }
           ]
         },
@@ -1492,8 +1492,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 93.8627,
-            "realtime_factor": 0.38
+            "seconds": 72.0627,
+            "realtime_factor": 0.2918
           },
           "spread": {
             "wer": 0.0,
@@ -1507,8 +1507,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 24.8117,
-            "realtime_factor": 0.1005
+            "seconds": 1.8199,
+            "realtime_factor": 0.0074
           },
           "runs": [
             {
@@ -1523,8 +1523,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 83.2536,
-              "realtime_factor": 0.3371
+              "seconds": 70.9529,
+              "realtime_factor": 0.2873
             },
             {
               "wer": 0.0533,
@@ -1538,8 +1538,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 90.2692,
-              "realtime_factor": 0.3655
+              "seconds": 72.7728,
+              "realtime_factor": 0.2946
             },
             {
               "wer": 0.0533,
@@ -1553,8 +1553,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 108.0653,
-              "realtime_factor": 0.4375
+              "seconds": 72.4623,
+              "realtime_factor": 0.2934
             }
           ]
         },
@@ -1571,8 +1571,8 @@
             "shared_line": 0.0085,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 269.0375,
-            "realtime_factor": 0.3696
+            "seconds": 201.9424,
+            "realtime_factor": 0.2774
           },
           "spread": {
             "wer": 0.0,
@@ -1586,8 +1586,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 70.2528,
-            "realtime_factor": 0.0965
+            "seconds": 3.0954,
+            "realtime_factor": 0.0043
           },
           "runs": [
             {
@@ -1602,8 +1602,8 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 236.7384,
-              "realtime_factor": 0.3252
+              "seconds": 200.3606,
+              "realtime_factor": 0.2752
             },
             {
               "wer": 0.0824,
@@ -1617,8 +1617,8 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 263.383,
-              "realtime_factor": 0.3618
+              "seconds": 203.456,
+              "realtime_factor": 0.2795
             },
             {
               "wer": 0.0824,
@@ -1632,8 +1632,8 @@
               "shared_line": 0.0085,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 306.9911,
-              "realtime_factor": 0.4217
+              "seconds": 202.0107,
+              "realtime_factor": 0.2775
             }
           ]
         },
@@ -1650,8 +1650,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 97.7852,
-            "realtime_factor": 0.4179
+            "seconds": 76.8989,
+            "realtime_factor": 0.3286
           },
           "spread": {
             "wer": 0.0,
@@ -1665,8 +1665,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 24.172,
-            "realtime_factor": 0.1033
+            "seconds": 0.8958,
+            "realtime_factor": 0.0038
           },
           "runs": [
             {
@@ -1681,8 +1681,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 86.3967,
-              "realtime_factor": 0.3692
+              "seconds": 76.5261,
+              "realtime_factor": 0.327
             },
             {
               "wer": 0.0628,
@@ -1696,8 +1696,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 96.3902,
-              "realtime_factor": 0.4119
+              "seconds": 77.4218,
+              "realtime_factor": 0.3309
             },
             {
               "wer": 0.0628,
@@ -1711,8 +1711,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 110.5686,
-              "realtime_factor": 0.4725
+              "seconds": 76.7489,
+              "realtime_factor": 0.328
             }
           ]
         },
@@ -1729,8 +1729,8 @@
             "shared_line": 0.1,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 76.1434,
-            "realtime_factor": 0.3905
+            "seconds": 56.7973,
+            "realtime_factor": 0.2913
           },
           "spread": {
             "wer": 0.0,
@@ -1744,8 +1744,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 20.5528,
-            "realtime_factor": 0.1054
+            "seconds": 0.9655,
+            "realtime_factor": 0.005
           },
           "runs": [
             {
@@ -1760,8 +1760,8 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 68.7997,
-              "realtime_factor": 0.3528
+              "seconds": 56.6434,
+              "realtime_factor": 0.2905
             },
             {
               "wer": 0.1049,
@@ -1775,8 +1775,8 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 70.2779,
-              "realtime_factor": 0.3604
+              "seconds": 56.3916,
+              "realtime_factor": 0.2892
             },
             {
               "wer": 0.1049,
@@ -1790,8 +1790,8 @@
               "shared_line": 0.1,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 89.3525,
-              "realtime_factor": 0.4582
+              "seconds": 57.3571,
+              "realtime_factor": 0.2941
             }
           ]
         },
@@ -1808,8 +1808,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 62.9786,
-            "realtime_factor": 0.384
+            "seconds": 52.1701,
+            "realtime_factor": 0.3181
           },
           "spread": {
             "wer": 0.0,
@@ -1823,8 +1823,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 2.763,
-            "realtime_factor": 0.0168
+            "seconds": 0.4208,
+            "realtime_factor": 0.0026
           },
           "runs": [
             {
@@ -1839,8 +1839,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 62.3456,
-              "realtime_factor": 0.3802
+              "seconds": 51.908,
+              "realtime_factor": 0.3165
             },
             {
               "wer": 0.0629,
@@ -1854,8 +1854,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 61.9136,
-              "realtime_factor": 0.3775
+              "seconds": 52.3288,
+              "realtime_factor": 0.3191
             },
             {
               "wer": 0.0629,
@@ -1869,8 +1869,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 64.6765,
-              "realtime_factor": 0.3944
+              "seconds": 52.2735,
+              "realtime_factor": 0.3187
             }
           ]
         },
@@ -1887,8 +1887,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 75.7036,
-            "realtime_factor": 0.416
+            "seconds": 59.2204,
+            "realtime_factor": 0.3254
           },
           "spread": {
             "wer": 0.0,
@@ -1902,8 +1902,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 13.9213,
-            "realtime_factor": 0.0765
+            "seconds": 0.3459,
+            "realtime_factor": 0.0019
           },
           "runs": [
             {
@@ -1918,8 +1918,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 70.4143,
-              "realtime_factor": 0.3869
+              "seconds": 59.0409,
+              "realtime_factor": 0.3244
             },
             {
               "wer": 0.0902,
@@ -1933,8 +1933,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 72.3608,
-              "realtime_factor": 0.3976
+              "seconds": 59.3868,
+              "realtime_factor": 0.3263
             },
             {
               "wer": 0.0902,
@@ -1948,8 +1948,8 @@
               "shared_line": 0.0,
               "split_voice": 0.0,
               "merged_voices": 0.0,
-              "seconds": 84.3356,
-              "realtime_factor": 0.4634
+              "seconds": 59.2336,
+              "realtime_factor": 0.3255
             }
           ]
         },
@@ -1966,8 +1966,8 @@
             "shared_line": 0.3077,
             "split_voice": 0.0,
             "merged_voices": 0.0192,
-            "seconds": 40.7563,
-            "realtime_factor": 0.3607
+            "seconds": 33.4732,
+            "realtime_factor": 0.2962
           },
           "spread": {
             "wer": 0.0,
@@ -1981,8 +1981,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 3.3582,
-            "realtime_factor": 0.0297
+            "seconds": 0.902,
+            "realtime_factor": 0.008
           },
           "runs": [
             {
@@ -1997,8 +1997,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 39.2755,
-              "realtime_factor": 0.3476
+              "seconds": 32.9583,
+              "realtime_factor": 0.2917
             },
             {
               "wer": 0.4762,
@@ -2012,8 +2012,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 40.36,
-              "realtime_factor": 0.3572
+              "seconds": 33.6009,
+              "realtime_factor": 0.2974
             },
             {
               "wer": 0.4762,
@@ -2027,8 +2027,8 @@
               "shared_line": 0.3077,
               "split_voice": 0.0,
               "merged_voices": 0.0192,
-              "seconds": 42.6336,
-              "realtime_factor": 0.3773
+              "seconds": 33.8603,
+              "realtime_factor": 0.2996
             }
           ]
         },
@@ -2045,8 +2045,8 @@
             "shared_line": 0.0571,
             "split_voice": 0.0,
             "merged_voices": 0.002,
-            "seconds": 1922.9202,
-            "realtime_factor": 0.3814
+            "seconds": 1457.63,
+            "realtime_factor": 0.2891
           },
           "spread": {
             "wer": 0.0,
@@ -2060,8 +2060,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 452.0527,
-            "realtime_factor": 0.0897
+            "seconds": 113.9243,
+            "realtime_factor": 0.0226
           },
           "runs": [
             {
@@ -2076,8 +2076,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 1726.2813,
-              "realtime_factor": 0.3424
+              "seconds": 1383.3331,
+              "realtime_factor": 0.2744
             },
             {
               "wer": 0.1067,
@@ -2091,8 +2091,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 1864.1455,
-              "realtime_factor": 0.3697
+              "seconds": 1497.2574,
+              "realtime_factor": 0.297
             },
             {
               "wer": 0.1067,
@@ -2106,8 +2106,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 2178.334,
-              "realtime_factor": 0.432
+              "seconds": 1492.2995,
+              "realtime_factor": 0.296
             }
           ]
         },
@@ -2124,8 +2124,8 @@
             "shared_line": 0.0571,
             "split_voice": 0.0,
             "merged_voices": 0.002,
-            "seconds": 958.3532,
-            "realtime_factor": 0.3801
+            "seconds": 714.6926,
+            "realtime_factor": 0.2835
           },
           "spread": {
             "wer": 0.0,
@@ -2139,8 +2139,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 234.6934,
-            "realtime_factor": 0.0931
+            "seconds": 93.6001,
+            "realtime_factor": 0.0371
           },
           "runs": [
             {
@@ -2155,8 +2155,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 857.0909,
-              "realtime_factor": 0.34
+              "seconds": 652.6072,
+              "realtime_factor": 0.2589
             },
             {
               "wer": 0.1023,
@@ -2170,8 +2170,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 926.1844,
-              "realtime_factor": 0.3674
+              "seconds": 746.2073,
+              "realtime_factor": 0.296
             },
             {
               "wer": 0.1023,
@@ -2185,8 +2185,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 1091.7843,
-              "realtime_factor": 0.4331
+              "seconds": 745.2634,
+              "realtime_factor": 0.2956
             }
           ]
         },
@@ -2203,8 +2203,8 @@
             "shared_line": 0.0571,
             "split_voice": 0.0,
             "merged_voices": 0.002,
-            "seconds": 964.567,
-            "realtime_factor": 0.3826
+            "seconds": 742.9374,
+            "realtime_factor": 0.2947
           },
           "spread": {
             "wer": 0.0,
@@ -2218,8 +2218,8 @@
             "shared_line": 0.0,
             "split_voice": 0.0,
             "merged_voices": 0.0,
-            "seconds": 217.3593,
-            "realtime_factor": 0.0862
+            "seconds": 20.3242,
+            "realtime_factor": 0.0081
           },
           "runs": [
             {
@@ -2234,8 +2234,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 869.1904,
-              "realtime_factor": 0.3448
+              "seconds": 730.7259,
+              "realtime_factor": 0.2899
             },
             {
               "wer": 0.1111,
@@ -2249,8 +2249,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 937.9611,
-              "realtime_factor": 0.3721
+              "seconds": 751.0501,
+              "realtime_factor": 0.2979
             },
             {
               "wer": 0.1111,
@@ -2264,8 +2264,8 @@
               "shared_line": 0.0571,
               "split_voice": 0.0,
               "merged_voices": 0.002,
-              "seconds": 1086.5497,
-              "realtime_factor": 0.431
+              "seconds": 747.0361,
+              "realtime_factor": 0.2963
             }
           ]
         }
@@ -2274,33 +2274,33 @@
     "summary": {
       "ideal": {
         "schema_version": 2,
-        "created_at": "2026-12-29T22:56:17Z",
+        "created_at": "2026-12-30T02:53:28Z",
         "transcripts": "ideal",
         "judge_model": "claude-opus-5-5",
         "aggregate": {
           "action_items": {
-            "precision": 0.966,
+            "precision": 0.918,
             "recall": 1.0,
             "gold": 56,
-            "items": 58,
+            "items": 61,
             "matched_items": 56,
             "found": 56
           },
           "quote_match": {
-            "precision": 0.948,
+            "precision": 0.902,
             "recall": 0.982,
             "gold": 56,
-            "items": 58,
+            "items": 61,
             "matched_items": 55,
             "found": 55
           },
           "quote_owned": {
-            "precision": 0.931,
-            "recall": 0.964,
+            "precision": 0.852,
+            "recall": 0.929,
             "gold": 56,
-            "items": 58,
-            "matched_items": 54,
-            "found": 54
+            "items": 61,
+            "matched_items": 52,
+            "found": 52
           },
           "names": {
             "accuracy": 0.966,
@@ -2454,41 +2454,46 @@
           {
             "id": "group-en",
             "action_items": {
-              "precision": 1.0,
+              "precision": 0.875,
               "recall": 1.0,
               "gold": 7,
-              "items": 7,
+              "items": 8,
               "matched_items": 7,
               "found": 7,
               "missed": [],
-              "extra": []
+              "extra": [
+                "[ ] Luis Ortega — Attend Priscila's billing knowledge transfer sessions (before December 11)"
+              ]
             },
             "quotes": {
               "match": {
-                "precision": 1.0,
+                "precision": 0.875,
                 "recall": 1.0,
                 "gold": 7,
-                "items": 7,
+                "items": 8,
                 "matched_items": 7,
                 "found": 7,
                 "missed": [],
-                "extra": []
+                "extra": [
+                  "Luis Ortega — Attend Priscila's billing knowledge transfer sessions (before December 11)"
+                ]
               },
               "owner_misses": [
                 "Jordan Blake: Have the first team workspace designs ready"
               ],
               "dropped": 0,
               "owned": {
-                "precision": 0.857,
+                "precision": 0.75,
                 "recall": 0.857,
                 "gold": 7,
-                "items": 7,
+                "items": 8,
                 "matched_items": 6,
                 "found": 6,
                 "missed": [
                   "Jordan Blake: Have the first team workspace designs ready"
                 ],
                 "extra": [
+                  "Luis Ortega — Attend Priscila's billing knowledge transfer sessions (before December 11)",
                   "Them (Speaker 2, design) — Have the first workspace designs ready (December 4)"
                 ]
               }
@@ -2600,41 +2605,44 @@
           {
             "id": "long-pt",
             "action_items": {
-              "precision": 0.923,
+              "precision": 0.857,
               "recall": 1.0,
               "gold": 12,
-              "items": 13,
+              "items": 14,
               "matched_items": 12,
               "found": 12,
               "missed": [],
               "extra": [
+                "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes da assinatura do contrato",
                 "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
               ]
             },
             "quotes": {
               "match": {
-                "precision": 0.923,
+                "precision": 0.857,
                 "recall": 1.0,
                 "gold": 12,
-                "items": 13,
+                "items": 14,
                 "matched_items": 12,
                 "found": 12,
                 "missed": [],
                 "extra": [
+                  "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes da assinatura do contrato",
                   "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
                 ]
               },
               "owner_misses": [],
               "dropped": 0,
               "owned": {
-                "precision": 0.923,
+                "precision": 0.857,
                 "recall": 1.0,
                 "gold": 12,
-                "items": 13,
+                "items": 14,
                 "matched_items": 12,
                 "found": 12,
                 "missed": [],
                 "extra": [
+                  "Marcos Teixeira — Mostrar a lista de produtos à Juliana antes da assinatura do contrato",
                   "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
                 ]
               }
@@ -2852,17 +2860,26 @@
                 "missed": [],
                 "extra": []
               },
-              "owner_misses": [],
+              "owner_misses": [
+                "Hannah Brooks: Sign the delivery slots quote",
+                "Hannah Brooks: Email Nina the list of delivery postcodes"
+              ],
               "dropped": 0,
               "owned": {
-                "precision": 1.0,
-                "recall": 1.0,
+                "precision": 0.667,
+                "recall": 0.667,
                 "gold": 6,
                 "items": 6,
-                "matched_items": 6,
-                "found": 6,
-                "missed": [],
-                "extra": []
+                "matched_items": 4,
+                "found": 4,
+                "missed": [
+                  "Hannah Brooks: Sign the delivery slots quote",
+                  "Hannah Brooks: Email Nina the list of delivery postcodes"
+                ],
+                "extra": [
+                  "Them (bakery owner (client)) — Sign the delivery slots quote (Wednesday)",
+                  "Them (bakery owner (client)) — Email the list of delivery postcodes (tomorrow)"
+                ]
               }
             },
             "names": {
@@ -2907,7 +2924,7 @@
                   "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
                 ],
                 "extra": [
-                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                  "Juliana Martins — Escrever um documento de proposta com o plano da migração de notificações (4 de dezembro)"
                 ]
               },
               "owner_misses": [],
@@ -2923,7 +2940,7 @@
                   "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
                 ],
                 "extra": [
-                  "Juliana Martins — Escrever o documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                  "Juliana Martins — Escrever um documento de proposta com o plano da migração de notificações (4 de dezembro)"
                 ]
               }
             },
@@ -2948,42 +2965,45 @@
           {
             "id": "overlap-en",
             "action_items": {
-              "precision": 0.833,
+              "precision": 0.714,
               "recall": 1.0,
               "gold": 5,
-              "items": 6,
+              "items": 7,
               "matched_items": 5,
               "found": 5,
               "missed": [],
               "extra": [
-                "Tess Galloway — Have support tag every ticket about the scanner"
+                "Tess Galloway — Have support tag every ticket about the scanner",
+                "Me — Hold the 15-minute launch check (tomorrow 7:30)"
               ]
             },
             "quotes": {
               "match": {
-                "precision": 0.833,
+                "precision": 0.714,
                 "recall": 1.0,
                 "gold": 5,
-                "items": 6,
+                "items": 7,
                 "matched_items": 5,
                 "found": 5,
                 "missed": [],
                 "extra": [
-                  "Tess Galloway — Have support tag every ticket about the scanner"
+                  "Tess Galloway — Have support tag every ticket about the scanner",
+                  "Me — Hold the 15-minute launch check (tomorrow 7:30)"
                 ]
               },
               "owner_misses": [],
               "dropped": 0,
               "owned": {
-                "precision": 0.833,
+                "precision": 0.714,
                 "recall": 1.0,
                 "gold": 5,
-                "items": 6,
+                "items": 7,
                 "matched_items": 5,
                 "found": 5,
                 "missed": [],
                 "extra": [
-                  "Tess Galloway — Have support tag every ticket about the scanner"
+                  "Tess Galloway — Have support tag every ticket about the scanner",
+                  "Me — Hold the 15-minute launch check (tomorrow 7:30)"
                 ]
               }
             },
@@ -3033,26 +3053,26 @@
         "summary_model": "claude-opus-5-5",
         "quote_repeats": [
           {
-            "precision": 0.931,
-            "recall": 0.964,
+            "precision": 0.852,
+            "recall": 0.929,
             "gold": 56,
-            "items": 58,
-            "matched_items": 54,
-            "found": 54
+            "items": 61,
+            "matched_items": 52,
+            "found": 52
           },
           {
-            "precision": 0.931,
-            "recall": 0.964,
+            "precision": 0.881,
+            "recall": 0.929,
             "gold": 56,
-            "items": 58,
-            "matched_items": 54,
-            "found": 54
+            "items": 59,
+            "matched_items": 52,
+            "found": 52
           }
         ]
       },
       "headset": {
         "schema_version": 2,
-        "created_at": "2026-12-29T22:56:17Z",
+        "created_at": "2026-12-30T02:53:28Z",
         "transcripts": "fixtures/rendered/eval/headset",
         "judge_model": "claude-opus-5-5",
         "aggregate": {
@@ -3386,7 +3406,7 @@
               "found": 12,
               "missed": [],
               "extra": [
-                "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes de assinar o contrato",
+                "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes da assinatura do contrato",
                 "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
               ]
             },
@@ -3400,7 +3420,7 @@
                 "found": 12,
                 "missed": [],
                 "extra": [
-                  "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes de assinar o contrato",
+                  "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes da assinatura do contrato",
                   "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
                 ]
               },
@@ -3415,7 +3435,7 @@
                 "found": 12,
                 "missed": [],
                 "extra": [
-                  "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes de assinar o contrato",
+                  "Marcos Teixeira — Mostrar à Juliana a lista de produtos antes da assinatura do contrato",
                   "Diego Matos — Avisar os clientes sobre o horário de fim de ano por mensagem automática"
                 ]
               }
@@ -3603,7 +3623,7 @@
                   "label": "Them (Speaker 3)",
                   "person": "Devin Clarke",
                   "name": "Devin Clarke",
-                  "score": 0.95,
+                  "score": 0.75,
                   "shown": true,
                   "right": true
                 }
@@ -3634,7 +3654,7 @@
                   "Nina Patel: Put delivery slots live"
                 ],
                 "extra": [
-                  "Me — Have delivery slots live (December 14th)"
+                  "Me — Put delivery slots live (if the quote is signed by Wednesday) (December 14th)"
                 ]
               },
               "owner_misses": [
@@ -3655,9 +3675,9 @@
                   "Hannah Brooks: Email Nina the list of delivery postcodes"
                 ],
                 "extra": [
+                  "Me — Put delivery slots live (if the quote is signed by Wednesday) (December 14th)",
                   "Them (bakery owner (client)) — Sign the delivery slots quote (Wednesday)",
-                  "Them (bakery owner (client)) — Email Nina the delivery postcodes (tomorrow)",
-                  "Me — Have delivery slots live (December 14th)"
+                  "Them (bakery owner (client)) — Email Nina the delivery postcodes (tomorrow)"
                 ]
               }
             },
@@ -3703,7 +3723,7 @@
                   "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
                 ],
                 "extra": [
-                  "Juliana Martins — Escrever um documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                  "Juliana Martins — Escrever uma proposta com o plano da migração de notificações (4 de dezembro)"
                 ]
               },
               "owner_misses": [],
@@ -3719,7 +3739,7 @@
                   "Juliana Martins: Escrever o documento de proposta com o plano da migração de notificações"
                 ],
                 "extra": [
-                  "Juliana Martins — Escrever um documento de proposta com o plano da migração de notificações (4 de dezembro)"
+                  "Juliana Martins — Escrever uma proposta com o plano da migração de notificações (4 de dezembro)"
                 ]
               }
             },
@@ -3840,12 +3860,12 @@
             "found": 49
           },
           {
-            "precision": 0.912,
-            "recall": 0.929,
+            "precision": 0.875,
+            "recall": 0.875,
             "gold": 56,
-            "items": 57,
-            "matched_items": 52,
-            "found": 52
+            "items": 56,
+            "matched_items": 49,
+            "found": 49
           }
         ]
       }

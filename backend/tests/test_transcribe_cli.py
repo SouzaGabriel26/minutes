@@ -26,7 +26,7 @@ FAKE_TOOL = f"""#!{sys.executable}
 import json, os, sys, time, wave
 tool = os.path.basename(sys.argv[0])
 args = sys.argv[1:]
-if os.environ.get("FAKE_HANG") == tool and "-dl" not in args:
+if os.environ.get("FAKE_HANG") in (tool, f"{{tool}} {{args[0]}}") and "-dl" not in args:
     open(os.environ["FAKE_HANG_MARK"], "w").close()
     time.sleep(60)
 files = [args[i + 1] for i, a in enumerate(args) if a == "-f"]
@@ -48,13 +48,13 @@ elif tool == "speech":
 """
 
 
-def write_wav(path: Path, seconds: float) -> None:
+def write_wav(path: Path, seconds: float, sample: int = 0) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(path), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(RATE)
-        w.writeframes(bytes(int(seconds * RATE) * 2))
+        w.writeframes(sample.to_bytes(2, "little") * int(seconds * RATE))
 
 
 @pytest.fixture
@@ -86,10 +86,10 @@ def env(tmp_path: Path, hub: str) -> dict[str, str]:
     return {**clean, "HOME": str(tmp_path / "home"), "PATH": path, "HF_ENDPOINT": hub}
 
 
-def meeting(root: Path) -> Path:
+def meeting(root: Path, sample: int = 0) -> Path:
     folder = root / "meetings" / "Weekly sync"
     for name in ("me.0", "me.300000", "them.0", "them.300000"):
-        write_wav(folder / "audio" / f"{name}.wav", 3)
+        write_wav(folder / "audio" / f"{name}.wav", 3, sample)
     meta = {"title": "Weekly sync", "startedAt": "2026-12-01T10:00:00Z", "language": "auto"}
     (folder / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
     return folder
@@ -158,22 +158,34 @@ def assert_consistent(folder: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("after", "hang"),
+    ("after", "hang", "sample"),
     [
-        ("STATUS Removing speaker echo", None),
-        ("STATUS Finding speech (1/4)", "whisper-vad-speech-segments"),
-        ("STATUS Transcribing", "whisper-cli"),
-        ("STATUS Separating voices (1/2)", "speech"),
-        ("STATUS Merging transcript", None),
-        ("STATUS Deleting audio", None),
+        ("STATUS Removing speaker echo", None, 0),
+        ("STATUS Finding speech (1/4)", "whisper-vad-speech-segments", 0),
+        ("STATUS Transcribing", "whisper-cli", 0),
+        # Loud files are separated while Whisper runs, silent ones after it.
+        ("STATUS Finding speech (1/4)", "speech", 9_000),
+        ("STATUS Separating voices", "speech", 9_000),
+        # By then the samples of each voice are in the temp folder.
+        ("STATUS Separating voices", "speech embed-speaker", 9_000),
+        ("STATUS Separating voices (1/2)", "speech", 0),
+        ("STATUS Merging transcript", None, 0),
+        ("STATUS Deleting audio", None, 0),
     ],
 )
 def test_sigterm_at_any_step_leaves_a_folder_a_second_run_completes(
-    tmp_path: Path, env: dict[str, str], after: str, hang: str | None
+    tmp_path: Path, env: dict[str, str], after: str, hang: str | None, sample: int
 ) -> None:
-    folder = meeting(tmp_path)
+    folder = meeting(tmp_path, sample)
     mark = tmp_path / "hanging"
-    hang_env = {**env, "FAKE_HANG": hang or "", "FAKE_HANG_MARK": str(mark)}
+    temp = tmp_path / "temp"
+    temp.mkdir()
+    hang_env = {
+        **env,
+        "FAKE_HANG": hang or "",
+        "FAKE_HANG_MARK": str(mark),
+        "TMPDIR": str(temp),
+    }
     # Its own process group, cancelled as the app's Cancel does.
     with subprocess.Popen(
         command(folder),
@@ -201,6 +213,10 @@ def test_sigterm_at_any_step_leaves_a_folder_a_second_run_completes(
     if hang:
         assert code == 143  # stopped mid-step, not finished
     assert_consistent(folder)
+    assert not list(temp.iterdir())  # no recording of anyone is left behind
+    # A killed speech is not taken for a file with nobody in it.
+    if hang and hang.startswith("speech"):
+        assert not list(folder.glob("audio/speakers/them.*.json"))
     if not list(folder.glob("audio/*.wav")):
         # The signal landed after the recordings were deleted: the transcript is
         # final and a second run has no audio to work on (it says so and exits 1).

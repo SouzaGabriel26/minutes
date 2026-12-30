@@ -83,8 +83,8 @@ final class ViewState: ObservableObject {
     @Published var isMeetingChatOpen = false
     /// The question typed on each meeting, by its id.
     private var meetingQuestions: [String: Draft] = [:]
-    /// Counts the times something put the user in front of the question field, to focus it.
-    @Published private(set) var questionFocuses = 0
+    /// When something last put the user in front of the question field, to focus it.
+    @Published private(set) var questionFocus = Date.distantPast
 
     struct Moment: Equatable {
         let id = UUID()  // the same citation can be clicked twice
@@ -105,7 +105,7 @@ final class ViewState: ObservableObject {
         return draft
     }
 
-    func focusQuestion() { questionFocuses += 1 }
+    func focusQuestion() { questionFocus = .now }
 
     /// Takes a question to the chat with every meeting, without asking it: there it may need
     /// other words.
@@ -133,7 +133,12 @@ struct ContentView: View {
             detail
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color(nsColor: .textBackgroundColor))
-                .overlay(alignment: .bottom) { CapsuleBar(ui: ui) }
+                .overlay {
+                    GeometryReader { page in
+                        CapsuleBar(ui: ui, width: page.size.width)
+                            .frame(maxHeight: .infinity, alignment: .bottom)
+                    }
+                }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if case .failed(let message) = session.state { failure(message) }
                 }

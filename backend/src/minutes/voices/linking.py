@@ -5,13 +5,25 @@ The float arithmetic keeps diarize.py's order of operations, so the same
 embeddings give the same clusters, down to borderline similarities."""
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 # Cosine similarity above which two files' speakers are merged into one voice.
 # Measured: the same person across files 0.84–0.99; different people up to 0.61
 # (synthetic voices from one TTS engine) and below 0.1 on a real call.
 SAME_VOICE = 0.7
+# With more voices than attendees, voices less alike than this stay apart anyway: the
+# list is then more likely one person short (somebody joined late) than one person
+# split in two. A voice too many can be named; two people in one voice cannot be told
+# apart again once the audio is deleted. For voices of different files: noisy audio can
+# leave one person's voice under SAME_VOICE there. Two voices of the same file need
+# SAME_VOICE itself, as the diarizer, which heard them together, told them apart: the
+# pieces of one split voice are 0.72 to 0.82 alike on the fixtures, two people of the
+# same engine 0.58 to 0.66. Every merge the list causes is logged.
+CAP_FLOOR = 0.6
+# Unless one of the two spoke less than this in the whole meeting: a laugh, a
+# notification or a shared video is no reason to doubt the list.
+EXTRA_VOICE_SECONDS = 20.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,42 +58,72 @@ def centroid(members: list[int], items: Sequence[LocalSpeaker]) -> list[float]:
 
 
 def _closest(
-    clusters: list[list[int]], items: Sequence[LocalSpeaker], *, same_file: bool
+    clusters: list[list[int]],
+    items: Sequence[LocalSpeaker],
+    *,
+    same_file: bool,
+    at_least: float,
+    brief: bool = False,
 ) -> tuple[tuple[int, int] | None, float]:
-    """The two most similar clusters and their similarity; with `same_file`
-    False, clusters that share a file are never paired."""
+    """The two most similar clusters, at least that similar, and their similarity.
+    With `same_file` False, clusters that share a file are never paired; with
+    `brief`, one of the two must have spoken less than EXTRA_VOICE_SECONDS."""
     centroids = [centroid(c, items) for c in clusters]
     files = [{items[i].file for i in c} for c in clusters]
+    short = [sum(items[i].seconds for i in c) < EXTRA_VOICE_SECONDS for c in clusters]
     best, pair = -2.0, None
     for a in range(len(clusters)):
         for b in range(a + 1, len(clusters)):
             if not same_file and files[a] & files[b]:
                 continue
+            if brief and not (short[a] or short[b]):
+                continue
             similarity = cosine(centroids[a], centroids[b])
-            if similarity > best:
+            if similarity >= at_least and similarity > best:
                 best, pair = similarity, (a, b)
     return pair, best
 
 
-def link_voices(items: Sequence[LocalSpeaker], max_voices: int | None = None) -> list[int | None]:
+def link_voices(
+    items: Sequence[LocalSpeaker],
+    max_voices: int | None = None,
+    log: Callable[[str], None] = lambda _: None,
+) -> list[int | None]:
     """The voice number of each item. Two speakers of the same file stay apart:
     the diarizer already said they are different people.
 
-    `max_voices` is how many people can be on the other side, when the meeting's
+    `max_voices` is how many people should be on the other side, when the meeting's
     attendees are known. Voice separation's main fault is one person split into
     two voices, so while there are more voices than that, the closest ones are
     merged even below SAME_VOICE, and as a last resort two speakers of the same
-    file too (the diarizer split one voice inside a file)."""
+    file too (the diarizer split one voice inside a file). It is not a promise:
+    voices that sound like different people stay apart (CAP_FLOOR, SAME_VOICE in one
+    file), since the list can miss somebody."""
     clusters = [[i] for i, item in enumerate(items) if item.embedding]
     while len(clusters) > 1:
         over = max_voices is not None and len(clusters) > max_voices
-        pair, best = _closest(clusters, items, same_file=False)
+        where = "across files"
+        floor = CAP_FLOOR if over else SAME_VOICE
+        pair, best = _closest(clusters, items, same_file=False, at_least=floor)
         if pair is None and over:
-            pair, best = _closest(clusters, items, same_file=True)
-        if pair is None or (best < SAME_VOICE and not over):
+            where = "in one file"
+            pair, best = _closest(clusters, items, same_file=True, at_least=SAME_VOICE)
+        if pair is None and over:
+            # Last, as it joins voices however different they are: somebody who spoke
+            # little may be on the list, and the voice too many a split one.
+            where = "one of them brief"
+            pair, best = _closest(clusters, items, same_file=True, at_least=-2.0, brief=True)
+        if pair is None:
             break
+        if best < SAME_VOICE or where != "across files":
+            log(f"More voices than attendees: merged two, {where} (similarity {best:.2f})")
         a, b = pair
         clusters[a] += clusters.pop(b)
+    if max_voices is not None and len(clusters) > max_voices:
+        log(
+            f"Kept {len(clusters)} voices for {max_voices} remote attendees: "
+            "they sound like different people"
+        )
     voice: dict[int, int | None] = {}
     for n, members in enumerate(clusters):
         for i in members:

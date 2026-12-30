@@ -72,7 +72,9 @@ class FakeSpeech:
 
     def __init__(self, fail: dict[str, str] | None = None) -> None:
         self.calls: list[list[str]] = []
-        self.fail = fail or {}  # file stem -> "download" (no network) or "error"
+        self.fail = (
+            fail or {}
+        )  # file stem, or sample stem ("them.0.0") -> "download" (no network) or "error"
 
     def __call__(self, cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
         assert cmd[:3] == ["nice", "-n", "10"] and Path(cmd[3]).name == "speech"
@@ -80,7 +82,7 @@ class FakeSpeech:
         self.calls.append(cmd)
         wav = Path(cmd[-1])
         stem = wav.stem if cmd[4] == "diarize" else wav.stem.rsplit(".", 1)[0]
-        failure = self.fail.get(stem)
+        failure = self.fail.get(stem) or self.fail.get(wav.stem)
         if failure == "download":
             return subprocess.CompletedProcess(
                 cmd, 1, f"Downloading... 0%\nError: {NO_MODEL}\n", NOISE
