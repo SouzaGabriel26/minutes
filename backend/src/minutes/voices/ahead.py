@@ -30,6 +30,7 @@ class VoicesAhead:
         self._repo = repo
         self._meeting_id = meeting_id
         self._engine = _Stoppable(engine)
+        self._finished = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
 
     def __enter__(self) -> "VoicesAhead":
@@ -38,9 +39,21 @@ class VoicesAhead:
 
     def __exit__(self, *_: object) -> None:
         self._engine.stopped.set()
-        self._thread.join()
+        # Twice, and not `join`, which does not wait again once interrupted: a cancel
+        # raises in here, and leaving then would end the process with samples of
+        # people's voices still in the temp folder.
+        try:
+            self._finished.wait()
+        finally:
+            self._finished.wait()
 
     def _run(self) -> None:
+        try:
+            self._separate()
+        finally:
+            self._finished.set()
+
+    def _separate(self) -> None:
         try:
             if not self._engine.available():
                 return

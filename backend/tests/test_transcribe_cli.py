@@ -26,7 +26,7 @@ FAKE_TOOL = f"""#!{sys.executable}
 import json, os, sys, time, wave
 tool = os.path.basename(sys.argv[0])
 args = sys.argv[1:]
-if os.environ.get("FAKE_HANG") == tool and "-dl" not in args:
+if os.environ.get("FAKE_HANG") in (tool, f"{{tool}} {{args[0]}}") and "-dl" not in args:
     open(os.environ["FAKE_HANG_MARK"], "w").close()
     time.sleep(60)
 files = [args[i + 1] for i, a in enumerate(args) if a == "-f"]
@@ -166,6 +166,8 @@ def assert_consistent(folder: Path) -> None:
         # Loud files are separated while Whisper runs, silent ones after it.
         ("STATUS Finding speech (1/4)", "speech", 9_000),
         ("STATUS Separating voices", "speech", 9_000),
+        # By then the samples of each voice are in the temp folder.
+        ("STATUS Separating voices", "speech embed-speaker", 9_000),
         ("STATUS Separating voices (1/2)", "speech", 0),
         ("STATUS Merging transcript", None, 0),
         ("STATUS Deleting audio", None, 0),
@@ -176,7 +178,14 @@ def test_sigterm_at_any_step_leaves_a_folder_a_second_run_completes(
 ) -> None:
     folder = meeting(tmp_path, sample)
     mark = tmp_path / "hanging"
-    hang_env = {**env, "FAKE_HANG": hang or "", "FAKE_HANG_MARK": str(mark)}
+    temp = tmp_path / "temp"
+    temp.mkdir()
+    hang_env = {
+        **env,
+        "FAKE_HANG": hang or "",
+        "FAKE_HANG_MARK": str(mark),
+        "TMPDIR": str(temp),
+    }
     # Its own process group, cancelled as the app's Cancel does.
     with subprocess.Popen(
         command(folder),
@@ -204,8 +213,9 @@ def test_sigterm_at_any_step_leaves_a_folder_a_second_run_completes(
     if hang:
         assert code == 143  # stopped mid-step, not finished
     assert_consistent(folder)
+    assert not list(temp.iterdir())  # no recording of anyone is left behind
     # A killed speech is not taken for a file with nobody in it.
-    if hang == "speech":
+    if hang and hang.startswith("speech"):
         assert not list(folder.glob("audio/speakers/them.*.json"))
     if not list(folder.glob("audio/*.wav")):
         # The signal landed after the recordings were deleted: the transcript is
