@@ -5,7 +5,7 @@ struct MinutesApp: App {
     @StateObject private var store: MeetingStore
     @StateObject private var session: MeetingSession
     @StateObject private var chats: ChatStore
-    @StateObject private var health = SystemHealth()
+    @StateObject private var health: SystemHealth
     @StateObject private var glimpses = Glimpses()
     @StateObject private var ui = ViewState()
     @StateObject private var preferences = Preferences.shared
@@ -13,11 +13,13 @@ struct MinutesApp: App {
 
     init() {
         let store = MeetingStore()
-        let session = MeetingSession(store: store)
+        let health = SystemHealth()
+        let session = MeetingSession(store: store, health: health)
         let chats = ChatStore()
         store.onDeleted = { [weak chats] in chats?.deleteChatsOfDeletedMeetings() }
         _store = StateObject(wrappedValue: store)
         _session = StateObject(wrappedValue: session)
+        _health = StateObject(wrappedValue: health)
         _chats = StateObject(wrappedValue: chats)
         AppDelegate.session = session
         AppDelegate.store = store
@@ -246,6 +248,12 @@ struct SettingsView: View {
             Section {
                 Toggle("Keep audio after transcribing", isOn: $preferences.keepAudio)
                 Text("Off by default: audio is deleted once the transcript exists (~230 MB per hour). Keep it if you want to transcribe again later.")
+                    .font(.detail)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                Toggle("Transcribe during the meeting", isOn: $preferences.transcribeEarly)
+                Text("Off by default. Each part of about 5 minutes is transcribed soon after it is recorded, so little is left after you stop. It uses the Mac for about a minute each time, and waits when memory is short, the Mac is warm or Low Power Mode is on.")
                     .font(.detail)
                     .foregroundStyle(.secondary)
             }
