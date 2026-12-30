@@ -198,8 +198,8 @@ struct MeetingDetailView: View {
                 typeMenu
             }
             if let failure = store.failures[meeting.id] { failed(failure) }
-            // The capsule shows it, except while it records another meeting or asks this one.
-            if let job, store.recordingFolder != nil || (isChatOpen && store.reasonNotToAsk(meeting) == nil) {
+            // The capsule shows it, except while it records another meeting.
+            if let job, store.recordingFolder != nil {
                 HStack(spacing: 12) {
                     JobProgress(label: job)
                     Button("Cancel") { store.cancel(meeting) }.buttonStyle(PillButtonStyle(height: 26))
