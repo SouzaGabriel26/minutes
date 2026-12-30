@@ -78,7 +78,7 @@ only compete for it. While a meeting is recording, queued transcriptions wait un
    (per 400 clips), so the model isn't reloaded for each file. Each result is shifted back to meeting
    time, so timestamps stay exact even across long silences.
 6. **Voice separation** (`voices/`): the system audio mixes everyone on the other side. For each
-   5-minute file that has speech, [`speech`](https://soniqo.audio) (pyannote Community-1 on Core ML)
+   5-minute file with sound in it, [`speech`](https://soniqo.audio) (pyannote Community-1 on Core ML)
    finds who speaks when, and turns each voice into a voice embedding. Embeddings are compared across
    files, so the same person keeps the same number for the whole meeting. When `meta.json` lists the
    attendees, the other side should not have more voices than attendees minus you: the closest voices

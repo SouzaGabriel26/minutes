@@ -41,15 +41,18 @@ class VoicesAhead:
         self._thread.start()
 
     def __exit__(self, *_: object) -> None:
-        self._engine.stopped.set()
-        if self._thread.ident is None:
-            return  # it never ran, or is only starting and will see that it is stopped
         # Twice, and not `join`, which does not wait again once interrupted: a cancel
         # raises in here, and leaving then would end the process with samples of
         # people's voices still in the temp folder.
         try:
-            self._finished.wait()
+            self._stop()
         finally:
+            self._stop()
+
+    def _stop(self) -> None:
+        self._engine.stopped.set()
+        # Without an ident it never ran, or is only starting and will see `stopped`.
+        if self._thread.ident is not None:
             self._finished.wait()
 
     def _run(self) -> None:
