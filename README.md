@@ -44,9 +44,11 @@ Requires macOS 14.4+ on Apple Silicon.
   headsets drop to 16 kHz "call mode" when a call starts), a new segment file starts. Its name holds
   its offset from the meeting start in milliseconds (`them.95000.wav`). The system-audio recorder
   also checks the delivered sample rate against the wall clock and corrects it if they disagree.
-- During the call the app only writes audio to disk. Capture details go to `audio/capture.log`.
-- **Stop only stops.** Nothing is processed until you ask, so you can stop mid-meeting and keep the Mac
-  free until it's a good moment.
+- During the call the app only writes audio to disk, unless you turn on
+  [transcribing during the meeting](#transcribing-during-the-meeting-off-by-default). Capture details
+  go to `audio/capture.log`.
+- **Stop only stops.** Nothing more is processed until you ask, so you can stop mid-meeting and keep the
+  Mac free until it's a good moment.
 
 ### 2. Notes
 
@@ -231,6 +233,32 @@ isolated (the fixtures were rendered again for that run, and the speakers varian
 deliberate difference: a missing Whisper model is named with its path. A SIGTERM at any step leaves
 the folder ready for a second run, which a test checks at each step from echo removal on.
 
+
+#### Transcribing during the meeting (off by default)
+
+With *Transcribe during the meeting* on in Settings, the app runs `minutes transcribe-ahead`
+(`transcription/ahead.py`) soon after each 5-minute file is finished (a mic file waits for
+the system audio that played during it), and Transcribe then has only the last
+files and the merge to do. The transcript is the same either way: `minutes transcribe` still makes every
+decision from the whole meeting, and does again what the early run got wrong (the language, mostly).
+
+The call comes first (`EarlyTranscriber.swift`):
+
+- One file at a time, about a minute of work, then a rest at least as long. The voices wait for Whisper
+  instead of running next to it, which takes less memory.
+- Before each file the app waits while macOS reports memory pressure, the Mac is warm or Low Power Mode is on.
+- A file that takes over two minutes, critical memory pressure or a throttling Mac stops it for the rest of
+  the meeting. So does any error. What was not done is left for Transcribe.
+- Turning the setting off, or Stop, ends the file being transcribed at once.
+- A file still being recorded is never touched. A finished mic file with speaker echo is replaced by its
+  cleaned version, with the recording kept in `audio/original/`, as Transcribe does.
+
+On an M2 with 16 GB, the 12-minute test meeting took 55 seconds from Stop to the transcript, against 140
+without it. Each file took 32 to 59 seconds and up to 0.9 GB during the recording (2026-12-30, one run each,
+on battery). It has not been measured next to a real video call.
+
+The meeting's `process.log` has the time each one started and ended, to compare with a moment the call
+stuttered.
 
 ### 4. Summary (`minutes summarize`, when you click **Summarize**)
 
@@ -644,9 +672,9 @@ recordings/2026-11-05 14h00 Launch sync/
 ├── speakers.json   the name over each Them label, with its score and whether it is shown
 ├── type.json       what kind of meeting it was, such as "planning" (after Summarize)
 ├── meta.json       title, start and end time, language, attendees
-├── process.log     output of transcription/summary runs
+├── process.log     output of transcription/summary runs, and when each file was transcribed during the recording
 └── audio/          Whisper JSON, capture.log, speakers/ (who spoke when; voice embeddings until the audio is deleted)
-                    (+ 16 kHz WAVs until transcribed)
+                    (+ 16 kHz WAVs until transcribed, and ahead.json: what was done during the recording)
 ```
 
 To run the steps by hand:
@@ -901,6 +929,7 @@ This section is general information, not legal advice.
                         ── Cancel: SIGTERM ──────────►  minutes summarize <folder>
                                                           summary ─► LLMProvider (claude -p)
                                                           meeting type, search index
+ EarlyTranscriber ── a file finished (off by default) ►  minutes transcribe-ahead <folder> [language]
  SearchUpdater ── after a change ────────────────────►  minutes index | prepare <recordings>
  ChatServer ── a question, over local HTTP ──────────►  minutes serve <recordings>
              ◄─ steps, answer and sources ──────────     agent ─► search index, LLMProvider
@@ -929,6 +958,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `frontend/Sources/MeetingDetailView.swift`, `SummaryView.swift`, `Transcript.swift` | Summary, transcript and notes tabs, meeting actions |
 | `frontend/Sources/MarkdownView.swift` | Renders the Markdown summary and notes |
 | `frontend/Sources/MeetingSession.swift` | The meeting being recorded, notes, capture checks |
+| `frontend/Sources/EarlyTranscriber.swift` | Transcribes finished files during the recording, when the Mac has room (off by default) |
 | `frontend/Sources/MeetingStore.swift` | Saved meetings, the transcription queue and the summarize jobs |
 | `frontend/Sources/SearchUpdater.swift` | Updates the search index after a change in the app, and gets older meetings ready for questions |
 | `frontend/Sources/ChatView.swift` | The list of chats, a conversation with its citations |
@@ -950,7 +980,7 @@ The formats and the job protocol between the two sides are in [docs/contracts.md
 | `backend/src/minutes/api.py` | `minutes serve`: the same agent over a local HTTP stream, for the app, in conversations it saves (`formats/chat_json.py` is what goes over it) |
 | `backend/src/minutes/evals/`, `evals/baselines/`, `evals/thresholds.toml` | `minutes eval`: transcription, summary, search and the chat's answers, gated on `evals/thresholds.toml` (`all_cli.py`, `thresholds.py`, `gate.py`), with a Markdown report and a results file (`eval_report.py`); the CI gate's critical paths, fingerprint and recorded Mac run, and their history (`critical.py`, `recorded.py`, `ci_cli.py`, `history.py`, committed as `evals/results/latest.json`, with the transcripts it made in `evals/transcripts/`); `minutes run <fixture>`: one fixture rendered, transcribed, summarized and scored next to both baselines (`end_to_end.py`, `run_cli.py`; opt-in end-to-end tests with `pytest -m e2e`); `minutes eval summary`: `minutes summarize`'s summary scored against the fixtures, gated on the match by quote and owner over repeated runs (`summary_gate.py`), with an LLM judge reported next to it; `minutes eval transcription`: a copy of every rendered fixture transcribed with `minutes transcribe`'s pipeline (`ported_pipeline.py`), several runs each, scored on word error rate per channel, speaker attribution and processing time, and compared with its baseline within the measured run-to-run spread; `minutes eval retrieval`: search scored on the question dataset, with no LLM call (`retrieval.py`, `retrieval_cli.py`, `retrieval_json.py`); `minutes eval answers`: the real chat asked the question dataset (`answers_run.py`), judged (`answer_judge.py`) and scored (`answers.py`, `answers_cli.py`, `answers_json.py`); `minutes eval memory`: questions about the start of a long conversation (`memory.py`), without a baseline. Each of the others has its committed baseline; `ports/summarizer.py` and `ports/transcriber.py` are the interfaces a Phase 2 pipeline plugs into |
 | `backend/src/minutes/audio_prep/` | Audio preparation: WAV header repair, echo removal and the RMS that replaces `audioop`; `ports/echo_canceller.py` and `adapters/speexdsp.py` wrap speexdsp |
-| `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
+| `backend/src/minutes/transcription/` | `minutes transcribe <folder>`: the transcription job the app runs (`pipeline.py`, `cli.py`), and `minutes transcribe-ahead`, part of it done during the recording (`ahead.py`); speech to text: VAD clips and language sample (`clips.py`) and the stage that saves each chunk's `.json` (`stage.py`); the merge of both channels (`merge.py`); `ports/chunk_transcriber.py` and `adapters/whisper_cpp.py` wrap whisper.cpp's tools, `ports/audio_converter.py` and `adapters/ffmpeg.py` convert legacy `.caf` audio |
 | `backend/src/minutes/voices/` | Voice separation: the stage with its per-file cache (`stage.py`), the same work started while Whisper runs (`ahead.py`), the voice embeddings, a few at a time (`embedding.py`), the clustering of voices across files (`linking.py`) and the second look at each line's voice (`check.py`); `ports/voice_engine.py` and `adapters/speech_cli.py` wrap the `speech` tool, which `adapters/hub_mirror.py` keeps from asking Hugging Face at every start |
 | `docs/granola-research.md` | How Granola works, from inspecting the installed app |
 | `docs/ideas.md` | Feature ideas and the decisions taken on each (Portuguese) |
