@@ -26,6 +26,8 @@ struct UsageLine: View {
         }
         .font(.system(size: 11))
         .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
         .foregroundStyle(.secondary)
     }
 

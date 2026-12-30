@@ -125,6 +125,10 @@ struct MeetingChatView: View {
             Text(reason)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)  // or it is cut to one line
+            // Next to the page there is no field until it can be asked.
+            if !isCovering, !ui.question(in: meeting).text.isEmpty {
+                Text("Your question is kept for then.").foregroundStyle(.secondary)
+            }
             if let job = store.jobs[meeting.id] {
                 JobProgress(label: job)
             } else if meeting.hasTranscript {

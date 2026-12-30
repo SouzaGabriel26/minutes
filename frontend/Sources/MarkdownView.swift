@@ -132,10 +132,11 @@ struct MarkdownBlocks: View {
 
     @ViewBuilder
     private func words(_ text: String) -> some View {
-        if citations.isEmpty {
-            Text(MarkdownView.inline(text))
+        let text = cited(text)
+        if text.runs.contains(where: { $0.link != nil }) {
+            CitedText(text: text)
         } else {
-            CitedText(text: cited(text))
+            Text(text)
         }
     }
 

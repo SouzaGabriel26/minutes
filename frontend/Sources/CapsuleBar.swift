@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The one control that floats over every page, always in the same place. It records and
+/// The one control that floats at the bottom of every page. It records and
 /// asks: the open meeting on its page, every meeting anywhere else. While recording it is the
 /// timer, the levels and the note field; on a meeting with a running job it is the progress.
 /// Where a chat is open, it keeps the question instead, unless the chat has its own field:
@@ -44,8 +44,9 @@ struct CapsuleBar: View {
 
     private var isBesideChat: Bool { chatWidth > 0 }
 
-    /// Whether the note field and the levels fit next to Stop and the clock.
-    private var hasRoomForNotes: Bool { width - chatWidth >= 520 }
+    /// Whether the note field, and then the levels, fit next to Stop and the clock.
+    private var hasRoomForNotes: Bool { !isBesideChat || width - chatWidth >= 440 }
+    private var hasRoomForLevels: Bool { !isBesideChat || width - chatWidth >= 560 }
 
     /// A chat is on screen and can be asked, which is then what the capsule is for.
     private var isChatting: Bool {
@@ -56,7 +57,7 @@ struct CapsuleBar: View {
     }
 
     private var shape: Shape {
-        if session.isRecording { return isBesideChat && !hasRoomForNotes ? .small : .recording }
+        if session.isRecording { return hasRoomForNotes ? .recording : .small }
         if job != nil && !isChatting { return .working }
         return isBesideChat ? .small : .asking
     }
@@ -141,7 +142,7 @@ struct CapsuleBar: View {
 
     @ViewBuilder
     private var recording: some View {
-        LiveWave().frame(width: 112, height: 38)
+        if hasRoomForLevels { LiveWave().frame(width: 112, height: 38) }
         Divider().frame(height: 24)
         DraftField(prompt: "Add a note", draft: session.draft, onSubmit: addNote)
             .focused($focused, equals: .note)
